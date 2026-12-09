@@ -1,0 +1,233 @@
+extends Node
+## Headless test suite. Run: tools/run_tests.ps1  (exit code 0 = all green)
+
+var passed := 0
+var failed := 0
+var _current := ""
+var world: SaloonWorld
+
+
+func check(cond: bool, msg: String) -> void:
+	if cond:
+		passed += 1
+	else:
+		failed += 1
+		printerr("FAIL [%s] %s" % [_current, msg])
+
+
+func _ready() -> void:
+	await get_tree().process_frame
+	var tests := [test_economy, test_upgrades, test_save_load, test_corrupt_save, test_localization,
+		test_day_cycle, test_world_and_nav, test_interaction, test_customer_flow, test_incident, test_ui_panels]
+	for t: Callable in tests:
+		_current = t.get_method()
+		print("RUN ", _current)
+		await t.call()
+	Engine.time_scale = 1.0
+	_cleanup_saves()
+	print("TESTS: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _cleanup_saves() -> void:
+	for ext: String in ["", ".bak", ".tmp"]:
+		var p := Game.save_path("test") + ext
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+
+## Waits (physics frames) until cond is true; returns whether it became true.
+func _until(cond: Callable, max_frames := 4000) -> bool:
+	for i in max_frames:
+		if cond.call():
+			return true
+		await get_tree().physics_frame
+	return cond.call()
+
+
+# ------------------------------------------------------------------ pure logic
+func test_economy() -> void:
+	Game.reset_new_game()
+	check(Game.money == Game.START_MONEY, "start money")
+	Game.earn(10, 3)
+	check(Game.money == Game.START_MONEY + 13 and Game.stats.revenue == 10 and Game.stats.tips == 3, "earn")
+	check(not Game.spend(100000), "cannot overspend")
+	check(Game.spend(5) and Game.money == Game.START_MONEY + 8, "spend")
+	Game.change_reputation(99.0)
+	check(Game.reputation == 5.0, "reputation clamps high")
+	Game.change_reputation(-99.0)
+	check(Game.reputation == 0.0, "reputation clamps low")
+
+
+func test_upgrades() -> void:
+	Game.reset_new_game()
+	Game.money = 1000
+	check(Game.buy_upgrade("lanterns"), "buy lanterns")
+	check(Game.upgrade_level("lanterns") == 1 and Game.money == 1000 - 90, "lanterns applied + charged")
+	check(not Game.buy_upgrade("lanterns"), "cannot exceed max level")
+	check(Game.buy_upgrade("extra_table") and Game.buy_upgrade("extra_table"), "two table levels")
+	check(Game.next_upgrade_cost("extra_table") == -1, "table maxed")
+	Game.money = 0
+	check(not Game.buy_upgrade("piano"), "no money no piano")
+
+
+func test_save_load() -> void:
+	Game.reset_new_game()
+	Game.money = 321
+	Game.day = 4
+	Game.reputation = 2.5
+	Game.upgrades = {"piano": 1}
+	check(Game.save_game("test"), "save ok")
+	Game.reset_new_game()
+	check(Game.load_game("test"), "load ok")
+	check(Game.money == 321 and Game.day == 4 and is_equal_approx(Game.reputation, 2.5), "fields restored")
+	check(Game.upgrade_level("piano") == 1, "upgrades restored")
+
+
+func test_corrupt_save() -> void:
+	Game.reset_new_game()
+	Game.money = 111
+	Game.save_game("test")
+	Game.money = 222
+	Game.save_game("test") # 111 is now the .bak
+	var f := FileAccess.open(Game.save_path("test"), FileAccess.WRITE)
+	f.store_string("{not json")
+	f.close()
+	check(Game.load_game("test"), "falls back to backup")
+	check(Game.money == 111, "backup content restored")
+	f = FileAccess.open(Game.save_path("test"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"version": 999, "money": 5}))
+	f.close()
+	Game.money = 0
+	Game.load_game("test")
+	check(Game.money == 111, "future save version rejected, backup used")
+
+
+func test_localization() -> void:
+	var old := TranslationServer.get_locale()
+	TranslationServer.set_locale("fr")
+	check(tr("MENU_NEW_GAME") == "Nouvelle partie", "fr translation")
+	TranslationServer.set_locale("en")
+	check(tr("MENU_NEW_GAME") == "New game", "en translation")
+	TranslationServer.set_locale(old)
+
+
+func test_day_cycle() -> void:
+	Game.reset_new_game()
+	check(Game.phase == Game.Phase.PREP, "starts in prep")
+	Game.open_saloon()
+	check(Game.phase == Game.Phase.OPEN, "opens")
+	Game.day_time = Game.DAY_LENGTH
+	await get_tree().process_frame
+	check(Game.phase == Game.Phase.LAST_CALL, "last call at end of day")
+	Game.earn(200, 0)
+	var r := Game.finish_day()
+	for k: String in ["customers", "revenue", "expenses", "profit", "satisfaction", "reputation", "incidents", "goals"]:
+		check(r.has(k), "report has " + k)
+	check(r.bonus == Game.GOAL_BONUS, "earn goal bonus counted")
+	check(Game.phase == Game.Phase.SUMMARY, "summary phase")
+	Game.next_day("test")
+	check(Game.day == 2 and Game.phase == Game.Phase.PREP, "next day")
+
+
+# ------------------------------------------------------------------ world
+func test_world_and_nav() -> void:
+	Game.reset_new_game()
+	world = load("res://scenes/game.tscn").instantiate()
+	add_child(world)
+	var map := world.get_world_3d().navigation_map
+	await _until(func() -> bool: return NavigationServer3D.map_get_iteration_id(map) > 0, 120)
+	await _frames(2)
+	check(world.player != null, "player spawned")
+	check(world.tables.size() == 3, "3 base tables")
+	var target: Vector3 = world.tables[0].seats[0].approach
+	# region sync is asynchronous: poll until the baked mesh is queryable
+	var path := PackedVector3Array()
+	for i in 300:
+		path = NavigationServer3D.map_get_path(map, world.SPAWNS[0], target, true)
+		if path.size() > 1:
+			break
+		await get_tree().physics_frame
+	check(path.size() > 1, "navmesh path exists")
+	if path.size() > 1:
+		check(path[path.size() - 1].distance_to(target) < 0.8, "path reaches the seat (end %s)" % path[path.size() - 1])
+	world._spawn_timer = 99999.0
+	world._trouble_sent = true
+
+
+func test_interaction() -> void:
+	var p := world.player
+	p.global_position = Vector3(-2.7, 0.05, world.TAPS["cactus_fizz"])
+	p.rotation.y = PI / 2
+	p.camera.rotation.x = -0.35
+	await _frames(4)
+	check(p.target != null, "raycast finds the tap")
+	if p.target:
+		check(p.target.get_prompt(p).contains(tr("DRINK_CACTUS")), "tap prompt names the drink")
+		p.target.interact(p)
+		check(p.held == "cactus_fizz", "picked up drink")
+	p.set_held("")
+
+
+func test_customer_flow() -> void:
+	Game.open_saloon()
+	Engine.time_scale = 6.0
+	var c := world.spawn_customer("traveler")
+	check(await _until(func() -> bool: return c.state == Customer.State.ORDERING), "customer reaches a seat and orders (state %s)" % c.state)
+	if c.state != Customer.State.ORDERING:
+		return
+	var money := Game.money
+	world.player.set_held(c.order)
+	c.serve(world.player)
+	check(Game.money > money, "serving earns money")
+	check(c.state == Customer.State.CONSUMING, "consuming after service")
+	check(world.player.held == "", "drink handed over")
+	var t := c.table
+	check(await _until(func() -> bool: return c.state == Customer.State.LEAVING), "leaves after drinking")
+	check(t.dirty, "table left dirty")
+	t.interact(world.player)
+	check(world.player.held == "dirty_mugs" and not t.dirty, "collect mugs")
+	var ref: WeakRef = weakref(c)
+	c = null
+	check(await _until(func() -> bool: return ref.get_ref() == null), "customer despawns")
+
+
+func test_incident() -> void:
+	for t in world.tables:
+		t.set_dirty(false)
+	var c := world.spawn_customer("troublemaker")
+	c.trouble_at = -1.0
+	check(await _until(func() -> bool: return c.state == Customer.State.ORDERING), "troublemaker seated")
+	c._go_rowdy()
+	check(world.has_rowdy(), "rowdy detected")
+	var incidents: int = Game.stats.incidents
+	var res := ""
+	for i in 3:
+		res = c.resolve_incident("calm")
+		if c.state != Customer.State.ROWDY:
+			break
+	check(c.state != Customer.State.ROWDY, "calming always succeeds by the 3rd try")
+	check(Game.stats.peaceful >= 1 and Game.stats.incidents == incidents + 1, "peaceful resolution recorded")
+	c._go_rowdy()
+	c.resolve_incident("escort")
+	check(c.state == Customer.State.LEAVING, "escorted out")
+	Engine.time_scale = 1.0
+
+
+func test_ui_panels() -> void:
+	var ui: GameUI = world.ui
+	ui.open_ledger()
+	check(ui.is_modal_open() and Game.ui_blocking, "ledger opens and blocks input")
+	ui.close_modal()
+	check(not ui.is_modal_open() and not Game.ui_blocking, "ledger closes")
+	ui.open_pause()
+	check(get_tree().paused, "pause pauses the tree")
+	ui.close_modal()
+	check(not get_tree().paused, "resume unpauses")
+	world.queue_free()
+	await get_tree().process_frame

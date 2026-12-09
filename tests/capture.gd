@@ -1,0 +1,53 @@
+extends Node
+## Visual check: renders the game from fixed viewpoints and saves PNGs to
+## docs/screenshots/. Run: tools/capture.ps1 (needs a GPU, opens a window).
+
+const OUT := "res://docs/screenshots/"
+var world: SaloonWorld
+
+
+func _ready() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	Game.reset_new_game()
+	Game.money = 2000
+	for id: String in ["piano", "lanterns", "extra_table"]:
+		Game.buy_upgrade(id)
+	Game.money = 140
+	world = load("res://scenes/game.tscn").instantiate()
+	add_child(world)
+	await _wait(0.5)
+	Game.open_saloon()
+	world._trouble_sent = true
+	for i in 5:
+		world.spawn_customer()
+	Engine.time_scale = 6.0
+	await _wait(7.0)
+	Engine.time_scale = 1.0
+	await _shot("01_interior", Vector3(4.5, 0, -1.2), Vector3(0, 1, -9))
+	await _shot("02_bar", Vector3(-0.5, 0, -2.5), Vector3(-4.5, 1.2, -6.5))
+	await _shot("03_stage", Vector3(-1.0, 0, -7.5), Vector3(4, 1.0, -15))
+	await _shot("04_exterior", Vector3(4, 0, 10.5), Vector3(0, 3.5, 0))
+	await _shot("05_street", Vector3(-15, 0, 6), Vector3(8, 2, 12))
+	var c: Customer = world.customers.get_child(0) if world.customers.get_child_count() > 0 else null
+	if c:
+		var f := c.global_position + c.global_transform.basis.z * -1.6
+		await _shot("06_customer", Vector3(f.x, 0, f.z), c.global_position + Vector3(0, 1.5, 0))
+	get_tree().quit()
+
+
+func _wait(sec: float) -> void:
+	await get_tree().create_timer(sec, true, false, true).timeout
+
+
+func _shot(name: String, pos: Vector3, look: Vector3) -> void:
+	var p := world.player
+	p.global_position = pos + Vector3(0, 0.05, 0)
+	var eye := pos + Vector3(0, 1.6, 0)
+	var d := look - eye
+	p.rotation.y = atan2(-d.x, -d.z)
+	p.camera.rotation.x = atan2(d.y, Vector2(d.x, d.z).length())
+	await _wait(0.6)
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	img.save_png(ProjectSettings.globalize_path(OUT + name + ".png"))
+	print("SHOT ", name)

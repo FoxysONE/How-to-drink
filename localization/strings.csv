@@ -1,0 +1,127 @@
+keys,en,fr
+GAME_TITLE,HOW TO SALOON,HOW TO SALOON
+MENU_TAGLINE,Run the finest saloon west of the Pecos,Tenez le meilleur saloon à l'ouest du Pecos
+MENU_NEW_GAME,New game,Nouvelle partie
+MENU_CONTINUE,Continue,Continuer
+MENU_HOST,Host a game,Héberger une partie
+MENU_JOIN,Join a game,Rejoindre une partie
+MENU_COOP_SOON,Co-op arrives in phase 6,La coopération arrive en phase 6
+MENU_SETTINGS,Settings,Paramètres
+MENU_QUIT,Quit,Quitter
+MENU_RESUME,Resume,Reprendre
+MENU_SAVE,Save,Sauvegarder
+MENU_MAIN_MENU,Main menu,Menu principal
+MENU_BACK,Back,Retour
+MENU_PAUSED,Paused,Pause
+SET_TITLE,Settings,Paramètres
+SET_SENSITIVITY,Mouse sensitivity,Sensibilité de la souris
+SET_INVERT_Y,Invert vertical look,Inverser l'axe vertical
+SET_VOLUME,Volume,Volume
+SET_QUALITY,Graphics,Graphismes
+SET_Q_LOW,Low,Bas
+SET_Q_MED,Medium,Moyen
+SET_Q_HIGH,High,Élevé
+SET_FULLSCREEN,Fullscreen,Plein écran
+SET_LANGUAGE,Language,Langue
+SET_CONTROLS,Controls,Commandes
+SET_PRESS_KEY,Press a key…,Appuyez sur une touche…
+SET_RESET_KEYS,Reset controls,Réinitialiser les commandes
+ACT_MOVE_FORWARD,Forward,Avancer
+ACT_MOVE_BACK,Back,Reculer
+ACT_MOVE_LEFT,Left,Gauche
+ACT_MOVE_RIGHT,Right,Droite
+ACT_JUMP,Jump,Sauter
+ACT_SPRINT,Run,Courir
+ACT_CROUCH,Crouch,S'accroupir
+ACT_INTERACT,Interact,Interagir
+ACT_DROP,Drop item,Lâcher l'objet
+HUD_DAY,Day %d,Jour %d
+HUD_CLOSED,CLOSED — flip the sign by the door to open,FERMÉ — retournez la pancarte près de la porte pour ouvrir
+HUD_OPEN,OPEN,OUVERT
+HUD_LAST_CALL,LAST CALL — finish serving,DERNIÈRE TOURNÉE — servez les derniers clients
+HUD_HOLDING,Holding: %s,En main : %s
+HUD_GOALS,Today's goals,Objectifs du jour
+GOAL_SERVE,Serve %d customers,Servir %d clients
+GOAL_EARN,Earn $%d,Gagner %d $
+GOAL_PEACE,Calm a troublemaker peacefully,Calmer un fauteur de troubles pacifiquement
+PROMPT_OPEN,Open the saloon,Ouvrir le saloon
+PROMPT_CLOSE,Close early (last call),Fermer plus tôt (dernière tournée)
+PROMPT_SIGN_DONE,Closed for today,Fermé pour aujourd'hui
+PROMPT_TAKE,Take %s,Prendre : %s
+PROMPT_HANDS_FULL,Hands full,Mains pleines
+PROMPT_SERVE,Serve %s,Servir %s
+PROMPT_WANTS,Wants %s,Veut : %s
+PROMPT_WAITING_SEAT,Waiting for a free seat,Attend une place libre
+PROMPT_ENJOYING,Enjoying the drink,Savoure sa boisson
+PROMPT_CALM,Talk him down,Le raisonner
+PROMPT_CLEAN,Collect dirty mugs,Ramasser les chopes sales
+PROMPT_WASH,Wash the mugs,Laver les chopes
+PROMPT_LEDGER,Open the ledger,Consulter le registre
+PROMPT_DROP,Drop,Lâcher
+ITEM_DIRTY,Dirty mugs,Chopes sales
+DRINK_CACTUS,Cactus Fizz,Cactus Fizz
+DRINK_SARSA,Sarsaparilla,Salsepareille
+DRINK_GOLDEN,Golden Dust,Poussière d'Or
+CUST_TRAVELER,Traveler,Voyageur
+CUST_COWBOY,Cowboy,Cow-boy
+CUST_MERCHANT,Merchant,Marchand
+CUST_REGULAR,Regular,Habitué
+CUST_VIP,VIP,Client VIP
+CUST_IMPATIENT,Impatient fellow,Client pressé
+CUST_TROUBLE,Troublemaker,Fauteur de troubles
+CUST_MYSTERY,Mysterious stranger,Étranger mystérieux
+NOTE_OPEN,The saloon is open!,Le saloon est ouvert !
+NOTE_LAST_CALL,Last call! No new customers.,Dernière tournée ! Plus de nouveaux clients.
+NOTE_SERVED,+$%d (%s),+%d $ (%s)
+NOTE_WRONG_DRINK,That's not what I ordered!,Ce n'est pas ce que j'ai commandé !
+NOTE_UNHAPPY,A customer left unhappy,Un client est reparti mécontent
+NOTE_INCIDENT,Trouble at the saloon! A customer is causing a ruckus.,Grabuge ! Un client sème la pagaille.
+NOTE_DAMAGE,He smashed a chair and stormed out (-$%d),Il a cassé une chaise et il est parti (-%d $)
+NOTE_CLEANED,Mugs washed. The place shines!,Chopes lavées. Le saloon brille !
+NOTE_SAVED,Game saved,Partie sauvegardée
+NOTE_SAVE_FAILED,Could not save the game,Impossible de sauvegarder
+NOTE_SAVE_RESTORED,Save was damaged: backup restored,Sauvegarde endommagée : copie de secours restaurée
+NOTE_BOUGHT,Purchased: %s,Acheté : %s
+NOTE_NO_MONEY,Not enough money,Pas assez d'argent
+NOTE_MYSTERY,"The stranger whispers: ""Something waits under this floor…""","L'étranger murmure : « Quelque chose attend sous ce plancher… »"
+NOTE_POURED,You pour it out,Vous videz la boisson
+INC_LINE_1,"WHO WATERED DOWN MY SARSAPARILLA?!","QUI A COUPÉ MA SALSEPAREILLE À L'EAU ?!"
+INC_LINE_2,"This town ain't big enough for me AND that piano stool!","Cette ville est trop petite pour moi ET ce tabouret !"
+INC_LINE_3,"I can whistle louder than anyone here! WATCH ME!","Je siffle plus fort que n'importe qui ici ! REGARDEZ !"
+OPT_CALM,"Easy, partner. Have a glass of water on the house.","Du calme, l'ami. Un verre d'eau, offert par la maison."
+OPT_ESCORT,Let me walk you to the door.,Je vous raccompagne à la porte.
+OPT_SHERIFF,Call the sheriff ($15),Appeler le shérif (15 $)
+INC_CALMED,He settles down and tips his hat. Peace restored!,Il se calme et soulève son chapeau. La paix revient !
+INC_FAILED,"""Water?! WATER?!"" — He's not convinced yet.","« De l'eau ?! DE L'EAU ?! » — Il n'est pas encore convaincu."
+INC_ESCORTED,You walk him out. He grumbles but goes.,Vous le raccompagnez. Il ronchonne mais s'en va.
+INC_SHERIFF,The sheriff escorts him away.,Le shérif l'emmène.
+LEDGER_TITLE,Saloon ledger,Registre du saloon
+LEDGER_MONEY,Cash: $%d,Caisse : %d $
+LEDGER_REP,Reputation: %.1f / 5,Réputation : %.1f / 5
+LEDGER_UPGRADES,Upgrades,Améliorations
+LEDGER_BUY,Buy $%d,Acheter %d $
+LEDGER_MAXED,Owned,Acquis
+LEDGER_CLOSE,Close,Fermer
+UPG_TABLE,Extra table,Table supplémentaire
+UPG_TABLE_DESC,Two more seats for customers.,Deux places de plus pour les clients.
+UPG_LANTERNS,Brass lanterns,Lanternes en laiton
+UPG_LANTERNS_DESC,Warmer light: customers are happier.,Lumière plus chaude : clients plus satisfaits.
+UPG_PIANO,Old piano,Vieux piano
+UPG_PIANO_DESC,Music! Customers wait 25% longer.,De la musique ! Les clients patientent 25 % plus longtemps.
+UPG_SIGN,Golden sign,Enseigne dorée
+UPG_SIGN_DESC,Attracts more customers.,Attire davantage de clients.
+SUM_TITLE,End of day %d,Fin du jour %d
+SUM_CUSTOMERS,Customers,Clients
+SUM_SERVED,Served,Servis
+SUM_REVENUE,Revenue,Revenus
+SUM_TIPS,Tips,Pourboires
+SUM_GOAL_BONUS,Goal bonuses,Bonus d'objectifs
+SUM_EXPENSES,Expenses (upkeep + purchases),Dépenses (entretien + achats)
+SUM_WAGES,Wages,Salaires
+SUM_PROFIT,Profit,Bénéfice
+SUM_SATISFACTION,Satisfaction,Satisfaction
+SUM_REPUTATION,Reputation,Réputation
+SUM_INCIDENTS,Incidents resolved,Incidents résolus
+SUM_NEXT,Next day (autosave),Jour suivant (sauvegarde auto)
+SIGN_OPEN,OPEN,OUVERT
+SIGN_CLOSED,CLOSED,FERMÉ

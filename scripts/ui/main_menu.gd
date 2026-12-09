@@ -1,0 +1,81 @@
+extends Node
+## Main menu: the saloon in the background with a slow orbiting camera.
+
+var _cam: Camera3D
+var _t := 0.0
+var _ui: Control
+
+
+func _ready() -> void:
+	get_tree().paused = false
+	Game.ui_blocking = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var w := SaloonWorld.new()
+	w.menu_mode = true
+	add_child(w)
+	_cam = Camera3D.new()
+	_cam.fov = 60
+	add_child(_cam)
+	_cam.make_current()
+	var music := AudioStreamPlayer.new()
+	music.stream = Game.looping_stream("piano_loop")
+	music.volume_db = -10.0
+	add_child(music)
+	music.play()
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	_ui = Control.new()
+	_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ui.theme = UITheme.get_theme()
+	layer.add_child(_ui)
+	_build()
+	Settings.changed.connect(_build)
+
+
+func _build() -> void:
+	for c in _ui.get_children():
+		if not c is SettingsPanel:
+			c.queue_free()
+	var shade := ColorRect.new()
+	shade.color = Color(0.1, 0.07, 0.05, 0.45)
+	shade.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	shade.custom_minimum_size.x = 560
+	_ui.add_child(shade)
+	var box := VBoxContainer.new()
+	box.position = Vector2(80, 120)
+	box.add_theme_constant_override("separation", 12)
+	_ui.add_child(box)
+	var title := UITheme.title(tr("GAME_TITLE"), 64)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	box.add_child(title)
+	box.add_child(UITheme.label(tr("MENU_TAGLINE"), 20, UITheme.CREAM))
+	var spacer := Control.new()
+	spacer.custom_minimum_size.y = 30
+	box.add_child(spacer)
+	box.add_child(UITheme.button(tr("MENU_NEW_GAME"), func() -> void:
+		Game.reset_new_game()
+		get_tree().change_scene_to_file("res://scenes/game.tscn")))
+	var cont := UITheme.button(tr("MENU_CONTINUE"), func() -> void:
+		if Game.load_game():
+			get_tree().change_scene_to_file("res://scenes/game.tscn"))
+	cont.disabled = not Game.has_save()
+	box.add_child(cont)
+	for key: String in ["MENU_HOST", "MENU_JOIN"]:
+		var b := UITheme.button(tr(key), func() -> void: pass)
+		b.disabled = true
+		b.tooltip_text = tr("MENU_COOP_SOON")
+		box.add_child(b)
+	box.add_child(UITheme.button(tr("MENU_SETTINGS"), func() -> void:
+		var s := SettingsPanel.new()
+		_ui.add_child(s)))
+	box.add_child(UITheme.button(tr("MENU_QUIT"), func() -> void: get_tree().quit()))
+	var ver := UITheme.label("v%s" % ProjectSettings.get_setting("application/config/version"), 14, Color(UITheme.CREAM, 0.5))
+	ver.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	ver.position += Vector2(20, -30)
+	_ui.add_child(ver)
+
+
+func _process(delta: float) -> void:
+	_t += delta * 0.06
+	_cam.position = Vector3(sin(_t) * 11.0 + 3.0, 3.2 + sin(_t * 0.7) * 0.6, 15.0 + cos(_t) * 3.0)
+	_cam.look_at(Vector3(0, 3.2, -1))

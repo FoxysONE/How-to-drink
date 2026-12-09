@@ -1,0 +1,347 @@
+class_name Customer
+extends CharacterBody3D
+## Saloon customer: small state machine driven by NavigationAgent3D.
+## ENTERING -> (WAITING_SEAT) -> TO_SEAT -> ORDERING -> CONSUMING -> LEAVING
+## Troublemakers may switch to ROWDY until the player resolves the incident.
+
+enum State { ENTERING, WAITING_SEAT, TO_SEAT, ORDERING, CONSUMING, ROWDY, LEAVING }
+
+const BASE_PATIENCE := 55.0
+const ROWDY_LIMIT := 35.0
+
+var type_id := "traveler"
+var data: Dictionary = {}
+var state := State.ENTERING
+var world: Node # SaloonWorld
+var rng := RandomNumberGenerator.new()
+var order := ""
+var patience := 0.0
+var patience_max := 1.0
+var satisfaction := 0.0
+var table: SaloonTable
+var seat := -1
+var timer := 0.0
+var seated_time := 0.0
+var trouble_at := -1.0
+var rowdy_time := 0.0
+var calm_attempts := 0
+var speed := 1.5
+
+var visual: CharacterVisual
+var agent: NavigationAgent3D
+var bubble: Label3D
+var _bar: MeshInstance3D
+var _bar_mat: StandardMaterial3D
+var _target := Vector3.ZERO
+var _moving := false
+var _on_arrive: Callable
+var _repath := 0.0
+var _stuck_t := 0.0
+var _stuck_n := 0
+var _last_pos := Vector3.ZERO
+var _resume_state := State.ORDERING
+
+
+func setup(w: Node, id: String, seed_value: int) -> void:
+	world = w
+	type_id = id
+	data = CustomerTypes.TYPES[id]
+	rng.seed = seed_value
+
+
+func _ready() -> void:
+	collision_layer = 4
+	collision_mask = 1
+	var col := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.3
+	cap.height = 1.75
+	col.shape = cap
+	col.position.y = 0.875
+	add_child(col)
+	agent = NavigationAgent3D.new()
+	agent.radius = 0.4
+	agent.height = 1.8
+	agent.path_desired_distance = 0.5
+	agent.target_desired_distance = 0.4
+	add_child(agent)
+	visual = CharacterVisual.new()
+	add_child(visual)
+	var look := CharacterVisual.random_look(rng)
+	look.merge(data.get("look", {}), true)
+	visual.dress(look, data.hat)
+	bubble = Label3D.new()
+	bubble.position.y = 2.45
+	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	bubble.font_size = 56
+	bubble.outline_size = 16
+	bubble.pixel_size = 0.0035
+	bubble.outline_modulate = Color("2b2724")
+	add_child(bubble)
+	_bar = MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.5, 0.05)
+	_bar.mesh = q
+	_bar_mat = StandardMaterial3D.new()
+	_bar_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_bar_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	_bar_mat.billboard_keep_scale = true
+	_bar.material_override = _bar_mat
+	_bar.position.y = 2.25
+	_bar.visible = false
+	add_child(_bar)
+	speed = data.speed
+	patience_max = BASE_PATIENCE * data.patience * (1.25 if Game.upgrade_level("piano") > 0 else 1.0)
+	patience = patience_max
+	if data.get("trouble", false):
+		trouble_at = rng.randf_range(5.0, 12.0)
+	go_to(world.entry_point(), _on_entered)
+
+
+# ---------------------------------------------------------------- movement
+func go_to(pos: Vector3, on_arrive: Callable, arrive_dist := 0.6) -> void:
+	_target = pos
+	_on_arrive = on_arrive
+	_moving = true
+	_stuck_n = 0
+	agent.target_desired_distance = arrive_dist * 0.7
+	agent.target_position = pos
+
+
+func _move(delta: float) -> void:
+	var to := _target - global_position
+	to.y = 0.0
+	if to.length() < 0.6:
+		_moving = false
+		velocity = Vector3.ZERO
+		visual.pose = CharacterVisual.Pose.STAND
+		_on_arrive.call()
+		return
+	_repath -= delta
+	if _repath <= 0.0:
+		_repath = 1.0
+		agent.target_position = _target
+	var dir := agent.get_next_path_position() - global_position
+	dir.y = 0.0
+	if dir.length() < 0.05 or agent.is_navigation_finished():
+		dir = to
+	dir = dir.normalized()
+	velocity.x = dir.x * speed
+	velocity.z = dir.z * speed
+	velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * delta
+	move_and_slide()
+	rotation.y = lerp_angle(rotation.y, atan2(-dir.x, -dir.z), clampf(delta * 10.0, 0, 1))
+	visual.pose = CharacterVisual.Pose.WALK
+	visual.walk_speed = speed
+	# shortcut: unstick by teleporting after ~4.5 s without progress; fine for a cosy
+	# indoor scene, revisit if crowds get denser.
+	_stuck_t += delta
+	if _stuck_t > 1.5:
+		_stuck_n = _stuck_n + 1 if global_position.distance_to(_last_pos) < 0.3 else 0
+		_last_pos = global_position
+		_stuck_t = 0.0
+		if _stuck_n >= 3:
+			global_position = Vector3(_target.x, global_position.y, _target.z)
+
+
+func _face(yaw: float) -> void:
+	rotation.y = yaw
+
+
+# ---------------------------------------------------------------- states
+func _physics_process(delta: float) -> void:
+	if _moving:
+		_move(delta)
+	match state:
+		State.WAITING_SEAT:
+			patience -= delta * 0.6
+			timer -= delta
+			if timer <= 0.0:
+				timer = 1.0
+				_try_seat()
+			if patience <= 0.0 and state == State.WAITING_SEAT:
+				leave(false)
+		State.ORDERING:
+			seated_time += delta
+			patience -= delta * (1.6 if world.has_rowdy() else 1.0)
+			if trouble_at > 0.0 and seated_time > trouble_at:
+				_go_rowdy()
+			elif patience <= 0.0:
+				leave(false)
+		State.CONSUMING:
+			seated_time += delta
+			timer -= delta
+			visual.pose = CharacterVisual.Pose.SIT
+			if trouble_at > 0.0 and seated_time > trouble_at:
+				_go_rowdy()
+			elif timer <= 0.0:
+				leave(true)
+		State.ROWDY:
+			rowdy_time += delta
+			if rowdy_time > ROWDY_LIMIT:
+				Game.pay(10)
+				Game.change_reputation(-0.3)
+				Game.notify(tr("NOTE_DAMAGE") % 10)
+				Game.sfx("grumble", global_position)
+				leave(false, false)
+	_update_bubble()
+
+
+func _on_entered() -> void:
+	state = State.WAITING_SEAT
+	timer = 0.0
+	_try_seat()
+	if state == State.WAITING_SEAT:
+		go_to(world.waiting_spot(rng), func() -> void: _face(PI))
+
+
+func _try_seat() -> void:
+	var s: Dictionary = world.claim_seat(self)
+	if s.is_empty():
+		return
+	table = s.table
+	seat = s.index
+	state = State.TO_SEAT
+	go_to(table.seats[seat].approach, _sit, 0.5)
+
+
+func _sit() -> void:
+	var s: Dictionary = table.seats[seat]
+	global_position = s.pos
+	_face(s.facing)
+	visual.pose = CharacterVisual.Pose.SIT
+	if state == State.TO_SEAT:
+		state = State.ORDERING
+		order = data.get("drink", Game.DRINKS.keys()[rng.randi() % Game.DRINKS.size()])
+		Game.sfx("whoosh", global_position, -14.0)
+
+
+func _go_rowdy() -> void:
+	trouble_at = -1.0
+	_resume_state = state
+	state = State.ROWDY
+	rowdy_time = 0.0
+	global_position = table.seats[seat].approach
+	visual.pose = CharacterVisual.Pose.ANGRY
+	Game.notify(tr("NOTE_INCIDENT"))
+	Game.sfx("grumble", global_position)
+
+
+## option: "calm" | "escort" | "sheriff". Returns the localized outcome text.
+func resolve_incident(option: String) -> String:
+	if state != State.ROWDY:
+		return ""
+	match option:
+		"calm":
+			calm_attempts += 1
+			if calm_attempts >= 3 or rng.randf() < 0.7:
+				Game.record_incident(true)
+				Game.change_reputation(0.15)
+				state = _resume_state
+				patience = maxf(patience, patience_max * 0.6)
+				_sit_back()
+				return tr("INC_CALMED")
+			Game.sfx("grumble", global_position)
+			return tr("INC_FAILED")
+		"escort":
+			Game.record_incident(false)
+			Game.change_reputation(0.03)
+			leave(false, false)
+			return tr("INC_ESCORTED")
+		"sheriff":
+			Game.record_incident(false)
+			Game.pay(15)
+			leave(false, false)
+			return tr("INC_SHERIFF")
+	return ""
+
+
+func _sit_back() -> void:
+	var s: Dictionary = table.seats[seat]
+	global_position = s.pos
+	_face(s.facing)
+	visual.pose = CharacterVisual.Pose.SIT
+
+
+func leave(happy: bool, penalize := true) -> void:
+	if state == State.LEAVING:
+		return
+	var was_seated := table != null
+	if not happy and penalize:
+		Game.record_unhappy()
+		Game.notify(tr("NOTE_UNHAPPY"))
+		Game.sfx("grumble", global_position, -4.0)
+	if was_seated:
+		global_position = table.seats[seat].approach
+		if happy:
+			table.set_dirty(true)
+		world.release_seat(self)
+	state = State.LEAVING
+	order = ""
+	go_to(world.exit_point(), func() -> void: go_to(world.spawn_point(rng), queue_free))
+
+
+# ---------------------------------------------------------------- interaction
+func get_prompt(player: Player) -> String:
+	var who := tr(data.name)
+	match state:
+		State.ORDERING:
+			if player.held in Game.DRINKS:
+				return "%s — %s" % [who, tr("PROMPT_SERVE") % player.held_name()]
+			return "%s — %s" % [who, tr("PROMPT_WANTS") % tr(Game.DRINKS[order].name)]
+		State.WAITING_SEAT:
+			return "%s — %s" % [who, tr("PROMPT_WAITING_SEAT")]
+		State.CONSUMING:
+			return "%s — %s" % [who, tr("PROMPT_ENJOYING")]
+		State.ROWDY:
+			return "%s — %s" % [who, tr("PROMPT_CALM")]
+	return ""
+
+
+func interact(player: Player) -> void:
+	if state == State.ORDERING and player.held in Game.DRINKS:
+		serve(player)
+	elif state == State.ROWDY:
+		world.open_incident(self)
+
+
+func serve(player: Player) -> void:
+	if player.held != order:
+		patience -= 8.0
+		Game.notify(tr("NOTE_WRONG_DRINK"))
+		Game.sfx("grumble", global_position, -6.0)
+		return
+	player.set_held("")
+	satisfaction = clampf(0.35 + 0.65 * patience / patience_max + (0.1 if Game.upgrade_level("lanterns") > 0 else 0.0), 0.0, 1.0)
+	var price: int = Game.DRINKS[order].price
+	var tip := roundi(price * 0.5 * satisfaction * data.tip * rng.randf_range(0.6, 1.2))
+	Game.earn(price, tip)
+	Game.record_customer_served(satisfaction)
+	Game.notify(tr("NOTE_SERVED") % [price + tip, tr(Game.DRINKS[order].name)])
+	Game.sfx("coin", global_position)
+	if type_id == "mysterious":
+		Game.notify(tr("NOTE_MYSTERY"))
+	state = State.CONSUMING
+	timer = rng.randf_range(9.0, 14.0)
+
+
+func _update_bubble() -> void:
+	match state:
+		State.ORDERING:
+			var r := clampf(patience / patience_max, 0.0, 1.0)
+			bubble.text = tr(Game.DRINKS[order].name)
+			bubble.modulate = Game.DRINKS[order].color.lightened(0.35)
+			_bar.visible = true
+			_bar.scale.x = maxf(r, 0.02)
+			_bar_mat.albedo_color = Color("a4452c").lerp(Color("8fa37e"), r)
+		State.ROWDY:
+			bubble.text = "!! %s !!" % tr("CUST_TROUBLE")
+			bubble.modulate = Color("ff6a4a")
+			_bar.visible = false
+		State.WAITING_SEAT:
+			bubble.text = "..."
+			bubble.modulate = Color("efe3c8")
+			_bar.visible = false
+		_:
+			bubble.text = ""
+			_bar.visible = false

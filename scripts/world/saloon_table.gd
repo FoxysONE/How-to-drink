@@ -1,0 +1,46 @@
+class_name SaloonTable
+extends Interactable
+## A table with two chairs. Gets dirty when a customer leaves; dirty tables seat no one.
+
+var seats: Array[Dictionary] = [] # {pos: Vector3 (seat), approach: Vector3, facing: float, occupant: Node}
+var dirty := false
+var _mugs: Node3D
+
+
+func _ready() -> void:
+	prompt_fn = func(player: Player) -> String:
+		if not dirty:
+			return ""
+		return tr("PROMPT_HANDS_FULL") if player.held != "" else tr("PROMPT_CLEAN")
+	interacted.connect(_on_interacted)
+
+
+func set_dirty(value: bool) -> void:
+	dirty = value
+	if dirty and _mugs == null:
+		_mugs = Node3D.new()
+		for i in 2:
+			var m: Node3D = load("res://assets/models/mug.glb").instantiate()
+			m.position = Vector3(randf_range(-0.3, 0.3), 0.79, randf_range(-0.3, 0.3))
+			m.rotation.y = randf() * TAU
+			_mugs.add_child(m)
+		add_child(_mugs)
+	elif not dirty and _mugs:
+		_mugs.queue_free()
+		_mugs = null
+
+
+func free_seat() -> int:
+	if dirty:
+		return -1
+	for i in seats.size():
+		if seats[i].occupant == null:
+			return i
+	return -1
+
+
+func _on_interacted(player: Player) -> void:
+	if dirty and player.held == "":
+		set_dirty(false)
+		player.set_held("dirty_mugs")
+		Game.sfx("serve", global_position, -6.0)

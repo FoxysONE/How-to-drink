@@ -1,0 +1,5 @@
+.godot/
+tools/godot/
+builds/
+*.tmp
+/android/
