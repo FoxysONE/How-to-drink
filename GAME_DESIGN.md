@@ -1,4 +1,4 @@
-# GAME DESIGN — HOW TO SALOON
+# GAME DESIGN — HOW TO DRINK
 
 ## Pillars
 1. **Fun first**: short readable loops and funny situations, especially in co-op.

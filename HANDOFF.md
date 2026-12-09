@@ -3,7 +3,7 @@
 **Last update:** 2026-12-10 · **Version:** 0.1.0 · **Phase:** 2 done (vertical slice); Phase 3 kit v1 done.
 
 ## State in one paragraph
-A playable Windows build exists (`builds/windows/HowToSaloon.exe`, rebuild with `tools/export.ps1`).
+A playable Windows build exists (`builds/windows/HowToDrink.exe`, rebuild with `tools/export.ps1`).
 One full day works end to end: flip the sign, customers walk in on the navmesh, sit and order one of
 3 fictional drinks, you serve them from the kegs, they pay and tip, they leave dirty mugs that you wash,
 a daily troublemaker triggers a 3-option dialogue, the ledger sells 4 upgrades, and last call leads to
@@ -26,6 +26,9 @@ Entry points: `scripts/world/saloon_world.gd` (level and gameplay), `scripts/aut
 - Level built in code instead of hand-authored .tscn, so it is reproducible and diff-friendly.
 - Assets are 100 % script-generated (Blender and Python). No external art.
 - Mid-day saves restart the day (BUGS #3).
+
+## 2026-12-10 update
+The game is renamed **How to Drink**, and the logos are integrated. The GPT Image prompts are in `docs/prompts_gpt_image/`. The reference models are catalogued in `assets/ref-models/REF_MODELS.md` (licences to confirm). Next up is the town remodel (TASKS #0).
 
 ## Next priority
 TASKS.md #1: owner playtest, then customer avoidance, then phase 4 (staff).

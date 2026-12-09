@@ -1,4 +1,4 @@
-# ART DIRECTION — HOW TO SALOON
+# ART DIRECTION — HOW TO DRINK
 
 Inspired by the *general qualities* of cosy low-poly sims (simple shapes, matte colours,
 warm light, readable silhouettes). **No asset, logo, UI, sound or layout from any existing

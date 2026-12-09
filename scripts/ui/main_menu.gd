@@ -37,20 +37,24 @@ func _build() -> void:
 		if not c is SettingsPanel:
 			c.queue_free()
 	var shade := ColorRect.new()
-	shade.color = Color(0.1, 0.07, 0.05, 0.45)
+	shade.color = Color(0.1, 0.07, 0.05, 0.72)
 	shade.set_anchors_preset(Control.PRESET_LEFT_WIDE)
 	shade.custom_minimum_size.x = 560
 	_ui.add_child(shade)
 	var box := VBoxContainer.new()
-	box.position = Vector2(80, 120)
+	box.position = Vector2(80, 30)
 	box.add_theme_constant_override("separation", 12)
 	_ui.add_child(box)
-	var title := UITheme.title(tr("GAME_TITLE"), 64)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	box.add_child(title)
+	var logo := TextureRect.new()
+	logo.texture = load("res://assets/logo/logo.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.custom_minimum_size = Vector2(340, 340)
+	logo.tooltip_text = tr("GAME_TITLE")
+	box.add_child(logo)
 	box.add_child(UITheme.label(tr("MENU_TAGLINE"), 20, UITheme.CREAM))
 	var spacer := Control.new()
-	spacer.custom_minimum_size.y = 30
+	spacer.custom_minimum_size.y = 6
 	box.add_child(spacer)
 	box.add_child(UITheme.button(tr("MENU_NEW_GAME"), func() -> void:
 		Game.reset_new_game()
@@ -77,5 +81,6 @@ func _build() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta * 0.06
-	_cam.position = Vector3(sin(_t) * 11.0 + 3.0, 3.2 + sin(_t * 0.7) * 0.6, 15.0 + cos(_t) * 3.0)
+	# stays above the street (z 4..11), between the saloon and the stores across it
+	_cam.position = Vector3(sin(_t) * 7.0 + 2.5, 2.6 + sin(_t * 0.7) * 0.5, 9.0 + cos(_t) * 2.0)
 	_cam.look_at(Vector3(0, 3.2, -1))

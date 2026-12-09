@@ -17,7 +17,7 @@
 | test_incident | troublemaker goes rowdy → calm succeeds within 3 tries → peaceful stat → escort |
 | test_ui_panels | ledger blocks input, pause pauses the tree |
 
-**Exported build smoke test**: `builds/windows/HowToSaloon.exe --headless --quit-after 600` → exit 0, no errors.
+**Exported build smoke test**: `builds/windows/HowToDrink.exe --headless --quit-after 600` → exit 0, no errors.
 
 **Visual check** (`tools/capture.ps1`, RTX 4060 Ti, 1600×900): 6 screenshots in docs/screenshots, reviewed.
 

@@ -1,4 +1,4 @@
-# HOW TO SALOON
+# HOW TO DRINK
 
 First-person western saloon management sandbox for 1–4 players (Godot 4, Windows / Steam target).
 You start with a run-down saloon: open the doors, serve fictional drinks, calm troublemakers,
@@ -7,7 +7,7 @@ keep tables clean, buy upgrades and grow your reputation.
 ![Interior](docs/screenshots/01_interior.png)
 
 ## Play
-- Built game: `builds/windows/HowToSaloon.exe` (run `tools/export.ps1` to rebuild).
+- Built game: `builds/windows/HowToDrink.exe` (run `tools/export.ps1` to rebuild).
 - From source: `tools/godot/Godot_v4.7.2-stable_win64.exe --path .`
 
 ### Controls (by key *position*: ZQSD on AZERTY, WASD on QWERTY; rebindable in Settings)

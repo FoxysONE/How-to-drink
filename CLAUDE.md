@@ -1,4 +1,4 @@
-# CLAUDE.md — permanent instructions for HOW TO SALOON
+# CLAUDE.md — permanent instructions for HOW TO DRINK
 
 ## Roles
 - The owner is the **creative director**. Claude is technical director / producer: it builds, tests, fixes and documents.
@@ -18,7 +18,7 @@
 | Reimport only | `tools/import.ps1` |
 | Test suite (headless, exit code) | `tools/run_tests.ps1` |
 | Screenshots → `docs/screenshots/` | `tools/capture.ps1` |
-| Windows build → `builds/windows/HowToSaloon.exe` | `tools/export.ps1` |
+| Windows build → `builds/windows/HowToDrink.exe` | `tools/export.ps1` |
 
 ## Rules
 - Never hand-edit `assets/models/*.glb` or `assets/audio/*.wav`: edit the generator in `tools/` and rerun.

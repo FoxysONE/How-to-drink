@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 0.1.1 — 2026-12-10
+### Changed
+- The game is renamed **How to Drink** (project, menu, docs, exe `HowToDrink.exe`).
+- Owner logos integrated: the main menu shows the logo, a boot splash is added, and the window icon is detoured (`icon_transparent.png`, `icon.ico`).
+### Added
+- `docs/prompts_gpt_image/`: 181 GPT Image prompts (town, saloon, props, characters, decor, cellar/mini-games, UI, textures, Steam), with a shared style block.
+- `assets/ref-models/REF_MODELS.md`: catalogue of the 12 reference packs (contents, triangle counts, probable CC-BY licences, recommended uses) with rendered previews.
+- `assets/concepts/<category>/`: drop folders for the generated concept images.
+
 ## 0.1.0 — 2026-12-10 — Phases 0–2 (vertical slice)
 ### Added
 - Infrastructure: Godot 4.7.2 portable, export templates, git, PowerShell automation (generate, import, test, capture, export).

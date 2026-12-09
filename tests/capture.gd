@@ -8,6 +8,14 @@ var world: SaloonWorld
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	var menu: Node = load("res://scenes/main_menu.tscn").instantiate()
+	add_child(menu)
+	await _wait(1.5)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "00_main_menu.png"))
+	print("SHOT 00_main_menu")
+	menu.queue_free()
+	await _wait(0.2)
 	Game.reset_new_game()
 	Game.money = 2000
 	for id: String in ["piano", "lanterns", "extra_table"]:
