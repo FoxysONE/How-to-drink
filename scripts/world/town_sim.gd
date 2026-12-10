@@ -35,6 +35,8 @@ var _signs := {}     ## kind -> Label3D
 var _blockers := {}  ## kind -> CollisionShape3D
 var _visitors := 0
 var _chat_lines := 14
+var _train_hour := -10.0 ## clock hour of the last train arrival (conversation topic for an hour)
+const CONVO_PAIRS := 3 ## question/answer pairs per topic in strings.csv (CONVO_<TOPIC>_<n>_A/_B)
 var lock_doors := true ## closed shops block their doorway (tests switch this off)
 
 
@@ -48,6 +50,7 @@ func setup(w: SaloonWorld) -> void:
 	for kind: String in world.buildings:
 		_add_door_fixtures(kind, world.buildings[kind])
 	Game.phase_changed.connect(_on_phase)
+	Game.train_arrived.connect(_on_train)
 	_refresh_doors()
 
 
@@ -358,6 +361,30 @@ func _try_chat(r: Resident, now: float) -> void:
 			return
 
 
+## Topic of a street conversation from what is going on in town (train, saloon, trouble) or the time of day.
+func topic() -> String:
+	var h := Game.hour()
+	if h - _train_hour < 1.0 and h >= _train_hour:
+		return "train"
+	var roll := rng.randf()
+	if int(Game.stats.get("incidents", 0)) > 0 and roll < 0.35:
+		return "trouble"
+	if roll < 0.6:
+		return "saloon_good" if Game.reputation >= 3.0 else ("saloon_new" if Game.reputation < 2.0 else "saloon_mid")
+	return "morning" if h < 11.0 else ("noon" if h < 15.0 else ("evening" if h < 20.0 else "night"))
+
+
+## Lines of one exchange: a greeting by name, then a question/answer pair on `topic()`.
+## Returns [[speaker index 0|1, text], ...] and the listener's reaction pose at the end.
+func conversation(a_name: String, b_name: String) -> Dictionary:
+	var t := topic()
+	var n := 1 + rng.randi() % CONVO_PAIRS
+	var key := "CONVO_%s_%d" % [t.to_upper(), n]
+	return {"topic": t, "lines": [[0, tr("CONVO_GREET_%d" % (1 + rng.randi() % 3)) % b_name], [1, tr("CONVO_HELLO_%d" % (1 + rng.randi() % 3)) % a_name],
+		[0, tr(key + "_A")], [1, tr(key + "_B")]],
+		"reaction": CharacterVisual.Pose.LAUGH if t in ["saloon_new", "night", "noon"] else (CharacterVisual.Pose.ANGRY if t == "trouble" else CharacterVisual.Pose.CHEER)}
+
+
 func _chat(a: Resident, b: Resident, now: float) -> void:
 	for r: Resident in [a, b]:
 		r.stop()
@@ -365,22 +392,47 @@ func _chat(a: Resident, b: Resident, now: float) -> void:
 		r.set_meta("chat_cd", now + 40.0)
 	a.face_toward(b.global_position)
 	b.face_toward(a.global_position)
-	var lines := 3 + rng.randi() % 2
-	for i in lines:
-		var speaker: Resident = a if i % 2 == 0 else b
-		var listener: Resident = b if i % 2 == 0 else a
-		get_tree().create_timer(i * 3.2).timeout.connect(func() -> void:
-			if not is_instance_valid(speaker) or speaker.activity != "chat":
+	var c := conversation(a.display_name().get_slice(" ", 0), b.display_name().get_slice(" ", 0))
+	var lines: Array = c.lines
+	for i in lines.size():
+		var speaker: Resident = a if lines[i][0] == 0 else b
+		var listener: Resident = b if lines[i][0] == 0 else a
+		var text: String = lines[i][1]
+		get_tree().create_timer(i * 2.8).timeout.connect(func() -> void:
+			if not is_instance_valid(speaker) or speaker.activity != "chat" or not is_instance_valid(listener):
 				return
 			speaker.visual.pose = CharacterVisual.Pose.TALK
 			listener.visual.pose = CharacterVisual.Pose.STAND
-			speaker.say(tr("CHAT_%d" % (1 + rng.randi() % _chat_lines)), 3.0))
-	get_tree().create_timer(lines * 3.2 + 0.5).timeout.connect(func() -> void:
+			speaker.say(text, 2.7))
+	get_tree().create_timer(lines.size() * 2.8).timeout.connect(func() -> void: # the one who asked reacts to the answer
+		if is_instance_valid(a) and a.activity == "chat":
+			a.visual.pose = c.reaction)
+	get_tree().create_timer(lines.size() * 2.8 + 1.6).timeout.connect(func() -> void:
 		for r: Resident in [a, b]:
 			if is_instance_valid(r) and r.activity == "chat":
 				r.activity = "stroll"
 				r.visual.pose = CharacterVisual.Pose.STAND
 				r.dwell = 0.0)
+
+
+## Train arrival: strollers within 35 m stop, turn to the platform, one of them calls it out.
+func _on_train(_slot: int) -> void:
+	_train_hour = Game.hour()
+	var st: Building = world.buildings.get("station")
+	if st == null:
+		return
+	var stop := st.global_position
+	var callers := 0
+	for r: Resident in residents:
+		if r.at_home or r.activity != "stroll" or r.global_position.distance_to(stop) > 35.0:
+			continue
+		r.stop()
+		r.face_toward(stop)
+		r.dwell = 3.0
+		if callers == 0:
+			r.say(tr("CONVO_TRAIN_CALL_%d" % (1 + rng.randi() % 2)), 2.5)
+			r.visual.pose = CharacterVisual.Pose.CHEER
+		callers += 1
 
 
 # ---------------------------------------------------------------- seats and benches

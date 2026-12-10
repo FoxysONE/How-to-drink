@@ -114,8 +114,6 @@ def plan(revision, game_catalog=None):
                 raise ValueError(f"Optimized variant changes {name} dimensions")
         model = candidate["path"] if candidate else item["model_glb"]
         blockers = []
-        if item["placement"] == "ceiling":
-            blockers.append("Ceiling placement is unsupported in the existing game")
         if save_id in current:
             blockers.append("Preserve existing save ID, economy and placement contract")
         catalog_by_id[name] = dict(item, save_id=save_id, selected_model=model,
@@ -136,7 +134,8 @@ def plan(revision, game_catalog=None):
             stats = row.get("after", row.get("statistics", row))
             registry.append(dict(
                 identity=identity, id=row["id"], version=revision, family=group, source=source,
-                reference=row.get("member"), status="staged_validated" if validated else "reserved",
+                reference=row.get("member"), alternative=row.get("crop_alternative"),
+                status="staged_validated" if validated else "reserved",
                 runtime_use=None, replaces=None,
                 staging_godot_check=bool(validated), human_validation_required=True,
                 performance={key: stats[key] for key in ("triangles", "surfaces") if key in stats},
@@ -148,6 +147,8 @@ def plan(revision, game_catalog=None):
 
 def selected_files(report, groups):
     files = {row["source"] for row in report["registry"] if row["family"] in groups and row["source"]}
+    if "sprites" in groups:
+        files.update(row["alternative"] for row in report["registry"] if row.get("alternative"))
     if "furniture" in groups:
         for item in report["catalog"]:
             files.update(item[key] for key in ("selected_model", "icon_256", "icon_512"))

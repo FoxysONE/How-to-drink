@@ -9,6 +9,7 @@ const VARIANTS := [Color(1, 1, 1), Color(0.66, 0.55, 0.5), Color(0.72, 0.95, 0.8
 const GRID := 0.25
 const TURN_STEP := PI / 12.0 ## 15 degrees
 const WALL_Y := Vector2(1.2, 2.7)
+const CEILING_Y := 4.05
 
 # id: [kind, model, price, comfort, GPT icon (fallback), name key, size (w, h, d), solid, category, unlock level]
 # "flat" floor items (rug) never collide; "solid" ones get a collider and are baked into the navmesh.

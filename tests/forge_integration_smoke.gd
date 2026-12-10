@@ -4,6 +4,7 @@ const MENU := preload("res://scenes/main_menu.tscn")
 const LEVEL := preload("res://scenes/game.tscn")
 const SLOT := "forge_integration_smoke"
 var failures := 0
+var saved_layout: Array = []
 
 
 func _ready() -> void:
@@ -24,13 +25,14 @@ func _ready() -> void:
 				_exercise_item(id, world)
 				await get_tree().physics_frame
 			await _exercise_ceiling(world)
+			await _exercise_furnished_layout(world)
+			saved_layout = Game.placed.duplicate(true)
 			_check(Game.save_game(SLOT), "save catalog")
 		else:
 			_check(Game.load_game(SLOT), "reload catalog on a fresh world")
 			for id: String in Furniture.ITEMS:
 				_check(Game.free_count(id) == 1, "%s stock survives reload" % id)
-			_check(Game.placed.size() == 1 and Game.placed[0].item == "chair_saloon",
-				"placed model survives reload")
+			_check(Game.placed == saved_layout, "furnished layout survives reload with IDs, transforms and variants")
 		await _remove(world)
 	var final_menu := MENU.instantiate()
 	add_child(final_menu)
@@ -91,7 +93,28 @@ func _exercise_ceiling(world: SaloonWorld) -> void:
 	_check(Game.placed.size() == count, "aim and store ceiling fixture")
 	await world.rebake()
 	_check(world.reachable_seats() >= seats, "ceiling placement preserves paths")
+	_check(Game.buy_furniture("chandelier") and Game.place_item("chandelier", anchor, 0.0, 0) > 0,
+		"include the chandelier in the saved layout")
 	build.exit()
+
+
+func _exercise_furnished_layout(world: SaloonWorld) -> void:
+	await world.rebake()
+	var baseline := world.reachable_seats()
+	var decor := ["step_stool", "milk_stool", "reading_lamp", "potted_succulent", "storage_chest",
+		"oval_rug", "workshop_crate", "three_leg_stool", "backless_bench", "display_pedestal"]
+	var before := Game.placed.size()
+	for i in decor.size():
+		var id: String = decor[i]
+		var at := Vector3(4.7 - (i % 2) * 9.4, 0, -2.0 - floorf(i / 2.0) * 2.5)
+		var spec: Array = Furniture.ITEMS[id]
+		if world.build._floor_free(at, 0.0, spec[6], spec[7]):
+			_check(Game.buy_furniture(id) and Game.place_item(id, at, 0.0, 1) > 0,
+				"%s enters the furnished layout" % id)
+			await get_tree().physics_frame
+	await world.rebake()
+	_check(Game.placed.size() >= before + 6, "furnished layout retains multiple distinct placements")
+	_check(baseline > 0 and world.reachable_seats() == baseline, "furnished layout preserves navigation")
 
 
 func _remove(node: Node) -> void:

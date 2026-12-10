@@ -7,6 +7,21 @@ from pathlib import Path
 from forge_integration import PILOT, ROOT, game_items, write_json
 
 
+def _record_extra(row, root, checksums):
+    family, name = row["family"], row["id"]
+    if family == "environment":
+        path, use, source = f"assets/models/forge4/{name}.glb", "town scenery", row["source"]
+    elif family == "animals" and name in ("animal_donkey", "animal_rabbit", "animal_rooster"):
+        path, use, source = f"assets/models/forge2/{name}.glb", "animated town species", row["source"]
+    elif family == "sprites" and name == "079":
+        path, use, source = "assets/ui/ingredients/mint_forge.png", "shop and pantry ingredient icon", row.get("alternative")
+    else:
+        return
+    installed = root / path
+    if installed.is_file() and hashlib.sha256(installed.read_bytes()).hexdigest() == checksums.get(source):
+        row.update(status="integrated", runtime_use=use, runtime_path=path, selected_source=source)
+
+
 def register(release, root):
     report = json.loads((release / "release.json").read_bytes())
     items = game_items(root / "scripts/data/furniture.gd")
@@ -26,6 +41,7 @@ def register(release, root):
                 uses.setdefault(source, []).append({"save_id": save_id, "path": path})
                 break
     for row in report["registry"]:
+        _record_extra(row, root, report["checksums"])
         use = uses.get(row["source"])
         if use:
             row["status"] = "integrated"
