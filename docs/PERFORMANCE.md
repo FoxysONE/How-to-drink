@@ -75,3 +75,15 @@ Same protocol as the lab (medium profile, sunset, 240 frames, RTX 4060 Ti, 1600x
 
 Per character: ~49 -> ~6 draws. 1 % lows are noisy (visitor spawns, physics spikes); the 34-NPC "before"
 run had fewer characters than the "after" run (30 vs 34). Measured on one machine only.
+
+### After lot B (rebuilt townsfolk + animals), same protocol, medium profile
+| NPC visible | street draws | street avg ms | street 1 % low fps | render cpu ms | saloon draws | street tris |
+|---|---|---|---|---|---|---|
+| 34 | 2070 | 5.12 | 72.7 | 1.38 | 614 | 611 k |
+| 35 | 2049 | 4.07 | 80.7 | 1.38 | 635 | 636 k |
+| 50 | 2156 | 3.83 | 111.1 | 1.34 | 686 | 695 k |
+
+The new heads/torsos add ~750 triangles to the full townsfolk file (5188 tris, a character shows
+~1/3 of the parts) and the lofted animals ~+200 each: +4-8 % draws vs the lot D run, frame time in
+the noise band of this lab (first cell includes warm-up). Low / high / ultra were not re-run in V0.7;
+no measurement on weaker hardware (human test needed).

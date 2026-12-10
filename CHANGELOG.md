@@ -1,6 +1,14 @@
 # CHANGELOG
 
 ## 0.7.0 — in progress — Quality update
+### Lot B: 3D models
+- Townsfolk rebuilt in `tools/forge/families/characters.py` (same parts, bones, materials and animations): rounded faceted skull with a narrower jaw, eyes with highlights, brows, ears; hair as caps cut by a sloped plane; torso/vest/jacket/apron/overalls as shaped lathes with the belly part of the silhouette; lapels, mitten hands, round shoulders. Bench: `tools/capture_cast.ps1 <tag>`; boards docs/compare/models/characters_*.jpg.
+- New organic primitive `Part.loft()` (forge core). Dog, cat, chicken and cow rebuilt as lofted bodies with legs bent at the hock, paws/hooves, snouts, horns (docs/compare/models/animals.jpg). Horse trough rebuilt (flared planks, iron bands, trestle feet).
+### Lot H: GPT assets
+- `docs/ASSET_INVENTORY.csv` is now per file: id, resolution, alpha, automatic cut-out check, one of 7 statuses (used 126 / ready 384 / needs_retouch 41 / 3d_reference 71 / future 56 / duplicate 76 / rejected 39), destination, code reference, justification. Flagged cut-outs reviewed on magenta (docs/compare/gpt_flags.png).
+- The sheriff's WANTED board prints a daily GPT portrait in the blank template, with the name and reward under it.
+### Lot K: build
+- Windows exe rebuilt (131 MB), `tools/smoke_exe.ps1` exit code 0; demo tour re-recorded (72 s avi, not committed).
 ### Lot A: UI/UX redesign
 - Design system in `scripts/ui/ui_theme.gd` (docs/UI_DESIGN_SYSTEM.md): colour/type/spacing/radius/motion tokens, Bitter + Source Sans 3 (OFL) next to Rye, button variants (primary/secondary/ghost/danger), tabs, chips, key caps, toasts, row cards, empty states, two-step confirm.
 - New HUD (status card, goals card with check boxes and counts, guide card, key-cap prompt, held-item chip), toasts on their own layer above modals, HUD fades while a modal is open and hides goals/guide in build mode.

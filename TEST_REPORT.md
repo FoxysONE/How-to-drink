@@ -6,6 +6,12 @@
 - NOT tested by a human: feel of build mode, gamepad (no pad was connected: bindings are only checked in the InputMap), subjective quality of grading, domino pacing, audio mix.
 # TEST REPORT
 
+## 2026-12-10 - V0.7
+- `tools/run_tests.ps1`: **322 passed, 0 failed** (new since V0.6: one-surface characters, settings tabs + build rebinding, window/door check in build mode, WANTED portraits). Godot still logs 1-2 resources in use at exit (see BUGS #22).
+- `tools/capture.ps1` full pass (no ERROR lines), `tools/capture_res.ps1` (1280x720, 2560x1080), `tools/capture_cast.ps1` bench before/after. Reviewed by Claude on screenshots: this is an automated visual check, not a human test.
+- `tools/perf_lab.ps1` medium profile only (docs/PERFORMANCE.md). Exe rebuilt, `tools/smoke_exe.ps1` exit code 0 (starts to the menu and quits; no in-exe gameplay run). Demo tour recorded (2152 frames).
+- NOT tested: physical gamepad, real-hardware FPS on other PCs, audio mix by ear, fun/pacing, low/high/ultra re-measure.
+
 ## 2026-12-10 — Settings and audio
 - Rendered the French settings at 1280 × 720, clicked a volume slider, scrolled at 150% UI scale and clicked Back.
 - Verified that all four buses mute at zero and unmute on increase. Verified train and bell routing and measured coin playback below full scale on the live SFX bus.
