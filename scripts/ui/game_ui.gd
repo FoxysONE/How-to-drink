@@ -44,6 +44,9 @@ func _ready() -> void:
 		_prompt.visible = p != ""
 		_prompt_key.text = Settings.key_label("interact")
 		_prompt_text.text = p)
+	Settings.device_changed.connect(func(_pad: bool) -> void: # hints follow the device in use
+		_prompt_key.text = Settings.key_label("interact")
+		_refresh())
 	world.player.held_changed.connect(func(_i: String) -> void:
 		_held_chip.visible = world.player.held != ""
 		_held.text = "" if world.player.held == "" else tr("HUD_HOLDING") % world.player.held_name())

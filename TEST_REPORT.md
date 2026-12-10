@@ -90,3 +90,5 @@ Visual check of 9 captures in `docs/screenshots/`: menu, interior, bar, stage, s
 - Not tested: fun/balance, gamepad (not implemented), real-hardware FPS beyond the dev RTX 4060 Ti.
 
 - V4 first convergence pass returned 349 successes and zero failures. The dedicated smoke exercised 74 catalog entries, including ceiling placement.
+
+- Consolidated V4 at upstream `a5abbd6` passed 353 tests. The historical headless suite still logged one resource at exit. The Windows QA scenario covered 74 articles and furnished save/load, exited 0 and logged no remaining resources. The production executable smoke also returned 0.

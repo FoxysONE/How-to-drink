@@ -332,6 +332,16 @@ func test_dialogue() -> void:
 
 
 func test_settings_and_input() -> void:
+	var jb := InputEventJoypadButton.new()
+	jb.button_index = JOY_BUTTON_A
+	jb.pressed = true
+	Settings._input(jb)
+	check(Settings.pad_active and Settings.key_label("interact") == "X" and Settings.key_label("pause") == "Start", "pad in use: hints show pad buttons")
+	var k := InputEventKey.new()
+	k.pressed = true
+	k.physical_keycode = KEY_E
+	Settings._input(k)
+	check(not Settings.pad_active and Settings.key_label("interact") != "X", "keyboard in use again: key hints come back")
 	for b in Settings.BUSES:
 		check(AudioServer.get_bus_index(b) >= 0, "audio bus exists: " + b)
 	for a in ["move_forward", "interact", "pause", "look_left", "look_down"]:

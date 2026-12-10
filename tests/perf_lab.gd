@@ -129,10 +129,15 @@ func _measure(q: int, target: int, view: String) -> void:
 	world.day_night.update_now()
 	if view == "bank" or view == "store":
 		var building: Building = world.buildings["bank" if view == "bank" else "general_store"]
-		pos = building.entrance(false)
+		pos = building.entrance()
 		look = building.to_global(building.interior.get_center())
 	if view == "building":
+		pos = Vector3(-1.5, 0, -2.1)
+		look = Vector3(-1.5, SaloonWorld.CEILING_HEIGHT, -4)
+		Game.furniture["chandelier"] = maxi(Game.furniture.get("chandelier", 0), 3)
 		world.build.enter()
+		world.build.item = "chandelier"
+		world.build._make_ghost()
 	p.global_position = pos + Vector3(0, 0.05, 0)
 	var d := look - (pos + Vector3(0, 1.6, 0))
 	p.rotation.y = atan2(-d.x, -d.z)

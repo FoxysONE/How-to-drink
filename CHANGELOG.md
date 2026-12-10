@@ -137,3 +137,5 @@
 - 59 automated headless tests; screenshot capture; Windows release export.
 
 - V4 candidate brings Claude's roster of seven animated species together with the Forge catalog, ceiling fixtures and ten scenery resources.
+
+- The V4 release candidate synchronizes Claude through `a5abbd6`. Ceiling saves preserve their mount height. The shop and pantry use the cropped Forge mint sprite.

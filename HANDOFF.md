@@ -89,3 +89,5 @@ Read docs/AUDIT_V06.md first, then BUILD_MODE.md, AUDIO_VFX.md, GRAPHICS.md, PER
 P3 townsfolk (TASKS.md), then TASKS.md #1: owner playtest, then customer avoidance, then phase 4 (staff).
 
 - V4 candidate continues in the independent integration worktree. The first merge from Claude preserves all three Forge animals and the historical building identities.
+
+- Final V4 candidate includes all committed upstream work through `a5abbd6` on the integration worktree. See [the V4 report](docs/forge-integration/V4.md) for asset selections, performance, Windows build validation and the human checklist. Preserve the historical building and character setups when applying the convergence commits.

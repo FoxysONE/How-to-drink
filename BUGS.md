@@ -44,3 +44,6 @@ Fixed in 0.1.0: the factory-startup cube leaked into table.glb (tables rendered 
 - #15 open: gamepad unsupported; white-box cause of draw_texture_rect on the map not investigated.
 
 - The V4 suite now uses the normal audio shutdown path. The convergence run completed without the previous remaining-resource warning.
+
+- Ceiling furniture used to reload at the generic 3 m clamp. It now restores the shared ceiling anchor and passes the furnished round-trip test.
+- The headless suite can retain a WAV playback at exit. The Windows QA lifecycle returned 0 without a resource report.
