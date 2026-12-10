@@ -612,3 +612,89 @@ LOAD_TIP_2,"The general store sells ingredients, glasses and furniture. Mix new 
 LOAD_TIP_3,Press B inside the saloon to rearrange the furniture. Seats must stay reachable.,Appuyez sur B dans le saloon pour réaménager. Les places doivent rester accessibles.
 LOAD_TIP_4,Trains bring parcels at fixed hours: collect them at the station.,Les trains livrent des colis à heures fixes : récupérez-les à la gare.
 LOAD_TIP_5,"Talk to the townsfolk: friends tip better and share hints.","Parlez aux habitants : les amis laissent de meilleurs pourboires et donnent des conseils."
+FUR_TRESTLE_TABLE,Trestle table,Table à tréteaux
+FUR_DROP_LEAF_TABLE,Drop-leaf table,Table à abattants
+FUR_POKER_TABLE_FELT,Card table (felt),Table de cartes (feutre)
+FUR_COFFEE_TABLE,Low table,Table basse
+FUR_CONSOLE_TABLE,Console table,Console
+FUR_WRITING_TABLE,Writing table,Table à écrire
+FUR_ARMCHAIR,Armchair,Fauteuil
+FUR_LADDER_CHAIR,Ladder-back chair,Chaise à barreaux
+FUR_SPINDLE_CHAIR,Spindle chair,Chaise à fuseaux
+FUR_CROSSBACK_CHAIR,Cross-back chair,Chaise croisée
+FUR_ROCKING_CHAIR,Rocking chair,Rocking-chair
+FUR_THREE_LEG_STOOL,Three-legged stool,Tabouret tripode
+FUR_MILK_STOOL,Milking stool,Tabouret de traite
+FUR_STEP_STOOL,Step stool,Marchepied
+FUR_PEW_BENCH,Pew bench,Banc d'église
+FUR_BOOTH_BENCH,Booth bench,Banquette
+FUR_BACKLESS_BENCH,Backless bench,Banc simple
+FUR_CORNER_BOOTH,Corner booth,Banquette d'angle
+FUR_HANGING_SHELF,Hanging shelf,Étagère murale
+FUR_BOTTLE_SHELVING,Bottle shelving,Étagère à bouteilles
+FUR_STEP_SHELF,Step shelf,Étagère en gradins
+FUR_LOCKER_CABINET,Locker cabinet,Armoire à casiers
+FUR_CHINA_CABINET,China cabinet,Vaisselier
+FUR_APOTHECARY_CABINET,Apothecary cabinet,Meuble d'apothicaire
+FUR_SERVICE_HUTCH,Service hutch,Buffet de service
+FUR_CORNER_BOOKCASE,Corner bookcase,Bibliothèque d'angle
+FUR_DISPLAY_PEDESTAL,Display pedestal,Socle d'exposition
+FUR_STORAGE_CHEST,Storage chest,Coffre de rangement
+FUR_WALL_MIRROR_OVAL,Oval mirror,Miroir ovale
+FUR_WALL_MIRROR_ARCHED,Arched mirror,Miroir cintré
+FUR_NOTICE_BOARD,Notice board,Tableau d'affichage
+FUR_SALOON_SIGN_SHIELD,Shield sign,Enseigne blason
+FUR_WALL_CLOCK_SUNBURST,Sunburst clock,Horloge soleil
+FUR_POTTED_SUCCULENT,Potted succulent,Plante grasse en pot
+FUR_FLOOR_PLANTER,Floor planter,Jardinière
+FUR_OVAL_RUG,Oval rug,Tapis ovale
+FUR_WORKSHOP_CRATE,Workshop crate,Caisse d'atelier
+FUR_WATER_BARREL_TAP,Water barrel,Tonneau à robinet
+FUR_READING_LAMP,Reading lamp,Lampe de lecture
+FUR_CAT_ALL,All,Tout
+FUR_CAT_SEATING,Seating,Assises
+FUR_CAT_TABLES,Tables,Tables
+FUR_CAT_STORAGE,Storage,Rangements
+FUR_CAT_WALL,Wall,Murs
+FUR_CAT_DECOR,Decor,Déco
+FUR_SEARCH,Search furniture...,Rechercher un meuble...
+FUR_LOCKED,Unlocks at level %d,Débloqué au niveau %d
+FUR_NONE_FOUND,No furniture matches this search.,Aucun meuble ne correspond à cette recherche.
+FUR_FORGE_BACK_BAR,Back bar,Meuble arrière de bar
+FUR_FORGE_BACK_BAR_DESC,Back bar for the saloon.,Meuble arrière de bar pour le saloon.
+FUR_FORGE_BAR_COUNTER,Saloon counter,Comptoir de saloon
+FUR_FORGE_BAR_COUNTER_DESC,Saloon counter for the saloon.,Comptoir de saloon pour le saloon.
+FUR_FORGE_BAR_COUNTER_END,Counter return,Retour de comptoir
+FUR_FORGE_BAR_COUNTER_END_DESC,Counter return for the saloon.,Retour de comptoir pour le saloon.
+FUR_FORGE_BARREL_V2,Bound barrel,Tonneau cerclé
+FUR_FORGE_BARREL_V2_DESC,Bound barrel for the saloon.,Tonneau cerclé pour le saloon.
+FUR_FORGE_CHAIR_SALOON,Saloon chair,Chaise de saloon
+FUR_FORGE_CHAIR_SALOON_DESC,Saloon chair for the saloon.,Chaise de saloon pour le saloon.
+FUR_FORGE_CRATE_V2,Open crate,Caisse ouverte
+FUR_FORGE_CRATE_V2_DESC,Open crate for the saloon.,Caisse ouverte pour le saloon.
+FUR_FORGE_DISPLAY_CASE,Display case,Vitrine
+FUR_FORGE_DISPLAY_CASE_DESC,Display case for the saloon.,Vitrine pour le saloon.
+FUR_FORGE_LANTERN,Oil lantern,Lanterne à huile
+FUR_FORGE_LANTERN_DESC,Oil lantern for the saloon.,Lanterne à huile pour le saloon.
+FUR_FORGE_PIANO,Upright piano,Piano droit
+FUR_FORGE_PIANO_DESC,Upright piano for the saloon.,Piano droit pour le saloon.
+FUR_FORGE_STOOL_BAR,Bar stool,Tabouret de bar
+FUR_FORGE_STOOL_BAR_DESC,Bar stool for the saloon.,Tabouret de bar pour le saloon.
+FUR_FORGE_STOVE,Cast iron stove,Poêle en fonte
+FUR_FORGE_STOVE_DESC,Cast iron stove for the saloon.,Poêle en fonte pour le saloon.
+FUR_FORGE_TABLE_ROUND,Round table,Table ronde
+FUR_FORGE_TABLE_ROUND_DESC,Round table for the saloon.,Table ronde pour le saloon.
+FUR_FORGE_TABLE_SQUARE,Square table,Table carrée
+FUR_FORGE_TABLE_SQUARE_DESC,Square table for the saloon.,Table carrée pour le saloon.
+FUR_FORGE_WALL_LAMP,Wall lamp,Applique murale
+FUR_FORGE_WALL_LAMP_DESC,Wall lamp for the saloon.,Applique murale pour le saloon.
+FUR_FORGE_WARDROBE,Wardrobe,Armoire
+FUR_FORGE_WARDROBE_DESC,Wardrobe for the saloon.,Armoire pour le saloon.
+FUR_FORGE_BAR_COUNTER_SHORT,Short counter,Comptoir court
+FUR_FORGE_BAR_COUNTER_SHORT_DESC,Short counter for the saloon.,Comptoir court pour le saloon.
+FUR_FORGE_BAR_COUNTER_CURVE,Curved counter,Comptoir courbe
+FUR_FORGE_BAR_COUNTER_CURVE_DESC,Curved counter for the saloon.,Comptoir courbe pour le saloon.
+FUR_FORGE_BAR_COUNTER_GATE,Counter passthrough,Passage de comptoir
+FUR_FORGE_BAR_COUNTER_GATE_DESC,Counter passthrough for the saloon.,Passage de comptoir pour le saloon.
+FUR_FORGE_CASH_COUNTER,Cash counter,Comptoir de caisse
+FUR_FORGE_CASH_COUNTER_DESC,Cash counter for the saloon.,Comptoir de caisse pour le saloon.

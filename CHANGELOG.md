@@ -1,3 +1,8 @@
+## Asset Integration V3
+
+- Synced Claude's V0.7.5 catalog work and compiled 19 additional Forge construction entries. Matched the fixed counter return to the optimized counter.
+- Added staged manifest import, Godot verification, runtime reconciliation and a Windows QA cycle. Closed the normal audio shutdown path and freed unattached residents at scene exit.
+
 ## Asset Forge integration pilot
 
 - Swapped the saloon counter, round table and chair for the reviewed vertex-colored Forge exports. The legacy models remain available through `HTD_LEGACY_FURNITURE=1`.

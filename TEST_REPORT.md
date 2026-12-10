@@ -1,3 +1,9 @@
+## Asset Integration V3
+
+- `tools/run_tests.ps1` completed with 341 passed and 0 failed. Direct shutdown logged one resource still in use.
+- Godot opened 64 selected GLBs and checked 128 icons, model dimensions and floor and wall pivots with zero failures.
+- Windows QA executable completed two cycles and exercised 73 catalog items. Windows returned code 0 and the verbose shutdown log showed no remaining resources. Measured real-level rendering at 26, 35 and 50 NPCs.
+
 ## Asset Forge furniture integration
 
 - `tools/run_tests.ps1` completed with 333 passed, 0 failed. Godot reported one resource still in use at shutdown.

@@ -5,7 +5,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 REVISION = "71211c0"
-MODELS = ("bar_counter", "table_round", "chair_saloon")
+MODELS = ("bar_counter", "bar_counter_end", "table_round", "chair_saloon")
 
 
 if __name__ == "__main__":

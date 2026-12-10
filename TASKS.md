@@ -1,3 +1,9 @@
+## Asset Integration V3
+
+- [x] Stage and verify all 64 Forge furniture entries and publish 63 compatible floor or wall IDs.
+- [x] Measure the fixed furniture swap at 26, 35 and 50 NPCs. Run the catalog smoke scenario in a Windows executable.
+- [ ] Add ceiling placement, deeper arrangement checks and finish character, building, environment and sprite integration.
+
 ## Asset Forge integration
 
 - [x] Integrate the counter, round table and chair with reversible rendering and 26/35/50 NPC measurements.

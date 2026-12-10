@@ -1,3 +1,7 @@
+## Asset Integration V3
+
+Worktree `How to drink - Asset Integration`, branch `asset-integration/v3`, Forge base `71211c0`, game base `d36c757`. The [V3 report](docs/forge-integration/V3.md) lists the 63 supported furniture IDs, staging and compile commands, shutdown changes, and pending coordination with the animal and TownSim work after this base. Preserve save IDs during rollback. No merge into master was performed.
+
 ## Asset Forge integration pilot
 
 Three furniture models from Forge commit `71211c0` are active in the separate `asset-integration/v2` worktree. `HTD_LEGACY_FURNITURE=1` restores the legacy visuals. See [measurements, screenshots and next integration checks](docs/forge-integration/README.md).

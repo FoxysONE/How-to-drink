@@ -76,8 +76,14 @@ const MAX_SFX := 24
 
 
 func _ready() -> void:
+	get_tree().auto_accept_quit = false
 	_begin_prep()
 	train_arrived.connect(_on_train)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		request_quit()
 
 
 func _process(delta: float) -> void:
@@ -369,7 +375,7 @@ func tutorial_event(name: String) -> void:
 
 # ------------------------------------------------------------------ furniture layout
 func buy_furniture(id: String) -> bool:
-	if not Furniture.ITEMS.has(id) or not _pay(deal(Furniture.ITEMS[id][2])):
+	if not Furniture.ITEMS.has(id) or level() < Furniture.unlock_level(id) or not _pay(deal(Furniture.ITEMS[id][2])):
 		return false
 	furniture[id] = int(furniture.get(id, 0)) + 1
 	return true
@@ -864,8 +870,28 @@ const SFX_TRIM_DB := {
 	"success": -5.0, "door_creak": -4.0, "cow_moo": -3.0, "glass_clink": 2.0,
 }
 
+var _quit_requested := false
+
+
+## Let the audio server release active WAV playbacks before freeing the scene tree.
+func request_quit(exit_code := 0) -> void:
+	if _quit_requested:
+		return
+	_quit_requested = true
+	var scene_tree := get_tree()
+	scene_tree.paused = true
+	for node: Node in scene_tree.root.find_children("*", "", true, false):
+		if node is AudioStreamPlayer or node is AudioStreamPlayer3D or node is AudioStreamPlayer2D:
+			node.stop()
+			node.stream = null
+	await scene_tree.create_timer(0.1, true, false, true).timeout
+	_sfx_cache.clear()
+	scene_tree.quit(exit_code)
+
 
 func sfx(sound: String, at: Variant = null, volume_db := 0.0) -> void:
+	if _quit_requested:
+		return
 	var s: AudioStream = _sfx_cache.get(sound)
 	if s == null:
 		var p := "res://assets/audio/%s.wav" % sound

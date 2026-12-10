@@ -5,7 +5,7 @@ extends Node3D
 ## Layout (Godot units, metres): interior x -6..6, z -16..0, door at (0,0,0), street at +Z.
 
 const M := "res://assets/models/"
-const FORGE_PILOT := ["bar_counter", "table_round", "chair_saloon"]
+const FORGE_PILOT := ["bar_counter", "bar_counter_end", "table_round", "chair_saloon"]
 const TABLE_SLOTS := [Vector3(1.6, 0, -4.2), Vector3(3.4, 0, -7.6), Vector3(0.8, 0, -9.8),
 	Vector3(3.4, 0, -11.2), Vector3(-1.8, 0, -12.8)]
 const SPAWNS := [Vector3(-26, 0, 7), Vector3(26, 0, 7)]

@@ -189,15 +189,28 @@ def _cap(front_cut, back_cut):
     return f
 
 
-def _head(arm):
+def _head(arm, face="a"):
+    """face: a = V0.7 almond eyes (game default), b = big round eyes + thick arched brows (Codex V2 face language),
+    c = small dot eyes, no brows (minimal). b and c are exported as townsfolk_face_<x>.glb for the owner's choice."""
     p = Part("Head")
     p.add("sphere", "skin", (0, 0.0, 1.70), (0.34, 0.33, 0.37), sub=2, deform=_jaw)
     for sx in (-1, 1):
         p.add("sphere", "skin", (sx * 0.168, -0.005, 1.69), (0.05, 0.08, 0.1), sub=1)  # ears
-        p.add("sphere", "eyes", (sx * 0.068, 0.15, 1.715), (0.048, 0.035, 0.064), sub=1)
-        p.add("box", "white", (sx * 0.07 + sx * 0.012, 0.166, 1.73), (0.018, 0.01, 0.018), bevel=-1)
-        p.add("box", "hair", (sx * 0.075, 0.158, 1.79), (0.085, 0.025, 0.026), rot=(0, sx * -0.14, 0), bevel=-1)  # brows
-    p.add("box", "lips", (0, 0.158, 1.6), (0.08, 0.02, 0.022), bevel=-1)
+        if face == "b":
+            p.add("sphere", "eyes", (sx * 0.07, 0.148, 1.71), (0.066, 0.04, 0.066), sub=2)
+            p.add("sphere", "white", (sx * 0.07 + sx * 0.014, 0.168, 1.725), (0.02, 0.01, 0.02), sub=1)
+            p.add("box", "hair", (sx * 0.068, 0.172, 1.768), (0.085, 0.03, 0.03), rot=(0, sx * -0.2, 0), bevel=0.008)  # under the hair cap line
+            p.add("box", "hair", (sx * 0.106, 0.164, 1.758), (0.04, 0.028, 0.026), rot=(0, sx * -0.55, 0), bevel=0.008)
+        elif face == "c":
+            p.add("sphere", "eyes", (sx * 0.072, 0.155, 1.71), (0.036, 0.025, 0.04), sub=1)
+        else:
+            p.add("sphere", "eyes", (sx * 0.068, 0.15, 1.715), (0.048, 0.035, 0.064), sub=1)
+            p.add("box", "white", (sx * 0.07 + sx * 0.012, 0.166, 1.73), (0.018, 0.01, 0.018), bevel=-1)
+            p.add("box", "hair", (sx * 0.075, 0.158, 1.79), (0.085, 0.025, 0.026), rot=(0, sx * -0.14, 0), bevel=-1)  # brows
+    if face == "c":
+        p.add("sphere", "lips", (0, 0.158, 1.605), (0.05, 0.015, 0.016), sub=1)
+    else:
+        p.add("box", "lips", (0, 0.158, 1.6), (0.08 if face == "a" else 0.06, 0.02, 0.022), bevel=-1)
     _skin(p, arm, "head")
     for name, (kind, size, loc) in {"Round": ("sphere", (0.075, 0.075, 0.075), (0, 0.178, 1.66)),
                                     "Long": ("box", (0.05, 0.08, 0.11), (0, 0.18, 1.665)),
@@ -397,13 +410,29 @@ def _anims(arm):
     _pose(arm, {})
 
 
-@asset(family="characters", budget=12000)
-def townsfolk():
+def _townsfolk(face):
     arm = _armature()
     _limbs(arm)
     _torsos(arm)
-    _head(arm)
+    _head(arm, face)
     _hats(arm)
     _accessories(arm)
     _anims(arm)
     return True  # carries animations
+
+
+@asset(family="characters", budget=12000)
+def townsfolk():
+    return _townsfolk("a")
+
+
+@asset(family="characters", budget=12000)
+def townsfolk_face_b():
+    """Face proposal B (comparison only, not loaded by the game)."""
+    return _townsfolk("b")
+
+
+@asset(family="characters", budget=12000)
+def townsfolk_face_c():
+    """Face proposal C (comparison only, not loaded by the game)."""
+    return _townsfolk("c")

@@ -17,7 +17,7 @@ func check(cond: bool, msg: String) -> void:
 
 func _ready() -> void:
 	await get_tree().process_frame
-	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
+	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
 		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_full_day, test_ui_panels]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -232,6 +232,36 @@ func test_layout() -> void:
 	check(Game.remove_placed(Game.placed[0].id).item == "cactus" and Game.free_count("cactus") == 1, "stored piece returns to the inventory")
 	check(Game.from_dict({"version": 2, "furniture": {}, "placed": [{"item": "rug", "x": 0, "z": -3}, {"item": "nope"}]}) and Game.placed.is_empty(), "unowned or unknown pieces are dropped")
 	check(Game.from_dict({"version": 2, "furniture": {"cactus": 1}, "layout": {"f1": {"item": "cactus", "turn": 1}, "zz": {"item": "rug"}}}) and Game.placed.size() == 1, "V0.5 slot layouts migrate to free placements")
+
+
+## Every catalogue item: model loads, mesh-rendered icon, translated name, declared footprint matches the mesh,
+## category known; level locks hold; a V2 piece survives save/load.
+func test_furniture_catalog() -> void:
+	var bad := []
+	for id: String in Furniture.ITEMS:
+		var f: Array = Furniture.ITEMS[id]
+		var ps := load("res://assets/models/%s.glb" % f[1]) as PackedScene
+		if ps == null or not ResourceLoader.exists(Furniture.icon(id)) or tr(f[5]) == f[5] or not Furniture.CATEGORIES.has(Furniture.category(id)):
+			bad.append(id)
+			continue
+		var m := ps.instantiate() as Node3D
+		var box := AABB()
+		for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+			box = box.merge(mi.transform * mi.get_aabb()) if box.size != Vector3.ZERO else mi.transform * mi.get_aabb()
+		m.free()
+		var size: Vector3 = f[6]
+		if f[0] == "floor" and (absf(box.size.x - size.x) > 0.25 + size.x * 0.25 or absf(box.size.y - size.y) > 0.25 + size.y * 0.25):
+			bad.append("%s size %s vs %s" % [id, box.size, size])
+	check(bad.is_empty(), "%d catalogue items load with icon, name and footprint (%s)" % [Furniture.ITEMS.size(), bad])
+	check(Furniture.ITEMS.size() >= 50, "catalogue has the Asset Forge V2 pieces (%d)" % Furniture.ITEMS.size())
+	Game.reset_new_game()
+	Game.money = 1000
+	check(not Game.buy_furniture("service_hutch"), "level-locked piece cannot be bought at level 1")
+	check(Game.buy_furniture("three_leg_stool"), "level 1 V2 piece can be bought")
+	var id := Game.place_item("three_leg_stool", Vector3(1, 0, -4), 0.5, 1)
+	Game.save_game("test")
+	Game.reset_new_game()
+	check(Game.load_game("test") and Game.placed.size() == 1 and Game.placed[0].item == "three_leg_stool" and id > 0, "V2 piece survives save/load")
 
 
 ## Real placement flow on the live world: valid spot, navmesh refresh, blocked doorway refused.

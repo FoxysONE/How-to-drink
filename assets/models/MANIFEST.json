@@ -1948,6 +1948,76 @@
   ],
   "within_budget": true
  },
+ "townsfolk_face_b": {
+  "family": "characters",
+  "tris": 5476,
+  "budget": 12000,
+  "size_m": [
+   0.72,
+   2.136,
+   0.685
+  ],
+  "materials": [
+   "accent",
+   "beard",
+   "boots",
+   "brass",
+   "cloth_red",
+   "cream",
+   "eyes",
+   "gold",
+   "hair",
+   "hat",
+   "hay",
+   "jacket",
+   "lamp_glow",
+   "leather",
+   "lips",
+   "pants",
+   "shirt",
+   "skin",
+   "sleeve",
+   "vest",
+   "white",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "townsfolk_face_c": {
+  "family": "characters",
+  "tris": 5148,
+  "budget": 12000,
+  "size_m": [
+   0.72,
+   2.136,
+   0.685
+  ],
+  "materials": [
+   "accent",
+   "beard",
+   "boots",
+   "brass",
+   "cloth_red",
+   "cream",
+   "eyes",
+   "gold",
+   "hair",
+   "hat",
+   "hay",
+   "jacket",
+   "lamp_glow",
+   "leather",
+   "lips",
+   "pants",
+   "shirt",
+   "skin",
+   "sleeve",
+   "vest",
+   "white",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
  "train_car": {
   "family": "vehicles",
   "tris": 944,

@@ -1,3 +1,8 @@
+## Asset Integration V3
+
+- The normal quit flow stops WAV playbacks before freeing the scene. The direct headless suite still reports a resource at exit.
+- TownSim now frees never-spawned residents on teardown. The Windows QA cycle reported no leaked object or remaining resource.
+
 ## Asset Forge integration
 
 - The pilot enables vertex colors explicitly on imported Forge materials. Check the visual match with the textured counter return before extending the swap.
