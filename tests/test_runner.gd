@@ -316,6 +316,16 @@ func test_build_mode() -> void:
 	check(BuildMode.hits_opening(Vector3(5.8, SaloonWorld.WIN_Y, -6.6), poster), "a poster over a side window is refused")
 	check(not BuildMode.hits_opening(Vector3(5.8, SaloonWorld.WIN_Y, -10.0), poster), "a poster on bare wall is accepted")
 	check(BuildMode.hits_opening(Vector3(0.3, 1.5, -0.3), poster), "a poster over the door is refused")
+	var wall_bad := []
+	for id: String in Furniture.ITEMS:
+		if not Furniture.is_wall(id):
+			continue
+		var sz: Vector3 = Furniture.ITEMS[id][6]
+		if not BuildMode.hits_opening(Vector3(5.8, SaloonWorld.WIN_Y, -6.6), sz):
+			wall_bad.append(id + " over a window")
+		if sz.z < 1.6 and BuildMode.hits_opening(Vector3(5.8, SaloonWorld.WIN_Y, -10.0), sz):
+			wall_bad.append(id + " on bare wall")
+	check(wall_bad.is_empty(), "every wall piece: refused over a window, accepted on bare wall (%s)" % [wall_bad])
 	var before := world.reachable_seats()
 	check(before > 0, "seats are reachable at start (%d)" % before)
 	b._pos = Vector3(-4.5, 0, -14.0)
