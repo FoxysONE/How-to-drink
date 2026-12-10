@@ -3,3 +3,4 @@ tools/godot/
 builds/
 *.tmp
 /android/
+docs/demo/*.avi

@@ -558,3 +558,10 @@ FUR_TRUNK,Travel trunk,Malle de voyage
 FUR_HAY,Hay bale,Botte de foin
 FUR_SPITTOON,Spittoon,Crachoir
 FUR_POSTER,Wanted poster,Avis de recherche
+DEMO_STREET,"A living town: every resident has a job, a home and a routine","Une ville vivante : chaque habitant a un metier, un foyer et des habitudes"
+DEMO_TRAIN,The train brings travellers and parcels,Le train amene des voyageurs et des colis
+DEMO_RESIDENTS,Residents notice you and react to how your saloon is doing,Les habitants vous remarquent et reagissent a la reussite de votre saloon
+DEMO_SALOON,"Run the bar: pour, mix, serve, clean","Tenez le bar : servir, melanger, apporter, nettoyer"
+DEMO_BUILD,"Build mode: place, rotate, store and undo, with safe paths for customers","Mode construction : poser, pivoter, ranger, annuler, sans bloquer les clients"
+DEMO_SUNSET,Sunset over the main street,Coucher de soleil sur la grand-rue
+DEMO_NIGHT,"Night: lanterns, stars and a slower piano","La nuit : lanternes, etoiles et un piano plus lent"
