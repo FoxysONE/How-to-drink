@@ -508,7 +508,7 @@ def mountain():
     p.add("cyl", "mountain", (0, 0, 4), (40, 30, 8), seg=11, taper=0.78, deform=jit)
     p.add("cyl", "rock", (0, 0, 10), (31, 23, 4.02), seg=11, taper=0.85, deform=jit)
     p.add("cyl", "mountain", (0, 0, 13.5), (26, 19, 3), seg=11, taper=0.9, deform=jit)
-    p.add("cyl", "sand", (0, 0, 15.1), (23.4, 17.1, 0.2), seg=11)
+    p.add("cyl", "sand", (0, 0, 15.095), (23.4, 17.1, 0.21), seg=11)
     p.add("cyl", "rock", (14, -8, 3), (16, 12, 6), seg=7, taper=0.6, deform=jit)
     p.build()
 
@@ -1040,8 +1040,8 @@ def horse():
     p.add("sphere", "coat", (0, 0.6, 1.18), (0.58, 0.5, 0.62), sub=1)
     p.add("sphere", "coat", (0, -0.62, 1.15), (0.56, 0.5, 0.58), sub=1)
     p.add("cyl", "coat", (0, 0.92, 1.53), (0.36, 0.44, 0.95), rot=(-0.95, 0, 0), seg=6, taper=0.75)
-    p.add("box", "coat", (0, 1.42, 1.86), (0.26, 0.62, 0.3), rot=(0.75, 0, 0))
-    p.add("box", "mane", (0, 1.66, 1.64), (0.22, 0.16, 0.2), rot=(0.75, 0, 0))
+    p.add("box", "coat", (0, 1.39, 1.87), (0.28, 0.62, 0.31), rot=(0.75, 0, 0), bevel=0.045)
+    p.add("box", "mane", (0, 1.60, 1.69), (0.235, 0.21, 0.22), rot=(0.75, 0, 0))
     for x in (-0.08, 0.08):
         p.add("cone", "coat", (x, 1.25, 2.05), (0.085, 0.075, 0.17), seg=4)
         p.add("sphere", "eyes", (x * 1.7, 1.42, 1.97), (0.045, 0.045, 0.045), sub=1)

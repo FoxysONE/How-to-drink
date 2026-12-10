@@ -25,6 +25,9 @@ v0.2.0 and v0.3.0 frame rates were single-frame readings (not comparable); from 
 - Street draw calls: -51 % (1689 -> 832), -43 % east (1962 -> 1128).
 - Primitives rose (+60 to +90k) because every box is now chamfered (Asset Forge). It costs no draw calls, and the frame time stays at 1.2 to 1.6 ms.
 
+## Refresh 2026-12-10 (after progression/layout/mini-games)
+RTX 4060 Ti, 1600x900, mean of 60 frames: saloon interior 3.0 ms (1309 draws), street 4.9 ms (2909 draws, 551k prims), east street 5.5 ms (worst outdoors), church 3.6-4.2 ms (3100 draws, worst interior), small interiors 1.6-2.5 ms. VRAM 276 MB, static 150-160 MB. Exe 128 MB. Load time and NPC-density sweeps not done.
+
 ## Next levers (measured candidates)
 - The saloon is ~50 separate meshes (floor tiles, wall modules): lot B merges them per material.
 - Characters: one skinned mesh per outfit part; lot C adds a visibility range for small parts (beards, badges) and LOD by distance.

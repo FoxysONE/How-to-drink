@@ -478,8 +478,8 @@ func test_incident() -> void:
 	Engine.time_scale = 1.0
 
 
-## Scenario: one whole open day played by a scripted player (serves every order at once; troublemakers are
-## removed), then last call, the day report and a save/load round trip. It checks the loop, not the fun.
+## Scenario: a scripted player serves orders, clears tables and escorts troublemakers through a full day,
+## then checks last call, the day report and a save/load round trip.
 func test_full_day() -> void:
 	Game.reset_new_game()
 	Game.forced_hour = -1.0
@@ -492,12 +492,16 @@ func test_full_day() -> void:
 	Engine.time_scale = 4.0
 	var served_before: int = Game.stats.served
 	var step := func() -> bool:
+		for table: SaloonTable in world.tables:
+			if table.dirty:
+				table.interact(world.player)
+				world.player.set_held("")
 		for c in world.customers.get_children():
 			if c.state == Customer.State.ORDERING:
 				world.player.set_held(c.order)
 				c.serve(world.player)
 			elif c.state == Customer.State.ROWDY:
-				c.queue_free()
+				c.resolve_incident("escort")
 		return Game.phase == Game.Phase.LAST_CALL or Game.phase == Game.Phase.SUMMARY
 	check(await _until(step, 9000), "the open day ends in last call")
 	var served: int = Game.stats.served - served_before

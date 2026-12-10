@@ -20,7 +20,7 @@
  "porch_z": -3.481,
  "porch_y": 0.182,
  "ramp_in": false,
- "top_step_z": -1.706,
+ "top_step_z": -3.481,
  "windows": [
   {
    "center": [

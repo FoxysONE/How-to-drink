@@ -63,5 +63,9 @@ The game is renamed **How to Drink**, and the logos are integrated. The GPT Imag
 - Debug tip: when a building is unreachable, probe the navmesh along the door axis (path between consecutive points) and ray-cast the doorway; `test_buildings` already checks both.
 - GPT inventory: `python tools/refs/inventory_gpt.py` → `docs/ASSET_INVENTORY.csv`.
 
+## 2026-12-10 — content expansion state
+Done: train wheels, stock reservation, trades, progression, game feel, darts+memory, saloon layout (key B), first-day guide, contextual dialogue, full-day test, exe rebuilt. See CHANGELOG and docs/AUDIT.md.
+Open: dominoes/other activities, FX system (V7 particles), music/ambience beyond piano, UI redesign + gamepad, 506 undecided GPT assets (inventory CSV not regenerated), NPC-density perf sweep, human playtest, licence confirmation.
+
 ## Next priority
 P3 townsfolk (TASKS.md), then TASKS.md #1: owner playtest, then customer avoidance, then phase 4 (staff).

@@ -23,11 +23,12 @@ def _glass(name, outer, wall, bottom, fill, seg=10, extra=None, foam=False):
         extra(g)
     g.build(parent=root)
     top = bottom + (rim_z - bottom) * fill
-    cav = [(bottom_r - 0.002, bottom)]
-    cav.extend((max(r - wall - 0.002, 0.003), z) for r, z in outer if bottom < z < top - 1e-6)
+    liquid_base = bottom + 0.001
+    cav = [(max(_r_at(outer, liquid_base) - wall - 0.002, 0.003), liquid_base)]
+    cav.extend((max(r - wall - 0.002, 0.003), z) for r, z in outer if liquid_base < z < top - 1e-6)
     cav.append((max(_r_at(outer, top) - wall - 0.002, 0.003), top))
     liq = Part("Liquid")
-    liq.add("lathe", "liquid", profile=[(0, bottom)] + cav + [(0, top)], seg=seg)
+    liq.add("lathe", "liquid", profile=[(0, liquid_base)] + cav + [(0, top)], seg=seg)
     if foam:
         r = _r_at(outer, top) - wall - 0.002
         liq.add("lathe", "foam", profile=[(r, top), (r * 1.02, top + 0.012), (r * 0.7, top + 0.03), (0, top + 0.034)], seg=seg)

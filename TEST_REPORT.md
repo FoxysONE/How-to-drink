@@ -41,3 +41,9 @@ Visual check of 9 captures in `docs/screenshots/`: menu, interior, bar, stage, s
 **Visual check** (`tools/capture.ps1`, RTX 4060 Ti, 1600×900): 6 screenshots in docs/screenshots, reviewed.
 
 **Not yet tested**: human playtest of fun and pacing, FPS measurement, multiplayer (not implemented), gamepad.
+
+## 2026-12-10 — content expansion
+- `tools/run_tests.ps1`: **270 passed, 0 failed** (new: tutorial, layout, dialogue, full-day scenario, UI panels incl. layout).
+- Captures 32/33 (layout) reviewed.
+- Exe: rebuilt, boots 300 frames and exits 0, no error output. NOT played by a human.
+- Not tested: fun/balance, gamepad (not implemented), real-hardware FPS beyond the dev RTX 4060 Ti.

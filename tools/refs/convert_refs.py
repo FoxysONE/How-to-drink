@@ -142,6 +142,43 @@ def flatten_materials(objs) -> None:
         nt.links.new(bsdf.outputs[0], out.inputs[0])
 
 
+def clean_triangles(mesh):
+    """Remove zero-area triangles and identical same-facing triangles from a reference mesh."""
+    mesh.calc_loop_triangles()
+    bad_polygons = set()
+    for tri in mesh.loop_triangles:
+        a, b, c = (mesh.vertices[i].co for i in tri.vertices)
+        if (b - a).cross(c - a).length_squared < 1e-20:
+            bad_polygons.add(tri.polygon_index)
+
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if f.index in bad_polygons])
+    uv_layer = bm.loops.layers.uv.active
+    seen = set()
+    removed = []
+    for face in bm.faces:
+        if len(face.verts) != 3:
+            continue
+        a, b, c = (v.co for v in face.verts)
+        normal = (b - a).cross(c - a)
+        if normal.length_squared < 1e-20:
+            removed.append(face)
+            continue
+        corners = [tuple(loop.vert.co) + (tuple(loop[uv_layer].uv) if uv_layer else ())
+                   for loop in face.loops]
+        first = corners.index(min(corners))
+        oriented = tuple(corners[first:] + corners[:first])
+        key = (face.material_index, oriented)
+        if key in seen:
+            removed.append(face)
+        seen.add(key)
+    if bad_polygons or removed:
+        bmesh.ops.delete(bm, geom=removed, context="FACES")
+        bm.to_mesh(mesh)
+    bm.free()
+
+
 def convert(name: str, pack: str, inner: str, sel, rot: float, scale, flat: bool) -> None:
     load(source(pack, inner))
     if sel is None:
@@ -180,6 +217,7 @@ def convert(name: str, pack: str, inner: str, sel, rot: float, scale, flat: bool
         bpy.ops.object.join()
     ob = objs[0]
     ob.name = name
+    clean_triangles(ob.data)
     bpy.ops.object.select_all(action="DESELECT")
     ob.select_set(True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format="GLB", use_selection=True)

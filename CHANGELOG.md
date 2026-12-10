@@ -1,6 +1,16 @@
 # CHANGELOG
 
 ## 0.4.0 — in progress — Living town, Asset Forge, gameplay expansion
+### Game feel & content expansion (post-Lot F)
+- Train wheels are separate `train_wheel` models spinning with the train speed. Central `Icons.tex` loader. Customers reserve stock (`Game.reserved`).
+- Barber / undertaker / stable services (shave, tonic, insurance, courier buffs). Economy simulator (`tests/econ_sim.tscn`, docs/ECONOMY.md); tap costs, legendary price rebalanced.
+- Progression (`Progression`): XP, 30 levels, 6 skills with effects, ranks, achievements, drink collection (key P).
+- Game feel: hand kick/sway/pop, landing dip, sprint FOV, motion setting; surface footsteps. Mini-games: darts and memory (V8 art, no stakes).
+- Saloon layout (key B inside the saloon): furniture bought in the store (Furniture tab) placed on fixed slots that stay clear of NPC paths; comfort raises patience and tips (cap +15 %). Saved.
+- First-day guide (7 contextual steps in the HUD, +30 $ at the end; old saves skip it).
+- Contextual resident greetings (level, money, night, comfort) and a friend line per resident (`Dialogue`).
+- Menu board lists the house taps only; darts interactable moved to the 3D dartboard.
+- Scripted full-day scenario test; Windows build rebuilt (128 MB), boots and exits 0.
 ### Lot A — audit, optimisation, Asset Forge
 - `tools/forge/`: shared core (palette, `Part` with lathe/prism/chamfer, families, triangle budgets, `assets/models/MANIFEST.json`), 55 new parametric models, control-render sheets in `docs/forge/` (`tools/forge_previews.ps1`). See docs/FORGE.md (including the study of the external Blender repositories: nothing installed).
 - Every box is chamfered automatically: the 75 first-generation models lose their raw-cube look.
