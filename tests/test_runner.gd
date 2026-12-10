@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_world_and_nav, test_buildings, test_interaction, test_customer_flow, test_incident, test_ui_panels]
+		test_day_cycle, test_world_and_nav, test_buildings, test_interaction, test_characters, test_customer_flow, test_incident, test_ui_panels]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -206,6 +206,24 @@ func test_interaction() -> void:
 		p.target.interact(p)
 		check(p.held == "cactus_fizz", "picked up drink")
 	p.set_held("")
+
+
+func test_characters() -> void:
+	var rng := RandomNumberGenerator.new()
+	for id: String in Archetypes.TYPES:
+		rng.seed = 5
+		var look := Archetypes.roll(id, rng)
+		check(look.parts.has("Head") and look.parts.any(func(p: String) -> bool: return p.begins_with("Torso_")), id + " has head and torso")
+		rng.seed = 5
+		check(Archetypes.roll(id, rng).parts == look.parts, id + " is deterministic")
+	var v := CharacterVisual.make("sheriff", 1)
+	add_child(v)
+	for pose: int in CharacterVisual.Pose.values():
+		v.pose = pose as CharacterVisual.Pose
+		check(v.anim.has_animation(CharacterVisual.ANIM[pose]), "animation exists: " + CharacterVisual.ANIM[pose])
+	var skel: Skeleton3D = v.find_children("*", "Skeleton3D", true, false)[0]
+	check(skel.find_children("*", "MeshInstance3D", false, false).size() == 1, "parts merged into one mesh")
+	v.queue_free()
 
 
 func test_customer_flow() -> void:

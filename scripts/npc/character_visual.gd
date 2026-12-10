@@ -1,77 +1,129 @@
 class_name CharacterVisual
 extends Node3D
-## Modular low-poly character (assets/models/character.glb) animated by rotating
-## its pivot nodes: no skeleton needed. Used by customers now, staff and co-op
-## avatars later.
+## Skinned low-poly character built from assets/models/townsfolk.glb (tools/forge/families/characters.py):
+## one shared skeleton and one set of animations; each person keeps only the parts of their `look`
+## (Archetypes.roll). Customers, townsfolk and later staff and co-op avatars all use it.
 
-enum Pose { STAND, WALK, SIT, ANGRY, CHEER }
+enum Pose { STAND, WALK, SIT, ANGRY, CHEER, RUN, TALK, SIT_DRINK, DRUNK, SERVE, PICKUP, DRINK, LAUGH, WORK }
 
-const SKIN := [Color("f1c9a5"), Color("d9a27a"), Color("a86b4c"), Color("6e4630")]
-const CLOTH := [Color("efe3c8"), Color("a4452c"), Color("8fa37e"), Color("c8892e"), Color("4f6178"), Color("b88a5a")]
-const HATS := [Color("c8892e"), Color("6b4226"), Color("2b2724"), Color("e8d5b0"), Color("4a2c1a")]
-const HAIR := [Color("4a3426"), Color("2b2724"), Color("b88a5a"), Color("9c9c9c")]
+const ANIM := {Pose.STAND: "idle", Pose.WALK: "walk", Pose.SIT: "sit", Pose.ANGRY: "angry", Pose.CHEER: "cheer",
+	Pose.RUN: "run", Pose.TALK: "talk", Pose.SIT_DRINK: "sit_drink", Pose.DRUNK: "drunk", Pose.SERVE: "serve",
+	Pose.PICKUP: "pickup", Pose.DRINK: "drink", Pose.LAUGH: "laugh", Pose.WORK: "work"}
+const ONE_SHOT := [Pose.SERVE, Pose.PICKUP]
+const WALK_SPEED := 1.7 ## ground speed (m/s) of the walk cycle at animation speed 1
+const RUN_SPEED := 4.2
 
-var pose := Pose.STAND
-var walk_speed := 0.0
-var _t := 0.0
+signal one_shot_finished
+
+var look := {}
+var anim: AnimationPlayer
+var pose := Pose.STAND: set = _set_pose
+var walk_speed := 0.0: set = _set_walk_speed
 var _model: Node3D
-var _parts := {}
 
 
-func _ready() -> void:
-	_model = load("res://assets/models/character.glb").instantiate()
+## Builds the person: instantiates the model, frees the parts that are not in the look, tints it.
+func apply_look(l: Dictionary) -> void:
+	look = l
+	if _model:
+		_model.queue_free()
+	_model = load("res://assets/models/townsfolk.glb").instantiate()
 	add_child(_model)
-	for n: String in ["LegL", "LegR", "ArmL", "ArmR", "Head", "Hat", "HatBowler"]:
-		_parts[n] = _model.find_child(n, true, false)
+	var keep: Array = l.parts
+	for mi: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
+		if not keep.has(mi.name):
+			mi.get_parent().remove_child(mi)
+			mi.queue_free()
+	Visuals.tint(_model, l.colors)
+	_merge()
+	_model.scale = Vector3.ONE * l.scale
+	anim = _model.find_children("*", "AnimationPlayer", true, false)[0]
+	anim.animation_finished.connect(_on_anim_finished)
+	_play()
 
 
-## colors: {skin, shirt, pants, vest, hat, hair, boots}; hat: "Hat" | "HatBowler" | "".
-func dress(colors: Dictionary, hat := "Hat") -> void:
-	Visuals.tint(_model, colors)
-	for h: String in ["Hat", "HatBowler"]:
-		if _parts[h]:
-			_parts[h].visible = h == hat
+## Joins every kept part into one skinned mesh with one surface per material (about 10 draws, not 80).
+func _merge() -> void:
+	var skel: Skeleton3D = _model.find_children("*", "Skeleton3D", true, false)[0]
+	var groups := {} # Material -> {arrays: Array, offset: int}
+	var skin: Skin
+	var parts := _model.find_children("*", "MeshInstance3D", true, false)
+	for mi: MeshInstance3D in parts:
+		skin = mi.skin
+		for i in mi.mesh.get_surface_count():
+			var mat := mi.get_active_material(i)
+			var a := mi.mesh.surface_get_arrays(i)
+			if not groups.has(mat):
+				groups[mat] = []
+			groups[mat].append(a)
+	var mesh := ArrayMesh.new()
+	for mat: Material in groups:
+		var merged := []
+		merged.resize(Mesh.ARRAY_MAX)
+		var base := 0
+		for a: Array in groups[mat]:
+			for k in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+				if a[k] != null:
+					merged[k] = a[k] if merged[k] == null else merged[k] + a[k]
+			var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX].duplicate()
+			for j in idx.size():
+				idx[j] += base
+			merged[Mesh.ARRAY_INDEX] = idx if merged[Mesh.ARRAY_INDEX] == null else merged[Mesh.ARRAY_INDEX] + idx
+			base += a[Mesh.ARRAY_VERTEX].size()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, merged)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
+	for mi: MeshInstance3D in parts:
+		mi.get_parent().remove_child(mi)
+		mi.queue_free()
+	var out := MeshInstance3D.new()
+	out.name = "Body"
+	out.mesh = mesh
+	skel.add_child(out)
+	out.skeleton = NodePath("..")
+	out.skin = skin
+	out.custom_aabb = AABB(Vector3(-1, 0, -1), Vector3(2, 2.2, 2)) # skinned bounds: keep it from culling mid-pose
 
 
-static func random_look(rng: RandomNumberGenerator) -> Dictionary:
-	var pick := func(a: Array) -> Color: return a[rng.randi() % a.size()]
-	return {"skin": pick.call(SKIN), "shirt": pick.call(CLOTH), "pants": pick.call(CLOTH.slice(3)),
-		"vest": pick.call(CLOTH), "hat": pick.call(HATS), "hair": pick.call(HAIR), "boots": Color("4a2c1a")}
+## Convenience: a random person of an archetype.
+static func make(arch: String, seed_value: int) -> CharacterVisual:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var v := CharacterVisual.new()
+	v.apply_look(Archetypes.roll(arch, rng))
+	return v
 
 
-func _process(delta: float) -> void:
-	_t += delta
-	var legs := 0.0
-	var arm_x := 0.0
-	var arm_z := 0.0
-	var bob := 0.0
+func _set_pose(p: Pose) -> void:
+	if p == pose and anim != null and anim.is_playing():
+		return
+	pose = p
+	_play()
+
+
+func _set_walk_speed(v: float) -> void:
+	walk_speed = v
+	_scale_anim()
+
+
+func _scale_anim() -> void:
+	if anim == null:
+		return
 	match pose:
-		Pose.WALK:
-			var ph := _t * 7.0 * clampf(walk_speed / 1.5, 0.6, 1.6)
-			legs = sin(ph) * 0.55
-			arm_x = -sin(ph) * 0.45
-			bob = absf(sin(ph)) * 0.05
-		Pose.SIT:
-			arm_x = 0.35 + sin(_t * 1.3) * 0.05
-		Pose.ANGRY:
-			arm_z = 2.3 + sin(_t * 14.0) * 0.35
-			bob = absf(sin(_t * 9.0)) * 0.12
-		Pose.CHEER:
-			arm_z = 2.6
-			bob = absf(sin(_t * 6.0)) * 0.06
+		Pose.WALK, Pose.DRUNK:
+			anim.speed_scale = clampf(walk_speed / WALK_SPEED, 0.5, 1.6) if walk_speed > 0.0 else 1.0
+		Pose.RUN:
+			anim.speed_scale = clampf(walk_speed / RUN_SPEED, 0.6, 1.5) if walk_speed > 0.0 else 1.0
 		_:
-			arm_x = sin(_t * 1.5) * 0.04
-	var sit := pose == Pose.SIT
-	_rot("LegL", Vector3(PI / 2 if sit else legs, 0, 0))
-	_rot("LegR", Vector3(PI / 2 if sit else -legs, 0, 0))
-	_rot("ArmL", Vector3(arm_x, 0, -arm_z))
-	_rot("ArmR", Vector3(-arm_x if pose == Pose.WALK else arm_x, 0, arm_z))
-	if _parts.Head:
-		_parts.Head.rotation.z = sin(_t * 2.1) * 0.05 + (sin(_t * 18.0) * 0.08 if pose == Pose.ANGRY else 0.0)
-	_model.position.y = (-0.36 if sit else 0.0) + bob
+			anim.speed_scale = 1.0
 
 
-func _rot(part: String, r: Vector3) -> void:
-	var n: Node3D = _parts.get(part)
-	if n:
-		n.rotation = n.rotation.lerp(r, 0.25)
+func _play() -> void:
+	if anim == null:
+		return
+	_scale_anim()
+	anim.play(ANIM[pose], 0.2)
+
+
+func _on_anim_finished(_name: StringName) -> void:
+	if pose in ONE_SHOT:
+		one_shot_finished.emit()

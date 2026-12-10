@@ -1886,6 +1886,40 @@
   ],
   "within_budget": true
  },
+ "townsfolk": {
+  "family": "characters",
+  "tris": 4138,
+  "budget": 12000,
+  "size_m": [
+   0.701,
+   2.151,
+   0.7
+  ],
+  "materials": [
+   "accent",
+   "beard",
+   "boots",
+   "brass",
+   "cloth_red",
+   "cream",
+   "eyes",
+   "gold",
+   "hair",
+   "hat",
+   "hay",
+   "jacket",
+   "leather",
+   "lips",
+   "pants",
+   "shirt",
+   "skin",
+   "sleeve",
+   "vest",
+   "white",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
  "trough": {
   "family": "legacy",
   "tris": 176,

@@ -45,6 +45,7 @@ func _ready() -> void:
 		var dir := (out - b.to_global(Vector3(b.door_x, 0, b.door_z))).normalized()
 		await _shot("in_%s" % kind, b.to_global(b.at(0.0, b.depth() - 0.5)), b.to_global(b.at(0.0, 0.2, 1.1)))
 		await _shot("door_%s" % kind, out + dir * 4.0 + Vector3(0, -out.y, 0), b.to_global(Vector3(b.door_x, 1.6, b.door_z)))
+	await _cast()
 	var c: Customer = world.customers.get_child(0) if world.customers.get_child_count() > 0 else null
 	if c:
 		var f := c.global_position + c.global_transform.basis.z * -1.6
@@ -85,3 +86,52 @@ func _perf(name: String) -> void:
 		Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
 		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+
+
+## Character sheets: every archetype in a row (3 variants each), then every pose.
+const STAGE := Vector3(400, 0, 400) # empty spot far from the town
+
+func _stage() -> Node3D:
+	var n := Node3D.new()
+	n.position = STAGE
+	world.add_child(n)
+	var floor_mesh := MeshInstance3D.new()
+	floor_mesh.mesh = PlaneMesh.new()
+	(floor_mesh.mesh as PlaneMesh).size = Vector2(80, 40)
+	floor_mesh.position = Vector3(-8, 0, 20)
+	n.add_child(floor_mesh)
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	cs.shape = BoxShape3D.new()
+	(cs.shape as BoxShape3D).size = Vector3(80, 1, 40)
+	cs.position = Vector3(-8, -0.5, 20)
+	body.add_child(cs)
+	n.add_child(body)
+	return n
+
+
+func _cast() -> void:
+	var row := _stage()
+	var ids := Archetypes.TYPES.keys()
+	for i in ids.size():
+		for k in 2:
+			var v := CharacterVisual.make(ids[i], 100 + k * 17 + i)
+			v.position = Vector3(-20.0 + i * 1.1 + k * 0.0, 0, 22.0 - k * 1.2)
+			v.rotation.y = 0.0 if k == 0 else 0.35 # front faces -Z
+			row.add_child(v)
+	var mid := -20.0 + ids.size() * 0.55
+	await _shot("09_cast_front", STAGE + Vector3(mid, 1.2, 16.5), STAGE + Vector3(mid, 1.0, 22.0))
+	await _shot("09_cast_close_a", STAGE + Vector3(-17.0, 1.5, 19.6), STAGE + Vector3(-17.0, 1.35, 22.0))
+	await _shot("09_cast_close_b", STAGE + Vector3(-10.5, 1.5, 19.6), STAGE + Vector3(-10.5, 1.35, 22.0))
+	row.queue_free()
+	var poses := _stage()
+	var n := CharacterVisual.Pose.size()
+	for i in n:
+		var v := CharacterVisual.make("cowboy" if i % 2 == 0 else "banker", 7 + i)
+		v.position = Vector3(-20.0 + i * 1.2, 0, 22.0)
+		poses.add_child(v)
+		v.pose = i as CharacterVisual.Pose
+		v.walk_speed = 1.5
+	await _wait(0.9)
+	await _shot("10_poses", STAGE + Vector3(-20.0 + n * 0.6, 1.2, 16.0), STAGE + Vector3(-20.0 + n * 0.6, 1.0, 22.0))
+	poses.queue_free()

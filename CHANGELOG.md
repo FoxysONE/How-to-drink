@@ -5,6 +5,11 @@
 - `tools/forge/`: shared core (palette, `Part` with lathe/prism/chamfer, families, triangle budgets, `assets/models/MANIFEST.json`), 55 new parametric models, control-render sheets in `docs/forge/` (`tools/forge_previews.ps1`). See docs/FORGE.md (including the study of the external Blender repositories: nothing installed).
 - Every box is chamfered automatically: the 75 first-generation models lose their raw-cube look.
 - Interiors are hidden beyond 16 m and skip the sun shadow pass: street draw calls -51 %. Captures measure the mean frame time over 60 frames (docs/PERFORMANCE.md).
+### Lot C (part 1) — modular characters
+- `townsfolk.glb` (forge family `characters`): one 18-bone skeleton, 59 skinned parts (3 morphologies, 3 noses, 4 hairs, 3 beards, 3 moustaches, 8 hats, vest/jacket/apron/overalls/skirt, 9 accessories) and 14 shared animations (idle, walk, run, sit, sit_drink, talk, serve, pickup, drink, laugh, angry, cheer, drunk, work). Loops are real leg/arm cycles; walk speed scales the cycle.
+- `Archetypes` (scripts/data/archetypes.gd): 17 archetypes (sheriff, banker, barber, shopkeeper, merchant, postal clerk, farmer, traveler, cowboy, undertaker, hotelier, station clerk, musician, townsperson, miner, outlaw, stranger); a seed gives a repeatable look. V6 portraits copied to assets/ui/portraits for dialogues.
+- `CharacterVisual` rebuilt: keeps the parts of one look and merges them into one skinned mesh (34 characters: 8015 -> 771 draw calls). Customers use archetypes; satisfied customers sometimes leave with the drunk walk; drinking customers play the drink animation.
+- Tests: 165 passed (new `test_characters`).
 ### Lot B — saloon rebuilt
 - New shell: thick plank walls, dark wainscot, muted green striped wallpaper (GPT V10), darker plank floor, beamed ceiling, sash windows with glass, door frame.
 - New bar: two raised-panel counters with a brass foot rail, mirrored back bars with shelf towers and 70 tinted bottles (MultiMesh), cash register, beer tower, bar stools, spittoons, zinc sink (washing), glass rack, ice box, keg rack and crates.

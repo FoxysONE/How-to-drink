@@ -41,6 +41,7 @@ var _stuck_t := 0.0
 var _stuck_n := 0
 var _last_pos := Vector3.ZERO
 var _resume_state := State.ORDERING
+var _tipsy := false # happy customers sometimes stagger out
 
 
 func setup(w: Node, id: String, seed_value: int) -> void:
@@ -68,9 +69,7 @@ func _ready() -> void:
 	add_child(agent)
 	visual = CharacterVisual.new()
 	add_child(visual)
-	var look := CharacterVisual.random_look(rng)
-	look.merge(data.get("look", {}), true)
-	visual.dress(look, data.hat)
+	visual.apply_look(Archetypes.roll(data.arch, rng))
 	bubble = Label3D.new()
 	bubble.position.y = 2.45
 	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -138,8 +137,8 @@ func _move(delta: float) -> void:
 	velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * delta
 	move_and_slide()
 	rotation.y = lerp_angle(rotation.y, atan2(-dir.x, -dir.z), clampf(delta * 10.0, 0, 1))
-	visual.pose = CharacterVisual.Pose.WALK
 	visual.walk_speed = speed
+	visual.pose = CharacterVisual.Pose.DRUNK if _tipsy else CharacterVisual.Pose.WALK
 	# shortcut: unstick by teleporting after ~4.5 s without progress; fine for a cosy
 	# indoor scene, revisit if crowds get denser.
 	_stuck_t += delta
@@ -178,7 +177,7 @@ func _physics_process(delta: float) -> void:
 		State.CONSUMING:
 			seated_time += delta
 			timer -= delta
-			visual.pose = CharacterVisual.Pose.SIT
+			visual.pose = CharacterVisual.Pose.SIT_DRINK
 			if trouble_at > 0.0 and seated_time > trouble_at:
 				_go_rowdy()
 			elif timer <= 0.0:
@@ -284,6 +283,8 @@ func leave(happy: bool, penalize := true) -> void:
 			table.set_dirty(true)
 		world.release_seat(self)
 	state = State.LEAVING
+	_tipsy = happy and rng.randf() < 0.3
+	speed *= 0.8 if _tipsy else 1.0
 	order = ""
 	go_to(world.exit_point(), func() -> void: go_to(world.spawn_point(rng), queue_free))
 

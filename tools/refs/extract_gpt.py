@@ -44,6 +44,9 @@ USED = {  # destination (under assets/) : (zip name, path inside zip)
        for n in ("bank", "hotel", "general_store", "sheriff", "stables", "barber", "saloon")},
     **{"ui/decor/%s.png" % n: ("How_to_Drink_V3_Complete", "How_to_Drink_V3_Complete/A/decor/%s.png" % n)
        for n in ("landscape", "bull_skull", "horseshoe", "darts", "sheriff_star", "poker")},
+    # dialogue portraits (V6) matched to archetypes in scripts/data/archetypes.gd
+    **{"ui/portraits/%s.png" % n: ("How_to_Drink_V6", "portraits/%s.png" % n)
+       for n in ("sheriff", "gentleman", "merchant", "cowboy", "outlaw", "miner", "server", "bartender", "saloon_hostess")},
     "ui/map/world_map.png": ("How_to_Drink_V11", "How_to_Drink_V11/maps/world_map.png"),
 }
 

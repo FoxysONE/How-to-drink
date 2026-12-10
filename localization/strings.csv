@@ -155,3 +155,21 @@ NOTE_PEW,A moment of quiet before the evening rush.,Un instant de calme avant le
 STATION_BOARD,ARRIVALS,ARRIVÉES
 PROMPT_TICKET,Check the timetable,Consulter les horaires
 NOTE_TRAIN,"Next train: %s. Passengers head straight for the saloon.","Prochain train : %s. Les voyageurs filent droit au saloon."
+CUST_MINER,Miner,Mineur
+ARCH_SHERIFF,Sheriff,Shérif
+ARCH_BANKER,Banker,Banquier
+ARCH_BARBER,Barber,Barbier
+ARCH_SHOPKEEPER,Shopkeeper,Commerçant
+ARCH_MERCHANT,Merchant,Marchand
+ARCH_POST_CLERK,Post clerk,Employé de poste
+ARCH_FARMER,Farmer,Fermier
+ARCH_TRAVELER,Traveler,Voyageur
+ARCH_COWBOY,Cowboy,Cow-boy
+ARCH_UNDERTAKER,Undertaker,Croque-mort
+ARCH_HOTELIER,Hotelier,Hôtelière
+ARCH_STATION_CLERK,Station clerk,Employé de gare
+ARCH_MUSICIAN,Musician,Musicienne
+ARCH_COMMONER,Townsperson,Habitant
+ARCH_MINER,Miner,Mineur
+ARCH_OUTLAW,Outlaw,Hors-la-loi
+ARCH_STRANGER,Stranger,Étranger
