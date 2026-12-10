@@ -30,6 +30,7 @@ var rng := RandomNumberGenerator.new()
 var staff_root: Node3D
 var _spawn_timer := 3.0
 var _was_rush := false
+var _guest_sent := false
 var _trouble_due := 60.0
 var _trouble_sent := false
 var _sign_label: Label3D
@@ -157,6 +158,10 @@ func _process(delta: float) -> void:
 				_spawn_timer = _spawn_interval()
 				if customers.get_child_count() < seat_count() + 2:
 					spawn_customer()
+			if Game.event == "famous_guest" and not _guest_sent and Game.hour() >= 19.0:
+				_guest_sent = true
+				spawn_customer("vip")
+				Game.notify(tr("NOTE_FAMOUS_GUEST"))
 			if not _trouble_sent and Game.day_time > _trouble_due:
 				_trouble_sent = true
 				spawn_customer("troublemaker")
@@ -197,6 +202,7 @@ func sync_staff() -> void:
 
 func _spawn_interval() -> float:
 	var base := 16.0 / (1.0 + Game.reputation * 0.2)
+	base *= Game.event_mult("spawn")
 	if Game.is_rush():
 		base *= 0.45 # train crowd: arrivals come in a wave
 	elif Game.is_rush(Game.hour() - 0.6):
@@ -290,6 +296,7 @@ func _on_phase(phase: int) -> void:
 		for t in tables:
 			t.set_dirty(false)
 		_trouble_sent = false
+		_guest_sent = false
 		_trouble_due = rng.randf_range(40.0, 120.0)
 		_spawn_timer = 2.0
 

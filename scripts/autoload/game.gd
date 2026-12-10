@@ -39,6 +39,38 @@ const STAFF := {
 	"musician": {"name": "STAFF_MUSICIAN", "desc": "STAFF_MUSICIAN_DESC", "wage": 14, "level": 3, "arch": "musician", "speed": 1.3},
 }
 
+## Daily events (V0.8): at most one per day, announced in the morning, never twice in a row, none on day 1.
+## spawn: arrival interval multiplier, tips / patience multipliers; "goal": extra day goal [drink, count, bonus $].
+const EVENTS := {
+	"festival": {"spawn": 0.7, "tips": 1.2},
+	"sandstorm": {"spawn": 1.6, "patience": 1.3},
+	"musician_visit": {"patience": 1.15},
+	"famous_guest": {}, # a famous guest (VIP) arrives at 19:00
+	"big_order": {"goal": ["golden_dust", 3, 40]},
+	"thirsty_miners": {"spawn": 0.85, "tips": 1.1},
+}
+const EVENT_CHANCE := 0.6
+
+var event := "" ## today's event id, "" = an ordinary day
+
+
+## Picks the event of the day (deterministic per day so a reload keeps it).
+func roll_event() -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash("event%d" % day)
+	var prev := event
+	event = ""
+	if day < 2 or r.randf() > EVENT_CHANCE:
+		return
+	var ids := EVENTS.keys().filter(func(k: String) -> bool: return k != prev)
+	event = ids[r.randi() % ids.size()]
+	notify(tr("EVT_%s" % event.to_upper()))
+
+
+func event_mult(key: String) -> float:
+	return float(EVENTS[event].get(key, 1.0)) if event != "" else 1.0
+
+
 enum Phase { PREP, OPEN, LAST_CALL, SUMMARY }
 
 var money := START_MONEY
@@ -119,6 +151,7 @@ func reset_new_game() -> void:
 	friendship = {}
 	furniture = {}
 	staff = {}
+	event = ""
 	placed = []
 	_next_pid = 1
 	tutorial = 0
@@ -176,7 +209,7 @@ func finish_day() -> Dictionary:
 	var bonus := 0
 	for g: Dictionary in goals:
 		if g.value >= g.target:
-			bonus += GOAL_BONUS
+			bonus += int(g.get("bonus", GOAL_BONUS))
 	var upkeep := 10 + 5 * upgrade_count()
 	var pay := wages()
 	money += bonus - upkeep - pay
@@ -196,7 +229,7 @@ func finish_day() -> Dictionary:
 		"profit": income - stats.expenses,
 		"satisfaction": (stats.satisfaction_sum / stats.served) if stats.served > 0 else 0.0,
 		"rep_start": stats.rep_start, "reputation": reputation, "incidents": stats.incidents, "goals": goals,
-		"unhappy": stats.unhappy, "wrong": stats.get("wrong", 0), "rush_served": stats.get("rush_served", 0),
+		"event": event, "unhappy": stats.unhappy, "wrong": stats.get("wrong", 0), "rush_served": stats.get("rush_served", 0),
 	}
 	report.insights = day_insights(report, comfort())
 	phase = Phase.SUMMARY
@@ -209,16 +242,22 @@ func finish_day() -> Dictionary:
 func next_day(slot := "slot1") -> void:
 	day += 1
 	_begin_prep()
+	roll_event()
 	if save_game(slot):
 		notify(tr("NOTE_SAVED"))
 
 
 func day_goals() -> Array:
-	return [
+	var goals := [
 		{"text": tr("GOAL_SERVE") % (3 + 2 * day), "target": 3 + 2 * day, "value": stats.served},
 		{"text": tr("GOAL_EARN") % (30 + 20 * day), "target": 30 + 20 * day, "value": stats.revenue + stats.tips},
 		{"text": tr("GOAL_PEACE"), "target": 1, "value": stats.peaceful},
 	]
+	if event != "" and EVENTS[event].has("goal"): # exceptional order: its own goal and bonus
+		var g: Array = EVENTS[event].goal
+		goals.append({"text": tr("GOAL_EVENT_ORDER") % [g[1], tr(DRINKS[g[0]].name), g[2]], "target": g[1],
+			"value": int(stats.get("event_drinks", 0)), "bonus": g[2]})
+	return goals
 
 
 ## Town clock: the morning runs 06:00 -> 16:00 while the saloon is closed, the open saloon
@@ -366,6 +405,8 @@ func finish_minigame(id: String, score: int) -> void:
 
 ## A drink was served: collection book, XP.
 func record_drink(id: String, perfect: bool) -> void:
+	if event != "" and EVENTS[event].has("goal") and id == EVENTS[event].goal[0]:
+		stats.event_drinks = int(stats.get("event_drinks", 0)) + 1
 	if not collection.has(id):
 		collection[id] = 0
 		if collection.size() > 3: # the three house taps are not "discoveries"
@@ -443,7 +484,7 @@ func has_buff(name: String) -> bool:
 
 
 func tip_mult() -> float:
-	return (1.3 if has_buff("tonic") else 1.0) * skill_mult("style") * (1.0 + comfort() * Furniture.COMFORT_STEP)
+	return (1.3 if has_buff("tonic") else 1.0) * skill_mult("style") * (1.0 + comfort() * Furniture.COMFORT_STEP) * event_mult("tips")
 
 
 func buy_buff(name: String, price: int) -> bool:
@@ -550,6 +591,8 @@ static func day_insights(r: Dictionary, comfort_now: int) -> Array[String]:
 		out.append(TranslationServer.translate("INS_TROUBLE"))
 	if int(r.get("rush_served", 0)) > 0:
 		out.append(TranslationServer.translate("INS_RUSH") % int(r.rush_served))
+	if String(r.get("event", "")) != "":
+		out.append(TranslationServer.translate("INS_EVENT_%s" % String(r.event).to_upper()))
 	if comfort_now == 0 and int(r.get("served", 0)) >= 3:
 		out.append(TranslationServer.translate("INS_COMFORT"))
 	if float(r.get("satisfaction", 0.0)) >= 0.8 and int(r.get("served", 0)) >= 3:
@@ -790,7 +833,7 @@ func to_dict() -> Dictionary:
 		"upgrades": upgrades, "total_stats": total_stats, "friendship": friendship,
 		"inventory": inventory, "pantry": pantry, "containers": containers, "licenses": licenses, "bank": bank, "loan": loan,
 		"brewing": brewing, "orders": orders, "parcels": parcels,
-		"furniture": furniture, "staff": staff, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "saved_at": Time.get_datetime_string_from_system()}
+		"furniture": furniture, "staff": staff, "event": event, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "saved_at": Time.get_datetime_string_from_system()}
 
 
 func from_dict(d: Dictionary) -> bool:
@@ -838,6 +881,7 @@ func from_dict(d: Dictionary) -> bool:
 	loan = clampi(int(d.get("loan", 0)), 0, 10000)
 	furniture = _ids(d.get("furniture"), Furniture.ITEMS)
 	staff = _ids(d.get("staff"), STAFF)
+	event = str(d.get("event", "")) if EVENTS.has(str(d.get("event", ""))) else ""
 	placed = []
 	_next_pid = 1
 	var pl = d.get("placed", [])

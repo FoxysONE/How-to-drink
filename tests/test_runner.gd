@@ -52,6 +52,23 @@ func _until(cond: Callable, max_frames := 4000) -> bool:
 
 # ------------------------------------------------------------------ pure logic
 func test_economy() -> void:
+	var seen := {}
+	var prev := ""
+	var repeats := 0
+	for d in range(1, 40):
+		Game.day = d
+		Game.roll_event()
+		seen[Game.event] = true
+		if Game.event != "" and Game.event == prev:
+			repeats += 1
+		prev = Game.event
+		check(Game.event == "" or tr("EVT_" + Game.event.to_upper()) != "EVT_" + Game.event.to_upper(), "event %s is announced" % Game.event)
+	Game.day = 1
+	Game.roll_event()
+	check(Game.event == "" and repeats == 0 and seen.size() >= 5 and seen.has(""), "events: none on day 1, never twice in a row, ordinary days remain (%d kinds)" % seen.size())
+	Game.event = "big_order"
+	check(Game.day_goals().size() == 4 and Game.day_goals()[3].bonus == 40, "an exceptional order adds its own goal")
+	Game.event = ""
 	var ins := Game.day_insights({"unhappy": 2, "wrong": 1, "served": 6, "satisfaction": 0.5}, 0)
 	check(ins.size() == 3 and ins[0].contains("2") and ins[1].contains("1"), "day summary names its causes, most important first")
 	check(Game.day_insights({"served": 1}, 3).size() == 1, "a quiet day still gets one line")

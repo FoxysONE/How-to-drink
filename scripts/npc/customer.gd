@@ -103,7 +103,7 @@ func _ready() -> void:
 	_bar.visible = false
 	add_child(_bar)
 	speed = data.speed
-	patience_max = BASE_PATIENCE * data.patience * (1.25 if Game.upgrade_level("piano") > 0 else 1.0) * Game.skill_mult("serving") * (1.0 + Game.comfort() * Furniture.COMFORT_STEP) * (1.15 if Game.staff.has("musician") else 1.0)
+	patience_max = BASE_PATIENCE * data.patience * (1.25 if Game.upgrade_level("piano") > 0 else 1.0) * Game.skill_mult("serving") * (1.0 + Game.comfort() * Furniture.COMFORT_STEP) * (1.15 if Game.staff.has("musician") else 1.0) * Game.event_mult("patience")
 	patience = patience_max
 	if data.get("trouble", false):
 		trouble_at = rng.randf_range(5.0, 12.0)

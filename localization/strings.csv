@@ -785,3 +785,17 @@ STAFF_MUSICIAN_DESC,Plays the piano: customers are 15 % more patient.,Joue du pi
 STAFF_WAGE,$%d / day,%d $ / jour
 STAFF_HIRE,Hire ($%d),Embaucher (%d $)
 STAFF_DISMISS,Let go,Congédier
+EVT_FESTIVAL,"Today: the town festival! More customers, and they tip better.","Aujourd'hui : fête du village ! Plus de clients, et de meilleurs pourboires."
+EVT_SANDSTORM,"A sandstorm is coming: fewer customers, but they will stay patient inside.","Une tempête de sable approche : moins de clients, mais ils resteront patients à l'abri."
+EVT_MUSICIAN_VISIT,A travelling musician plays in town today: customers are more patient.,Un musicien de passage joue en ville : les clients sont plus patients.
+EVT_FAMOUS_GUEST,Rumour says a famous guest will drop by around 19:00.,On dit qu'un client célèbre passera vers 19 h.
+EVT_BIG_ORDER,Exceptional order: the mine wants Golden Dust tonight (see goals).,Commande exceptionnelle : la mine veut de la Poussière d'Or ce soir (voir objectifs).
+EVT_THIRSTY_MINERS,Payday at the mine: thirsty miners in town.,Jour de paie à la mine : des mineurs assoiffés en ville.
+NOTE_FAMOUS_GUEST,The famous guest has arrived! Serve them well.,Le client célèbre est arrivé ! Servez-le bien.
+GOAL_EVENT_ORDER,Serve %d %s (bonus $%d),Servir %d %s (bonus %d $)
+INS_EVENT_FESTIVAL,The festival brought more customers.,La fête a attiré plus de clients.
+INS_EVENT_SANDSTORM,The sandstorm kept the street quiet.,La tempête de sable a vidé la rue.
+INS_EVENT_MUSICIAN_VISIT,The visiting musician kept everyone patient.,Le musicien de passage a rendu tout le monde patient.
+INS_EVENT_FAMOUS_GUEST,A famous guest visited your saloon.,Un client célèbre a visité votre saloon.
+INS_EVENT_BIG_ORDER,The mine's special order was on the menu.,La commande spéciale de la mine était au menu.
+INS_EVENT_THIRSTY_MINERS,Miners' payday kept the taps busy.,La paie des mineurs a fait tourner les pompes.
