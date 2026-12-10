@@ -4,4 +4,6 @@ builds/
 *.tmp
 /android/
 docs/demo/*.avi
+docs/demo/*.mp4
 asset_review/
+tools/ffmpeg/

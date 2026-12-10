@@ -34,6 +34,21 @@ func _ready() -> void:
 	Engine.time_scale = 6.0
 	await _wait(7.0)
 	Engine.time_scale = 1.0
+	if OS.get_environment("CAPTURE_LIGHT") != "": # lighting pass (tools/capture_light.ps1): profiles x hours x views
+		OUT = "res://asset_review/light/"
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+		var bank: Building = world.buildings["bank"]
+		for q in 4:
+			Settings.quality = q
+			Settings.apply()
+			for h: float in [11.0, 18.2, 22.0]:
+				Game.forced_hour = h
+				await _wait(1.0)
+				await _shot("q%d_%02d_street" % [q, int(h)], Vector3(-15, 0, 6), Vector3(8, 2, 12))
+				await _shot("q%d_%02d_saloon" % [q, int(h)], Vector3(4.5, 0, -1.2), Vector3(0, 1, -9))
+				await _shot("q%d_%02d_bank" % [q, int(h)], bank.to_global(bank.at(0.0, bank.depth() - 0.5)), bank.to_global(bank.at(0.0, 0.2, 1.1)))
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_UI") != "": # quick resolution pass: HUD + UI screens only, suffixed files
 		await _shot("01_interior", Vector3(4.5, 0, -1.2), Vector3(0, 1, -9))
 		await _services()
