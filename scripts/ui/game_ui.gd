@@ -239,6 +239,45 @@ func _build_hud() -> void:
 	_notes.add_theme_constant_override("separation", UITheme.SP_S)
 	_notes.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	troot.add_child(_notes)
+	_toast_root = troot
+	Game.leveled_up.connect(_level_banner)
+
+
+var _toast_root: Control
+
+
+## Level-up banner: centred card that scales in, says what the level unlocked, and leaves after ~2.6 s.
+func _level_banner(lvl: int) -> void:
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"Toast"
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	card.add_child(v)
+	var title := UITheme.heading(tr("HUD_LEVEL_UP") % lvl, UITheme.FS_H1, UITheme.GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(title)
+	var n := 0
+	for id: String in Furniture.ITEMS:
+		if Furniture.unlock_level(id) == lvl:
+			n += 1
+	if n > 0:
+		var sub := UITheme.label(tr("HUD_LEVEL_UNLOCKS") % n, UITheme.FS_LEAD)
+		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(sub)
+	_toast_root.add_child(card)
+	card.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	card.position.y = get_viewport().get_visible_rect().size.y * 0.22
+	await get_tree().process_frame
+	card.position.x = (_toast_root.size.x - card.size.x) / 2.0
+	card.pivot_offset = card.size / 2.0
+	card.scale = Vector2(0.85, 0.85)
+	card.modulate.a = 0.0
+	var tw := card.create_tween()
+	tw.tween_property(card, "scale", Vector2.ONE, UITheme.T_SLOW).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(card, "modulate:a", 1.0, UITheme.T_SLOW)
+	tw.tween_interval(2.2)
+	tw.tween_property(card, "modulate:a", 0.0, UITheme.T_SLOW)
+	tw.tween_callback(card.queue_free)
 
 
 func _pulse(c: Control) -> void:

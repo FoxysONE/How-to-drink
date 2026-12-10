@@ -764,6 +764,10 @@ func test_full_day() -> void:
 
 func test_ui_panels() -> void:
 	var ui: GameUI = world.ui
+	var before_banner := ui._toast_root.get_child_count()
+	Game.leveled_up.emit(2)
+	await get_tree().process_frame
+	check(ui._toast_root.get_child_count() == before_banner + 1, "level-up shows a banner")
 	ui.open_ledger()
 	check(ui.is_modal_open() and Game.ui_blocking, "ledger opens and blocks input")
 	ui.close_modal()

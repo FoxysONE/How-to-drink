@@ -764,3 +764,5 @@ FUR_FORGE_CHANDELIER,Wagon-wheel chandelier,Lustre en roue de chariot
 FUR_FORGE_CHANDELIER_DESC,Wagon-wheel chandelier for the saloon.,Lustre en roue de chariot pour le saloon.
 BUILD_WHY_CEILING,Aim at the saloon ceiling.,Visez le plafond du saloon.
 PROMPT_DOOR_CLOSED,"Closed - knock (open %s)","Fermé - frapper (ouvert %s)"
+HUD_LEVEL_UP,Level %d!,Niveau %d !
+HUD_LEVEL_UNLOCKS,%d new pieces at the general store,%d nouveaux meubles au magasin général
