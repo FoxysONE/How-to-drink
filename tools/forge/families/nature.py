@@ -1,4 +1,4 @@
-﻿"""Animals and vegetation.
+"""Animals and vegetation.
 
 Animals are split into named parts whose origins are their joints, so Godot animates them without
 a skeleton (scripts/npc/animal.gd): Body, Head, Tail, LegFL, LegFR, LegBL, LegBR (or Wing* for
@@ -8,106 +8,123 @@ import math, random
 from core import Part, asset, empty
 
 
-def _leg(root, name, x, y, hip, length, r, mat="fur_dark", foot=None):
+def _leg(root, name, x, y, hip, thick, paw, mat="fur", hoof=None, hock=0.0, mats=None):
+    """Lofted leg from the hip joint (the part origin, used by animal.gd) to the paw/hoof:
+    thigh, knee, slim cannon and a paw that points forward. hock > 0 bends a hind leg backwards."""
     p = Part(name)
-    p.add("cyl", mat, (x, y, hip - length / 2), (r * 2, r * 2, length), seg=6, taper=0.8)
-    if foot:
-        p.add("box", foot, (x, y + 0.02, 0.015), (r * 2.4, r * 3, 0.03), bevel=0.006)
+    secs = [((x, y, hip), thick * 1.25, thick * 1.5), ((x, y - hock * 0.3, hip * 0.62), thick * 0.85, thick),
+            ((x, y + hock, hip * 0.38), thick * 0.6, thick * 0.65), ((x, y, hip * 0.12), thick * 0.55, thick * 0.6),
+            ((x, y + paw * 0.35, 0.02), paw * 0.55, paw * 0.4), ((x, y + paw * 0.6, 0.0), 0, 0)]
+    p.loft(mat, secs, seg=6, side=(1, 0, 0), materials=mats or [mat, mat, mat, hoof or mat, hoof or mat])
     p.build(parent=root, origin=(x, y, hip))
+
+
+def _eyes(h, x, y, z, r, iris="charcoal"):
+    for s in (-1, 1):
+        h.add("sphere", iris, (s * x, y, z), (r, r * 0.8, r * 1.1), sub=1)
+        h.add("box", "white", (s * x + s * r * 0.15, y + r * 0.35, z + r * 0.25), (r * 0.3, r * 0.2, r * 0.3), bevel=-1)
 
 
 @asset(family="animals", budget=1500)
 def dog():
-    """Ranch dog, 0.75 m long, shoulder 0.45 m."""
+    """Ranch dog, 0.8 m long, shoulder 0.45 m: deep chest, tucked belly, upright ears, curled tail."""
     root = empty("dog")
     b = Part("Body")
-    b.add("lathe", "fur", (0, 0, 0.42), rot=(-math.pi / 2, 0, 0), size=(1, 0.9, 1),
-          profile=[(0, -0.3), (0.1, -0.28), (0.14, -0.15), (0.15, 0.1), (0.13, 0.25), (0, 0.3)], seg=8)
-    b.add("cyl", "fur", (0, 0.24, 0.49), (0.17, 0.19, 0.23), rot=(-0.48, 0, 0), seg=6, taper=0.8)
-    b.add("cyl", "cloth_red", (0, 0.26, 0.53), (0.16, 0.18, 0.045), rot=(-0.48, 0, 0), seg=6)
+    b.loft("fur", [((0, -0.3, 0.44), 0, 0), ((0, -0.28, 0.44), 0.07, 0.08), ((0, -0.2, 0.45), 0.115, 0.12),
+                   ((0, -0.04, 0.47), 0.11, 0.1), ((0, 0.1, 0.45), 0.125, 0.15), ((0, 0.2, 0.48), 0.12, 0.14),
+                   ((0, 0.27, 0.56), 0.085, 0.09), ((0, 0.31, 0.62), 0.07, 0.075)], seg=8,
+           materials=["fur", "fur", "fur", "fur", "fur", "fur", "fur"])
+    b.add("sphere", "cream", (0, 0.2, 0.42), (0.13, 0.12, 0.15), sub=1)  # pale chest
+    b.loft("cloth_red", [((0, 0.24, 0.58), 0.09, 0.095), ((0, 0.28, 0.6), 0.09, 0.095)], seg=8)
     b.build(parent=root)
     h = Part("Head")
-    h.add("sphere", "fur", (0, 0.36, 0.6), (0.2, 0.22, 0.2), sub=1)
-    h.add("box", "fur", (0, 0.47, 0.57), (0.1, 0.14, 0.09), bevel=0.02)
-    h.add("sphere", "charcoal", (0, 0.545, 0.585), (0.04, 0.03, 0.03), sub=1)
+    h.loft("fur", [((0, 0.28, 0.64), 0, 0), ((0, 0.3, 0.65), 0.08, 0.075), ((0, 0.37, 0.67), 0.1, 0.085),
+                   ((0, 0.44, 0.645), 0.075, 0.065), ((0, 0.52, 0.62), 0.05, 0.045), ((0, 0.56, 0.615), 0, 0)],
+           seg=8, materials=["fur", "fur", "fur", "fur_dark", "fur_dark"])
+    h.add("sphere", "charcoal", (0, 0.555, 0.63), (0.04, 0.03, 0.03), sub=1)
+    _eyes(h, 0.05, 0.43, 0.69, 0.022)
     for s in (-1, 1):
-        h.add("cone", "fur_dark", (s * 0.07, 0.33, 0.72), (0.08, 0.04, 0.12), rot=(0.2, s * 0.3, 0), seg=4)
-        h.add("sphere", "charcoal", (s * 0.05, 0.45, 0.64), (0.025, 0.02, 0.025), sub=1)
-    h.build(parent=root, origin=(0, 0.3, 0.52))
+        h.loft("fur_dark", [((s * 0.06, 0.35, 0.72), 0.035, 0.02), ((s * 0.08, 0.34, 0.8), 0.02, 0.012), ((s * 0.085, 0.34, 0.84), 0, 0)], seg=4)
+    h.build(parent=root, origin=(0, 0.3, 0.58))
     t = Part("Tail")
-    t.add("cone", "fur", (0, -0.35, 0.49), (0.065, 0.065, 0.25), rot=(0.9, 0, 0), seg=5)
-    t.build(parent=root, origin=(0, -0.25, 0.42))
-    for n, x, y in (("LegFL", -0.07, 0.18), ("LegFR", 0.07, 0.18), ("LegBL", -0.07, -0.2), ("LegBR", 0.07, -0.2)):
-        _leg(root, n, x, y, 0.36, 0.36, 0.035, "fur")
+    t.loft("fur", [((0, -0.27, 0.48), 0.03, 0.03), ((0, -0.36, 0.56), 0.025, 0.025), ((0, -0.38, 0.66), 0.018, 0.018), ((0, -0.35, 0.71), 0, 0)], seg=5)
+    t.build(parent=root, origin=(0, -0.26, 0.46))
+    for n, x, y, hk in (("LegFL", -0.07, 0.16, 0.0), ("LegFR", 0.07, 0.16, 0.0), ("LegBL", -0.075, -0.2, -0.05), ("LegBR", 0.075, -0.2, -0.05)):
+        _leg(root, n, x, y, 0.38, 0.03, 0.07, "fur", hoof="fur_dark", hock=hk)
 
 
 @asset(family="animals", budget=1200)
 def cat():
-    """Barn cat, 0.45 m long."""
+    """Barn cat, 0.45 m long: slim body, big ears, long tail held up."""
     root = empty("cat")
     b = Part("Body")
-    b.add("lathe", "fur", (0, 0, 0.2), rot=(-math.pi / 2, 0, 0), profile=[(0, -0.17), (0.07, -0.15), (0.08, 0.05), (0.06, 0.15), (0, 0.17)], seg=8)
-    b.add("sphere", "fur", (0, 0.135, 0.23), (0.12, 0.13, 0.13), sub=1)
+    b.loft("fur", [((0, -0.17, 0.2), 0, 0), ((0, -0.15, 0.2), 0.06, 0.065), ((0, -0.05, 0.21), 0.07, 0.07),
+                   ((0, 0.06, 0.21), 0.065, 0.075), ((0, 0.13, 0.24), 0.05, 0.055), ((0, 0.16, 0.27), 0.04, 0.04)], seg=8)
     b.build(parent=root)
     h = Part("Head")
-    h.add("sphere", "fur", (0, 0.2, 0.28), (0.12, 0.11, 0.1), sub=1)
+    h.loft("fur", [((0, 0.15, 0.3), 0, 0), ((0, 0.16, 0.3), 0.055, 0.05), ((0, 0.2, 0.305), 0.065, 0.055),
+                   ((0, 0.24, 0.295), 0.04, 0.035), ((0, 0.26, 0.29), 0, 0)], seg=8, materials=["fur", "fur", "fur", "cream"])
+    h.add("sphere", "brick", (0, 0.258, 0.292), (0.015, 0.01, 0.01), sub=1)
+    _eyes(h, 0.03, 0.238, 0.315, 0.014, iris="sage")
     for s in (-1, 1):
-        h.add("cone", "fur", (s * 0.035, 0.19, 0.34), (0.04, 0.03, 0.06), seg=3)
-        h.add("sphere", "sage", (s * 0.025, 0.25, 0.29), (0.018, 0.012, 0.018), sub=1)
-    h.build(parent=root, origin=(0, 0.16, 0.24))
+        h.loft("fur", [((s * 0.035, 0.19, 0.34), 0.025, 0.012), ((s * 0.042, 0.19, 0.39), 0, 0)], seg=4)
+    h.build(parent=root, origin=(0, 0.16, 0.26))
     t = Part("Tail")
-    t.add("cyl", "fur_dark", (0, -0.18, 0.28), (0.025, 0.025, 0.26), rot=(-0.4, 0, 0), seg=5, taper=0.6)
+    t.loft("fur_dark", [((0, -0.16, 0.21), 0.014, 0.014), ((0, -0.24, 0.28), 0.012, 0.012), ((0, -0.26, 0.38), 0.011, 0.011),
+                        ((0, -0.22, 0.45), 0.008, 0.008), ((0, -0.19, 0.46), 0, 0)], seg=5)
     t.build(parent=root, origin=(0, -0.16, 0.2))
-    for n, x, y in (("LegFL", -0.035, 0.1), ("LegFR", 0.035, 0.1), ("LegBL", -0.035, -0.1), ("LegBR", 0.035, -0.1)):
-        _leg(root, n, x, y, 0.16, 0.16, 0.018, "fur")
+    for n, x, y, hk in (("LegFL", -0.035, 0.1, 0.0), ("LegFR", 0.035, 0.1, 0.0), ("LegBL", -0.04, -0.11, -0.025), ("LegBR", 0.04, -0.11, -0.025)):
+        _leg(root, n, x, y, 0.18, 0.016, 0.035, "fur", hock=hk)
 
 
 @asset(family="animals", budget=900)
 def chicken():
-    """Hen, 0.35 m tall: Body, Head, WingL/R, LegL/R."""
+    """Hen, 0.35 m tall: egg body with a raised tail fan, Body, Head, WingL/R, LegL/R."""
     root = empty("chicken")
     b = Part("Body")
-    b.add("sphere", "cream", (0, 0, 0.2), (0.22, 0.28, 0.2), sub=1)
-    b.add("cone", "cream", (0, -0.125, 0.255), (0.15, 0.12, 0.16), rot=(0.8, 0, 0), seg=4)
-    b.add("sphere", "cream", (0, 0.09, 0.27), (0.13, 0.15, 0.14), sub=1)
+    b.loft("cream", [((0, 0.12, 0.25), 0, 0), ((0, 0.1, 0.22), 0.07, 0.07), ((0, 0.03, 0.19), 0.11, 0.1),
+                     ((0, -0.07, 0.21), 0.1, 0.09), ((0, -0.13, 0.27), 0.06, 0.06), ((0, -0.15, 0.33), 0.025, 0.05), ((0, -0.15, 0.36), 0, 0)], seg=8)
     b.build(parent=root)
     h = Part("Head")
-    h.add("sphere", "cream", (0, 0.12, 0.33), (0.1, 0.1, 0.11), sub=1)
-    h.add("cone", "beak", (0, 0.18, 0.33), (0.035, 0.035, 0.05), rot=(-math.pi / 2, 0, 0), seg=4)
-    h.add("box", "comb", (0, 0.12, 0.39), (0.02, 0.06, 0.04), bevel=0.008)
-    h.add("box", "comb", (0, 0.165, 0.3), (0.015, 0.015, 0.03))
-    for side in (-1, 1):
-        h.add("sphere", "charcoal", (side * 0.043, 0.14, 0.347), (0.02, 0.02, 0.02), sub=1)
+    h.loft("cream", [((0, 0.09, 0.27), 0.045, 0.045), ((0, 0.12, 0.33), 0.045, 0.045), ((0, 0.13, 0.37), 0.035, 0.04), ((0, 0.125, 0.39), 0, 0)], seg=8)
+    h.loft("beak", [((0, 0.165, 0.345), 0.016, 0.014), ((0, 0.195, 0.335), 0, 0)], seg=4)
+    h.add("box", "comb", (0, 0.13, 0.4), (0.015, 0.06, 0.04), bevel=0.006)
+    h.add("sphere", "comb", (0, 0.162, 0.31), (0.018, 0.012, 0.03), sub=1)
+    _eyes(h, 0.04, 0.14, 0.355, 0.012)
     h.build(parent=root, origin=(0, 0.1, 0.27))
     for s, n in ((-1, "WingL"), (1, "WingR")):
         w = Part(n)
-        w.add("sphere", "white", (s * 0.095, -0.01, 0.2), (0.075, 0.18, 0.1), sub=1)
+        w.loft("white", [((s * 0.1, 0.07, 0.23), 0.012, 0.05), ((s * 0.11, -0.02, 0.22), 0.015, 0.06), ((s * 0.1, -0.1, 0.25), 0, 0)], seg=6, side=(0, 0, 1))
         w.build(parent=root, origin=(s * 0.1, 0.05, 0.24))
     for s, n in ((-1, "LegL"), (1, "LegR")):
-        _leg(root, n, s * 0.05, 0.0, 0.11, 0.11, 0.012, "beak", foot="beak")
+        _leg(root, n, s * 0.045, 0.0, 0.12, 0.011, 0.05, "beak")
 
 
 @asset(family="animals", budget=1800)
 def cow():
-    """Longhorn steer for the outskirts, 2 m long."""
+    """Longhorn steer for the outskirts, 2 m long: heavy shoulders, sloping back, wide horns."""
     root = empty("cow")
     b = Part("Body")
-    b.add("lathe", "fur", (0, 0, 1.0), rot=(-math.pi / 2, 0, 0), size=(1, 0.9, 1),
-          profile=[(0, -0.8), (0.3, -0.75), (0.42, -0.4), (0.44, 0.3), (0.35, 0.65), (0, 0.75)], seg=8)
-    b.add("sphere", "white", (0.2, 0.1, 1.15), (0.3, 0.4, 0.3), sub=1)
-    b.add("sphere", "fur", (0, 0.65, 1.12), (0.44, 0.56, 0.48), sub=1)
+    b.loft("fur", [((0, -0.8, 1.05), 0, 0), ((0, -0.76, 1.05), 0.26, 0.28), ((0, -0.5, 1.07), 0.38, 0.38),
+                   ((0, -0.05, 1.05), 0.41, 0.4), ((0, 0.35, 1.08), 0.42, 0.45), ((0, 0.6, 1.14), 0.34, 0.38),
+                   ((0, 0.74, 1.2), 0.22, 0.25)], seg=8)
+    b.add("sphere", "white", (0.22, -0.2, 1.2), (0.32, 0.5, 0.36), sub=2)  # coat patch
+    b.loft("fur", [((0, 0.45, 0.72), 0.06, 0.05), ((0, 0.62, 0.84), 0.12, 0.1), ((0, 0.72, 1.0), 0.1, 0.1)], seg=6)  # dewlap
     b.build(parent=root)
     h = Part("Head")
-    h.add("box", "fur", (0, 0.95, 1.15), (0.3, 0.45, 0.32), bevel=0.06)
-    h.add("box", "ceramic", (0, 1.18, 1.08), (0.24, 0.12, 0.18), bevel=0.04)
+    h.loft("fur", [((0, 0.72, 1.28), 0.17, 0.17), ((0, 0.86, 1.25), 0.19, 0.18), ((0, 1.02, 1.14), 0.15, 0.14),
+                   ((0, 1.14, 1.06), 0.14, 0.11), ((0, 1.19, 1.04), 0, 0)], seg=8, materials=["fur", "fur", "fur", "ceramic"])
+    _eyes(h, 0.15, 0.92, 1.27, 0.03)
     for s in (-1, 1):
-        h.add("cone", "cream", (s * 0.36, 0.85, 1.28), (0.095, 0.095, 0.52), rot=(0, s * 1.5, 0.2), seg=5)
+        h.loft("cream", [((s * 0.14, 0.82, 1.36), 0.045, 0.045), ((s * 0.38, 0.84, 1.4), 0.035, 0.035),
+                         ((s * 0.6, 0.86, 1.5), 0.02, 0.02), ((s * 0.66, 0.86, 1.58), 0, 0)], seg=5, side=(0, 1, 0))
+        h.loft("fur_dark", [((s * 0.17, 0.8, 1.3), 0.03, 0.05), ((s * 0.3, 0.78, 1.26), 0.02, 0.035), ((s * 0.33, 0.78, 1.25), 0, 0)], seg=4, side=(0, 0, 1))
     h.build(parent=root, origin=(0, 0.72, 1.2))
     t = Part("Tail")
-    t.add("cyl", "fur_dark", (0, -0.71, 0.78), (0.04, 0.04, 0.6), seg=4)
-    t.build(parent=root, origin=(0, -0.76, 1.05))
-    for n, x, y in (("LegFL", -0.2, 0.45), ("LegFR", 0.2, 0.45), ("LegBL", -0.2, -0.5), ("LegBR", 0.2, -0.5)):
-        _leg(root, n, x, y, 0.8, 0.8, 0.07, "fur", foot="charcoal")
+    t.loft("fur_dark", [((0, -0.78, 1.1), 0.03, 0.03), ((0, -0.82, 0.8), 0.022, 0.022), ((0, -0.8, 0.55), 0.04, 0.04), ((0, -0.8, 0.45), 0, 0)], seg=5)
+    t.build(parent=root, origin=(0, -0.78, 1.1))
+    for n, x, y, hk in (("LegFL", -0.22, 0.42, 0.0), ("LegFR", 0.22, 0.42, 0.0), ("LegBL", -0.24, -0.52, -0.08), ("LegBR", 0.24, -0.52, -0.08)):
+        _leg(root, n, x, y, 0.82, 0.07, 0.15, "fur", hoof="charcoal", hock=hk)
 
 
 # ------------------------------------------------------------------ vegetation

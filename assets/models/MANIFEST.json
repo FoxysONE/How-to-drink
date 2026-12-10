@@ -439,17 +439,20 @@
  },
  "cat": {
   "family": "animals",
-  "tris": 232,
+  "tris": 492,
   "budget": 1200,
   "size_m": [
-   0.16,
-   0.455,
-   0.36
+   0.14,
+   0.478,
+   0.358
   ],
   "materials": [
+   "brick",
+   "cream",
    "fur",
    "fur_dark",
-   "sage"
+   "sage",
+   "white"
   ],
   "within_budget": true
  },
@@ -527,12 +530,12 @@
  },
  "chicken": {
   "family": "animals",
-  "tris": 336,
+  "tris": 420,
   "budget": 900,
   "size_m": [
-   0.197,
-   0.45,
-   0.336
+   0.22,
+   0.48,
+   0.338
   ],
   "materials": [
    "beak",
@@ -595,12 +598,12 @@
  },
  "cow": {
   "family": "animals",
-  "tris": 476,
+  "tris": 676,
   "budget": 1800,
   "size_m": [
-   1.228,
-   2.196,
-   1.688
+   1.32,
+   2.361,
+   1.638
   ],
   "materials": [
    "ceramic",
@@ -702,18 +705,20 @@
  },
  "dog": {
   "family": "animals",
-  "tris": 328,
+  "tris": 594,
   "budget": 1500,
   "size_m": [
-   0.3,
-   0.987,
-   0.661
+   0.25,
+   1.065,
+   0.672
   ],
   "materials": [
    "charcoal",
    "cloth_red",
+   "cream",
    "fur",
-   "fur_dark"
+   "fur_dark",
+   "white"
   ],
   "within_budget": true
  },

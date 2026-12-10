@@ -134,6 +134,47 @@ class Part:
         bpy.data.meshes.remove(tmp)
         return self
 
+    def loft(self, material, sections, seg=8, side=(1, 0, 0), materials=None):
+        """Organic tube: joins elliptical rings. sections = [(centre, half_width, half_depth), ...];
+        each ring is perpendicular to the path, `side` is its width axis. A radius of 0 closes to a point.
+        materials (optional): one per span to paint bands (muzzle, socks, blaze). Faceted, no smoothing."""
+        side = Vector(side)
+        cs = [Vector(c) for c, _, _ in sections]
+        rings = []
+        for i, (_, w, d) in enumerate(sections):
+            axis = (cs[min(i + 1, len(cs) - 1)] - cs[max(i - 1, 0)]).normalized()
+            sd = (side - axis * side.dot(axis)).normalized()
+            up = sd.cross(axis).normalized()
+            if w <= 1e-6 and d <= 1e-6:
+                rings.append([self.bm.verts.new(cs[i])])
+            else:
+                rings.append([self.bm.verts.new(cs[i] + sd * (w * math.cos(2 * math.pi * k / seg)) + up * (d * math.sin(2 * math.pi * k / seg)))
+                              for k in range(seg)])
+        mats = materials or [material] * (len(sections) - 1)
+        new = []
+        for span, (a, b) in enumerate(zip(rings, rings[1:])):
+            m = mats[min(span, len(mats) - 1)]
+            if m not in self.mats:
+                self.mats.append(m)
+            for k in range(seg):
+                j = (k + 1) % seg
+                if len(a) == 1:
+                    vs = (a[0], b[k], b[j])
+                elif len(b) == 1:
+                    vs = (a[k], b[0], a[j])
+                else:
+                    vs = (a[k], b[k], b[j], a[j])
+                f = self.bm.faces.new(vs)
+                f.material_index = self.mats.index(m)
+                new.append(f)
+        for ring, m in ((rings[0], mats[0]), (rings[-1], mats[-1])):
+            if len(ring) > 1:
+                f = self.bm.faces.new(ring)
+                f.material_index = self.mats.index(m)
+                new.append(f)
+        bmesh.ops.recalc_face_normals(self.bm, faces=new)
+        return self
+
     def build(self, parent=None, origin=(0, 0, 0)):
         bmesh.ops.translate(self.bm, vec=-Vector(origin), verts=self.bm.verts)
         me = bpy.data.meshes.new(self.name)
