@@ -1059,23 +1059,82 @@ def saddle_stand():
 
 @_kit
 def horse():
-    """Stylised low-poly horse, 2.2 m long, facing +Y. Recolor: coat, mane."""
+    """Compact ranch horse with shaped sections, a cream blaze and a low, planted stance."""
     p = Part("horse")
-    p.add("cyl", "coat", (0, 0, 1.15), (0.55, 0.6, 1.3), rot=(math.pi / 2, 0, 0), seg=8)
-    p.add("sphere", "coat", (0, 0.6, 1.18), (0.58, 0.5, 0.62), sub=1)
-    p.add("sphere", "coat", (0, -0.62, 1.15), (0.56, 0.5, 0.58), sub=1)
-    p.add("cyl", "coat", (0, 0.92, 1.53), (0.36, 0.44, 0.95), rot=(-0.95, 0, 0), seg=6, taper=0.75)
-    p.add("box", "coat", (0, 1.39, 1.87), (0.28, 0.62, 0.31), rot=(0.75, 0, 0), bevel=0.045)
-    p.add("box", "mane", (0, 1.60, 1.69), (0.235, 0.21, 0.22), rot=(0.75, 0, 0))
-    for x in (-0.08, 0.08):
-        p.add("cone", "coat", (x, 1.25, 2.05), (0.085, 0.075, 0.17), seg=4)
-        p.add("sphere", "eyes", (x * 1.7, 1.42, 1.97), (0.045, 0.045, 0.045), sub=1)
-    p.add("box", "mane", (0, 0.9, 1.85), (0.08, 0.36, 0.7), rot=(-0.95, 0, 0))
-    p.add("cyl", "mane", (0, -0.91, 0.96), (0.14, 0.14, 0.75), rot=(-0.36, 0, 0), seg=5, taper=0.6)
-    for x in (-0.18, 0.18):
-        for y in (-0.6, 0.6):
-            p.add("cyl", "coat", (x, y, 0.5), (0.2, 0.22, 0.95), seg=6, taper=0.7)
-            p.add("cyl", "mane", (x, y, 0.06), (0.16, 0.16, 0.12), seg=6)
+
+    def loft(sections, materials, angles=range(0, 360, 45), blaze_spans=()):
+        """Join elliptical sections. Section entries are (center, width radius, depth radius)."""
+        centers = [Vector(s[0]) for s in sections]
+        angles = [math.radians(a) for a in angles]
+        rings = []
+        side = Vector((1, 0, 0))
+        for i, (_, width, depth) in enumerate(sections):
+            axis = centers[min(i + 1, len(centers) - 1)] - centers[max(i - 1, 0)]
+            up = side.cross(axis).normalized()
+            center = centers[i]
+            rings.append([p.bm.verts.new(center + side * (width * math.cos(a)) + up * (depth * math.sin(a)))
+                          for a in angles])
+
+        def face(vertices, material):
+            if material not in p.mats:
+                p.mats.append(material)
+            f = p.bm.faces.new(vertices)
+            f.material_index = p.mats.index(material)
+            return f
+
+        faces = [face(rings[0], materials[0])]
+        for span, (a, b) in enumerate(zip(rings, rings[1:])):
+            for i in range(len(angles)):
+                j = (i + 1) % len(angles)
+                material = "cream" if span in blaze_spans and i in (2, 3) else materials[span]
+                faces.append(face([a[j], a[i], b[i], b[j]], material))
+        faces.append(face(list(reversed(rings[-1])), materials[-1]))
+        bmesh.ops.recalc_face_normals(p.bm, faces=faces)
+
+    # Hull, muscular shoulder and neck. The low-poly planes follow the animal's contour.
+    loft([((0, -0.83, 0.99), 0.10, 0.17), ((0, -0.66, 1.02), 0.34, 0.34),
+          ((0, -0.28, 1.01), 0.38, 0.36), ((0, 0.23, 1.05), 0.36, 0.33),
+          ((0, 0.53, 1.12), 0.31, 0.31), ((0, 0.63, 1.16), 0.19, 0.22)], ["coat"] * 5)
+    loft([((0, 0.39, 1.04), 0.18, 0.16), ((0, 0.45, 1.30), 0.25, 0.265),
+          ((0, 0.56, 1.54), 0.22, 0.245), ((0, 0.65, 1.77), 0.17, 0.192),
+          ((0, 0.73, 1.89), 0.13, 0.13)], ["coat"] * 4)
+
+    # Face slopes down from the poll into a broad soft muzzle.
+    loft([((0, 0.57, 1.86), 0.123, 0.119), ((0, 0.76, 1.86), 0.223, 0.177),
+          ((0, 0.93, 1.76), 0.196, 0.157), ((0, 1.08, 1.64), 0.167, 0.145),
+          ((0, 1.19, 1.59), 0.174, 0.133), ((0, 1.29, 1.57), 0.139, 0.101)],
+         ["coat", "coat", "coat", "leather", "leather"],
+         angles=(0, 40, 73, 90, 107, 140, 180, 225, 270, 315), blaze_spans=(1, 2))
+
+    # Off-center forelock and a swept mane following the crest of the neck.
+    loft([((0.045, 0.17, 1.38), 0.035, 0.043), ((0.035, 0.25, 1.56), 0.111, 0.087),
+          ((0.02, 0.37, 1.76), 0.109, 0.105), ((0, 0.56, 1.94), 0.137, 0.101),
+          ((-0.037, 0.73, 2.005), 0.122, 0.063), ((-0.062, 0.85, 1.97), 0.055, 0.034),
+          ((-0.077, 0.91, 1.947), 0.011, 0.012)], ["mane"] * 6, angles=range(0, 360, 60))
+
+    for side in (-1, 1):
+        # Ears sit on the poll. A small dark inset gives them depth.
+        x = side * 0.135
+        loft([((x, 0.67, 1.95), 0.06, 0.060), ((x * 1.22, 0.65, 2.077), 0.056, 0.044),
+              ((x * 1.40, 0.63, 2.185), 0.012, 0.015)], ["coat", "coat"], angles=range(0, 360, 60))
+        p.add("sphere", "mane", (x * 1.22, 0.686, 2.074), (0.057, 0.019, 0.125), rot=(0, side * 0.17, 0))
+        p.add("sphere", "eyes", (side * 0.193, 0.875, 1.838), (0.062, 0.088, 0.095), rot=(0, 0, -side * 0.34), sub=2)
+        p.add("sphere", "cream", (side * 0.220, 0.891, 1.86), (0.016, 0.02, 0.02), sub=1)
+        p.add("sphere", "eyes", (side * 0.125, 1.25, 1.653), (0.04, 0.032, 0.026), rot=(0, 0, -side * 0.4))
+
+        # Stagger the legs slightly. Hocks and hooves read even at player-eye distance.
+        for front in (False, True):
+            x = side * (0.20 if front else 0.23)
+            y = (0.44 if front else -0.61) + side * 0.055
+            hock = y + (0.018 if front else -0.12)
+            loft([((x, y, 0), 0.101, 0.111), ((x, y, 0.125), 0.092, 0.095),
+                  ((x, hock, 0.43), 0.066, 0.071), ((x, y + 0.035, 0.69), 0.104, 0.105),
+                  ((x * 0.88, y, 1.02), 0.132, 0.161)],
+                 ["charcoal", "coat", "coat", "coat"], angles=range(0, 360, 60))
+
+    loft([((0, -0.73, 1.22), 0.083, 0.091), ((0.016, -0.87, 1.11), 0.112, 0.108),
+          ((0.036, -0.96, 0.87), 0.104, 0.098), ((0.062, -1.01, 0.57), 0.08, 0.077),
+          ((0.098, -1.09, 0.39), 0.02, 0.032)], ["mane"] * 4, angles=range(0, 360, 60))
     p.build()
 
 

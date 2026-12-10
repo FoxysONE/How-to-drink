@@ -1,6 +1,8 @@
 # CHANGELOG
 
 ## 0.4.0 — in progress — Living town, Asset Forge, gameplay expansion
+### Horse art pilot
+- Rebuilt the stable horse with a faceted neck and muzzle, cream blaze, swept mane and shaped hocks. The GLB has 988 triangles and retains the stable's coat and mane variants.
 ### 3D asset review
 - Reviewed all 165 GLBs and regenerated 27 models. Repaired animal silhouettes, cactus joins, glass cavities, overlapping prop faces and zero-area triangles.
 - Recorded the complete model inventory, two views per model and selected in-game views in [the asset review](docs/asset-review/README.md).

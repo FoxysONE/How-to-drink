@@ -2,6 +2,7 @@
 # TASKS
 
 ## Next (priority order)
+- [x] Build and export one redesigned 3D model for review. The horse pilot is playable in the stable.
 - [x] Review all 165 3D models and record the results in [the asset review](docs/asset-review/README.md).
 **V0.4.0 roadmap:** Lots A-E done (forge, saloon, characters, town sim, day/night, catalogue/shops). Remaining: Lot F (town map UI with V11 markers, inventory view, icon loader, more GPT use, auto ASSET_INVENTORY), Lot G (full-day test, perf doc, video, exe).
 **Open-town brief (v0.3.0): P0/P1 done** (all buildings open, trimesh collisions, interiors per trade, kit of 40 models, navmesh tests). Remaining in order:

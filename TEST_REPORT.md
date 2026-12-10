@@ -6,6 +6,11 @@
 - NOT tested by a human: feel of build mode, gamepad (no pad was connected: bindings are only checked in the InputMap), subjective quality of grading, domino pacing, audio mix.
 # TEST REPORT
 
+## 2026-12-10 — Horse art pilot
+- Blender rendered the studio view and side profile. Godot rendered the revised horse and its three coat variants in the stable. The GLB has 988 triangles against a 3,000-triangle budget, with zero zero-area triangles.
+- The Windows executable was rebuilt. `tools/smoke_exe.ps1` exited with code 0.
+- `tools/run_tests.ps1` reported 304 passed, 0 failed. Godot logged one resource still in use at shutdown.
+
 ## 2026-12-10 — 3D asset review
 - Godot 4.7.2 loaded and instantiated all 165 GLBs with mesh surfaces.
 - Blender 5.0.1 rendered two views per GLB. The final mesh scan found no zero-area triangles. All 136 models with a declared triangle budget fit it.

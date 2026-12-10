@@ -1000,16 +1000,19 @@
  },
  "horse": {
   "family": "building_kit",
-  "tris": 448,
+  "tris": 988,
   "budget": 3000,
   "size_m": [
-   0.55,
-   2.194,
-   2.833
+   0.76,
+   2.187,
+   2.425
   ],
   "materials": [
+   "charcoal",
    "coat",
+   "cream",
    "eyes",
+   "leather",
    "mane"
   ],
   "within_budget": true
