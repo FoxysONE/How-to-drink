@@ -28,6 +28,7 @@ var lights: Array[OmniLight3D] = []
 var rng := RandomNumberGenerator.new()
 
 var _spawn_timer := 3.0
+var _was_rush := false
 var _trouble_due := 60.0
 var _trouble_sent := false
 var _sign_label: Label3D
@@ -137,6 +138,13 @@ func _process(delta: float) -> void:
 		return
 	match Game.phase:
 		Game.Phase.OPEN:
+			var rush := Game.is_rush()
+			if rush != _was_rush:
+				_was_rush = rush
+				Game.notify(tr("NOTE_RUSH_START") if rush else tr("NOTE_RUSH_END"))
+				if rush:
+					Game.sfx("shop_bell", null, -6.0)
+					_spawn_timer = minf(_spawn_timer, 1.0)
 			_spawn_timer -= delta
 			if _spawn_timer <= 0.0:
 				_spawn_timer = _spawn_interval()
@@ -168,6 +176,10 @@ func spawn_customer(type_id := "") -> Customer:
 
 func _spawn_interval() -> float:
 	var base := 16.0 / (1.0 + Game.reputation * 0.2)
+	if Game.is_rush():
+		base *= 0.45 # train crowd: arrivals come in a wave
+	elif Game.is_rush(Game.hour() - 0.6):
+		base *= 1.5 # the wave just ended: a breather to clear tables and restock
 	if Game.upgrade_level("gold_sign") > 0:
 		base *= 0.8
 	return base / Game.skill_mult("customers") * rng.randf_range(0.7, 1.3)

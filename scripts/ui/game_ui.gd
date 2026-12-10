@@ -569,6 +569,10 @@ func _open_summary(r: Dictionary) -> void:
 		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(v)
+	for line: String in r.get("insights", []): # why the day went the way it did
+		var why := UITheme.label("- " + line, UITheme.FS_BODY, UITheme.CREAM)
+		why.autowrap_mode = TextServer.AUTOWRAP_WORD
+		box.add_child(why)
 	box.add_child(HSeparator.new())
 	for g: Dictionary in r.goals:
 		var done: bool = g.value >= g.target

@@ -335,6 +335,7 @@ func interact(player: Player) -> void:
 func serve(player: Player) -> void:
 	if player.held != order:
 		patience -= 8.0
+		Game.record_wrong_drink()
 		Game.notify(tr("NOTE_WRONG_DRINK"))
 		Game.sfx("grumble", global_position, -6.0)
 		react("emote_wrong", 1.4)

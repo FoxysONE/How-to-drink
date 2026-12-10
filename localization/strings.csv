@@ -766,3 +766,12 @@ BUILD_WHY_CEILING,Aim at the saloon ceiling.,Visez le plafond du saloon.
 PROMPT_DOOR_CLOSED,"Closed - knock (open %s)","Fermé - frapper (ouvert %s)"
 HUD_LEVEL_UP,Level %d!,Niveau %d !
 HUD_LEVEL_UNLOCKS,%d new pieces at the general store,%d nouveaux meubles au magasin général
+NOTE_RUSH_START,Train crowd! The saloon fills up for an hour.,Le train déverse ses voyageurs : coup de feu pendant une heure !
+NOTE_RUSH_END,The rush is over: time to clear the tables.,Le coup de feu est passé : le temps de débarrasser.
+INS_UNHAPPY,%d customers left unhappy: they waited too long. Serve the throbbing orders first.,%d clients sont partis mécontents : ils ont trop attendu. Servez d'abord les commandes qui clignotent.
+INS_WRONG,%d wrong drinks: check the icon above the customer before serving.,%d mauvaises boissons : vérifiez l'icône au-dessus du client avant de servir.
+INS_TROUBLE,A troublemaker cost you some calm. Talking them down keeps your reputation.,Un fauteur de troubles a troublé la soirée. Le calmer par la parole préserve votre réputation.
+INS_RUSH,%d customers served during the train rush.,%d clients servis pendant le coup de feu du train.
+INS_COMFORT,No comfortable furniture yet: chairs and decor make customers more patient.,Aucun meuble confortable : chaises et décoration rendent les clients plus patients.
+INS_GREAT,Excellent service: happy customers tip more and bring others.,Service excellent : les clients satisfaits laissent plus de pourboire et reviennent.
+INS_STEADY,A steady day.,Une journée tranquille.

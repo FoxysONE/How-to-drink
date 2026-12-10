@@ -138,7 +138,7 @@ func _begin_prep() -> void:
 	day_time = 0.0
 	prep_time = 0.0
 	stats = {"customers": 0, "served": 0, "unhappy": 0, "revenue": 0, "tips": 0, "expenses": 0,
-		"incidents": 0, "peaceful": 0, "satisfaction_sum": 0.0, "rep_start": reputation}
+		"incidents": 0, "peaceful": 0, "satisfaction_sum": 0.0, "rep_start": reputation, "wrong": 0, "rush_served": 0}
 	phase_changed.emit(phase)
 	money_changed.emit(money)
 	reputation_changed.emit(reputation)
@@ -185,7 +185,9 @@ func finish_day() -> Dictionary:
 		"profit": income - stats.expenses,
 		"satisfaction": (stats.satisfaction_sum / stats.served) if stats.served > 0 else 0.0,
 		"rep_start": stats.rep_start, "reputation": reputation, "incidents": stats.incidents, "goals": goals,
+		"unhappy": stats.unhappy, "wrong": stats.get("wrong", 0), "rush_served": stats.get("rush_served", 0),
 	}
+	report.insights = day_insights(report, comfort())
 	phase = Phase.SUMMARY
 	phase_changed.emit(phase)
 	money_changed.emit(money)
@@ -477,9 +479,49 @@ func change_reputation(delta: float) -> void:
 
 func record_customer_served(satisfaction: float) -> void:
 	stats.served += 1
+	if is_rush():
+		stats.rush_served = int(stats.get("rush_served", 0)) + 1
 	tutorial_event("served")
 	stats.satisfaction_sum += satisfaction
 	change_reputation(0.06 * (satisfaction - 0.45))
+
+
+func record_wrong_drink() -> void:
+	stats.wrong = int(stats.get("wrong", 0)) + 1
+
+
+## Rush windows (clock hours): the 18:00 and 21:30 trains fill the saloon for about an hour.
+const RUSHES := [Vector2(18.2, 19.4), Vector2(21.6, 22.6)]
+
+
+func is_rush(h := -1.0) -> bool:
+	var t := hour() if h < 0.0 else h
+	if phase != Phase.OPEN:
+		return false
+	for r: Vector2 in RUSHES:
+		if t >= r.x and t < r.y:
+			return true
+	return false
+
+
+## Up to three plain-language causes for the day's result, most important first (day summary).
+static func day_insights(r: Dictionary, comfort_now: int) -> Array[String]:
+	var out: Array[String] = []
+	if int(r.get("unhappy", 0)) > 0:
+		out.append(TranslationServer.translate("INS_UNHAPPY") % int(r.unhappy))
+	if int(r.get("wrong", 0)) > 0:
+		out.append(TranslationServer.translate("INS_WRONG") % int(r.wrong))
+	if int(r.get("incidents", 0)) > 0 and int(r.get("unhappy", 0)) == 0:
+		out.append(TranslationServer.translate("INS_TROUBLE"))
+	if int(r.get("rush_served", 0)) > 0:
+		out.append(TranslationServer.translate("INS_RUSH") % int(r.rush_served))
+	if comfort_now == 0 and int(r.get("served", 0)) >= 3:
+		out.append(TranslationServer.translate("INS_COMFORT"))
+	if float(r.get("satisfaction", 0.0)) >= 0.8 and int(r.get("served", 0)) >= 3:
+		out.append(TranslationServer.translate("INS_GREAT"))
+	if out.is_empty():
+		out.append(TranslationServer.translate("INS_STEADY"))
+	return out.slice(0, 3)
 
 
 func record_arrival() -> void:

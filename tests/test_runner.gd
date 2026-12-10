@@ -52,6 +52,13 @@ func _until(cond: Callable, max_frames := 4000) -> bool:
 
 # ------------------------------------------------------------------ pure logic
 func test_economy() -> void:
+	var ins := Game.day_insights({"unhappy": 2, "wrong": 1, "served": 6, "satisfaction": 0.5}, 0)
+	check(ins.size() == 3 and ins[0].contains("2") and ins[1].contains("1"), "day summary names its causes, most important first")
+	check(Game.day_insights({"served": 1}, 3).size() == 1, "a quiet day still gets one line")
+	var ph := Game.phase
+	Game.phase = Game.Phase.OPEN
+	check(Game.is_rush(18.5) and not Game.is_rush(17.0) and Game.is_rush(22.0), "train rushes at 18:00 and 21:30")
+	Game.phase = ph
 	Game.reset_new_game()
 	check(Game.money == Game.START_MONEY, "start money")
 	Game.earn(10, 3)
