@@ -1,3 +1,9 @@
+## Asset Forge furniture integration
+
+- `tools/run_tests.ps1` completed with 333 passed, 0 failed. Godot reported one resource still in use at shutdown.
+- Pilot checks cover imported vertex colors, counter/table/chair colliders, existing seat navigation, tap interaction, customer service and save/load.
+- Paired captures and 26/35/50 NPC rendering results are recorded in [the integration report](docs/forge-integration/README.md).
+
 
 ## 2026-12-10 - V0.6
 - `tools/run_tests.ps1`: **304 passed, 0 failed** (new: settings/input/buses, build mode on the live world, audio director, head gaze, dominoes, free layout + migration).

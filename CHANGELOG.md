@@ -1,3 +1,7 @@
+## Asset Forge integration pilot
+
+- Swapped the saloon counter, round table and chair for the reviewed vertex-colored Forge exports. The legacy models remain available through `HTD_LEGACY_FURNITURE=1`.
+
 # CHANGELOG
 
 ## 0.7.0 — in progress — Quality update

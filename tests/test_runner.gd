@@ -404,6 +404,7 @@ func test_world_and_nav() -> void:
 	await _frames(2)
 	check(world.player != null, "player spawned")
 	check(world.tables.size() == 3, "3 base tables")
+	test_forge_furniture()
 	var target: Vector3 = world.tables[0].seats[0].approach
 	# region sync is asynchronous: poll until the baked mesh is queryable
 	var path := PackedVector3Array()
@@ -417,6 +418,31 @@ func test_world_and_nav() -> void:
 		check(path[path.size() - 1].distance_to(target) < 0.8, "path reaches the seat (end %s)" % path[path.size() - 1])
 	world._spawn_timer = 99999.0
 	world._trouble_sent = true
+
+
+func test_forge_furniture() -> void:
+	for id: String in SaloonWorld.FORGE_PILOT:
+		var model: PackedScene = load("res://assets/forge_pilot/%s.glb" % id)
+		var scene := model.instantiate() as Node3D
+		Visuals.apply_forge_palette(scene)
+		var count := 0
+		for mesh: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+			for i in mesh.mesh.get_surface_count():
+				var mat := mesh.mesh.surface_get_material(i) as BaseMaterial3D
+				if mat != null and mat.resource_name.begins_with("ForgePalette_"):
+					count += 1
+					var colors: Variant = mesh.mesh.surface_get_arrays(i)[Mesh.ARRAY_COLOR]
+					check(mat.vertex_color_use_as_albedo and colors != null and not colors.is_empty(),
+						"%s palette surface has active vertex colors" % id)
+		check(count > 0, "%s has staged palette surfaces" % id)
+		scene.free()
+	var table := world.tables[0]
+	var center := table.global_position
+	var seat: Vector3 = table.seats[0].pos
+	for point in [Vector3(-4, 0, -4.5), center, seat]:
+		var query := PhysicsRayQueryParameters3D.create(point + Vector3.UP * 1.2, point + Vector3.UP * 0.15, 1)
+		check(not world.get_world_3d().direct_space_state.intersect_ray(query).is_empty(),
+			"furniture remains solid at %s" % point)
 
 
 ## Every town building is enterable: a navmesh path leads from the street to a spot inside,

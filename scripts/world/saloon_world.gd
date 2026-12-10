@@ -5,6 +5,7 @@ extends Node3D
 ## Layout (Godot units, metres): interior x -6..6, z -16..0, door at (0,0,0), street at +Z.
 
 const M := "res://assets/models/"
+const FORGE_PILOT := ["bar_counter", "table_round", "chair_saloon"]
 const TABLE_SLOTS := [Vector3(1.6, 0, -4.2), Vector3(3.4, 0, -7.6), Vector3(0.8, 0, -9.8),
 	Vector3(3.4, 0, -11.2), Vector3(-1.8, 0, -12.8)]
 const SPAWNS := [Vector3(-26, 0, 7), Vector3(26, 0, 7)]
@@ -258,11 +259,16 @@ func _on_phase(phase: int) -> void:
 
 # ------------------------------------------------------------ build helpers
 func _inst(model: String, pos := Vector3.ZERO, rot_y := 0.0, parent: Node = null) -> Node3D:
-	var n: Node3D = load(M + model + ".glb").instantiate()
+	var use_forge := model in FORGE_PILOT and OS.get_environment("HTD_LEGACY_FURNITURE") != "1"
+	var folder := "res://assets/forge_pilot/" if use_forge else M
+	var n: Node3D = load(folder + model + ".glb").instantiate()
 	n.position = pos
 	n.rotation.y = rot_y
 	(parent if parent else level).add_child(n)
-	Visuals.texture(n)
+	if use_forge:
+		Visuals.apply_forge_palette(n)
+	else:
+		Visuals.texture(n)
 	return n
 
 

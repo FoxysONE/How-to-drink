@@ -7,27 +7,40 @@ const DENSITIES := [10, 20, 35, 50] ## characters visible in the town (residents
 const FRAMES := 240
 const VIEWS := {"street": [Vector3(-15, 0, 6), Vector3(8, 2, 12)], "saloon": [Vector3(0, 0, -2), Vector3(0, 1.5, -12)]}
 var world: SaloonWorld
+var forge_comparison := OS.has_environment("HTD_FURNITURE_BENCHMARK")
 
 
 func _ready() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	seed(4242)
 	var qualities: Array = [int(OS.get_environment("PERF_Q"))] if OS.get_environment("PERF_Q") != "" else [0, 1, 2, 3]
 	Game.reset_new_game()
 	Game.money = 140
 	var t0 := Time.get_ticks_msec()
 	world = load("res://scenes/game.tscn").instantiate()
 	add_child(world)
+	if forge_comparison:
+		world.sim.set_process(false)
+		world.player.set_process_unhandled_input(false)
+		world.player.set_physics_process(false)
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	await get_tree().process_frame
 	print("PERFLAB load_ms %d" % (Time.get_ticks_msec() - t0))
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	Game.open_saloon()
+	if forge_comparison:
+		world._spawn_timer = INF
 	world._trouble_sent = true
 	Game.forced_hour = 17.5
 	world.day_night.update_now()
 	var last := -1
-	for target: int in DENSITIES: # density outer, quality inner: visitors stay once spawned
-		await _fill(target)
-		await get_tree().create_timer(4.0, true, false, true).timeout # let the new arrivals settle
+	var densities := [26, 35, 50] if forge_comparison else DENSITIES
+	for target: int in densities:
+		if forge_comparison:
+			_place_cohort(target)
+		else:
+			await _fill(target)
+			await get_tree().create_timer(4.0, true, false, true).timeout
 		if _count() == last:
 			continue # the town already holds more than this target (residents + customers)
 		last = _count()
@@ -38,6 +51,23 @@ func _ready() -> void:
 			for view: String in VIEWS:
 				await _measure(q, target, view)
 	get_tree().quit()
+
+
+## Fixed resident positions for paired rendering measurements in the real level.
+func _place_cohort(target: int) -> void:
+	world.sim.spawn_visitors(maxi(0, target - world.sim.residents.size()), 24.0)
+	for i in world.sim.residents.size():
+		var resident := world.sim.residents[i]
+		if i >= target:
+			if resident.is_inside_tree():
+				resident.set_hidden_at_home(true)
+			continue
+		if not resident.is_inside_tree():
+			world.add_child(resident)
+		var pos := Vector3(-23 + (i % 15) * 3, 0.1, 5 + float(i / 15) * 1.8)
+		if i < 6:
+			pos = Vector3(2.4 + (i % 2) * 1.8, 0.1, -6.2 - int(i / 2.0) * 2.4)
+		resident.appear_at(pos)
 
 
 ## Spawns visitors/customers until `target` characters are visible (never removes residents).
@@ -92,6 +122,10 @@ func _measure(q: int, target: int, view: String) -> void:
 		avg += f
 	avg /= ft.size()
 	var worst1 := ft.slice(int(ft.size() * 0.99))
+	if forge_comparison and view == "saloon":
+		var variant := "before" if OS.get_environment("HTD_LEGACY_FURNITURE") == "1" else "after"
+		var path := "res://builds/furniture_%s_%d.png" % [variant, target]
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(path))
 	var low := 0.0
 	for f in worst1:
 		low += f

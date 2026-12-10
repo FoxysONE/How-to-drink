@@ -1,3 +1,7 @@
+## Asset Forge integration pilot
+
+Three furniture models from Forge commit `71211c0` are active in the separate `asset-integration/v2` worktree. `HTD_LEGACY_FURNITURE=1` restores the legacy visuals. See [measurements, screenshots and next integration checks](docs/forge-integration/README.md).
+
 # HANDOFF — read this first in a new session
 
 **V0.7 quality update (2026-12-10):** full report and human checklist in [docs/V07_REPORT.md](docs/V07_REPORT.md). UI design system in `scripts/ui/ui_theme.gd` (docs/UI_DESIGN_SYSTEM.md); characters are one vertex-coloured surface; townsfolk/animals rebuilt (forge `Part.loft`); per-file GPT inventory with 7 statuses (`python tools/refs/assets_report.py`). Tests 322 passed. Keep static vars free of runtime engine resources (shutdown crash class).
