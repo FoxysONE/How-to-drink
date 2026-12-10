@@ -7,8 +7,10 @@ V0.7 entries:
 - #17 FIXED (V0.7): wall pieces are refused over windows and the door (`BuildMode.hits_opening`); pieces placed in older saves are not moved.
 - #22 open (info): "1-2 resources still in use at exit" in the test run (ui click / shop bell stream playbacks); exe exit code stays 0.
 - #23 open (tone): V12 key art (loading screen) shows a card table with poker chips; the POKER wall plaque uses tally marks only. Owner to confirm.
-- #24 open (tooling): a GDScript parse error makes `tools/run_tests.ps1` hang until timeout instead of failing fast; parse-check with `--check-only` first.
-- #25 open: demo video is an uncompressed 240 MB avi; no ffmpeg on this machine.
+- #24 FIXED (V0.7.5): `tools/run_tests.ps1` polls the log and stops at the first parse/load error (exit 2) or after 15 min (exit 124).
+- #25 FIXED (V0.7.5): `tools/demo_mp4.ps1` converts it to a 33 MB mp4 with the portable FFmpeg (both files gitignored).
+- #26 open (perf): saloon view at 36 NPC has a reproducible 1 % low of ~42 fps with the physics monitor ~3x the other cells; not measured before V0.7.5, cause not investigated.
+- #27 open (info): "1 RID allocations of type GodotBody3D leaked at exit" after a play-through (engine and exe); exit code 0, no heap corruption. Same family as #22.
 
 | # | Severity | Issue | Status |
 |---|---|---|---|

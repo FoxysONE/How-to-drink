@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 0.7.5 — Convergence update (Claude V0.7 + Codex Asset Forge V2), report: docs/V075_REPORT.md
+- Comparison benches in Godot (same light, camera and pose) and boards for characters, faces (proposals A/B/C/D, A stays in game), animals, buildings and lighting (docs/compare/v075/).
+- Build catalogue 15 -> 54 pieces (39 Asset Forge V2 vertex-colour GLBs in assets/models/forge2): categories, search, level unlocks, icons rendered from the meshes, footprints tested (cactus and rug colliders fixed).
+- Rooster, donkey and rabbit (V2) live in town, with procedural bray and crow.
+- Street conversations: greeting by name, question/answer by topic (train, trouble, saloon reputation, time of day), reaction gesture; residents turn to the arriving train.
+- Gamepad: active-device detection; prompts, guide and build hints show pad buttons when a pad is used.
+- Wooden footsteps inside every building.
+- Exe: scripted play-through inside the exported build (tools/autoplay_exe.ps1), real exit code.
+- Portable FFmpeg (provenance in the report); demo.mp4, 33 MB, kept out of the repo.
+- run_tests watchdog: stops on a parse error instead of hanging.
+- Codex V2 buildings compared and not adopted (weaker western identity).
+
 ## 0.7.0 — in progress — Quality update
 ### Lot B: 3D models
 - Townsfolk rebuilt in `tools/forge/families/characters.py` (same parts, bones, materials and animations): rounded faceted skull with a narrower jaw, eyes with highlights, brows, ears; hair as caps cut by a sloped plane; torso/vest/jacket/apron/overalls as shaped lathes with the belly part of the silhouette; lapels, mitten hands, round shoulders. Bench: `tools/capture_cast.ps1 <tag>`; boards docs/compare/models/characters_*.jpg.

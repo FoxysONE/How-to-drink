@@ -1,5 +1,7 @@
 # HANDOFF — read this first in a new session
 
+**V0.7.5 convergence (2026-12-10):** report and human checklist in [docs/V075_REPORT.md](docs/V075_REPORT.md). Codex Asset Forge V2 was audited, not merged: 39 furniture pieces (`assets/models/forge2/`, vertex colours via `Visuals.texture()`), rooster/donkey/rabbit kept; buildings and characters not adopted (boards in docs/compare/v075/). Catalogue data: `scripts/data/furniture.gd` (category, unlock level). Exe play-through: `tools/autoplay_exe.ps1` (`scripts/debug/autoplay.gd`, `-- --autoplay`). Portable FFmpeg in `tools/ffmpeg/` (gitignored, re-download per the report). Tests 340 passed.
+
 **V0.7 quality update (2026-12-10):** full report and human checklist in [docs/V07_REPORT.md](docs/V07_REPORT.md). UI design system in `scripts/ui/ui_theme.gd` (docs/UI_DESIGN_SYSTEM.md); characters are one vertex-coloured surface; townsfolk/animals rebuilt (forge `Part.loft`); per-file GPT inventory with 7 statuses (`python tools/refs/assets_report.py`). Tests 322 passed. Keep static vars free of runtime engine resources (shutdown crash class).
 
 **Last update:** 2026-12-10 · **Roadmap:** V0.4.0 "Living Town, Asset Forge & Gameplay Expansion"

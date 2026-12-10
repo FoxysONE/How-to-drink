@@ -85,6 +85,7 @@ Flagged files were reviewed on magenta: docs/compare/gpt_flags.png (edge_to_edge
 - ui/decor (6): ui_decor.png
 - ui/drinks (40): ui_drinks.png
 - ui/furniture (8): ui_furniture.png
+- ui/furniture3d (54): ui_furniture3d.png
 - ui/fx (10): ui_fx.png
 - ui/glass (8): ui_glass.png
 - ui/icons (11): ui_icons.png

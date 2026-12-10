@@ -3,6 +3,7 @@
 # TASKS
 
 ## Next (priority order)
+- [x] V0.7.5 convergence: lots A, B (furniture + 3 species), C (catalogue), D (buildings compared, not adopted), E (conversations, train reaction), G (bray/crow, footsteps), H (lighting board), I (inventory re-run), J (device hints, software only), K (perf re-run), L (exe autoplay), M (mp4). Open: owner face choice, physical pad test, mix by ear, saloon 1 % low at 36 NPC (BUGS #26), V2 wall pieces one by one + stairs test, low/high/ultra perf, lot F polish, licence confirmation. See docs/V075_REPORT.md.
 - [x] Repair settings layering and scrolling, and balance and verify audio routing.
 - [x] Build and export one redesigned 3D model for review. The horse pilot is playable in the stable.
 - [x] Review all 165 3D models and record the results in [the asset review](docs/asset-review/README.md).
