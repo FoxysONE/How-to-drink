@@ -502,6 +502,16 @@ func test_buildings() -> void:
 
 func test_town_sim() -> void:
 	var sim: TownSim = world.sim
+	var missing := []
+	for t: String in ["train", "trouble", "saloon_good", "saloon_mid", "saloon_new", "morning", "noon", "evening", "night"]:
+		for n in range(1, TownSim.CONVO_PAIRS + 1):
+			for side: String in ["_A", "_B"]:
+				var k := "CONVO_%s_%d%s" % [t.to_upper(), n, side]
+				if tr(k) == k:
+					missing.append(k)
+	check(missing.is_empty(), "every conversation topic has its lines (%s)" % [missing])
+	var convo := sim.conversation("Ada", "Bo")
+	check(convo.lines.size() == 4 and "Bo" in String(convo.lines[0][1]) and "Ada" in String(convo.lines[1][1]), "conversations greet each other by name (%s)" % convo.topic)
 	var kinds := world.get_node("Animals").get_children().map(func(n: Node) -> String: return n.kind)
 	check(kinds.has("rooster") and kinds.has("donkey") and kinds.has("rabbit"), "V2 species live in town")
 	check(sim.residents.size() == Residents.ROSTER.size(), "all residents registered")

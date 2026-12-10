@@ -660,3 +660,65 @@ FUR_CAT_DECOR,Decor,Déco
 FUR_SEARCH,Search furniture...,Rechercher un meuble...
 FUR_LOCKED,Unlocks at level %d,Débloqué au niveau %d
 FUR_NONE_FOUND,No furniture matches this search.,Aucun meuble ne correspond à cette recherche.
+CONVO_GREET_1,"Morning, %s.","Bonjour, %s."
+CONVO_GREET_2,"Well, if it isn't %s!","Tiens, voilà %s !"
+CONVO_GREET_3,%s! Got a minute?,%s ! Tu as une minute ?
+CONVO_HELLO_1,"Howdy, %s.","Salut, %s."
+CONVO_HELLO_2,"Always, %s.","Toujours, %s."
+CONVO_HELLO_3,"Make it quick, %s.","Fais vite, %s."
+CONVO_TRAIN_CALL_1,Train's in!,Le train est là !
+CONVO_TRAIN_CALL_2,Here comes the 5 o'clock... at last.,Voilà le train... enfin.
+CONVO_TRAIN_1_A,Did you see who got off the train?,Tu as vu qui est descendu du train ?
+CONVO_TRAIN_1_B,A fellow with three hat boxes. Three!,Un type avec trois boîtes à chapeaux. Trois !
+CONVO_TRAIN_2_A,Any letters for me on that train?,Il y avait du courrier pour moi dans ce train ?
+CONVO_TRAIN_2_B,Only the store's catalogue. Again.,Seulement le catalogue du magasin. Encore.
+CONVO_TRAIN_3_A,Strangers in town again.,Encore des étrangers en ville.
+CONVO_TRAIN_3_B,"Good for the saloon, I reckon.","Tant mieux pour le saloon, je dirais."
+CONVO_TROUBLE_1_A,Heard there was a ruckus at the saloon.,Il paraît qu'il y a eu du grabuge au saloon.
+CONVO_TROUBLE_1_B,Handled without a single broken chair.,Réglé sans casser une seule chaise.
+CONVO_TROUBLE_2_A,Who started it this time?,Qui a commencé cette fois ?
+CONVO_TROUBLE_2_B,Same as always: somebody's cousin.,Comme toujours : le cousin de quelqu'un.
+CONVO_TROUBLE_3_A,The sheriff looked tired today.,Le shérif avait l'air fatigué aujourd'hui.
+CONVO_TROUBLE_3_B,Can you blame him?,Tu peux lui en vouloir ?
+CONVO_SALOON_GOOD_1_A,Been to the saloon lately?,Tu es passé au saloon récemment ?
+CONVO_SALOON_GOOD_1_B,"Best seat in the territory, I say.","La meilleure table du territoire, je te dis."
+CONVO_SALOON_GOOD_2_A,Folks come from Dry Creek for those drinks.,Les gens viennent de Dry Creek pour ces boissons.
+CONVO_SALOON_GOOD_2_B,I'd ride further than that.,J'irais encore plus loin.
+CONVO_SALOON_GOOD_3_A,The new bartender knows my order by heart.,Le nouveau barman connaît ma commande par cœur.
+CONVO_SALOON_GOOD_3_B,Mine too. Is that a good sign?,La mienne aussi. C'est bon signe ?
+CONVO_SALOON_MID_1_A,How's the saloon these days?,Comment va le saloon ces temps-ci ?
+CONVO_SALOON_MID_1_B,"Getting better, one glass at a time.","Ça s'améliore, un verre à la fois."
+CONVO_SALOON_MID_2_A,They fixed the piano yet?,Ils ont réparé le piano ?
+CONVO_SALOON_MID_2_B,Half of it.,À moitié.
+CONVO_SALOON_MID_3_A,I might try the saloon tonight.,J'essaierai peut-être le saloon ce soir.
+CONVO_SALOON_MID_3_B,Ask for the house special.,Demande la spécialité de la maison.
+CONVO_SALOON_NEW_1_A,Somebody reopened the old saloon.,Quelqu'un a rouvert le vieux saloon.
+CONVO_SALOON_NEW_1_B,Brave soul. Or foolish.,Courageux. Ou fou.
+CONVO_SALOON_NEW_2_A,Have you tried the new saloon?,Tu as essayé le nouveau saloon ?
+CONVO_SALOON_NEW_2_B,The chairs still wobble.,Les chaises bougent encore.
+CONVO_SALOON_NEW_3_A,Think the saloon will last the season?,Tu crois que le saloon tiendra la saison ?
+CONVO_SALOON_NEW_3_B,If they keep the glasses clean.,S'ils gardent les verres propres.
+CONVO_MORNING_1_A,Sleep well?,Bien dormi ?
+CONVO_MORNING_1_B,The rooster had other plans.,Le coq avait d'autres projets.
+CONVO_MORNING_2_A,Coffee yet?,Déjà pris un café ?
+CONVO_MORNING_2_B,Two. Still not awake.,Deux. Toujours pas réveillé.
+CONVO_MORNING_3_A,Store opens soon?,Le magasin ouvre bientôt ?
+CONVO_MORNING_3_B,When the owner finds his keys.,Quand le patron trouvera ses clés.
+CONVO_NOON_1_A,Hot enough for you?,Assez chaud pour toi ?
+CONVO_NOON_1_B,My hat is sweating.,Mon chapeau transpire.
+CONVO_NOON_2_A,Lunch on the bench?,Déjeuner sur le banc ?
+CONVO_NOON_2_B,If the dog leaves us some.,Si le chien nous en laisse.
+CONVO_NOON_3_A,Not a cloud in the sky.,Pas un nuage dans le ciel.
+CONVO_NOON_3_B,Clouds don't like it here either.,Les nuages n'aiment pas le coin non plus.
+CONVO_EVENING_1_A,Long day?,Longue journée ?
+CONVO_EVENING_1_B,Long enough for a drink.,Assez longue pour un verre.
+CONVO_EVENING_2_A,Look at that sunset.,Regarde ce coucher de soleil.
+CONVO_EVENING_2_B,Never gets old.,On ne s'en lasse pas.
+CONVO_EVENING_3_A,Heading to the saloon?,Tu vas au saloon ?
+CONVO_EVENING_3_B,My feet already are.,Mes pieds y sont déjà.
+CONVO_NIGHT_1_A,Shouldn't you be in bed?,Tu ne devrais pas être couché ?
+CONVO_NIGHT_1_B,Shouldn't you?,Et toi ?
+CONVO_NIGHT_2_A,Hear that coyote?,Tu entends ce coyote ?
+CONVO_NIGHT_2_B,He sings better than the pianist.,Il chante mieux que le pianiste.
+CONVO_NIGHT_3_A,Quiet night.,Nuit calme.
+CONVO_NIGHT_3_B,Don't say that out loud.,Ne dis pas ça à voix haute.
