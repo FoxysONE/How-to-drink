@@ -703,7 +703,7 @@ func test_interaction() -> void:
 
 ## Character overhaul prototypes: game skeleton + face bones, the 14 actions, one merged body, the face rig moves bones.
 func test_character_protos() -> void:
-	for k: String in ["a", "b", "c"]:
+	for k: String in ["a", "b", "c", "d"]:
 		var v: CharacterVisual = load("res://tests/proto_bench.gd").make_proto(k)
 		add_child(v)
 		var sk: Skeleton3D = v.find_children("*", "Skeleton3D", true, false)[0]

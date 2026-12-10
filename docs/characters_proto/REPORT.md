@@ -3,6 +3,30 @@
 Branch `characters-ugly-proto`. The game is unchanged: townsfolk still load `townsfolk.glb`.
 The prototypes are separate files and are only used by the benches. Reverting means deleting the branch.
 
+## Update: prototype D (after the owner's "AI slop / too rigid" feedback)
+Why A/B/C read as rigid and generated, next to the sheet:
+1. Stick limbs: thin tubes with a constant radius; the sheet has chunky blocky arms and legs, big fists, heavy boots.
+2. Mannequin pose: perfectly straight and symmetric, arms glued to the body. The sheet uses contrapposto: weight on one leg, hand on the belt, head pushed forward.
+3. Lathe topology: identical evenly spaced rings with tiny jitter, so everything is a smooth round tube. The sheet has flat planes and uneven facets.
+4. Lampshade poncho with a straight stripe; the sheet's poncho is draped, deep point, zigzag chevron, jagged fringe.
+5. Lollipop head on a pencil neck; the sheet's head and neck are one sausage.
+6. One flat colour per material; the sheet has per-facet tone and soft occlusion.
+
+D (`tools/forge/families/cowboy_ref.py`, 2712 tris) addresses each point:
+- Boxy superellipse sections with angle and radius jitter.
+- Chunky proportions.
+- A head-neck sausage with a ray-cast grimace mouth.
+- A draped poncho with a zigzag chevron and a fringe.
+- A contrapposto idle, for this model only.
+- AO baked per face into the colour attribute.
+
+Side by side with the sheet: `boards/board_d_vs_sheet.png`. Video: `proto_cowboy_d_animations.mp4`.
+
+Shared fixes:
+- `CharacterVisual._merge` now converts glTF vertex colours (linear) to sRGB before BODY_MAT, which reads sRGB. Without it, the mottle of the current townsfolk was darker than intended.
+- The FaceRig lid range was widened so tired/annoyed/satisfied read.
+- Known: the D expression crops cut off the mouth.
+
 ## What to look at (owner)
 - `boards/board_overview.png`: the three variants side by side.
 - `boards/board_a.png`, `board_b.png`, `board_c.png`: comparison of the current game character, the How to Fish capture, the owner's sheet, the new model in Blender and the new model in Godot; orthographic views and wireframe; game views by day and night; 8 expressions; poses.

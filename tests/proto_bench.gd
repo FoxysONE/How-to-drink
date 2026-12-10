@@ -4,12 +4,12 @@ extends Node3D
 ## materials. PROTO_MODE = studio (views, expressions, poses) | world (saloon and street, day and night)
 ## | anim (frame sequence for the video). Output docs/characters_proto/godot/.
 
-const VARIANTS := ["a", "b", "c"]
+const VARIANTS := ["a", "b", "c", "d"]
 const COLORS := {"skin": "C9A07A", "white": "ECE9E2", "eyes": "1E1B19", "mouth": "3B2220", "pants": "6B4A36",
 	"boots": "5A3A28", "leather": "3E2B20", "brass": "C49A45", "iron": "3A3836", "hat": "7A4E34",
 	"hair": "4A3426", "vest": "4A3326", "poncho": "A9493A", "poncho_band": "E2C9A0", "accent": "A9493A"}
-const SHIRT := {"a": "7A8A99", "b": "E3CFA8", "c": "E3CFA8"}
-const HAIR := {"a": "4A3426", "b": "9A7448", "c": "4A3426"}
+const SHIRT := {"a": "7A8A99", "b": "E3CFA8", "c": "E3CFA8", "d": "E3CFA8"}
+const HAIR := {"a": "4A3426", "b": "9A7448", "c": "4A3426", "d": "4A3426"}
 const OUT := "res://docs/characters_proto/godot/"
 const P := CharacterVisual.Pose
 
@@ -102,7 +102,7 @@ func _line_up() -> Array:
 	for k: String in VARIANTS:
 		out.append(make_proto(k))
 	for i in out.size():
-		(out[i] as Node3D).position = Vector3((i - 1.5) * 1.4, 0, 0)
+		(out[i] as Node3D).position = Vector3((i - (out.size() - 1) * 0.5) * 1.4, 0, 0)
 		add_child(out[i])
 	return out
 
@@ -110,11 +110,11 @@ func _line_up() -> Array:
 func _studio() -> void:
 	var row := _line_up()
 	await get_tree().create_timer(0.4).timeout
-	await _shot("lineup_front", Vector3(0, 1.15, -7.4), Vector3(0, 1.05, 0))
-	await _shot("lineup_back", Vector3(0, 1.15, 7.4), Vector3(0, 1.05, 0))
+	await _shot("lineup_front", Vector3(0, 1.15, -8.6), Vector3(0, 1.05, 0))
+	await _shot("lineup_back", Vector3(0, 1.15, 8.6), Vector3(0, 1.05, 0))
 	for i in row.size():
 		var x: float = (row[i] as Node3D).position.x
-		var tag: String = ["current", "a", "b", "c"][i]
+		var tag: String = (["current"] + VARIANTS)[i]
 		await _shot(tag + "_full", Vector3(x, 1.05, -4.2), Vector3(x, 1.0, 0), 32)
 		await _shot(tag + "_threequarter", Vector3(x + 2.2, 1.5, -3.4), Vector3(x, 1.0, 0), 32)
 		await _shot(tag + "_side", Vector3(x + 4.2, 1.05, 0), Vector3(x, 1.0, 0), 32)
@@ -142,7 +142,7 @@ func _studio() -> void:
 				add_child(chair)
 				chairs.append(chair)
 		await get_tree().create_timer(0.5).timeout
-		await _shot("pose_" + CharacterVisual.ANIM[pose], Vector3(1.2, 1.5, -6.6), Vector3(0.2, 0.95, 0))
+		await _shot("pose_" + CharacterVisual.ANIM[pose], Vector3(1.2, 1.5, -7.8), Vector3(0.2, 0.95, 0))
 	# head tracking: every head turns toward a target on the camera side
 	var target := Node3D.new()
 	add_child(target)
@@ -153,7 +153,7 @@ func _studio() -> void:
 		hl.target = target
 		hl.active = true
 	await get_tree().create_timer(1.5).timeout
-	await _shot("headlook", Vector3(0, 1.3, -6.6), Vector3(0, 1.2, 0))
+	await _shot("headlook", Vector3(0, 1.3, -7.8), Vector3(0, 1.2, 0))
 
 
 ## The real game: saloon interior and street, day and night, near and mid distance, through the player camera.
@@ -179,12 +179,12 @@ func _world() -> void:
 			var side := Vector3(-d.z, 0, d.x)
 			for i in row.size():
 				var v: CharacterVisual = row[i]
-				v.global_position = eye + d * float(vw[3]) + side * (i - 1) * (0.55 if vw[3] < 2.0 else 0.95)
+				v.global_position = eye + d * float(vw[3]) + side * (i - 1.5) * (0.55 if vw[3] < 2.0 else 0.95)
 				var to_cam := eye - v.global_position
 				v.rotation.y = atan2(-to_cam.x, -to_cam.z)
 			var p := world.player
 			p.global_position = eye + Vector3(0, 0.05, 0)
-			var look: Vector3 = row[1].global_position + Vector3(0, 1.45, 0)
+			var look: Vector3 = (row[1].global_position + row[2].global_position) * 0.5 + Vector3(0, 1.45, 0)
 			var dd := look - (eye + Vector3(0, 1.6, 0))
 			p.rotation.y = atan2(-dd.x, -dd.z)
 			p.camera.rotation.x = atan2(dd.y, Vector2(dd.x, dd.z).length())
@@ -195,7 +195,7 @@ func _world() -> void:
 
 
 func _anim() -> void:
-	var v := make_proto("c")
+	var v := make_proto("d")
 	add_child(v)
 	var dir := ProjectSettings.globalize_path("res://docs/characters_proto/godot/frames/")
 	DirAccess.make_dir_recursive_absolute(dir)

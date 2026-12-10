@@ -76,7 +76,7 @@ func _merge() -> void:
 					cols.fill(bm.albedo_color) # native: the per-vertex loop cost ~2 ms per character (BUGS #26)
 				else:
 					for j in n:
-						cols[j] = bm.albedo_color * src[j]
+						cols[j] = bm.albedo_color * (src[j] as Color).linear_to_srgb() # glTF colours are linear, BODY_MAT reads sRGB
 				a[Mesh.ARRAY_COLOR] = cols
 				mat = BODY_MAT
 			if not groups.has(mat):

@@ -132,5 +132,51 @@
    "SM_Torso": 146,
    "SM_Vest": 144
   }
+ },
+ "d": {
+  "tris": 2712,
+  "parts": 23,
+  "materials": [
+   "boots",
+   "brass",
+   "eyes",
+   "hat",
+   "iron",
+   "leather",
+   "mouth",
+   "pants",
+   "poncho",
+   "poncho_band",
+   "shirt",
+   "skin",
+   "vest",
+   "white"
+  ],
+  "height_m": 2.065,
+  "tris_by_part": {
+   "SM_Arm_L": 140,
+   "SM_Arm_R": 140,
+   "SM_Belt": 48,
+   "SM_Boot_L": 86,
+   "SM_Boot_R": 86,
+   "SM_Eye_L": 100,
+   "SM_Eye_R": 100,
+   "SM_Foot_L": 36,
+   "SM_Foot_R": 36,
+   "SM_Hand_L": 36,
+   "SM_Hand_R": 36,
+   "SM_Hat": 300,
+   "SM_Head": 276,
+   "SM_Holster": 24,
+   "SM_Jaw": 52,
+   "SM_Leg_L": 76,
+   "SM_Leg_R": 76,
+   "SM_Lid_L": 80,
+   "SM_Lid_R": 80,
+   "SM_Pelvis": 76,
+   "SM_Poncho": 560,
+   "SM_Torso": 136,
+   "SM_Vest": 132
+  }
  }
 }

@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 D = os.path.join(ROOT, "docs", "characters_proto")
 BL, GD, RF, OUT = (os.path.join(D, x) for x in ("blender", "godot", "refs", "boards"))
 os.makedirs(OUT, exist_ok=True)
-NAMES = {"a": "A - RAW", "b": "B - GOOFY", "c": "C - WESTERN"}
+NAMES = {"a": "A - RAW", "b": "B - GOOFY", "c": "C - WESTERN", "d": "D - SHEET MATCH"}
 EXPR = ["neutral", "surprised", "confused", "annoyed", "satisfied", "tired", "side", "drunk"]
 BG, INK, PAPER = (52, 38, 30), (240, 226, 200), (226, 205, 170)
 stats = json.load(open(os.path.join(D, "stats.json"), encoding="utf-8"))
@@ -84,11 +84,11 @@ for k, name in NAMES.items():
     sheet.save(os.path.join(OUT, "board_%s.png" % k))
     print("BOARD", k)
 
-# overview: the three variants side by side
-W = 3 * 520 + 2 * 16 + 40
+# overview: the variants side by side
+W = len(NAMES) * 520 + (len(NAMES) - 1) * 16 + 40
 sheet = Image.new("RGB", (W, 1900), BG)
 dr = ImageDraw.Draw(sheet)
-dr.text((20, 16), "HOW TO DRINK - ugly low-poly cowboy: 3 prototypes", fill=INK, font=font(40))
+dr.text((20, 16), "HOW TO DRINK - ugly low-poly cowboy: %d prototypes" % len(NAMES), fill=INK, font=font(40))
 y = 80
 for label, fn, crop, h in (("Blender three-quarter", lambda k: os.path.join(BL, "%s_threequarter.png" % k), (0.25, 0.15, 0.75, 0.85), 560),
                            ("Godot face", lambda k: os.path.join(GD, "%s_face.png" % k), FACE, 440),
@@ -103,3 +103,23 @@ for label, fn, crop, h in (("Blender three-quarter", lambda k: os.path.join(BL, 
 sheet = sheet.crop((0, 0, W, y))
 sheet.save(os.path.join(OUT, "board_overview.png"))
 print("BOARD overview")
+
+# D next to the owner's sheet, same layout: hero, head close-up, turnaround, expressions
+ref = Image.open(os.path.join(RF, "owner_style_sheet.png")).convert("RGB")
+ref.thumbnail((1500, 1130))
+W, H = 1500 + 1500 + 60, 1200
+sheet = Image.new("RGB", (W, H), BG)
+dr = ImageDraw.Draw(sheet)
+dr.text((20, 14), "Owner's style sheet", fill=INK, font=font(32))
+dr.text((1540, 14), "Prototype D: Blender (hero, head, turnaround) + Godot (expressions)", fill=INK, font=font(32))
+sheet.paste(ref, (20, 60))
+X = 1540
+sheet.paste(tile(os.path.join(BL, "d_hero.png"), 520, 700, (0.15, 0.05, 0.85, 0.85)), (X, 60))
+sheet.paste(tile(os.path.join(BL, "d_hero_face.png"), 420, 420, (0.05, 0.0, 0.95, 0.9)), (X + 540, 60))
+for i, v in enumerate(("front", "side", "back")):
+    sheet.paste(tile(os.path.join(BL, "d_%s.png" % v), 170, 270, (0.2, 0.02, 0.8, 1.0)), (X + 540 + i * 180, 490))
+for i, e in enumerate(("neutral", "drunk", "surprised", "annoyed", "tired")):
+    sheet.paste(tile(os.path.join(GD, "expr_d_%s.png" % e), 280, 300, (0.22, 0.05, 0.78, 0.75)), (X + i * 292, 790))
+    dr.text((X + i * 292 + 6, 1094), e, fill=INK, font=font(20))
+sheet.save(os.path.join(OUT, "board_d_vs_sheet.png"))
+print("BOARD d_vs_sheet")

@@ -15,7 +15,7 @@
 # TASKS
 
 ## Next (priority order)
-- [ ] Owner: pick a cowboy prototype (docs/characters_proto/boards/), decide on height; then phase 2 (population, perf at 26/35/50 NPC, poncho vs raised arms).
+- [ ] Owner: validate prototype D (or ask for changes) (docs/characters_proto/boards/), decide on height; then phase 2 (population, perf at 26/35/50 NPC, poncho vs raised arms).
 - [ ] Owner review of the deadpan character style (docs/compare/models/cast_v10_*.png); then seated customers at every table type in game and the UI portraits (`assets/ui/portraits/` still show the old faces).
 
 ## Backlog

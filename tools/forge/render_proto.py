@@ -19,8 +19,13 @@ os.makedirs(OUT, exist_ok=True)
 PROTO_COLORS = {"skin": "C9A07A", "white": "ECE9E2", "eyes": "1E1B19", "mouth": "3B2220", "pants": "6B4A36",
                 "boots": "5A3A28", "leather": "3E2B20", "brass": "C49A45", "iron": "3A3836", "hat": "7A4E34",
                 "hair": "4A3426", "vest": "4A3326", "poncho": "A9493A", "poncho_band": "E2C9A0", "accent": "A9493A"}
-SHIRT = {"a": "7A8A99", "b": "E3CFA8", "c": "E3CFA8"}
-HAIR = {"a": "4A3426", "b": "9A7448", "c": "4A3426"}
+SHIRT = {"a": "7A8A99", "b": "E3CFA8", "c": "E3CFA8", "d": "E3CFA8"}
+HAIR = {"a": "4A3426", "b": "9A7448", "c": "4A3426", "d": "4A3426"}
+# hero pose (bone: XYZ euler), like the sheet: bottle raised in the right fist, left hand at the belt, weight on one leg
+HERO = {"hips": (0, 0, -0.06), "chest": (0.04, 0.12, 0.05), "neck": (0.18, 0, -0.03), "head": (-0.12, -0.15, 0.08),
+        "leg_up_l": (0, 0, 0.06), "leg_up_r": (0.16, 0, 0.1), "leg_lo_r": (-0.3, 0, 0), "foot_r": (0.12, 0, 0),
+        "arm_up_l": (-0.1, -1.25, -0.45), "arm_lo_l": (0.95, 0, 0), "hand_l": (0.25, 0, 0),
+        "arm_up_r": (0.35, -0.3, 0.25), "arm_lo_r": (1.9, 0, 0), "hand_r": (-0.2, 0, 0)}
 
 
 def lin(h):
@@ -79,7 +84,7 @@ def shoot(c, path):
 
 for key in KEYS:
     for o in list(bpy.data.objects):
-        if o.type not in ("LIGHT", "CAMERA"):
+        if o.type not in ("LIGHT", "CAMERA") and o.name != "ground":
             bpy.data.objects.remove(o, do_unlink=True)
     bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, "assets", "models", "proto_cowboy_%s.glb" % key))
     for a in [o for o in bpy.data.objects if o.type == "ARMATURE"]:
@@ -98,8 +103,32 @@ for key in KEYS:
             b = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if m.node_tree else None
             if b:
                 b.inputs["Base Color"].default_value = c
+                if base != "wire" and any(o.data.color_attributes for o in meshes):  # D bakes AO into a colour attribute
+                    for n in [n for n in m.node_tree.nodes if n.type in ("VERTEX_COLOR", "MIX", "MIX_RGB")]:
+                        m.node_tree.nodes.remove(n)  # the importer's own colour chain ignores our palette
+                    vc = m.node_tree.nodes.new("ShaderNodeVertexColor")
+                    vc.layer_name = next((o.data.color_attributes[0].name for o in meshes if o.data.color_attributes), "")
+                    mix = m.node_tree.nodes.new("ShaderNodeMix")
+                    mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
+                    mix.inputs["Factor"].default_value = 1.0
+                    mix.inputs[6].default_value = c
+                    m.node_tree.links.new(vc.outputs["Color"], mix.inputs[7])
+                    m.node_tree.links.new(mix.outputs[2], b.inputs["Base Color"])
                 b.inputs["Roughness"].default_value = 0.95
                 b.inputs["Metallic"].default_value = 0.0
+    gp = bpy.data.objects.get("ground")
+    if gp is None:  # sand floor so the figure stands and casts a shadow (kept out of the stats)
+        bpy.ops.mesh.primitive_plane_add(size=400)
+        gp = bpy.context.active_object
+        gp.name = "ground"
+        gm = bpy.data.materials.new("ground")
+        gm.diffuse_color = (*lin("CDB088"), 1)
+        gb = next((n for n in gm.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if gm.node_tree else None
+        if gb:
+            gb.inputs["Base Color"].default_value = (*lin("CDB088"), 1)
+            gb.inputs["Roughness"].default_value = 1.0
+        gp.data.materials.append(gm)
+    meshes = [o for o in meshes if o.name != "ground"]
     tris = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in meshes}
     mats = sorted({m.name.split(".")[0] for o in meshes for m in o.data.materials if m})
     hi = max((o.matrix_world @ Vector(c)).z for o in meshes for c in o.bound_box)
@@ -136,6 +165,42 @@ for key in KEYS:
     shoot(views["front"], os.path.join(OUT, "%s_wire_front.png" % key))
     shoot(views["threequarter"], os.path.join(OUT, "%s_wire_threequarter.png" % key))
     shoot(views["face"], os.path.join(OUT, "%s_wire_face.png" % key))
+    if key == "d":  # hero shot, posed, with a bottle in the fist
+        for o in [o for o in bpy.data.objects if o.modifiers.get("wire")]:
+            bpy.data.objects.remove(o, do_unlink=True)
+        a = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+        a.data.pose_position = "POSE"
+        for pb in a.pose.bones:
+            pb.rotation_mode = "XYZ"
+            pb.rotation_euler = HERO.get(pb.name, (0, 0, 0))
+        pb = a.pose.bones.get("hips")
+        if pb:
+            pb.location = (0.035, 0, 0)
+        bpy.context.view_layer.update()
+        hand = a.pose.bones["hand_r"]
+        m = a.matrix_world @ hand.matrix
+        me = bpy.data.meshes.new("bottle")
+        import bmesh
+        bm = bmesh.new()
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=7, radius1=0.04, radius2=0.04, depth=0.2)
+        bmesh.ops.translate(bm, vec=(0, 0, 0.02), verts=bm.verts)
+        r = bmesh.ops.create_cone(bm, cap_ends=True, segments=7, radius1=0.04, radius2=0.014, depth=0.13)
+        bmesh.ops.translate(bm, vec=(0, 0, 0.185), verts=r["verts"])
+        bm.to_mesh(me)
+        bo = bpy.data.objects.new("bottle", me)
+        gm = bpy.data.materials.new("glass")
+        gm.diffuse_color = (*lin("3F6B3A"), 1)
+        gb = next((n for n in gm.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if gm.node_tree else None
+        if gb:
+            gb.inputs["Base Color"].default_value = (*lin("3F6B3A"), 1)
+            gb.inputs["Roughness"].default_value = 0.6
+        me.materials.append(gm)
+        sc.collection.objects.link(bo)
+        # bone Y runs from wrist to fingers: the bottle stands along -Y of the hand (neck up when the forearm is raised)
+        from mathutils import Matrix as _M
+        bo.matrix_world = m @ _M.Translation((0.0, 0.08, 0.02)) @ _M.Rotation(math.radians(-90), 4, "X")
+        shoot(cam("hero", (1.0, 3.6, 1.25), (0, 0, 1.0), lens=45), os.path.join(OUT, "d_hero.png"))
+        shoot(cam("heroface", (0.55, 1.2, 1.82), (0, 0.05, 1.74), lens=55), os.path.join(OUT, "d_hero_face.png"))
     print("PROTO", key, stats[key]["tris"], "tris")
 
 json.dump(stats, open(spath, "w", encoding="utf-8"), indent=1)

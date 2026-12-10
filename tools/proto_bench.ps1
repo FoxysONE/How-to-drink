@@ -6,7 +6,7 @@ $env:PROTO_MODE = $Mode
 $env:PROTO_MODE = ""
 if ($Mode -eq "anim") {
 	$f = "$Root\docs\characters_proto\godot\frames"
-	& "$PSScriptRoot\ffmpeg\ffmpeg.exe" -y -loglevel error -framerate 20 -i "$f\f%04d.png" -c:v libx264 -pix_fmt yuv420p -crf 22 "$Root\docs\characters_proto\proto_cowboy_c_animations.mp4"
+	& "$PSScriptRoot\ffmpeg\ffmpeg.exe" -y -loglevel error -framerate 20 -i "$f\f%04d.png" -c:v libx264 -pix_fmt yuv420p -crf 22 "$Root\docs\characters_proto\proto_cowboy_d_animations.mp4"
 	Remove-Item -Recurse -Force $f
-	"VIDEO docs/characters_proto/proto_cowboy_c_animations.mp4"
+	"VIDEO docs/characters_proto/proto_cowboy_d_animations.mp4"
 }

@@ -9,6 +9,10 @@
 
 # CHANGELOG
 
+## 2026-12-10 - Prototype D (sheet match)
+- `tools/forge/families/cowboy_ref.py`: chunky blocky cowboy matching the owner's sheet (draped zigzag poncho, sausage head-neck, contrapposto idle, AO baked per face). Boards `board_d.png`, `board_d_vs_sheet.png`, video `proto_cowboy_d_animations.mp4`.
+- Fix: character vertex colours were treated as sRGB twice (too dark); FaceRig lid range widened.
+
 ## 2026-12-10 - Character overhaul phase 1 (branch characters-ugly-proto)
 - Three ugly low-poly cowboy prototypes (A raw, B goofy, C western) after the owner's style sheet: hand-placed vertex rings and convex hulls, flat shading, game skeleton + face bones, the 14 game actions. `tools/forge/families/cowboy_proto.py`, sources in `art_src/characters_proto/`.
 - `scripts/npc/face_rig.gd`: 8 expressions (pupils, lids, jaw, head tilt).

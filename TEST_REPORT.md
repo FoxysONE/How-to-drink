@@ -24,6 +24,9 @@
 - NOT tested by a human: feel of build mode, gamepad (no pad was connected: bindings are only checked in the InputMap), subjective quality of grading, domino pacing, audio mix.
 # TEST REPORT
 
+## 2026-12-10 - Prototype D
+- `tools/run_tests.ps1`: **520 passed, 0 failed** (test_character_protos now covers D). Visual: Blender and Godot studio/world/expression captures, animation video. Not measured: 26/35/50 NPC perf. Not tested by a human.
+
 ## 2026-12-10 - Character prototypes
 - `tools/run_tests.ps1`: **494 passed, 0 failed** (new: test_character_protos). Visual checks: Blender renders, Godot studio/world/pose captures, animation video. Not measured: 26/35/50 NPC perf. Not tested by a human.
 

@@ -1,4 +1,4 @@
-class_name FaceRig
+﻿class_name FaceRig
 extends SkeletonModifier3D
 ## Cheap facial expressions for the prototype characters (tools/forge/families/cowboy_proto.py):
 ## pupils (eye_l/eye_r rotate the eyeball), upper lids (lid_l/lid_r, folded inside the skull at rest),
@@ -55,8 +55,8 @@ func _process_modification() -> void:
 		# yaw +left: around +Y a positive angle turns -Z (front) toward -X (the character's right)
 		_rotate(sk, "eye_" + s, Basis(Vector3.UP, -g.x) * Basis(Vector3.RIGHT, g.y), _cur.eye)
 		var lid: float = _cur.lid[i]
-		# the lid shows from about 70 degrees; 0.75 puts its edge across the eye centre, 1 nearly shut
-		var close := 0.0 if lid < 0.01 else -deg_to_rad(70.0 + 88.0 * clampf(lid, 0.0, 1.0))
+		# rest fold is 118 degrees; 0.5 brings the edge down to the pupil, 1 nearly shuts the eye
+		var close := 0.0 if lid < 0.01 else -deg_to_rad(55.0 + 110.0 * clampf(lid, 0.0, 1.0))
 		_rotate(sk, "lid_" + s, Basis(Vector3.BACK, side * _cur.lid_tilt * minf(lid * 3.0, 1.0)) * Basis(Vector3.RIGHT, close), _cur.eye)
 	_rotate(sk, "jaw", Basis(Vector3.RIGHT, -0.32 * _cur.jaw), 1.0)
 	_rotate(sk, "neck", Basis(Vector3.BACK, _cur.tilt), 1.0)
