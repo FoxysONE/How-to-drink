@@ -133,8 +133,13 @@ func day_goals() -> Array:
 	]
 
 
+## Town clock: the saloon day runs 16:00 -> 24:00 while open (fixed at 16:00 during prep).
+func hour() -> float:
+	return lerpf(16.0, 24.0, clampf(day_time / DAY_LENGTH, 0.0, 1.0))
+
+
 func clock_text() -> String:
-	var minutes := int(lerpf(16 * 60, 24 * 60, clampf(day_time / DAY_LENGTH, 0.0, 1.0)))
+	var minutes := int(hour() * 60.0)
 	return "%02d:%02d" % [(minutes / 60) % 24, minutes % 60]
 
 
@@ -160,6 +165,17 @@ func pay(amount: int) -> void:
 	money -= amount
 	stats.expenses += amount
 	money_changed.emit(money)
+
+
+const SHAVE_PRICE := 3
+
+## Barber service: a fresh look once per day costs a little and charms the regulars.
+func groom() -> bool:
+	if stats.get("groomed", false) or not spend(SHAVE_PRICE):
+		return false
+	stats.groomed = true
+	change_reputation(0.05)
+	return true
 
 
 func change_reputation(delta: float) -> void:

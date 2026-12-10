@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_world_and_nav, test_interaction, test_customer_flow, test_incident, test_ui_panels]
+		test_day_cycle, test_world_and_nav, test_buildings, test_interaction, test_customer_flow, test_incident, test_ui_panels]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -156,12 +156,42 @@ func test_world_and_nav() -> void:
 	check(path.size() > 1, "navmesh path exists")
 	if path.size() > 1:
 		check(path[path.size() - 1].distance_to(target) < 0.8, "path reaches the seat (end %s)" % path[path.size() - 1])
-	# town buildings get box colliders fitted to their mesh (store roof ~5 m high at x 1, z 16.6)
-	var hit := world.get_world_3d().direct_space_state.intersect_ray(
-		PhysicsRayQueryParameters3D.create(Vector3(1, 30, 16.6), Vector3(1, -1, 16.6), 1))
-	check(not hit.is_empty() and hit.position.y > 3.0, "north-row building has a fitted collider")
 	world._spawn_timer = 99999.0
 	world._trouble_sent = true
+
+
+## Every town building is enterable: a navmesh path leads from the street to a spot inside,
+## the hotel's upper floor is reachable by its stairs, and the walls are solid.
+func test_buildings() -> void:
+	var map := world.get_world_3d().navigation_map
+	var kinds := ["bank", "sheriff", "offices", "post_office", "general_store", "barber", "undertaker",
+		"hotel", "stable", "church", "station"]
+	check(world.buildings.size() == kinds.size(), "%d enterable buildings" % world.buildings.size())
+	for kind: String in kinds:
+		var b: Building = world.buildings.get(kind)
+		if b == null:
+			check(false, "building %s exists" % kind)
+			continue
+		check(b.spots.size() >= 2 and b.work_spot != Vector3.ZERO, "%s has visitor and owner spots" % kind)
+		var goal := b.to_global(b.spots[0])
+		var path := NavigationServer3D.map_get_path(map, world.SPAWNS[0], goal, true)
+		check(path.size() > 1 and path[path.size() - 1].distance_to(goal) < 0.8,
+			"%s interior reachable (end %s, goal %s)" % [kind, path[path.size() - 1] if path.size() > 0 else "-", goal])
+		var c := b.to_global(b.interior.get_center())
+		var out := b.to_global(Vector3(b.interior.get_center().x, b.interior.position.y + 1.2, b.interior.end.z + 2.0))
+		var hit := world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
+			Vector3(c.x, out.y, c.z), out, 1))
+		check(not hit.is_empty(), "%s back wall is solid" % kind)
+		for y: float in [0.5, 1.5]: # nothing blocks the doorway
+			var fl: float = b.info.floor
+			var r := world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
+				b.to_global(Vector3(b.door_x, fl + y, b.door_z - 0.6)), b.to_global(Vector3(b.door_x, fl + y, b.interior.position.z + 0.6)), 1))
+			check(r.is_empty(), "%s doorway clear at +%.1f m (hit %s)" % [kind, y, b.to_local(r.position) if not r.is_empty() else ""])
+	var hotel: Building = world.buildings.get("hotel")
+	if hotel:
+		var up := hotel.to_global(hotel.at(-hotel.half_width() + 2.2, 2.0, 3.3)) # corridor
+		var path := NavigationServer3D.map_get_path(map, world.SPAWNS[0], up, true)
+		check(path.size() > 1 and path[path.size() - 1].distance_to(up) < 0.8, "hotel upper floor reachable by the stairs")
 
 
 func test_interaction() -> void:

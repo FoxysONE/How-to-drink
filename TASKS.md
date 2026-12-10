@@ -1,6 +1,11 @@
 # TASKS
 
 ## Next (priority order)
+**Open-town brief (v0.3.0): P0/P1 done** (all buildings open, trimesh collisions, interiors per trade, kit of 40 models, navmesh tests). Remaining in order:
+- P3 townsfolk: owners at their work spot during opening hours, visitors walking between buildings, station arrivals, animals; evolving sun and night lights.
+- P4: `SaloonWorld.next_train_text()`, town map UI (`open_map()`, V11 map), general-store catalogue (`open_shop()`, fictional items, saloon decoration).
+- P2: portraits (V6) in dialogues, loading screen art (V12), saloon interior brought to the new town quality.
+- P5: shadows/instancing pass for the ~2000-draw street views; docs/PERFORMANCE.md; provenance registry (docs/ASSET_PROVENANCE.md).
 0. **Town remodel: done (v0.2.0).** Still open: the owner must confirm the Sketchfab licences (REF_MODELS.md); the saloon interior and characters still use the procedural kit; GPT buttons and panels for a UI restyle (GPT_ASSETS.md).
 1. **Owner playtest** of the vertical slice (one full day), with feedback on pacing, difficulty and readability.
 2. Customer avoidance (NavigationAgent3D avoidance or a simple separation force) so queues don't overlap.

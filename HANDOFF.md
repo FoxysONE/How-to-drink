@@ -8,7 +8,7 @@ One full day works end to end: flip the sign, customers walk in on the navmesh, 
 3 fictional drinks, you serve them from the kegs, they pay and tip, they leave dirty mugs that you wash,
 a daily troublemaker triggers a 3-option dialogue, the ledger sells 4 upgrades, and last call leads to
 the report and an autosave. Main menu, settings (rebinding, FR/EN), pause and save/load all work.
-59 headless tests pass.
+116 headless tests pass (v0.3.0).
 
 ## How to verify quickly
 ```
@@ -36,5 +36,11 @@ The game is renamed **How to Drink**, and the logos are integrated. The GPT Imag
 - Layout: `NORTH_ROW` and `SOUTH_ROW` in `saloon_world.gd`, play area x ±34 (`HALF_W`).
 - Blocker before release: confirm the Sketchfab licences (REF_MODELS.md).
 
+## 2026-12-10 — v0.3.0: open town
+- Every town building is a `Building` (`scripts/world/building.gd`): trimesh collider, door, porch steps/ramps and windows from the JSON sidecar written by `convert_refs.py` (`ACCESS` table: height, floors, body, floor, ramp_in, drop).
+- Interiors are furnished in `scripts/world/interiors.gd` (one function per trade, `STYLE` table, helpers `put`, `usable`, `visit`, `owner_at`). Visit spots (`b.spots`) and the owner spot (`b.work_spot`) are ready for townsfolk.
+- Debug tip: when a building is unreachable, probe the navmesh along the door axis (path between consecutive points) and ray-cast the doorway; `test_buildings` already checks both.
+- GPT inventory: `python tools/refs/inventory_gpt.py` → `docs/ASSET_INVENTORY.csv`.
+
 ## Next priority
-TASKS.md #1: owner playtest, then customer avoidance, then phase 4 (staff).
+P3 townsfolk (TASKS.md), then TASKS.md #1: owner playtest, then customer avoidance, then phase 4 (staff).

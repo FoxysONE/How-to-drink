@@ -1,5 +1,11 @@
 # TEST REPORT
 
+## 2026-12-10 — v0.3.0
+**Automated: 116 passed, 0 failed.** New `test_buildings`: 11 buildings exist and have visit spots; navmesh path from the street to the first spot inside each building; back wall solid; doorway clear at +0.5 m and +1.5 m; hotel upper floor reachable through the stairs.
+**Visual check**: 31 captures in `docs/screenshots/` (9 general, 11 interiors `in_*`, 11 entrances `door_*`), reviewed: church, hotel, undertaker, bank, sheriff, store and others.
+**Perf (RTX 4060 Ti, 1600x900, vsync off, headless capture run)**: before the open town, street views 350–1105 draws, 119k–262k primitives, 467–650 fps. After: street views 929–1962 draws, 134k–322k primitives, 410–730 fps; interiors 160–1296 draws, 410–806 fps; VRAM 259 → 267 MB. The offices and barber interiors see the whole town through their windows (~1200 draws).
+**Not checked**: real-hardware FPS on a modest PC, night lighting, NPCs walking into buildings (the navmesh allows it, no townsfolk yet), human playtest.
+
 ## 2026-12-10 — v0.2.0
 **Automated: 60 passed, 0 failed.** New check: town buildings get colliders fitted to their mesh. The navmesh test (street spawn → seat) passes on the widened street (x ±34).
 Visual check of 9 captures in `docs/screenshots/`: menu, interior, bar, stage, saloon facade, street west, street east, north row, customer with drink icon. **Not checked:** the summary illustration is not covered by a capture; real-hardware FPS with the heavier town (≈90k extra triangles).

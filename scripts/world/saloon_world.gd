@@ -32,9 +32,11 @@ var _music: AudioStreamPlayer3D
 var _crowd: AudioStreamPlayer
 var _bonus_lights: Array[Node3D] = []
 var _title_font: Font
+var buildings := {} ## kind -> Building (enterable town buildings)
 
 
 func _ready() -> void:
+	add_to_group("world")
 	rng.randomize()
 	_title_font = load("res://assets/fonts/Rye-Regular.ttf")
 	_build_environment()
@@ -47,7 +49,7 @@ func _ready() -> void:
 	nm.cell_height = 0.1
 	nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	nm.geometry_collision_mask = 1
-	nm.filter_baking_aabb = AABB(Vector3(-HALF_W, -1, -21), Vector3(HALF_W * 2, 6, 44))
+	nm.filter_baking_aabb = AABB(Vector3(PLAY_MIN.x, -1, PLAY_MIN.y), Vector3(PLAY_MAX.x - PLAY_MIN.x, 5.6, PLAY_MAX.y - PLAY_MIN.y))
 	level.navigation_mesh = nm
 	add_child(level)
 	_build_saloon()
@@ -457,10 +459,14 @@ func _build_decor() -> void:
 # ------------------------------------------------------------ build: exterior
 ## Main street runs along X at z = 8. North row faces the saloon; town_* models come from
 ## tools/refs/convert_refs.py (front = -Z), procedural props from tools/blender.
-const HALF_W := 34.0 # play area: x -34..34, z -21..21
-const NORTH_ROW := [["town_undertaker", -27.0], ["town_bank", -18.0], ["town_post_office", -9.0],
-	["town_store", 1.0], ["town_sheriff", 11.0], ["town_hotel", 21.0]]
-const SOUTH_ROW := [["town_offices", -13.0], ["town_store", 13.5]]
+const HALF_W := 34.0 # main street half length (fences)
+const PLAY_MIN := Vector2(-40, -24) # walkable area (x, z), includes the station and the church
+const PLAY_MAX := Vector2(54, 40)
+## [model, x, interior kind] (kinds: scripts/world/interiors.gd)
+const NORTH_ROW := [["town_undertaker", -27.0, "undertaker"], ["town_bank", -18.0, "bank"],
+	["town_post_office", -9.0, "post_office"], ["town_store", 1.0, "general_store"],
+	["town_sheriff", 11.0, "sheriff"], ["town_hotel", 21.0, "hotel"]]
+const SOUTH_ROW := [["town_offices", -13.0, "offices"], ["town_store", 13.5, "barber"]]
 
 
 func _build_exterior() -> void:
@@ -473,7 +479,8 @@ func _build_exterior() -> void:
 	add_child(ground)
 	var gbody := StaticBody3D.new()
 	level.add_child(gbody)
-	_shape(gbody, Vector3(HALF_W * 2 + 12, 1, 80), Vector3(0, -0.5, 0))
+	_shape(gbody, Vector3(PLAY_MAX.x - PLAY_MIN.x + 12, 1, PLAY_MAX.y - PLAY_MIN.y + 12),
+		Vector3((PLAY_MAX.x + PLAY_MIN.x) / 2, -0.5, (PLAY_MAX.y + PLAY_MIN.y) / 2))
 	var street := MeshInstance3D.new()
 	var sm := PlaneMesh.new()
 	sm.size = Vector2(HALF_W * 2 + 40, 9)
@@ -482,9 +489,14 @@ func _build_exterior() -> void:
 	street.position = Vector3(0, -0.012, 8)
 	add_child(street)
 	for b: Array in NORTH_ROW:
-		_building(b[0], Vector3(b[1], 0, 16.6), 0.0)
+		_building(b[0], Vector3(b[1], 0, 16.6), 0.0, b[2])
 	for b: Array in SOUTH_ROW:
-		_building(b[0], Vector3(b[1], 0, -2.2), PI)
+		_building(b[0], Vector3(b[1], 0, -2.2), PI, b[2])
+	_building("town_church", Vector3(46, 0, 8), PI / 2, "church")
+	_building("town_station", Vector3(-6, 0, 30), 0.0, "station")
+	_building("town_shed", Vector3(14, 0, 31), 0.0, "stable")
+	_building("town_water_tower", Vector3(4, 0, 34), 0.0)
+	_build_railway()
 	_building("town_water_tower", Vector3(25, 0, -4), 0.0)
 	_building("town_windmill", Vector3(-24, 0, -6), 0.4)
 	_building("town_stables", Vector3(-29, 0, -14), PI / 2)
@@ -502,10 +514,12 @@ func _build_exterior() -> void:
 			_inst("town_fence_broken", Vector3(x, 0, z), PI / 2 + randf_range(-0.1, 0.1))
 	var bounds := StaticBody3D.new()
 	level.add_child(bounds)
-	_shape(bounds, Vector3(1, 6, 50), Vector3(-HALF_W - 0.5, 3, 0))
-	_shape(bounds, Vector3(1, 6, 50), Vector3(HALF_W + 0.5, 3, 0))
-	_shape(bounds, Vector3(HALF_W * 2, 6, 1), Vector3(0, 3, -21.5))
-	_shape(bounds, Vector3(HALF_W * 2, 6, 1), Vector3(0, 3, 21.5))
+	var size := PLAY_MAX - PLAY_MIN
+	var mid := (PLAY_MAX + PLAY_MIN) / 2
+	_shape(bounds, Vector3(1, 6, size.y), Vector3(PLAY_MIN.x - 0.5, 3, mid.y))
+	_shape(bounds, Vector3(1, 6, size.y), Vector3(PLAY_MAX.x + 0.5, 3, mid.y))
+	_shape(bounds, Vector3(size.x, 6, 1), Vector3(mid.x, 3, PLAY_MIN.y - 0.5))
+	_shape(bounds, Vector3(size.x, 6, 1), Vector3(mid.x, 3, PLAY_MAX.y + 0.5))
 	_build_landscape()
 
 
@@ -522,16 +536,14 @@ func _build_landscape() -> void:
 	for i in 70: # outside the play area: decoration only
 		var a := r.randf() * TAU
 		var p := Vector3(cos(a) * r.randf_range(42.0, 85.0), 0, sin(a) * r.randf_range(26.0, 85.0))
+		if p.x > PLAY_MIN.x - 4 and p.x < PLAY_MAX.x + 4 and p.z > PLAY_MIN.y - 4 and p.z < PLAY_MAX.y + 4:
+			continue
 		var cactus := r.randf() < 0.45
 		var model := "town_cactus_%d" % [1, 2, 4][r.randi() % 3] if cactus else "town_rock_%d" % (1 + r.randi() % 3)
 		var n := _inst(model, p, r.randf() * TAU, self)
 		n.scale = Vector3.ONE * r.randf_range(0.8, 2.2)
 		if cactus:
 			Visuals.tint(n, cactus_tint)
-	_inst("town_church", Vector3(46, 0, 8), PI / 2, self)
-	_inst("town_station", Vector3(-6, 0, 30), 0.0, self)
-	_inst("town_shed", Vector3(14, 0, 31), 0.0, self)
-	_inst("town_water_tower", Vector3(4, 0, 34), 0.0, self)
 	for i in 10:
 		var a := i * TAU / 10 + r.randf_range(-0.15, 0.15)
 		var m := _inst("town_mountain_%d" % (1 + i % 4), Vector3(cos(a), 0, sin(a)) * r.randf_range(130, 160), r.randf() * TAU, self)
@@ -541,19 +553,40 @@ func _build_landscape() -> void:
 		Visuals.set_shadows(c, false)
 
 
-## Building or large prop with a box collider fitted to its mesh bounds.
-func _building(model: String, pos: Vector3, rot_y: float) -> StaticBody3D:
-	var body := StaticBody3D.new()
-	body.position = pos
-	body.rotation.y = rot_y
-	level.add_child(body)
-	var n := _inst(model, Vector3.ZERO, 0.0, body)
-	var box := AABB()
-	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
-		var local := n.global_transform.affine_inverse() * mi.global_transform * mi.get_aabb()
-		box = local if box.size == Vector3.ZERO else box.merge(local)
-	_shape(body, box.size, box.get_center())
-	return body
+## Building or large prop with exact (trimesh) collision; enterable when `kind` is set.
+func _building(model: String, pos: Vector3, rot_y: float, kind := "") -> Building:
+	var b := Building.create(model, kind)
+	b.position = pos
+	b.rotation.y = rot_y
+	level.add_child(b)
+	if kind != "":
+		buildings[kind] = b
+	return b
+
+
+## Rails behind the station (z = 37): the train itself is off-screen, passengers walk in.
+func _build_railway() -> void:
+	var metal := Visuals.material(Color("55504a"))
+	for dz: float in [-0.72, 0.72]:
+		var rail := MeshInstance3D.new()
+		var rm := BoxMesh.new()
+		rm.size = Vector3(PLAY_MAX.x - PLAY_MIN.x + 120, 0.12, 0.1)
+		rail.mesh = rm
+		rail.material_override = metal
+		rail.position = Vector3((PLAY_MAX.x + PLAY_MIN.x) / 2, 0.16, 37.0 + dz)
+		add_child(rail)
+	var sleepers := MultiMeshInstance3D.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	var sm := BoxMesh.new()
+	sm.size = Vector3(0.28, 0.1, 2.2)
+	mm.mesh = sm
+	mm.instance_count = 150
+	for i in mm.instance_count:
+		mm.set_instance_transform(i, Transform3D(Basis(), Vector3(PLAY_MIN.x - 60 + i * 1.4, 0.05, 37.0)))
+	sleepers.multimesh = mm
+	sleepers.material_override = Visuals.textured("wood_dark", Color("6b4226"), 0.5)
+	add_child(sleepers)
 
 
 func _build_audio() -> void:

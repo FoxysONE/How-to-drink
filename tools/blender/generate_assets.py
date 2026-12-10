@@ -22,7 +22,7 @@ PALETTE = {
     "charcoal": "2B2724", "gold": "E0B54A", "cream": "EFE3C8", "metal": "55504A",
     "glass": "5E8C5A", "glass_amber": "B8732E", "lamp_glow": "FFD27A", "window_light": "F6E2B8",
     "cactus": "6E8F4E", "rock": "B9936A", "mountain": "C58A5C", "paper": "F3E9D2",
-    "water": "6F8F99", "felt": "3F6B4A", "white": "F4F1EA",
+    "water": "6F8F99", "felt": "3F6B4A", "white": "F4F1EA", "coat": "8A5A35", "mane": "3A2A20", "hay": "D9B45A",
     # recolorable character slots
     "skin": "E9B994", "shirt": "EFE3C8", "pants": "4F6178", "boots": "4A2C1A",
     "hat": "C8892E", "hair": "4A3426", "vest": "A4452C", "eyes": "2B2724",
@@ -691,6 +691,549 @@ def character():
         leg.add("box", "boots", (lx, 0.04, 0.07), (0.16, 0.27, 0.14))
         leg.add("box", "boots", (lx, -0.07, 0.03), (0.15, 0.06, 0.06))
         leg.build(root, origin=(lx, 0, 0.84))
+
+
+# ------------------------------------------------------------ building kit (interiors)
+# Standard: origin on the floor, front = +Y (Godot -Z). Wall-mounted items: back face at y = 0.
+@asset
+def door_leaf():
+    """Panel door 1 x 2.4 m. Origin = hinge; the leaf extends along +X. Godot scales X to the opening."""
+    p = Part("door_leaf")
+    p.add("box", "wood", (0.5, 0, 1.2), (1.0, 0.05, 2.4))
+    for z in (0.65, 1.65):
+        for x in (0.27, 0.73):
+            p.add("box", "wood_dark", (x, 0.03, z), (0.36, 0.02, 0.8))
+    p.add("box", "wood_light", (0.5, 0.035, 1.18), (0.9, 0.02, 0.08))
+    for y in (-0.05, 0.05):
+        p.add("sphere", "gold", (0.88, y, 1.05), (0.06, 0.05, 0.06), sub=1)
+    p.build()
+
+
+@asset
+def porch_steps():
+    """Three steps 1.6 m wide climbing 0.4 m towards -Y (the porch); Godot scales height to the porch."""
+    p = Part("porch_steps")
+    for i in range(3):
+        h = 0.4 * (3 - i) / 3
+        p.add("box", "wood_light" if i % 2 else "wood", (0, 0.15 + i * 0.3, h / 2), (1.6, 0.3, h))
+    for x in (-0.82, 0.82):
+        p.add("box", "wood_dark", (x, 0.45, 0.2), (0.06, 0.9, 0.4))
+    p.build()
+
+
+@asset
+def stairs():
+    """Straight stair, 1 m wide, rising 3.3 m over 4.2 m towards +Y, with a handrail on the +X side."""
+    p = Part("stairs")
+    n = 15
+    for i in range(n):
+        p.add("box", "wood_light" if i % 2 else "wood", (0, (i + 0.5) * 4.2 / n, (i + 1) * 3.3 / n - 0.03), (1.0, 4.2 / n + 0.02, 0.06))
+        p.add("box", "wood_dark", (0, i * 4.2 / n + 0.02, (i + 0.5) * 3.3 / n), (0.96, 0.03, 3.3 / n))
+    ang = math.atan2(3.3, 4.2)
+    for x in (-0.52, 0.52):
+        p.add("box", "wood_dark", (x, 2.1, 1.6), (0.06, 5.3, 0.25), rot=(ang, 0, 0))
+    for i in range(0, n, 3):
+        p.add("box", "wood", (0.52, (i + 0.5) * 4.2 / n, (i + 1) * 3.3 / n + 0.45), (0.04, 0.04, 0.9))
+    p.add("box", "wood_light", (0.52, 2.1, 2.55), (0.07, 5.3, 0.06), rot=(ang, 0, 0))
+    p.build()
+
+
+@asset
+def railing():
+    """1 m balustrade module along X, 1 m high."""
+    p = Part("railing")
+    p.add("box", "wood_light", (0, 0, 0.98), (1.0, 0.08, 0.06))
+    p.add("box", "wood_dark", (0, 0, 0.05), (1.0, 0.07, 0.06))
+    p.add("box", "wood", (-0.47, 0, 0.5), (0.07, 0.07, 1.0))
+    for i in range(4):
+        p.add("cyl", "wood", (-0.3 + i * 0.2, 0, 0.5), (0.04, 0.04, 0.9), seg=6)
+    p.build()
+
+
+@asset
+def partition():
+    """1 m interior plank wall module along X, 3.2 m high, 0.1 m thick."""
+    p = Part("partition")
+    _planks(p, -0.5, 0.5, 0.0, 3.2, depth=0.1, seed=5)
+    p.add("box", "wood_dark", (0, 0, 0.08), (1.0, 0.13, 0.16))
+    p.add("box", "wood_dark", (0, 0, 1.0), (1.0, 0.12, 0.05))
+    p.build()
+
+
+@asset
+def shop_counter():
+    """2.4 m shop counter, customer side +Y, cash register on top."""
+    p = Part("shop_counter")
+    p.add("box", "wood", (0, 0, 0.48), (2.4, 0.65, 0.96))
+    p.add("box", "wood_light", (0, 0.03, 0.99), (2.5, 0.75, 0.06))
+    for x in (-0.8, 0, 0.8):
+        p.add("box", "wood_dark", (x, 0.33, 0.5), (0.7, 0.02, 0.7))
+    p.add("box", "metal", (0.7, -0.1, 1.13), (0.4, 0.32, 0.22))
+    p.add("box", "gold", (0.7, -0.03, 1.27), (0.36, 0.2, 0.08), rot=(0.4, 0, 0))
+    p.add("box", "paper", (-0.6, 0.05, 1.03), (0.35, 0.25, 0.02))
+    p.add("cyl", "glass", (-0.15, 0.05, 1.14), (0.22, 0.22, 0.25), seg=8)
+    p.add("cyl", "brick", (-0.15, 0.05, 1.08), (0.18, 0.18, 0.1), seg=8)
+    p.build()
+
+
+@asset
+def shelf_goods():
+    """2 m tall shop shelving (0.5 deep) stocked with jars, tins, sacks and boxes. Back at y = -0.25."""
+    p = Part("shelf_goods")
+    rnd = random.Random(11)
+    p.add("box", "wood_dark", (0, -0.23, 1.1), (2.0, 0.04, 2.2))
+    for x in (-1.0, 1.0):
+        p.add("box", "wood", (x, 0, 1.1), (0.06, 0.5, 2.2))
+    for z in (0.1, 0.6, 1.1, 1.6, 2.1):
+        p.add("box", "wood_light", (0, 0, z), (2.0, 0.5, 0.04))
+        if z > 2:
+            continue
+        x = -0.9
+        while x < 0.85:
+            kind = rnd.random()
+            if kind < 0.35:
+                h = rnd.uniform(0.18, 0.28)
+                c = rnd.choice(["glass", "glass_amber", "cream"])
+                p.add("cyl", c, (x, 0.05, z + 0.02 + h / 2), (0.14, 0.14, h), seg=8)
+                p.add("cyl", "wood_dark", (x, 0.05, z + 0.03 + h), (0.15, 0.15, 0.03), seg=8)
+                x += 0.18
+            elif kind < 0.6:
+                c = rnd.choice(["brick", "sage", "ochre", "metal"])
+                for k in range(3):
+                    p.add("cyl", c, (x + k * 0.1, 0.06, z + 0.09), (0.09, 0.09, 0.14), seg=8)
+                x += 0.32
+            elif kind < 0.8:
+                p.add("box", rnd.choice(["wood_light", "paper", "wood_pale"]), (x + 0.12, 0.02, z + 0.14), (0.26, 0.34, 0.24))
+                x += 0.3
+            else:
+                p.add("sphere", "sand", (x + 0.12, 0.05, z + 0.15), (0.26, 0.26, 0.32), sub=1)
+                x += 0.3
+    p.build()
+
+
+@asset
+def sack():
+    p = Part("sack")
+    p.add("sphere", "sand", (0, 0, 0.28), (0.5, 0.4, 0.6), sub=1)
+    p.add("cyl", "sand", (0, 0, 0.6), (0.2, 0.18, 0.14), seg=6, taper=0.6)
+    p.add("cyl", "wood_dark", (0, 0, 0.56), (0.24, 0.22, 0.04), seg=6)
+    p.build()
+
+
+@asset
+def teller_counter():
+    """3 m counter with a brass grille and two service windows (bank, station ticket office)."""
+    p = Part("teller_counter")
+    p.add("box", "wood_dark", (0, 0, 0.5), (3.0, 0.6, 1.0))
+    p.add("box", "wood_light", (0, 0.03, 1.03), (3.1, 0.7, 0.06))
+    for x in (-1.0, 0, 1.0):
+        p.add("box", "wood", (x, 0.31, 0.5), (0.8, 0.02, 0.7))
+    p.add("box", "wood", (0, -0.2, 1.65), (3.0, 0.06, 0.08))
+    p.add("box", "wood", (0, -0.2, 2.25), (3.0, 0.1, 0.12))
+    for x in (-1.5, 1.5, 0):
+        p.add("box", "wood", (x, -0.2, 1.65), (0.1, 0.1, 1.3))
+    for i in range(29):
+        x = -1.4 + i * 0.1
+        if abs(abs(x) - 0.75) < 0.3:  # two service windows
+            continue
+        p.add("cyl", "gold", (x, -0.2, 1.65), (0.02, 0.02, 1.2), seg=4)
+    p.build()
+
+
+@asset
+def vault():
+    """Bank vault door set in a steel frame, 2 m high, against the wall (back at y = 0)."""
+    p = Part("vault")
+    p.add("box", "metal", (0, 0.2, 1.1), (2.0, 0.4, 2.2))
+    p.add("cyl", "charcoal", (0, 0.42, 1.05), (1.5, 1.5, 0.08), rot=(math.pi / 2, 0, 0), seg=16)
+    p.add("cyl", "metal", (0, 0.48, 1.05), (1.3, 1.3, 0.08), rot=(math.pi / 2, 0, 0), seg=16)
+    p.add("cyl", "gold", (0, 0.55, 1.05), (0.3, 0.3, 0.08), rot=(math.pi / 2, 0, 0), seg=10)
+    for a in range(3):
+        p.add("box", "gold", (0, 0.6, 1.05), (0.7, 0.04, 0.05), rot=(0, a * math.pi / 3, 0))
+    for x in (-0.55, 0.55):
+        p.add("box", "gold", (x, 0.5, 1.05), (0.14, 0.06, 0.4))
+    p.build()
+
+
+@asset
+def safe():
+    p = Part("safe")
+    p.add("box", "charcoal", (0, 0, 0.45), (0.7, 0.6, 0.9))
+    p.add("box", "metal", (0, 0.31, 0.47), (0.56, 0.02, 0.7))
+    p.add("cyl", "gold", (0.08, 0.34, 0.55), (0.14, 0.14, 0.04), rot=(math.pi / 2, 0, 0), seg=10)
+    p.add("box", "gold", (-0.15, 0.33, 0.4), (0.04, 0.04, 0.18))
+    p.add("box", "gold", (0, 0.31, 0.86), (0.4, 0.02, 0.04))
+    p.build()
+
+
+@asset
+def filing_cabinet():
+    p = Part("filing_cabinet")
+    p.add("box", "wood_dark", (0, 0, 0.65), (0.55, 0.6, 1.3))
+    for i in range(4):
+        z = 0.2 + i * 0.3
+        p.add("box", "wood", (0, 0.305, z), (0.47, 0.02, 0.26))
+        p.add("box", "gold", (0, 0.32, z + 0.05), (0.12, 0.02, 0.03))
+        p.add("box", "paper", (0, 0.32, z - 0.05), (0.08, 0.01, 0.05))
+    p.build()
+
+
+@asset
+def bookcase():
+    p = Part("bookcase")
+    rnd = random.Random(21)
+    p.add("box", "wood_dark", (0, -0.18, 1.0), (1.2, 0.04, 2.0))
+    for x in (-0.6, 0.6):
+        p.add("box", "wood", (x, 0, 1.0), (0.05, 0.4, 2.0))
+    for z in (0.05, 0.5, 0.95, 1.4, 1.98):
+        p.add("box", "wood", (0, 0, z), (1.2, 0.4, 0.04))
+        if z > 1.9:
+            continue
+        x = -0.55
+        while x < 0.52:
+            w, h = rnd.uniform(0.04, 0.08), rnd.uniform(0.25, 0.38)
+            p.add("box", rnd.choice(["brick", "sage", "ochre", "wood_dark", "cream", "felt"]), (x + w / 2, 0.02, z + 0.02 + h / 2), (w, 0.28, h))
+            x += w + 0.005
+    p.build()
+
+
+@asset
+def bed():
+    """Single bed 1 x 2 m, headboard at -Y."""
+    p = Part("bed")
+    p.add("box", "wood", (0, 0, 0.3), (1.0, 2.0, 0.2))
+    for y, h in ((-1.0, 1.1), (1.0, 0.7)):
+        p.add("box", "wood_dark", (0, y, h / 2), (1.05, 0.08, h))
+    p.add("box", "white", (0, 0, 0.48), (0.92, 1.9, 0.16))
+    p.add("box", "brick", (0, 0.3, 0.57), (0.96, 1.3, 0.06))
+    p.add("box", "cream", (0, 0.3, 0.6), (0.98, 0.12, 0.02))
+    p.add("sphere", "white", (0, -0.72, 0.62), (0.6, 0.32, 0.14), sub=1)
+    p.build()
+
+
+@asset
+def wardrobe():
+    p = Part("wardrobe")
+    p.add("box", "wood_dark", (0, 0, 1.0), (1.0, 0.55, 2.0))
+    for x in (-0.24, 0.24):
+        p.add("box", "wood", (x, 0.28, 1.05), (0.44, 0.02, 1.7))
+        p.add("box", "gold", (x * 0.2, 0.3, 1.1), (0.03, 0.03, 0.12))
+    p.add("box", "wood_light", (0, 0, 2.03), (1.08, 0.6, 0.07))
+    p.build()
+
+
+@asset
+def nightstand():
+    p = Part("nightstand")
+    p.add("box", "wood", (0, 0, 0.3), (0.45, 0.4, 0.6))
+    p.add("box", "wood_dark", (0, 0.205, 0.42), (0.36, 0.02, 0.14))
+    p.add("cyl", "metal", (0, 0, 0.62), (0.14, 0.14, 0.02), seg=8)
+    p.add("cyl", "cream", (0, 0, 0.7), (0.05, 0.05, 0.14), seg=6)
+    p.add("cone", "lamp_glow", (0, 0, 0.8), (0.03, 0.03, 0.06), seg=6)
+    p.build()
+
+
+@asset
+def key_board():
+    """Hotel key rack, wall mounted (back at y = 0)."""
+    p = Part("key_board")
+    p.add("box", "wood_dark", (0, 0.02, 1.6), (0.9, 0.04, 0.6))
+    for i in range(8):
+        x, z = -0.3 + (i % 4) * 0.2, 1.72 - (i // 4) * 0.26
+        p.add("box", "gold", (x, 0.06, z), (0.02, 0.06, 0.02))
+        if i != 5:
+            p.add("box", "gold", (x, 0.07, z - 0.08), (0.03, 0.01, 0.12))
+            p.add("box", "brick", (x, 0.07, z - 0.16), (0.05, 0.01, 0.05))
+    p.build()
+
+
+@asset
+def jail_cell():
+    """Cell front 3 m wide x 2.6 m high (bars) with a door; the cell is behind it (-Y)."""
+    p = Part("jail_cell")
+    for z in (0.05, 1.2, 2.55):
+        p.add("box", "metal", (0, 0, z), (3.0, 0.08, 0.08))
+    for i in range(21):
+        x = -1.45 + i * 0.145
+        p.add("cyl", "metal", (x, 0, 1.3), (0.035, 0.035, 2.5), seg=4)
+    p.add("box", "metal", (0.75, 0, 1.3), (0.1, 0.1, 2.6))
+    p.add("box", "gold", (0.6, 0.06, 1.15), (0.12, 0.05, 0.16))
+    p.build()
+
+
+@asset
+def mail_cabinet():
+    """Post office sorting cabinet with pigeonholes, 1.6 x 2 m (back at y = -0.2)."""
+    p = Part("mail_cabinet")
+    rnd = random.Random(31)
+    p.add("box", "wood_dark", (0, -0.18, 1.0), (1.6, 0.04, 2.0))
+    p.add("box", "wood", (0, 0, 0.45), (1.6, 0.4, 0.9))
+    for i in range(7):
+        p.add("box", "wood", (-0.8 + i * 1.6 / 6, 0, 1.45), (0.03, 0.36, 1.1))
+    for j in range(5):
+        p.add("box", "wood", (0, 0, 0.9 + j * 0.275), (1.6, 0.36, 0.03))
+    for i in range(6):
+        for j in range(4):
+            if rnd.random() < 0.7:
+                p.add("box", rnd.choice(["paper", "paper", "cream", "wood_pale"]),
+                      (-0.8 + (i + 0.5) * 1.6 / 6, 0.05, 1.0 + j * 0.275), (0.18, 0.25, rnd.uniform(0.06, 0.16)), rot=(0, rnd.uniform(-0.2, 0.2), 0))
+    p.add("box", "wood_light", (0, 0.02, 0.92), (1.66, 0.46, 0.04))
+    p.build()
+
+
+@asset
+def parcel():
+    p = Part("parcel")
+    p.add("box", "wood_pale", (0, 0, 0.13), (0.45, 0.32, 0.26))
+    p.add("box", "cream", (0, 0, 0.13), (0.46, 0.04, 0.27))
+    p.add("box", "cream", (0, 0, 0.13), (0.04, 0.33, 0.27))
+    p.add("box", "brick", (0.12, 0.08, 0.262), (0.1, 0.06, 0.01))
+    p.build()
+
+
+@asset
+def pew():
+    """Church pew 2.4 m, seat facing +Y."""
+    p = Part("pew")
+    p.add("box", "wood", (0, 0, 0.45), (2.4, 0.45, 0.06))
+    p.add("box", "wood", (0, -0.22, 0.75), (2.4, 0.05, 0.6), rot=(-0.12, 0, 0))
+    for x in (-1.2, 1.2):
+        p.add("box", "wood_dark", (x, -0.02, 0.5), (0.07, 0.55, 1.0))
+    p.add("box", "wood_dark", (0, -0.25, 0.2), (2.4, 0.05, 0.08))
+    p.build()
+
+
+@asset
+def altar():
+    p = Part("altar")
+    p.add("box", "wood_dark", (0, 0, 0.5), (1.6, 0.7, 1.0))
+    p.add("box", "white", (0, 0, 1.01), (1.7, 0.75, 0.03))
+    p.add("box", "brick", (0, 0.37, 0.7), (0.5, 0.02, 0.62))
+    p.add("box", "gold", (0, 0.39, 0.75), (0.06, 0.01, 0.34))
+    p.add("box", "gold", (0, 0.39, 0.85), (0.22, 0.01, 0.06))
+    for x in (-0.6, 0.6):
+        p.add("cyl", "gold", (x, 0, 1.06), (0.12, 0.12, 0.04), seg=8)
+        p.add("cyl", "cream", (x, 0, 1.2), (0.06, 0.06, 0.26), seg=6)
+        p.add("cone", "lamp_glow", (x, 0, 1.37), (0.04, 0.04, 0.08), seg=6)
+    p.build()
+
+
+@asset
+def lectern():
+    p = Part("lectern")
+    p.add("box", "wood_dark", (0, 0, 0.55), (0.12, 0.12, 1.1))
+    p.add("box", "wood_dark", (0, 0, 0.04), (0.5, 0.4, 0.08))
+    p.add("box", "wood", (0, 0.02, 1.15), (0.55, 0.42, 0.06), rot=(0.35, 0, 0))
+    p.add("box", "paper", (0, 0.04, 1.19), (0.4, 0.3, 0.03), rot=(0.35, 0, 0))
+    p.build()
+
+
+@asset
+def bench():
+    """Waiting-room bench 1.8 m with a backrest, seat facing +Y."""
+    p = Part("bench")
+    for y in (-0.12, 0.0, 0.12):
+        p.add("box", "wood_light", (0, y, 0.45), (1.8, 0.11, 0.04))
+    for z in (0.65, 0.85):
+        p.add("box", "wood_light", (0, -0.22, z), (1.8, 0.03, 0.12))
+    for x in (-0.8, 0.8):
+        p.add("box", "metal", (x, -0.02, 0.23), (0.05, 0.4, 0.45))
+        p.add("box", "metal", (x, -0.22, 0.6), (0.05, 0.04, 0.9))
+    p.build()
+
+
+@asset
+def trunk():
+    p = Part("trunk")
+    p.add("box", "brick", (0, 0, 0.25), (0.9, 0.5, 0.5))
+    p.add("cyl", "brick", (0, 0, 0.5), (0.5, 0.88, 0.2), rot=(0, math.pi / 2, 0), seg=8)
+    for x in (-0.3, 0.3):
+        p.add("box", "wood_dark", (x, 0, 0.3), (0.08, 0.52, 0.62))
+    p.add("box", "gold", (0, 0.26, 0.45), (0.1, 0.02, 0.1))
+    p.build()
+
+
+@asset
+def suitcase():
+    p = Part("suitcase")
+    p.add("box", "wood", (0, 0, 0.22), (0.6, 0.2, 0.44))
+    p.add("box", "wood_dark", (0, 0, 0.22), (0.62, 0.21, 0.04))
+    p.add("box", "charcoal", (0, 0, 0.47), (0.16, 0.04, 0.05))
+    p.build()
+
+
+@asset
+def coffin():
+    """Pine coffin 2 m long along Y, lid slightly ajar."""
+    p = Part("coffin")
+    def taper(v):
+        k = 1.0 + 0.25 * (v.y + 1.0) / 2.0 if v.y < 0.4 else 1.25 - 0.45 * (v.y - 0.4) / 0.6
+        return Vector((v.x * k, v.y, v.z))
+    p.add("box", "wood_light", (0, 0, 0.25), (0.5, 2.0, 0.45), deform=taper)
+    p.add("box", "wood_pale", (0.06, 0.05, 0.5), (0.52, 2.0, 0.06), rot=(0, 0, 0.06), deform=taper)
+    p.add("box", "wood_dark", (0, 0.45, 0.54), (0.05, 0.3, 0.01))
+    p.add("box", "wood_dark", (0, 0.5, 0.54), (0.18, 0.05, 0.01))
+    p.build()
+
+
+@asset
+def workbench():
+    p = Part("workbench")
+    p.add("box", "wood_light", (0, 0, 0.88), (2.0, 0.75, 0.08))
+    for x in (-0.9, 0.9):
+        for y in (-0.3, 0.3):
+            p.add("box", "wood_dark", (x, y, 0.42), (0.09, 0.09, 0.84))
+    p.add("box", "wood", (0, 0, 0.2), (1.9, 0.6, 0.04))
+    p.add("box", "metal", (-0.5, 0.05, 0.94), (0.55, 0.12, 0.01), rot=(0, 0, 0.2))
+    p.add("box", "wood_dark", (-0.25, 0.08, 0.95), (0.14, 0.04, 0.04), rot=(0, 0, 0.2))
+    p.add("box", "wood_dark", (0.4, -0.1, 0.96), (0.04, 0.3, 0.04))
+    p.add("box", "metal", (0.4, 0.06, 0.97), (0.14, 0.05, 0.05))
+    p.add("box", "wood_pale", (0.6, 0.15, 0.94), (0.7, 0.2, 0.04), rot=(0, 0, -0.1))
+    p.build()
+
+
+@asset
+def plank_stack():
+    p = Part("plank_stack")
+    rnd = random.Random(4)
+    for i in range(6):
+        p.add("box", rnd.choice(["wood_pale", "wood_light"]), (rnd.uniform(-0.05, 0.05), 0, 0.04 + i * 0.07), (0.3, 2.2, 0.06), rot=(0, 0, rnd.uniform(-0.04, 0.04)))
+    p.build()
+
+
+@asset
+def hay_bale():
+    p = Part("hay_bale")
+    p.add("box", "hay", (0, 0, 0.23), (1.0, 0.5, 0.46))
+    for x in (-0.25, 0.25):
+        p.add("box", "wood_dark", (x, 0, 0.23), (0.02, 0.52, 0.48))
+    p.add("box", "hay", (0.1, 0.05, 0.47), (0.6, 0.3, 0.04), rot=(0, 0, 0.3))
+    p.build()
+
+
+@asset
+def stall():
+    """Horse stall divider 2.6 m deep along Y with a front post and half gate."""
+    p = Part("stall")
+    for z in (0.3, 0.6, 0.9, 1.2):
+        p.add("box", "wood", (0, 0, z), (0.08, 2.6, 0.28))
+    p.add("box", "wood_dark", (0, 1.3, 0.8), (0.16, 0.16, 1.6))
+    p.add("box", "wood_dark", (0, -1.3, 0.8), (0.16, 0.16, 1.6))
+    p.add("box", "wood_light", (0, 0, 1.38), (0.12, 2.7, 0.08))
+    p.build()
+
+
+@asset
+def saddle_stand():
+    p = Part("saddle_stand")
+    for x in (-0.35, 0.35):
+        p.add("box", "wood_dark", (x, 0, 0.45), (0.08, 0.4, 0.9))
+    p.add("box", "wood", (0, 0, 0.85), (0.8, 0.1, 0.1))
+    p.add("cyl", "wood_dark", (0, 0, 0.95), (0.7, 0.5, 0.2), rot=(0, math.pi / 2, 0), seg=8, taper=0.8)
+    p.add("box", "brick", (0, 0, 0.82), (0.5, 0.56, 0.04))
+    p.add("cyl", "ochre", (0.32, 0.05, 1.06), (0.08, 0.08, 0.14), seg=6)
+    p.build()
+
+
+@asset
+def horse():
+    """Stylised low-poly horse, 2.2 m long, facing +Y. Recolor: coat, mane."""
+    p = Part("horse")
+    p.add("cyl", "coat", (0, 0, 1.15), (0.55, 0.6, 1.3), rot=(math.pi / 2, 0, 0), seg=8)
+    p.add("sphere", "coat", (0, 0.6, 1.18), (0.58, 0.5, 0.62), sub=1)
+    p.add("sphere", "coat", (0, -0.62, 1.15), (0.56, 0.5, 0.58), sub=1)
+    p.add("cyl", "coat", (0, 0.98, 1.6), (0.34, 0.42, 0.85), rot=(-0.95, 0, 0), seg=6, taper=0.75)
+    p.add("box", "coat", (0, 1.42, 1.86), (0.26, 0.62, 0.3), rot=(0.75, 0, 0))
+    p.add("box", "mane", (0, 1.66, 1.64), (0.22, 0.16, 0.2), rot=(0.75, 0, 0))
+    for x in (-0.08, 0.08):
+        p.add("cone", "coat", (x, 1.24, 2.12), (0.08, 0.06, 0.16), seg=4)
+        p.add("sphere", "eyes", (x * 1.7, 1.42, 1.97), (0.045, 0.045, 0.045), sub=1)
+    p.add("box", "mane", (0, 0.9, 1.85), (0.08, 0.36, 0.7), rot=(-0.95, 0, 0))
+    p.add("cyl", "mane", (0, -1.0, 1.0), (0.14, 0.14, 0.75), rot=(0.4, 0, 0), seg=5, taper=0.6)
+    for x in (-0.18, 0.18):
+        for y in (-0.6, 0.6):
+            p.add("cyl", "coat", (x, y, 0.5), (0.2, 0.22, 0.95), seg=6, taper=0.7)
+            p.add("cyl", "mane", (x, y, 0.06), (0.16, 0.16, 0.12), seg=6)
+    p.build()
+
+
+@asset
+def barber_chair():
+    p = Part("barber_chair")
+    p.add("cyl", "metal", (0, 0, 0.2), (0.4, 0.4, 0.4), seg=8, taper=0.5)
+    p.add("box", "brick", (0, 0, 0.5), (0.6, 0.6, 0.14))
+    p.add("box", "brick", (0, -0.3, 0.95), (0.6, 0.12, 0.8), rot=(-0.2, 0, 0))
+    for x in (-0.33, 0.33):
+        p.add("box", "wood_dark", (x, 0.02, 0.72), (0.08, 0.55, 0.06))
+    p.add("box", "metal", (0, 0.45, 0.3), (0.4, 0.1, 0.04), rot=(0.6, 0, 0))
+    p.build()
+
+
+@asset
+def mirror():
+    """Wall mirror 0.7 x 1.0 m (back at y = 0)."""
+    p = Part("mirror")
+    p.add("box", "gold", (0, 0.02, 1.6), (0.7, 0.04, 1.0))
+    p.add("box", "water", (0, 0.045, 1.6), (0.58, 0.01, 0.88))
+    p.add("box", "white", (0.12, 0.052, 1.75), (0.08, 0.005, 0.4), rot=(0, 0.5, 0))
+    p.build()
+
+
+@asset
+def washbasin():
+    p = Part("washbasin")
+    p.add("box", "wood", (0, 0, 0.4), (0.7, 0.45, 0.8))
+    p.add("cyl", "white", (0, 0, 0.86), (0.5, 0.36, 0.12), seg=10, taper=1.2)
+    p.add("cyl", "water", (0, 0, 0.9), (0.44, 0.3, 0.02), seg=10)
+    p.add("cyl", "white", (0.22, -0.12, 1.0), (0.12, 0.12, 0.26), seg=8)
+    p.build()
+
+
+@asset
+def stove():
+    """Pot-belly stove with a stovepipe up to 3.2 m."""
+    p = Part("stove")
+    p.add("cyl", "charcoal", (0, 0, 0.15), (0.5, 0.5, 0.1), seg=8)
+    for a in range(3):
+        aa = a * math.tau / 3
+        p.add("box", "charcoal", (math.cos(aa) * 0.18, math.sin(aa) * 0.18, 0.06), (0.06, 0.06, 0.12))
+    p.add("sphere", "charcoal", (0, 0, 0.55), (0.62, 0.62, 0.7), sub=1)
+    p.add("box", "lamp_glow", (0, 0.29, 0.45), (0.2, 0.02, 0.14))
+    p.add("cyl", "charcoal", (0, 0, 0.98), (0.4, 0.4, 0.12), seg=8)
+    p.add("cyl", "metal", (0, 0, 2.1), (0.14, 0.14, 2.2), seg=8)
+    p.build()
+
+
+@asset
+def candle_stand():
+    p = Part("candle_stand")
+    p.add("cyl", "gold", (0, 0, 0.03), (0.35, 0.35, 0.06), seg=8)
+    p.add("cyl", "gold", (0, 0, 0.75), (0.05, 0.05, 1.45), seg=6)
+    p.add("cyl", "gold", (0, 0, 1.5), (0.16, 0.16, 0.04), seg=8)
+    p.add("cyl", "cream", (0, 0, 1.63), (0.07, 0.07, 0.22), seg=6)
+    p.add("cone", "lamp_glow", (0, 0, 1.78), (0.05, 0.05, 0.08), seg=6)
+    p.build()
+
+
+@asset
+def hat_rack():
+    p = Part("hat_rack")
+    p.add("cyl", "wood_dark", (0, 0, 0.9), (0.06, 0.06, 1.8), seg=6)
+    p.add("cyl", "wood_dark", (0, 0, 0.03), (0.5, 0.5, 0.06), seg=8)
+    for i in range(4):
+        a = i * math.pi / 2
+        p.add("cyl", "wood", (math.cos(a) * 0.12, math.sin(a) * 0.12, 1.7), (0.03, 0.03, 0.26), rot=(math.sin(a) * 0.8, -math.cos(a) * 0.8, 0), seg=5)
+    p.build()
+
+
+@asset
+def anvil():
+    p = Part("anvil")
+    p.add("cyl", "wood_dark", (0, 0, 0.3), (0.5, 0.5, 0.6), seg=8)
+    p.add("box", "metal", (0, 0, 0.68), (0.25, 0.3, 0.16))
+    p.add("box", "metal", (0, 0, 0.82), (0.3, 0.55, 0.12))
+    p.add("cone", "metal", (0, 0.42, 0.82), (0.2, 0.25, 0.3), rot=(-math.pi / 2, 0, 0), seg=4)
+    p.build()
 
 
 def main():

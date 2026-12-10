@@ -1,0 +1,25 @@
+{
+ "floor": 0.16,
+ "floors": 1,
+ "interior_min": [
+  -2.33,
+  0.17,
+  -1.447
+ ],
+ "interior_max": [
+  2.581,
+  3.56,
+  2.753
+ ],
+ "door": {
+  "x0": -0.654,
+  "x1": 0.905,
+  "top": 2.76,
+  "z": -1.597
+ },
+ "porch_z": -3.091,
+ "porch_y": 0.18,
+ "ramp_in": false,
+ "top_step_z": -1.597,
+ "windows": []
+}

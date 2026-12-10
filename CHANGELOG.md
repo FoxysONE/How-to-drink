@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## 0.3.0 — 2026-12-10 — Open town (P0/P1)
+### Changed
+- **Every town building can be entered**: bank, general store, barber (second store), sheriff, hotel, post office, undertaker, offices, stables, church and station. Each has a real opening, a springy door, a walkable floor, walls, ceiling, lanterns and furniture that fits its trade. There is no loading screen and no teleport.
+- **Precise collisions.** Buildings use their own mesh as collider (trimesh) instead of a full box. Porches, steps and thresholds can be walked on, and NPCs can path inside (navmesh test for each building, and the hotel upstairs through the stairs).
+- `convert_refs.py` now hollows the CITY buildings in Blender: boolean interior, door and windows; boolean cap faces outside an object's bounds are removed (they made invisible walls); a JSON sidecar gives Godot the interior, door, porch and window data.
+### Added
+- Building kit, 40 new procedural models: door leaf, porch steps, stairs, railing, partition, shop and teller counters, shelves with goods, vault, safe, filing cabinet, bookcase, bed, wardrobe, jail cell, mail cabinet, pew, altar, coffin, workbench, hay bale, stall, horse, barber chair, stove, anvil and more.
+- `scripts/world/building.gd` (Building) and `scripts/world/interiors.gd` (Interiors, one furnishing function per trade, GPT parquet/brick/plank textures, GPT posters, signs and decor).
+- Interactions inside: bank balance, wanted posters with fictional outlaws, post letters, shave at the barber (once a day, +reputation), coffins, hotel bed, horses, pews, station board.
+- Railway line and the station on it; stables moved next to it.
+- `tools/refs/inventory_gpt.py` → `docs/ASSET_INVENTORY.csv`: status of every file in the 13 GPT packs.
+- Captures: one interior and one entrance view per building, and a PERF line (fps, draw calls, primitives, VRAM) per shot.
+
 ## 0.2.0 — 2026-12-10
 ### Changed
 - **The town is rebuilt from the reference models.** It has a 68 m main street and two rows of buildings: undertaker, bank, post office, store, sheriff, hotel, offices and a second store. In the distance: church, station, water tower, windmill, stables, wagon, tent and campfire, chickens, a ring of mesas, real cacti and rocks, and clouds.

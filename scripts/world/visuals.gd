@@ -38,6 +38,32 @@ static func textured(tex_name: String, color: Color, tiles_per_m := 0.35) -> Sta
 	return _cache[key]
 
 
+## Painted image (GPT sign, poster, map) for a quad; mipmapped, matte.
+static func image(path: String) -> StandardMaterial3D:
+	var key := "img/" + path
+	if not _cache.has(key):
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = load("res://assets/" + path)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		m.roughness = 0.95
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		_cache[key] = m
+	return _cache[key]
+
+
+## Window pane: faint warm tint, visible from both sides.
+static func glass() -> StandardMaterial3D:
+	if not _cache.has("glass"):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(0.85, 0.9, 0.85, 0.18)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.roughness = 0.1
+		m.metallic_specular = 0.8
+		_cache["glass"] = m
+	return _cache["glass"]
+
+
 ## Gives every surface named like a TEXTURES key its painted wood texture.
 static func texture(root: Node) -> void:
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):

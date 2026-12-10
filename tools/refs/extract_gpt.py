@@ -6,6 +6,7 @@ Add a line to USED to bring in another image; the zips stay the source of truth.
 import io, os, zipfile
 from PIL import Image, ImageOps
 
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 T = "How_to_Drink_V10/tileable/"
 USED = {  # destination (under assets/) : (zip name, path inside zip)
@@ -27,19 +28,40 @@ USED = {  # destination (under assets/) : (zip name, path inside zip)
     "ui/icons/drink_golden_dust.png": ("How_to_Drink_V13", "legendary/sun.png"),
     "ui/icons/emote_anger.png": ("How_to_Drink_V7", "emotes/anger.png"),
     "ui/illustrations/town_sunset.png": ("How_to_Drink_V12", "How_to_Drink_V12/game_1080p/western_town_sunset.png"),
+    # interiors (scripts/world/interiors.gd): floors, wainscot, walls as palette-tinted detail maps
+    "textures/parquet.png": ("How_to_Drink_V10", T + "ground/parquet.png"),
+    "textures/stone_tiles.png": ("How_to_Drink_V10", T + "ground/stone_tiles.png"),
+    "textures/vertical_wood.png": ("How_to_Drink_V10", T + "decor/vertical_wood.png"),
+    "textures/red_bricks.png": ("How_to_Drink_V10", T + "walls/red_bricks.png"),
+    "textures/stone_bricks.png": ("How_to_Drink_V10", T + "walls/stone_bricks.png"),
+    "textures/gravel.png": ("How_to_Drink_V10", T + "ground/gravel.png"),
+    # wanted posters: blank templates, names/rewards printed in game (customisable)
+    **{"ui/posters/wanted_%d.png" % i: ("How_to_Drink_V3_Complete", "How_to_Drink_V3_Complete/B/wanted/wanted_0%d.png" % i) for i in (1, 2, 3, 4, 5, 6)},
+    # shop plaques and wall decor (framed on 3D boards)
+    **{"ui/signs/%s.png" % n: ("How_to_Drink_V3_Complete", "How_to_Drink_V3_Complete/A/signs/%s.png" % n)
+       for n in ("bank", "hotel", "general_store", "sheriff", "stables", "barber", "saloon")},
+    **{"ui/decor/%s.png" % n: ("How_to_Drink_V3_Complete", "How_to_Drink_V3_Complete/A/decor/%s.png" % n)
+       for n in ("landscape", "bull_skull", "horseshoe", "darts", "sheriff_star", "poker")},
+    "ui/map/world_map.png": ("How_to_Drink_V11", "How_to_Drink_V11/maps/world_map.png"),
 }
 
-for dest, (zname, inner) in USED.items():
-    out = os.path.join(ROOT, "assets", dest)
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    with zipfile.ZipFile(os.path.join(ROOT, "assets", "gpt", zname + ".zip")) as z:
-        data = z.read(inner)
-    if dest.startswith("textures/"):
-        # grey detail map averaging ~0.85: Godot multiplies it by the palette colour (Visuals.textured)
-        g = ImageOps.grayscale(Image.open(io.BytesIO(data)))
-        mean = sum(i * n for i, n in enumerate(g.histogram())) / (g.width * g.height)
-        g.point(lambda v: min(255, int(255 * 0.85 * (0.6 + 0.4 * v / mean)))).save(out)
-    else:
-        with open(out, "wb") as f:
-            f.write(data)
-print("extracted", len(USED))
+
+def extract() -> None:
+    for dest, (zname, inner) in USED.items():
+        out = os.path.join(ROOT, "assets", dest)
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        with zipfile.ZipFile(os.path.join(ROOT, "assets", "gpt", zname + ".zip")) as z:
+            data = z.read(inner)
+        if dest.startswith("textures/"):
+            # grey detail map averaging ~0.85: Godot multiplies it by the palette colour (Visuals.textured)
+            g = ImageOps.grayscale(Image.open(io.BytesIO(data)))
+            mean = sum(i * n for i, n in enumerate(g.histogram())) / (g.width * g.height)
+            g.point(lambda v: min(255, int(255 * 0.85 * (0.6 + 0.4 * v / mean)))).save(out)
+        else:
+            with open(out, "wb") as f:
+                f.write(data)
+    print("extracted", len(USED))
+
+
+if __name__ == "__main__":
+    extract()

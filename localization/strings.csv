@@ -125,3 +125,33 @@ SUM_INCIDENTS,Incidents resolved,Incidents résolus
 SUM_NEXT,Next day (autosave),Jour suivant (sauvegarde auto)
 SIGN_OPEN,OPEN,OUVERT
 SIGN_CLOSED,CLOSED,FERMÉ
+PROMPT_BANK,Ask about your account,Consulter votre compte
+NOTE_BANK,"The banker checks the ledger: $%d earned in total, %d days in business.","Le banquier consulte le registre : %d $ gagnés au total, %d jours d'activité."
+PROMPT_WANTED,Read the wanted posters,Lire les avis de recherche
+NOTE_WANTED,"The sheriff: ""Spot one of these in your saloon, you come straight to me.""","Le shérif : « Si l'un d'eux entre dans votre saloon, vous venez me voir. »"
+PROMPT_MAP,Study the town map,Étudier la carte de la ville
+PROMPT_POST,Ask for mail,Demander le courrier
+NOTE_LETTER_1,"A letter from a supplier: ""Golden Dust sells best after sunset.""","Lettre d'un fournisseur : « La Golden Dust se vend mieux après le coucher du soleil. »"
+NOTE_LETTER_2,A postcard from a traveler who loved your saloon. Reputation travels!,Une carte d'un voyageur qui a adoré votre saloon. La réputation voyage !
+NOTE_LETTER_3,"A notice: the 6 o'clock train brings thirsty passengers.","Un avis : le train de 18 h amène des voyageurs assoiffés."
+NOTE_LETTER_4,"A bill from the piano tuner. ""Paid in full, thank you kindly.""","Une facture de l'accordeur de piano. « Réglée, merci bien. »"
+NOTE_LETTER_5,Nothing for you today. The postmaster shrugs.,Rien pour vous aujourd'hui. Le postier hausse les épaules.
+NOTE_LETTER_6,"A rumor in the mailbag: a mysterious stranger is heading to town.","Une rumeur dans le sac postal : un mystérieux étranger arrive en ville."
+PROMPT_SHOP,Browse the goods,Voir la marchandise
+PROMPT_SHAVE,Get a shave ($3),Se faire raser (3 $)
+NOTE_SHAVE,Fresh shave! The regulars will notice.,Rasé de près ! Les habitués le remarqueront.
+NOTE_SHAVE_NO,"""Come back tomorrow, or with three dollars.""","« Revenez demain, ou avec trois dollars. »"
+UNDERTAKER_SIGN,COFFINS - BUILT TO LAST,CERCUEILS - FAITS POUR DURER
+PROMPT_COFFIN,Try the coffin,Essayer le cercueil
+NOTE_COFFIN,"The undertaker measures you with a smile: ""No rush, friend.""","Le croque-mort vous mesure en souriant : « Rien ne presse, l'ami. »"
+PROMPT_BED,Test the mattress,Tester le matelas
+NOTE_BED,"Comfy. But the saloon won't run itself.","Confortable. Mais le saloon ne va pas tourner tout seul."
+PROMPT_HOTEL,Talk to the clerk,Parler au réceptionniste
+NOTE_HOTEL,"The clerk: ""Full house tonight, every guest asks for your saloon.""","Le réceptionniste : « Complet ce soir, tous les clients demandent votre saloon. »"
+PROMPT_HORSE,Pat the horse,Caresser le cheval
+NOTE_HORSE,The horse nuzzles your pocket for a sugar cube.,Le cheval fouille votre poche en quête d'un sucre.
+PROMPT_PEW,Sit for a moment,S'asseoir un instant
+NOTE_PEW,A moment of quiet before the evening rush.,Un instant de calme avant le coup de feu du soir.
+STATION_BOARD,ARRIVALS,ARRIVÉES
+PROMPT_TICKET,Check the timetable,Consulter les horaires
+NOTE_TRAIN,"Next train: %s. Passengers head straight for the saloon.","Prochain train : %s. Les voyageurs filent droit au saloon."

@@ -1,0 +1,571 @@
+class_name Interiors
+## Furnishes enterable buildings (Building) by trade. Layout coordinates come from
+## Building.at(u, v): u = metres right of the interior centre, v = metres in front of
+## the back wall. Rotation 0 faces the door; wall items use the side helpers.
+## Models: tools/blender/generate_assets.py (building kit). Images: tools/refs/extract_gpt.py.
+
+const M := "res://assets/models/"
+const LAMP_COLOR := Color("ffb866")
+## Fictional outlaws for the sheriff's posters (rewards are score flavour, not money).
+const OUTLAWS := ["Dusty Pete", "Two-Spoon Sally", "Cactus Jack", "Nell 'Nine Lives'", "The Mumbling Kid",
+	"Sarsaparilla Sam", "Big Hank Hollow", "Lefty Larue", "Doc Thistlewood", "Ma Barlow"]
+
+## Per trade: wall lining [texture or "", colour], floor texture/colour, wainscot colour, opening hours, lamps.
+const STYLE := {
+	"bank": {"wall": ["", "efe3c8"], "floor": "parquet", "fc": "9c6b3f", "wain": "4a2c1a", "hours": Vector2i(9, 18)},
+	"sheriff": {"wall": ["wood_weathered", "b88a5a"], "floor": "wood_weathered", "fc": "b88a5a", "wain": "6b4226", "hours": Vector2i(0, 24)},
+	"offices": {"wall": ["", "e8d5b0"], "floor": "wood_medium", "fc": "9c6b3f", "wain": "4a2c1a", "hours": Vector2i(9, 18)},
+	"post_office": {"wall": ["wood_light", "c8a070"], "floor": "wood_light", "fc": "b88a5a", "wain": "6b4226", "hours": Vector2i(8, 18)},
+	"general_store": {"wall": ["wood_medium", "b07a48"], "floor": "wood_medium", "fc": "9c6b3f", "wain": "6b4226", "hours": Vector2i(8, 20)},
+	"barber": {"wall": ["", "f4f1ea"], "floor": "stone_tiles", "fc": "efe3c8", "wain": "a4452c", "hours": Vector2i(9, 20)},
+	"undertaker": {"wall": ["wood_dark", "6b4226"], "floor": "wood_dark", "fc": "6b4226", "wain": "2b2724", "hours": Vector2i(10, 19)},
+	"hotel": {"wall": ["", "f2dcc0"], "floor": "parquet", "fc": "b88a5a", "wain": "a4452c", "hours": Vector2i(0, 24)},
+	"stable": {"wall": ["wood_weathered", "9c6b3f"], "floor": "gravel", "fc": "c9a878", "wain": "6b4226", "hours": Vector2i(6, 21)},
+	"church": {"wall": ["", "f4f1ea"], "floor": "stone_tiles", "fc": "e8d5b0", "wain": "6b4226", "hours": Vector2i(7, 21)},
+	"station": {"wall": ["red_bricks", "c87a5a"], "floor": "wood_weathered", "fc": "b88a5a", "wain": "4f6178", "hours": Vector2i(6, 23)},
+}
+
+static var _font: Font
+
+
+static func furnish(b: Building) -> void:
+	var st: Dictionary = STYLE.get(b.kind, STYLE.general_store)
+	b.hours = st.hours
+	_shell(b, st)
+	match b.kind:
+		"bank": _bank(b)
+		"sheriff": _sheriff(b)
+		"offices": _offices(b)
+		"post_office": _post_office(b)
+		"general_store": _general_store(b)
+		"barber": _barber(b)
+		"undertaker": _undertaker(b)
+		"hotel": _hotel(b)
+		"stable": _stable(b)
+		"church": _church(b)
+		"station": _station(b)
+	# far interiors: props and lights fade out (they are hidden by the shell anyway)
+	for gi: GeometryInstance3D in b.interior_root.find_children("*", "GeometryInstance3D", true, false):
+		gi.visibility_range_end = 45.0
+		gi.visibility_range_end_margin = 5.0
+		gi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+
+
+# ---------------------------------------------------------------- shell: floor, wainscot, beams
+static func _shell(b: Building, st: Dictionary) -> void:
+	var a := b.interior
+	var fl := a.position.y
+	_box(b, Vector3(a.size.x, 0.04, a.size.z), Vector3(a.get_center().x, fl + 0.01, a.get_center().z),
+		Visuals.textured(st.floor, Color(st.fc), 0.4))
+	_lining(b, st)
+	var wain := Visuals.textured("vertical_wood", Color(st.wain), 0.5)
+	var h := 1.05
+	var t := 0.04
+	var i := LINING + t / 2 # wainscot sits on the lining
+	_box(b, Vector3(a.size.x - 2 * LINING, h, t), Vector3(a.get_center().x, fl + h / 2, a.end.z - i), wain) # back
+	_box(b, Vector3(t, h, a.size.z - 2 * LINING), Vector3(a.position.x + i, fl + h / 2, a.get_center().z), wain)
+	_box(b, Vector3(t, h, a.size.z - 2 * LINING), Vector3(a.end.x - i, fl + h / 2, a.get_center().z), wain)
+	var d: Dictionary = b.info.door
+	for seg: Vector2 in [Vector2(a.position.x + LINING, d.x0), Vector2(d.x1, a.end.x - LINING)]: # front, split by the door
+		if seg.y - seg.x > 0.05:
+			_box(b, Vector3(seg.y - seg.x, h, t), Vector3((seg.x + seg.y) / 2, fl + h / 2, a.position.z + i), wain)
+	var rail := Visuals.material(Color(st.wain).darkened(0.25))
+	_box(b, Vector3(a.size.x - 2 * LINING, 0.06, 0.07), Vector3(a.get_center().x, fl + h, a.end.z - LINING - 0.035), rail)
+	var top := a.end.y if b.info.get("floors", 1) == 1 else fl + 3.3
+	var planks := Visuals.textured("wood_dark", Color("6b4226"), 0.5)
+	_box(b, Vector3(a.size.x, 0.06, a.size.z), Vector3(a.get_center().x, a.end.y + 0.03, a.get_center().z), planks) # ceiling
+	var beam := Visuals.textured("wood_dark", Color("4a2c1a"), 0.5)
+	var z := a.position.z + 0.8
+	while z < a.end.z - 0.4: # beams under the roof (the hotel's ground floor has the slab instead)
+		_box(b, Vector3(a.size.x, 0.18, 0.18), Vector3(a.get_center().x, a.end.y - 0.09, z), beam)
+		z += 1.6
+	var lamps := clampi(int(a.size.x * a.size.z / 14.0), 1, 3)
+	for k in lamps:
+		_lamp(b, b.at(lerpf(-b.half_width() * 0.5, b.half_width() * 0.5, (k + 0.5) / lamps), b.depth() * 0.5), top)
+
+
+const LINING := 0.06 ## interior wall lining thickness
+
+## Closes the room with our own walls (door and window openings cut out) and collides with
+## them, so the interior never depends on how complete the reference shell is.
+static func _lining(b: Building, st: Dictionary) -> void:
+	var a := b.interior
+	var mat: Material = Visuals.textured(st.wall[0], Color(st.wall[1]), 0.45) if st.wall[0] != "" else Visuals.material(Color(st.wall[1]))
+	var body := StaticBody3D.new()
+	body.name = "Lining"
+	b.interior_root.add_child(body)
+	var holes := {"front": [], "back": [], "left": [], "right": []}
+	var d: Dictionary = b.info.door
+	holes.front.append(Rect2(d.x0, a.position.y - 0.1, d.x1 - d.x0, d.top - a.position.y + 0.1))
+	for w: Dictionary in b.info.windows:
+		var c: Array = w.center
+		var n: Array = w.normal
+		var sz: Array = w.size
+		var along: float = c[0] if absf(n[2]) > 0.5 else c[2]
+		var side := "front" if n[2] < -0.5 else "back" if n[2] > 0.5 else "left" if n[0] < 0 else "right"
+		holes[side].append(Rect2(along - sz[0] / 2, c[1] - sz[1] / 2, sz[0], sz[1]))
+	var y0 := a.position.y
+	var y1 := a.end.y + 0.02
+	_wall(body, mat, true, a.position.z + LINING / 2, a.position.x, a.end.x, y0, y1, holes.front)
+	_wall(body, mat, true, a.end.z - LINING / 2, a.position.x, a.end.x, y0, y1, holes.back)
+	_wall(body, mat, false, a.position.x + LINING / 2, a.position.z, a.end.z, y0, y1, holes.left)
+	_wall(body, mat, false, a.end.x - LINING / 2, a.position.z, a.end.z, y0, y1, holes.right)
+
+
+## One wall from s0 to s1 along X (along_x) or Z, at the fixed other coordinate, with rectangular
+## openings (Rect2: x = start along the wall, y = bottom; size = width, height).
+static func _wall(body: StaticBody3D, mat: Material, along_x: bool, fixed: float, s0: float, s1: float,
+		y0: float, y1: float, holes: Array) -> void:
+	holes.sort_custom(func(p: Rect2, q: Rect2) -> bool: return p.position.x < q.position.x)
+	var pieces := [] # [s0, s1, y0, y1]
+	var s := s0
+	for r: Rect2 in holes:
+		var h0 := clampf(r.position.x, s0, s1)
+		var h1 := clampf(r.end.x, s0, s1)
+		if h1 <= s:
+			continue
+		if h0 > s:
+			pieces.append([s, h0, y0, y1])
+		pieces.append([maxf(h0, s), h1, y0, maxf(y0, r.position.y)]) # sill
+		pieces.append([maxf(h0, s), h1, minf(y1, r.end.y), y1])      # lintel
+		s = h1
+	if s < s1:
+		pieces.append([s, s1, y0, y1])
+	for pc: Array in pieces:
+		var len: float = pc[1] - pc[0]
+		var h: float = pc[3] - pc[2]
+		if len < 0.01 or h < 0.01:
+			continue
+		var size := Vector3(len, h, LINING) if along_x else Vector3(LINING, h, len)
+		var mid: float = (pc[0] + pc[1]) / 2
+		var pos := Vector3(mid, (pc[2] + pc[3]) / 2, fixed) if along_x else Vector3(fixed, (pc[2] + pc[3]) / 2, mid)
+		var m := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = size
+		m.mesh = bm
+		m.material_override = mat
+		m.position = pos
+		body.add_child(m)
+		var cs := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = size
+		cs.shape = box
+		cs.position = pos
+		body.add_child(cs)
+
+
+static func _box(b: Building, size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	m.mesh = bm
+	m.material_override = mat
+	m.position = pos
+	b.interior_root.add_child(m)
+	return m
+
+
+static func _lamp(b: Building, p: Vector3, ceiling: float) -> void:
+	var y := ceiling - 0.9
+	var n: Node3D = load(M + "lantern.glb").instantiate()
+	n.position = Vector3(p.x, y, p.z)
+	b.interior_root.add_child(n)
+	var chain := MeshInstance3D.new()
+	var cm := BoxMesh.new()
+	cm.size = Vector3(0.02, ceiling - y - 0.42, 0.02)
+	chain.mesh = cm
+	chain.material_override = Visuals.material(Color("55504a"))
+	chain.position.y = 0.42 + cm.size.y / 2
+	n.add_child(chain)
+	var o := OmniLight3D.new()
+	o.position = Vector3(p.x, y + 0.1, p.z)
+	o.light_color = LAMP_COLOR
+	o.light_energy = 1.4
+	o.omni_range = 6.5
+	o.omni_attenuation = 1.3
+	o.distance_fade_enabled = true
+	o.distance_fade_begin = 30.0
+	o.distance_fade_length = 10.0
+	b.interior_root.add_child(o)
+	b.lights.append(o)
+
+
+# ---------------------------------------------------------------- placement helpers
+## Model + optional box collider (size in model space, resting on the floor).
+static func put(b: Building, model: String, p: Vector3, rot := 0.0, col := Vector3.ZERO) -> Node3D:
+	var host: Node3D
+	if col != Vector3.ZERO:
+		var body := StaticBody3D.new()
+		var s := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = col
+		s.shape = box
+		s.position.y = col.y / 2
+		body.add_child(s)
+		host = body
+	else:
+		host = Node3D.new()
+	host.position = p
+	host.rotation.y = rot
+	b.interior_root.add_child(host)
+	var n: Node3D = load(M + model + ".glb").instantiate()
+	host.add_child(n)
+	Visuals.texture(n)
+	return host
+
+
+## Wall points: on the back wall at offset u, or on the left/right wall at distance v from the back.
+static func back_wall(b: Building, u: float, y := 0.0) -> Vector3:
+	return Vector3(b.interior.get_center().x + u, b.interior.position.y + y, b.interior.end.z - LINING - 0.02)
+
+
+static func side_wall(b: Building, right: bool, v: float, y := 0.0) -> Vector3:
+	var x := b.interior.end.x - LINING - 0.02 if right else b.interior.position.x + LINING + 0.02
+	return Vector3(x, b.interior.position.y + y, b.interior.end.z - v)
+
+
+const LEFT_WALL := -PI / 2 ## rotation for items on the left wall, facing into the room
+const RIGHT_WALL := PI / 2
+
+
+## Framed GPT image on a wall (texture on a thin 3D board).
+static func picture(b: Building, tex: String, p: Vector3, rot: float, size: Vector2) -> Node3D:
+	var root := Node3D.new()
+	root.position = p
+	root.rotation.y = rot
+	b.interior_root.add_child(root)
+	var frame := MeshInstance3D.new()
+	var fm := BoxMesh.new()
+	fm.size = Vector3(size.x + 0.1, size.y + 0.1, 0.04)
+	frame.mesh = fm
+	frame.material_override = Visuals.textured("wood_dark", Color("4a2c1a"), 0.6)
+	frame.position.z = -0.02
+	root.add_child(frame)
+	var q := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = size
+	q.mesh = qm
+	q.material_override = Visuals.image(tex)
+	q.position.z = -0.045
+	q.rotation.y = PI # quads face +Z; the room is towards -Z of a wall item
+	root.add_child(q)
+	return root
+
+
+static func label(b: Building, text: String, p: Vector3, rot: float, size := 64, color := Color("2b2724")) -> Label3D:
+	if _font == null:
+		_font = load("res://assets/fonts/Rye-Regular.ttf")
+	var l := Label3D.new()
+	l.text = text
+	l.font = _font
+	l.font_size = size
+	l.pixel_size = 0.004
+	l.modulate = color
+	l.outline_size = 0
+	l.position = p
+	l.rotation.y = rot + PI
+	b.interior_root.add_child(l)
+	return l
+
+
+## Invisible interactable volume; `on_use` receives the player, `prompt` is a localisation key.
+static func usable(b: Building, p: Vector3, size: Vector3, prompt: String, on_use: Callable) -> Interactable:
+	var it := Interactable.make(size, Vector3(0, size.y / 2, 0))
+	it.collision_layer = 8
+	it.position = p
+	it.prompt_key = prompt
+	it.interacted.connect(on_use)
+	b.interior_root.add_child(it)
+	return it
+
+
+static func note(key: String) -> Callable:
+	return func(_p: Node) -> void: Game.notify(_t(key))
+
+
+static func owner_at(b: Building, u: float, v: float, yaw := 0.0) -> void:
+	b.work_spot = b.at(u, v)
+	b.work_yaw = yaw
+
+
+static func visit(b: Building, pts: Array) -> void:
+	for p: Vector2 in pts:
+		b.spots.append(b.at(p.x, p.y))
+
+
+# ---------------------------------------------------------------- trades
+static func _bank(b: Building) -> void:
+	var hw := b.half_width()
+	put(b, "teller_counter", b.at(0.7, 2.0), 0.0, Vector3(3.0, 1.1, 0.7))
+	put(b, "vault", back_wall(b, -hw + 1.15), 0.0, Vector3(2.0, 2.2, 0.6))
+	put(b, "safe", b.at(hw - 0.5, 0.45), 0.0, Vector3(0.7, 0.9, 0.6))
+	put(b, "filing_cabinet", b.at(hw - 1.3, 0.35), 0.0, Vector3(0.55, 1.3, 0.6))
+	put(b, "chair", b.at(0.7, 1.2), 0.0, Vector3(0.46, 0.5, 0.46))
+	put(b, "chair", b.at(-hw + 0.5, 3.4), LEFT_WALL, Vector3(0.46, 0.5, 0.46))
+	put(b, "rug", b.at(0.4, 3.3))
+	picture(b, "ui/signs/bank.png", back_wall(b, 0.9, 2.7), 0.0, Vector2(1.3, 0.85))
+	picture(b, "ui/decor/landscape.png", side_wall(b, false, 1.2, 2.2), LEFT_WALL, Vector2(0.9, 0.7))
+	usable(b, b.at(0.7, 2.45), Vector3(3.0, 1.2, 0.3), "PROMPT_BANK", func(_p: Node) -> void:
+		Game.notify(_t("NOTE_BANK") % [Game.total_stats.earned, Game.day]))
+	owner_at(b, 0.7, 1.4)
+	visit(b, [Vector2(0.2, 3.0), Vector2(1.6, 3.1), Vector2(-1.8, 3.3)])
+
+
+static func _sheriff(b: Building) -> void:
+	var hw := b.half_width()
+	put(b, "jail_cell", b.at(-hw + 1.5, 1.7), 0.0, Vector3(3.0, 2.6, 0.12))
+	put(b, "bench", b.at(-hw + 1.2, 0.45), 0.0, Vector3(1.8, 0.5, 0.45))
+	put(b, "desk", b.at(hw - 1.3, 2.3), 0.0, Vector3(1.5, 0.85, 0.75))
+	put(b, "chair", b.at(hw - 1.3, 1.6), 0.0, Vector3(0.46, 0.5, 0.46))
+	put(b, "filing_cabinet", b.at(hw - 0.35, 0.4), 0.0, Vector3(0.55, 1.3, 0.6))
+	put(b, "stove", b.at(-hw + 0.5, b.depth() - 0.6), 0.0, Vector3(0.6, 1.0, 0.6))
+	picture(b, "ui/decor/sheriff_star.png", back_wall(b, hw - 1.4, 2.4), 0.0, Vector2(0.7, 0.7))
+	# customisable wanted board: blank GPT templates + names printed in game (the daily troublemaker first)
+	var names := OUTLAWS.duplicate()
+	var r := RandomNumberGenerator.new()
+	r.seed = Game.day * 7919
+	for i in 3:
+		var v := 1.0 + i * 0.85
+		var p := side_wall(b, true, v, 1.55)
+		picture(b, "ui/posters/wanted_%d.png" % (1 + (Game.day + i) % 6), p, RIGHT_WALL, Vector2(0.55, 0.78))
+		var who: String = names.pop_at(r.randi() % names.size())
+		var l := label(b, who, p + Vector3(-0.07, -0.05, 0), RIGHT_WALL, 22)
+		l.width = 120.0
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD
+		var reward := label(b, "$%d" % (50 * (2 + r.randi() % 9)), p + Vector3(-0.07, -0.27, 0), RIGHT_WALL, 26, Color("a4452c"))
+		reward.name = "Reward"
+	usable(b, side_wall(b, true, 1.85, 0.9) - Vector3(0.3, 0, 0), Vector3(0.6, 1.4, 2.6), "PROMPT_WANTED",
+		note("NOTE_WANTED"))
+	owner_at(b, hw - 1.3, 1.6)
+	visit(b, [Vector2(hw - 1.3, 3.3), Vector2(0.2, 3.4)])
+
+
+static func _offices(b: Building) -> void:
+	var hw := b.half_width()
+	for u: float in [-1.6, 1.6]:
+		put(b, "desk", b.at(u, 1.9), 0.0, Vector3(1.5, 0.85, 0.75))
+		put(b, "chair", b.at(u, 1.2), 0.0, Vector3(0.46, 0.5, 0.46))
+	put(b, "bookcase", b.at(-hw + 0.7, 0.25), 0.0, Vector3(1.2, 2.0, 0.4))
+	for i in 3:
+		put(b, "filing_cabinet", b.at(hw - 0.35 - i * 0.6, 0.35), 0.0, Vector3(0.55, 1.3, 0.6))
+	put(b, "stove", b.at(hw - 0.5, b.depth() - 0.6), 0.0, Vector3(0.6, 1.0, 0.6))
+	picture(b, "ui/map/world_map.png", back_wall(b, -0.1, 2.0), 0.0, Vector2(1.7, 1.13))
+	usable(b, back_wall(b, -0.1, 1.2) - Vector3(0, 0, 0.3), Vector3(1.8, 1.6, 0.4), "PROMPT_MAP", func(_p: Node) -> void:
+		var ui := b.get_tree().get_first_node_in_group("game_ui")
+		if ui and ui.has_method("open_map"):
+			ui.open_map())
+	owner_at(b, -1.6, 1.2)
+	visit(b, [Vector2(1.6, 2.9), Vector2(0.0, 3.2)])
+
+
+static func _post_office(b: Building) -> void:
+	var hw := b.half_width()
+	put(b, "shop_counter", b.at(1.1, 1.9), 0.0, Vector3(2.5, 1.1, 0.75))
+	put(b, "mail_cabinet", b.at(1.1, 0.25), 0.0, Vector3(1.6, 2.0, 0.4))
+	put(b, "parcel", b.at(hw - 0.4, 0.4), 0.3)
+	put(b, "parcel", b.at(hw - 0.45, 0.45, 0.26), -0.2)
+	put(b, "parcel", b.at(hw - 0.35, 1.0), 0.1)
+	put(b, "sack", b.at(-0.5, 0.4), 0.5, Vector3(0.5, 0.6, 0.4))
+	put(b, "sack", b.at(-0.9, 0.5), 2.0)
+	put(b, "bench", side_wall(b, false, 1.6) + Vector3(0.3, 0, 0), LEFT_WALL, Vector3(1.8, 0.5, 0.45))
+	put(b, "parcel", b.at(1.6, 2.05, 1.06), 0.2)
+	usable(b, b.at(1.1, 2.4), Vector3(2.5, 1.2, 0.3), "PROMPT_POST", func(_p: Node) -> void:
+		Game.notify(_t("NOTE_LETTER_%d" % (1 + (Game.day + randi() % 3) % 6))))
+	owner_at(b, 1.1, 1.2)
+	visit(b, [Vector2(0.9, 2.9), Vector2(-1.4, 2.6)])
+
+
+static func _general_store(b: Building) -> void:
+	var hw := b.half_width()
+	put(b, "shop_counter", b.at(1.4, 2.0), 0.0, Vector3(2.5, 1.1, 0.75))
+	put(b, "shelf_goods", b.at(1.4, 0.3), 0.0, Vector3(2.0, 2.2, 0.5))
+	put(b, "shelf_goods", b.at(-1.4, 0.3), 0.0, Vector3(2.0, 2.2, 0.5))
+	put(b, "shelf_goods", side_wall(b, false, 2.4) + Vector3(0.25, 0, 0), LEFT_WALL, Vector3(2.0, 2.2, 0.5))
+	put(b, "barrel", b.at(-hw + 0.5, b.depth() - 0.5), 0.4, Vector3(0.65, 0.95, 0.65))
+	put(b, "crate", b.at(hw - 0.45, b.depth() - 0.5), 0.2, Vector3(0.6, 0.6, 0.6))
+	put(b, "crate", b.at(hw - 0.45, b.depth() - 0.5, 0.6), 0.6)
+	put(b, "sack", b.at(-0.6, 1.4), 0.3, Vector3(0.5, 0.6, 0.4))
+	put(b, "sack", b.at(-0.2, 1.3), 1.7)
+	picture(b, "ui/signs/general_store.png", back_wall(b, 0.0, 2.75), 0.0, Vector2(1.1, 0.75))
+	usable(b, b.at(1.4, 2.45), Vector3(2.5, 1.2, 0.3), "PROMPT_SHOP", func(_p: Node) -> void:
+		var ui := b.get_tree().get_first_node_in_group("game_ui")
+		if ui and ui.has_method("open_shop"):
+			ui.open_shop())
+	owner_at(b, 1.4, 1.2)
+	visit(b, [Vector2(-1.0, 1.0), Vector2(0.4, 2.9), Vector2(-1.6, 2.6)])
+
+
+static func _barber(b: Building) -> void:
+	var hw := b.half_width()
+	for u: float in [-1.6, 0.4]:
+		put(b, "barber_chair", b.at(u, 1.2), PI, Vector3(0.6, 1.2, 0.6))
+		put(b, "mirror", back_wall(b, u), 0.0)
+	put(b, "washbasin", b.at(hw - 0.5, 0.3), 0.0, Vector3(0.7, 0.9, 0.45))
+	put(b, "hat_rack", b.at(hw - 0.4, b.depth() - 0.5), 0.0, Vector3(0.4, 1.8, 0.4))
+	put(b, "bench", side_wall(b, false, 3.0) + Vector3(0.3, 0, 0), LEFT_WALL, Vector3(1.8, 0.5, 0.45))
+	put(b, "stool", b.at(1.6, 1.0), 0.0, Vector3(0.38, 0.75, 0.38))
+	picture(b, "ui/signs/barber.png", back_wall(b, 1.6, 2.6), 0.0, Vector2(1.0, 0.68))
+	picture(b, "ui/decor/horseshoe.png", side_wall(b, true, 2.2, 2.0), RIGHT_WALL, Vector2(0.6, 0.6))
+	usable(b, b.at(-0.6, 1.2), Vector3(3.0, 1.3, 0.9), "PROMPT_SHAVE", func(_p: Node) -> void:
+		if Game.groom():
+			Game.notify(_t("NOTE_SHAVE"))
+		else:
+			Game.notify(_t("NOTE_SHAVE_NO")))
+	owner_at(b, -0.6, 0.8, PI)
+	visit(b, [Vector2(-1.6, 1.2), Vector2(-2.6, 3.0), Vector2(0.8, 3.0)])
+
+
+static func _undertaker(b: Building) -> void:
+	var hw := b.half_width()
+	put(b, "coffin", b.at(-1.0, 1.4), 0.0, Vector3(0.65, 0.55, 2.0))
+	put(b, "coffin", b.at(hw - 0.5, 2.6), 0.0, Vector3(0.65, 0.55, 2.0))
+	put(b, "workbench", b.at(0.9, 0.45), 0.0, Vector3(2.0, 0.95, 0.75))
+	put(b, "plank_stack", side_wall(b, false, 3.0) + Vector3(0.25, 0, 0), 0.0, Vector3(0.35, 0.45, 2.2))
+	put(b, "candle_stand", b.at(-hw + 0.4, 0.4), 0.0, Vector3(0.3, 1.6, 0.3))
+	label(b, _t("UNDERTAKER_SIGN"), back_wall(b, -0.9, 2.3), 0.0, 40, Color("efe3c8")).outline_size = 10
+	picture(b, "ui/decor/bull_skull.png", side_wall(b, true, 1.1, 2.2), RIGHT_WALL, Vector2(0.7, 0.7))
+	usable(b, b.at(-1.0, 1.4), Vector3(0.8, 0.7, 2.1), "PROMPT_COFFIN", note("NOTE_COFFIN"))
+	owner_at(b, 0.9, 1.1, PI)
+	visit(b, [Vector2(-0.1, 2.8), Vector2(-1.4, 3.2)])
+
+
+static func _hotel(b: Building) -> void:
+	var hw := b.half_width()
+	var d := b.depth()
+	var up := 3.3 # upper floor height above the ground floor
+	# ground floor: lobby
+	put(b, "shop_counter", b.at(1.5, 2.6), 0.0, Vector3(2.5, 1.1, 0.75))
+	put(b, "key_board", back_wall(b, 1.5), 0.0)
+	put(b, "chair", b.at(1.5, 1.7), 0.0, Vector3(0.46, 0.5, 0.46))
+	put(b, "rug", b.at(0.4, 4.0))
+	put(b, "piano", b.at(hw - 0.4, 4.6), RIGHT_WALL, Vector3(1.5, 1.45, 0.6))
+	put(b, "table", b.at(0.2, 0.9), 0.0, Vector3(1.1, 0.8, 1.1))
+	put(b, "chair", b.at(-0.65, 0.9), -PI / 2, Vector3(0.46, 0.5, 0.46))
+	picture(b, "ui/signs/hotel.png", back_wall(b, -0.6, 2.4), 0.0, Vector2(1.0, 0.68))
+	# stairs along the left wall, climbing towards the back, landing at v = 0.7. 1.4 m wide:
+	# the navmesh keeps 0.4 m from each edge, so a 1 m flight would be too narrow for NPCs
+	var sw := 1.4
+	var sx := -hw + sw / 2 + 0.05
+	# run 3.6 m (42 deg, under the 45 deg walk/nav limit) so the foot keeps 1.2 m clear of the facade
+	var run := 3.6
+	var st := put(b, "stairs", b.at(sx, 0.7 + run), PI)
+	st.scale = Vector3(sw, 1.0, run / 4.2)
+	var ramp := StaticBody3D.new()
+	var rs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	var ang := atan2(up, run)
+	box.size = Vector3(sw, 0.08, sqrt(run * run + up * up))
+	rs.shape = box
+	ramp.add_child(rs)
+	ramp.position = b.at(sx, 0.7 + run / 2, up / 2 - 0.04)
+	ramp.rotation.x = -ang # high end towards the back wall (+Z)
+	b.interior_root.add_child(ramp)
+	# upper floor slab (with the stairwell left open) + railing along the well
+	var y := b.interior.position.y + up
+	var wood := Visuals.textured("parquet", Color("b88a5a"), 0.4)
+	var well := b.interior.position.x + sw + 0.1
+	_slab(b, Vector3(well, y, b.interior.position.z), Vector3(b.interior.end.x, y, b.interior.end.z), wood)
+	_slab(b, Vector3(b.interior.position.x, y, b.interior.end.z - 0.7), Vector3(well, y, b.interior.end.z), wood)
+	var v := 2.2 # leave 1.7 m between the landing and the first rail: the way into the corridor
+	while v < d - 0.2:
+		put(b, "railing", b.at(sx + sw / 2 + 0.05, v, up), PI / 2, Vector3(1.0, 1.0, 0.08))
+		v += 1.0
+	# two rooms on the right, separated by partitions with door gaps (corridor on the left)
+	var px := -hw + sw + 1.4 # 1.3 m corridor between the stairwell rail and the rooms
+	for i in int(d):
+		var vv := i + 0.5
+		if absf(vv - d * 0.25) < 0.6 or absf(vv - d * 0.75) < 0.6:
+			continue # room doors
+		put(b, "partition", b.at(px, vv, up), PI / 2, Vector3(1.0, 3.2, 0.1))
+	var room_w := hw - px
+	for i in ceili(room_w):
+		put(b, "partition", b.at(px + i + 0.5, d * 0.5, up), 0.0, Vector3(1.0, 3.2, 0.1))
+	for k in 2:
+		var cv := d * (0.25 + 0.5 * k)
+		put(b, "bed", b.at(hw - 1.05, cv, up), RIGHT_WALL, Vector3(1.0, 0.7, 2.0))
+		put(b, "nightstand", b.at(hw - 0.3, cv - 0.8 * (1 - 2 * k), up), RIGHT_WALL, Vector3(0.45, 0.6, 0.4))
+		put(b, "wardrobe", b.at(px + 0.35, cv + 0.6 * (1 - 2 * k), up), LEFT_WALL, Vector3(1.0, 2.0, 0.55))
+		put(b, "trunk", b.at(hw - 2.5, cv, up), RIGHT_WALL, Vector3(0.9, 0.7, 0.5))
+		_lamp(b, b.at(px + room_w / 2, cv), b.interior.end.y)
+		usable(b, b.at(hw - 1.05, cv, up), Vector3(2.0, 0.8, 1.1), "PROMPT_BED", note("NOTE_BED"))
+	usable(b, b.at(1.5, 3.05), Vector3(2.5, 1.2, 0.3), "PROMPT_HOTEL", note("NOTE_HOTEL"))
+	owner_at(b, 1.5, 1.9)
+	visit(b, [Vector2(0.6, 3.6), Vector2(1.5, 3.5), Vector2(-0.6, 1.8)])
+
+
+static func _slab(b: Building, lo: Vector3, hi: Vector3, mat: Material) -> void:
+	var body := StaticBody3D.new()
+	var s := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(hi.x - lo.x, 0.16, hi.z - lo.z)
+	s.shape = box
+	body.add_child(s)
+	body.position = Vector3((lo.x + hi.x) / 2, lo.y - 0.08, (lo.z + hi.z) / 2)
+	var m := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = box.size
+	m.mesh = bm
+	m.material_override = mat
+	body.add_child(m)
+	b.interior_root.add_child(body)
+
+
+static func _stable(b: Building) -> void:
+	var hw := b.half_width()
+	var coats := [Color("8a5a35"), Color("4a2c1a"), Color("d9c3a0")]
+	for i in 3:
+		var u := -hw + 0.8 + i * 1.6
+		if i < 2:
+			put(b, "stall", b.at(u + 0.8, 1.3), 0.0, Vector3(0.16, 1.45, 2.7))
+		var h := put(b, "horse", b.at(u, 1.3), 0.0, Vector3(0.6, 1.8, 2.2))
+		Visuals.tint(h, {"coat": coats[i], "mane": Color("2b2724") if i != 1 else Color("efe3c8")})
+		usable(b, b.at(u, 2.3), Vector3(0.8, 1.8, 0.6), "PROMPT_HORSE", note("NOTE_HORSE"))
+	put(b, "hay_bale", b.at(hw - 0.6, 0.35), 0.1, Vector3(1.0, 0.46, 0.5))
+	put(b, "hay_bale", b.at(hw - 0.6, 0.85), -0.05, Vector3(1.0, 0.46, 0.5))
+	put(b, "hay_bale", b.at(hw - 0.6, 0.6, 0.46), 1.5)
+	put(b, "saddle_stand", b.at(hw - 0.5, 2.6), RIGHT_WALL, Vector3(0.8, 1.1, 0.4))
+	put(b, "anvil", b.at(1.4, 1.2), 0.4, Vector3(0.5, 0.9, 0.6))
+	put(b, "trough", b.at(2.2, 0.3), 0.0, Vector3(1.6, 0.6, 0.6))
+	put(b, "barrel", b.at(hw - 0.5, b.depth() - 0.5), 0.0, Vector3(0.65, 0.95, 0.65))
+	picture(b, "ui/signs/stables.png", back_wall(b, 1.4, 2.7), 0.0, Vector2(1.2, 0.8))
+	owner_at(b, 1.4, 2.0, PI)
+	visit(b, [Vector2(0.6, 3.0), Vector2(2.0, 3.2)])
+
+
+static func _church(b: Building) -> void:
+	var d := b.depth()
+	put(b, "altar", b.at(0.0, 0.7), 0.0, Vector3(1.6, 1.0, 0.7))
+	put(b, "lectern", b.at(1.3, 1.7), -0.6, Vector3(0.5, 1.2, 0.4))
+	for u: float in [-1.5, 1.5]:
+		put(b, "candle_stand", b.at(u, 0.5), 0.0, Vector3(0.3, 1.6, 0.3))
+	var v := 2.6
+	while v < d - 1.3:
+		for u: float in [-1.25, 1.25]:
+			var pew := put(b, "pew", b.at(u, v), PI, Vector3(1.45, 1.0, 0.5))
+			pew.get_child(1).scale.x = 0.6 # child 0 is the collider
+		v += 1.1
+	usable(b, b.at(0.0, 3.0), Vector3(3.6, 1.0, 0.6), "PROMPT_PEW", note("NOTE_PEW"))
+	owner_at(b, 0.0, 1.4)
+	visit(b, [Vector2(0.0, 3.0), Vector2(0.0, 4.6), Vector2(-0.6, 1.6)]) # centre aisle, front of the altar
+
+
+static func _station(b: Building) -> void:
+	var hw := b.half_width()
+	var counter := put(b, "teller_counter", b.at(0.0, 1.3), 0.0, Vector3(2.4, 1.1, 0.7))
+	counter.get_child(1).scale.x = 0.8
+	put(b, "safe", b.at(-hw + 0.45, 0.4), 0.0, Vector3(0.7, 0.9, 0.6))
+	put(b, "filing_cabinet", b.at(hw - 0.35, 0.4), 0.0, Vector3(0.55, 1.3, 0.6))
+	put(b, "bench", side_wall(b, false, 2.6) + Vector3(0.3, 0, 0), LEFT_WALL, Vector3(1.8, 0.5, 0.45))
+	put(b, "suitcase", b.at(hw - 0.4, b.depth() - 0.5), 0.3)
+	var board := label(b, _t("STATION_BOARD"), back_wall(b, 0.0, 2.45), 0.0, 30, Color("efe3c8"))
+	board.outline_size = 10
+	board.name = "Timetable"
+	usable(b, b.at(0.0, 1.75), Vector3(2.4, 1.2, 0.3), "PROMPT_TICKET", func(_p: Node) -> void:
+		var w := b.get_tree().get_first_node_in_group("world")
+		Game.notify(_t("NOTE_TRAIN") % (w.next_train_text() if w else "--:--")))
+	owner_at(b, 0.0, 0.7)
+	visit(b, [Vector2(-0.8, 2.4), Vector2(0.6, 2.6)])
+
+
+static func _t(key: String) -> String: # tr() is not available in static functions
+	return String(TranslationServer.translate(key))
