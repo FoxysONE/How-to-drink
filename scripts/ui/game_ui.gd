@@ -14,6 +14,7 @@ var _guide_card: Control
 var _phase: Label
 var _phase_chip: PanelContainer
 var _goals: VBoxContainer
+var _event_label: Label
 var _prompt: HBoxContainer
 var _prompt_key: Label
 var _prompt_text: Label
@@ -89,7 +90,12 @@ func _process(_delta: float) -> void:
 	_day.text = "%s  -  %s" % [tr("HUD_DAY") % Game.day, Game.clock_text()]
 	_level.text = tr("PROG_LEVEL") % Game.level()
 	var goals := Game.day_goals()
-	for i in mini(goals.size(), _goals.get_child_count() - 1):
+	for i in 4:
+		_goals.get_child(i + 1).visible = i < goals.size()
+	_event_label.visible = Game.event != ""
+	if Game.event != "":
+		_event_label.text = tr("EVTS_" + Game.event.to_upper())
+	for i in mini(goals.size(), 4):
 		var g: Dictionary = goals[i]
 		var row: HBoxContainer = _goals.get_child(i + 1)
 		var done: bool = g.value >= g.target
@@ -152,7 +158,7 @@ func _build_hud() -> void:
 	_goals.add_theme_constant_override("separation", 6)
 	goals_card.add_child(_goals)
 	_goals.add_child(UITheme.overline(tr("HUD_GOALS"), UITheme.GOLD))
-	for i in 3:
+	for i in 4: # 3 daily goals + an event's exceptional order
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", UITheme.SP_S)
 		var box := Panel.new()
@@ -169,6 +175,10 @@ func _build_hud() -> void:
 		cnt.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		row.add_child(cnt)
 		_goals.add_child(row)
+	_event_label = UITheme.label("", UITheme.FS_SMALL, UITheme.AMBER)
+	_event_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_event_label.custom_minimum_size.x = 250
+	_goals.add_child(_event_label)
 
 	_guide_card = PanelContainer.new()
 	_guide_card.theme_type_variation = &"Toast"

@@ -799,3 +799,9 @@ INS_EVENT_MUSICIAN_VISIT,The visiting musician kept everyone patient.,Le musicie
 INS_EVENT_FAMOUS_GUEST,A famous guest visited your saloon.,Un client célèbre a visité votre saloon.
 INS_EVENT_BIG_ORDER,The mine's special order was on the menu.,La commande spéciale de la mine était au menu.
 INS_EVENT_THIRSTY_MINERS,Miners' payday kept the taps busy.,La paie des mineurs a fait tourner les pompes.
+EVTS_FESTIVAL,Today: town festival,Aujourd'hui : fête du village
+EVTS_SANDSTORM,Today: sandstorm,Aujourd'hui : tempête de sable
+EVTS_MUSICIAN_VISIT,Today: visiting musician,Aujourd'hui : musicien de passage
+EVTS_FAMOUS_GUEST,Today: a famous guest at 19:00,Aujourd'hui : un client célèbre à 19 h
+EVTS_BIG_ORDER,Today: the mine's order,Aujourd'hui : commande de la mine
+EVTS_THIRSTY_MINERS,Today: miners' payday,Aujourd'hui : paie des mineurs
