@@ -164,7 +164,7 @@ func _services() -> void:
 	Game.collection = {"cactus_fizz": 4, "beer_classic": 2, "whiskey_cowboy": 1, "cocktail_mint": 1}
 	Game.brewing = {"beer_frost": 6.0}
 	world.player.global_position = Vector3(0, 0.05, 5)
-	for shot: Array in [["20_store_ing", "general_store", "ing"], ["21_store_drinks", "general_store", "drinks"], ["22_bar_menu", "bar", ""],
+	for shot: Array in [["20_store_ing", "general_store", "ing"], ["21_store_drinks", "general_store", "drinks"], ["21_store_furniture", "general_store", "furniture"], ["22_bar_menu", "bar", ""],
 			["23_bank", "bank", ""], ["24_post", "post", ""], ["25_station", "station", ""], ["26_sheriff", "sheriff", ""], ["27_inventory", "inventory", ""], ["29_progress", "progress", ""]]:
 		Services.open(world.ui, shot[1], shot[2])
 		await _wait(0.4)
@@ -201,6 +201,29 @@ func _services() -> void:
 	await _wait(0.5)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "33_layout_right.png"))
+	# Asset Forge V2 pieces in the same room
+	for e: Dictionary in Game.placed.duplicate():
+		Game.remove_placed(e.id)
+	var v2 := {"armchair": [Vector3(-5.2, 0, -4.6), -PI / 2], "rocking_chair": [Vector3(-5.0, 0, -6.6), -PI / 2],
+		"china_cabinet": [Vector3(-5.5, 0, -11.6), -PI / 2], "service_hutch": [Vector3(5.45, 0, -8.6), PI / 2],
+		"bottle_shelving": [Vector3(5.5, 0, -13.4), PI / 2], "potted_succulent": [Vector3(5.3, 0, -1.4), 0.0],
+		"floor_planter": [Vector3(-5.3, 0, -1.2), 0.0], "oval_rug": [Vector3(0.0, 0.008, -8.6), 0.0],
+		"reading_lamp": [Vector3(-5.3, 0, -13.9), 0.0], "storage_chest": [Vector3(2.2, 0, -15.3), PI],
+		"wall_mirror_oval": [Vector3(-5.84, 1.9, -9.2), -PI / 2], "notice_board": [Vector3(5.84, 1.8, -11.0), PI / 2],
+		"wall_clock_sunburst": [Vector3(-1.4, 2.4, -15.83), 0.0], "saloon_sign_shield": [Vector3(1.4, 2.4, -15.83), 0.0],
+		"hanging_shelf": [Vector3(5.84, 1.6, -4.2), PI / 2]}
+	for id: String in v2:
+		Game.place_item(id, v2[id][0], v2[id][1], 0)
+	await world.rebake()
+	for v: Array in [["32b_layout_v2_back", Vector3(0, 0.05, -4), 0.0, -0.12], ["33b_layout_v2_left", Vector3(1.5, 0.05, -8), PI / 2, -0.12],
+			["33c_layout_v2_right", Vector3(-1.5, 0.05, -9), -PI / 2, -0.12]]:
+		world.player.global_position = v[1]
+		world.player.rotation.y = v[2]
+		world.player.camera.rotation.x = v[3]
+		await _wait(0.5)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + v[0] + ".png"))
+		print("SHOT ", v[0])
 	Game.furniture.cactus = 2
 	world.player.global_position = Vector3(0, 0.05, -2.5)
 	world.player.rotation.y = 0.5

@@ -157,6 +157,50 @@ static func _drink_sub(id: String) -> String:
 	return s + ("  [%s]" % _t(lock) if lock != "" else "")
 
 
+# ------------------------------------------------------------------ furniture filters
+static var _fur_cat := "all" ## category chip of the furniture tab
+static var _fur_query := "" ## search text, kept while the store refreshes
+
+
+## Category tabs + search field above the furniture list; search filters the rows in place (no rebuild, keeps focus).
+static func _furniture_filters(box: VBoxContainer, list: VBoxContainer, again: Callable) -> void:
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", UITheme.SP_S)
+	var cats: Array = ["all"] + Furniture.CATEGORIES
+	var tabs := UITheme.tabs(cats, cats.map(func(c: String) -> String: return _t("FUR_CAT_" + c.to_upper())), _fur_cat, func(c: String) -> void:
+		_fur_cat = c
+		again.call("furniture"))
+	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(tabs)
+	var q := LineEdit.new()
+	q.name = "FurnitureSearch"
+	q.placeholder_text = _t("FUR_SEARCH")
+	q.text = _fur_query
+	q.clear_button_enabled = true
+	q.custom_minimum_size = Vector2(220, 0)
+	q.text_changed.connect(func(t: String) -> void:
+		_fur_query = t
+		_apply_search(list))
+	bar.add_child(q)
+	box.add_child(bar)
+	box.move_child(bar, box.get_child_count() - 2) # above the list's scroll container
+
+
+static func _apply_search(list: VBoxContainer) -> void:
+	var q := _fur_query.strip_edges().to_lower()
+	var shown := 0
+	for row: Node in list.get_children():
+		if row.has_meta("search"):
+			row.visible = q == "" or q in String(row.get_meta("search"))
+			shown += int(row.visible)
+		elif row.name == "NoMatch":
+			row.queue_free()
+	if shown == 0:
+		var l := UITheme.empty_state(_t("FUR_NONE_FOUND"))
+		l.name = "NoMatch"
+		list.add_child(l)
+
+
 # ------------------------------------------------------------------ general store
 static func _store(ui: GameUI, box: VBoxContainer, tab: String, again: Callable) -> void:
 	_header(box, "SHOP_TITLE")
@@ -194,14 +238,21 @@ static func _store(ui: GameUI, box: VBoxContainer, tab: String, again: Callable)
 						Game.sfx("coin")
 						again.call())
 		"furniture":
+			_furniture_filters(box, list, again)
 			for id: String in Furniture.ITEMS:
+				if _fur_cat != "all" and Furniture.category(id) != _fur_cat:
+					continue
 				var f: Array = Furniture.ITEMS[id]
 				var price := Game.deal(f[2])
-				_row(list, Furniture.icon(id), _t(f[5]), _t("FUR_KIND_" + String(f[0]).to_upper()) + "   " + _t("FUR_COMFORT") % f[3] + "   " + _t("SHOP_HAVE") % int(Game.furniture.get(id, 0)),
-					_t("SHOP_BUY") % price, Game.money >= price, func() -> void:
+				var lvl := Furniture.unlock_level(id)
+				var locked := Game.level() < lvl
+				_row(list, Furniture.icon(id), _t(f[5]), _t("FUR_CAT_" + Furniture.category(id).to_upper()) + "   " + _t("FUR_KIND_" + String(f[0]).to_upper()) + "   " + _t("FUR_COMFORT") % f[3] + "   " + _t("SHOP_HAVE") % int(Game.furniture.get(id, 0)),
+					_t("FUR_LOCKED") % lvl if locked else _t("SHOP_BUY") % price, not locked and Game.money >= price, func() -> void:
 						Game.buy_furniture(id)
 						Game.sfx("coin")
 						again.call())
+				list.get_child(list.get_child_count() - 1).set_meta("search", (_t(f[5]) + " " + id).to_lower())
+			_apply_search(list)
 		"decor":
 			for id: String in Game.UPGRADES:
 				var u: Dictionary = Game.UPGRADES[id]

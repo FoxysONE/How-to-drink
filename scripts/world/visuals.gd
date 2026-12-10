@@ -71,6 +71,8 @@ static func texture(root: Node) -> void:
 			var m := mi.mesh.surface_get_material(i)
 			if m and TEXTURES.has(m.resource_name):
 				mi.set_surface_override_material(i, textured(TEXTURES[m.resource_name], (m as BaseMaterial3D).albedo_color))
+			elif m is BaseMaterial3D and m.resource_name.begins_with("ForgePalette_"):
+				(m as BaseMaterial3D).vertex_color_use_as_albedo = true # Asset Forge V2: colours live in COLOR_0
 
 
 ## Overrides every surface whose material is named like a key of `colors`.

@@ -369,7 +369,7 @@ func tutorial_event(name: String) -> void:
 
 # ------------------------------------------------------------------ furniture layout
 func buy_furniture(id: String) -> bool:
-	if not Furniture.ITEMS.has(id) or not _pay(deal(Furniture.ITEMS[id][2])):
+	if not Furniture.ITEMS.has(id) or level() < Furniture.unlock_level(id) or not _pay(deal(Furniture.ITEMS[id][2])):
 		return false
 	furniture[id] = int(furniture.get(id, 0)) + 1
 	return true

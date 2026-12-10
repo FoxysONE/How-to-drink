@@ -1,0 +1,101 @@
+﻿<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Drink · Catalogue de la forge</title>
+<style>
+:root{color-scheme:dark;--charcoal:#272622;--timber:#312d27;--brass:#e8bc78;--paper:#f0e5d2;--muted:#c0b29e;--line:#4c4338}
+*{box-sizing:border-box}body{margin:0;background:var(--charcoal);color:var(--paper);font:15px/1.5 system-ui,sans-serif}
+header{padding:23px 34px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:end;gap:12px}
+h1,h2{font:600 1.9rem/1.1 Georgia,serif;margin:0} header p{color:var(--muted);margin:7px 0 0}
+a{color:var(--brass);text-underline-offset:3px}main{display:grid;grid-template-columns:minmax(240px,350px) minmax(0,1fr);min-height:75vh}
+aside{border-right:1px solid var(--line);padding:17px 18px}.controls{display:grid;gap:8px;margin-bottom:12px}
+input,select,button{font:inherit;color:inherit;background:var(--timber);border:1px solid var(--line);border-radius:4px;padding:8px 10px}
+button{cursor:pointer} button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+#results{margin:0;padding:0;max-height:70vh;overflow:auto;list-style:none}#results button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent}
+#results button[aria-current="true"]{border-left:3px solid var(--brass);background:var(--timber)}
+#results button small{display:block;color:var(--muted);font-size:.77rem}#count{color:var(--muted);font-size:.83rem;margin:6px 0}
+article{min-width:0;padding:26px 34px}#title{margin-bottom:6px}#subtitle{color:var(--muted);margin:0 0 14px}
+figure{background:#777d83;margin:0;display:grid;place-items:center;min-height:290px;height:min(48vw,420px);border:1px solid #93948f;border-radius:4px}
+figure img{height:100%;max-width:100%;object-fit:contain;min-height:0} figure:has(img[hidden]){display:none}
+#angles{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#angles button[aria-pressed="true"]{border-color:var(--brass);color:var(--brass)}
+.actions{display:flex;flex-wrap:wrap;gap:18px;margin:12px 0 17px}dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 18px;border-top:1px solid var(--line);padding-top:13px;margin:12px 0}
+dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);margin:12px 0}details{margin-top:13px}
+@media(max-width:720px){header,article{padding:17px}main{display:block}aside{border-right:0;border-bottom:1px solid var(--line)}#results{max-height:30vh}figure{height:290px}}
+</style>
+<header><div><h1>Catalogue de la forge</h1><p>How to Drink · modèles, variantes et contrôle</p></div><a href="README.md">Rapport V2</a></header>
+<main><aside>
+<div class="controls"><input id="query" type="search" aria-label="Rechercher un modèle" placeholder="Rechercher un modèle">
+<select id="category" aria-label="Famille"><option value="">Toutes les familles</option></select>
+<select id="version" aria-label="Version"><option value="">Toutes les versions</option><option>V2</option><option>V1</option></select></div>
+<p id="count" aria-live="polite"></p><ul id="results"></ul>
+</aside><article aria-label="Fiche du modèle">
+<h2 id="title"></h2><p id="subtitle"></p>
+<figure><img id="preview" alt=""></figure>
+<div id="angles" aria-label="Angles du modèle"></div>
+<div class="actions" id="actions"></div>
+<dl id="facts"></dl>
+<details id="collision"><summary>Collision et points de placement</summary><pre></pre></details>
+</article></main>
+<script type="application/json" id="asset-data">__ASSET_DATA__</script>
+<script>
+const assets=JSON.parse(document.querySelector("#asset-data").textContent);
+const names={characters:"Personnages",materials:"Matériaux · sommets",atlas:"Matériaux · atlas",furniture:"Mobilier V2",buildings:"Bâtiments complets",animals:"Animaux",environment:"Environnement",saloon_furniture:"Mobilier V1",service_props:"Service",modular_architecture:"Modules V1",animal:"Animaux V1",character:"Personnage V1"};
+const angleNames={quarter:"Trois-quarts",front:"Face",side:"Profil",back:"Arrière",wire:"Filaire",before:"Avant",after:"Après"};
+const byId=id=>document.getElementById(id);
+const query=byId("query"),category=byId("category"),version=byId("version"),list=byId("results");
+let current="";
+function node(tag, text){const result=document.createElement(tag);result.textContent=text;return result;}
+function link(parent,label,href){if(!href)return;const a=node("a",label);a.href=href;parent.append(a);}
+function title(r){return r.label || r.id.replaceAll("_"," ");}
+for(const c of [...new Set(assets.map(r=>r.category))].sort()){
+  const opt=node("option",names[c]||c);opt.value=c;category.append(opt);
+}
+function details(row){
+  current=row?.key||"";
+  for(const entry of list.querySelectorAll("button"))entry.setAttribute("aria-current",String(entry.dataset.key===current));
+  byId("title").textContent=row?title(row):"Aucun résultat";
+  byId("subtitle").textContent=row?[names[row.category]||row.category,row.version,row.variant].filter(Boolean).join(" · "):"Modifiez la recherche ou les filtres.";
+  const image=byId("preview"), angles=byId("angles"), actions=byId("actions"), facts=byId("facts");
+  for(const target of [angles,actions,facts])target.replaceChildren();
+  byId("collision").hidden=!row;
+  const show=(label,src)=>{image.hidden=!src;image.alt=row?title(row)+" · "+label:"";if(src)image.src=src;else image.removeAttribute("src");};
+  if(!row){show("","");return;}
+  const views=Object.entries(row.previews||{});
+  if(views.length===0)show("","");
+  for(const [angle,src] of views){
+    const button=node("button",angleNames[angle]||angle);
+    button.type="button";button.setAttribute("aria-pressed","false");
+    button.addEventListener("click",()=>{
+      for(const b of angles.children)b.setAttribute("aria-pressed",String(b===button));
+      show(angleNames[angle]||angle,src);
+    });
+    angles.append(button);
+  }
+  angles.firstElementChild?.click();
+  link(actions,"GLB",row.path);link(actions,"Source Blender",row.source);link(actions,"Icône",row.icon);link(actions,"Comparatif",row.comparison);
+  const format=n=>Number(n).toLocaleString("fr-FR");
+  for(const [key,val] of [
+    ["Identifiant",row.id],["Triangles",format(row.triangles)],["Surfaces ou matériaux",String(row.surfaces??"—")],
+    ["Dimensions",row.dimensions.map(format).join(" × ")+" m"],["Pivot",row.pivot],
+    ["Animations",(row.animations||[]).join(", ")||"Aucune"],["Validation",row.status],
+    ["Provenance et licence",row.license]
+  ]){facts.append(node("dt",key),node("dd",val));}
+  byId("collision").querySelector("pre").textContent=row.collision?JSON.stringify(row.collision,null,2):"Aucune forme livrée.";
+}
+function filter(){
+  const q=query.value.toLocaleLowerCase("fr").trim();
+  const visible=assets.filter(r=>(!category.value||r.category===category.value)&&(!version.value||r.version===version.value)
+    &&(!q||[r.id,title(r),r.variant,names[r.category]].filter(Boolean).join(" ").toLocaleLowerCase("fr").includes(q)));
+  byId("count").textContent=visible.length+" exports";
+  list.replaceChildren();
+  for(const r of visible){
+    const li=node("li",""), btn=node("button",title(r));btn.type="button";btn.dataset.key=r.key;
+    btn.append(node("small",[r.version,r.variant,r.triangles+" triangles"].filter(Boolean).join(" · ")));
+    btn.addEventListener("click",()=>details(r));li.append(btn);list.append(li);
+  }
+  details(visible.find(r=>r.key===current)||visible[0]);
+}
+query.addEventListener("input",filter);category.addEventListener("change",filter);version.addEventListener("change",filter);filter();
+</script>
+</html>
