@@ -561,4 +561,4 @@ func open_pause() -> void:
 		Game.ui_blocking = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		get_tree().change_scene_to_file("res://scenes/main_menu.tscn"), "secondary"))
-	box.add_child(UITheme.confirm_button(tr("MENU_QUIT"), func() -> void: get_tree().quit()))
+	box.add_child(UITheme.confirm_button(tr("MENU_QUIT"), Game.request_quit))

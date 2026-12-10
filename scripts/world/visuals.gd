@@ -75,6 +75,20 @@ static func texture(root: Node) -> void:
 				(m as BaseMaterial3D).vertex_color_use_as_albedo = true # Asset Forge V2: colours live in COLOR_0
 
 
+## Godot may leave the glTF vertex color flag unset on shared palette materials.
+static func apply_forge_palette(root: Node3D) -> void:
+	for instance: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		for surface in instance.mesh.get_surface_count():
+			var material := instance.mesh.surface_get_material(surface) as BaseMaterial3D
+			if material == null or not material.resource_name.begins_with("ForgePalette_"):
+				continue
+			var colors: Variant = instance.mesh.surface_get_arrays(surface)[Mesh.ARRAY_COLOR]
+			if colors == null or colors.is_empty():
+				push_error("Missing Forge vertex colors on %s surface %d" % [instance.name, surface])
+				continue
+			material.vertex_color_use_as_albedo = true
+
+
 ## Overrides every surface whose material is named like a key of `colors`.
 static func tint(root: Node, colors: Dictionary) -> void:
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):

@@ -1,0 +1,22 @@
+{
+  "back_bar": ["Back bar", "Meuble arrière de bar", "storage"],
+  "bar_counter": ["Saloon counter", "Comptoir de saloon", "tables"],
+  "bar_counter_end": ["Counter return", "Retour de comptoir", "tables"],
+  "barrel_v2": ["Bound barrel", "Tonneau cerclé", "storage"],
+  "chair_saloon": ["Saloon chair", "Chaise de saloon", "seating"],
+  "chandelier": ["Wagon-wheel chandelier", "Lustre en roue de chariot", "decor"],
+  "crate_v2": ["Open crate", "Caisse ouverte", "storage"],
+  "display_case": ["Display case", "Vitrine", "storage"],
+  "lantern": ["Oil lantern", "Lanterne à huile", "decor"],
+  "piano": ["Upright piano", "Piano droit", "decor"],
+  "stool_bar": ["Bar stool", "Tabouret de bar", "seating"],
+  "stove": ["Cast iron stove", "Poêle en fonte", "decor"],
+  "table_round": ["Round table", "Table ronde", "tables"],
+  "table_square": ["Square table", "Table carrée", "tables"],
+  "wall_lamp": ["Wall lamp", "Applique murale", "wall"],
+  "wardrobe": ["Wardrobe", "Armoire", "storage"],
+  "bar_counter_short": ["Short counter", "Comptoir court", "tables"],
+  "bar_counter_curve": ["Curved counter", "Comptoir courbe", "tables"],
+  "bar_counter_gate": ["Counter passthrough", "Passage de comptoir", "tables"],
+  "cash_counter": ["Cash counter", "Comptoir de caisse", "tables"]
+}

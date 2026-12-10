@@ -20,6 +20,15 @@ func _init() -> void:
 	rng.seed = 4242
 
 
+func _exit_tree() -> void:
+	# Resident nodes become world children only when they first appear.
+	# Until then the scheduler is their sole owner.
+	for resident: Resident in residents:
+		if is_instance_valid(resident) and resident.get_parent() == null:
+			resident.free()
+	residents.clear()
+
+
 var _i := 0
 var _door_t := 0.0
 var _signs := {}     ## kind -> Label3D

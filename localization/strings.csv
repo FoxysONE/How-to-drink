@@ -722,3 +722,44 @@ CONVO_NIGHT_2_A,Hear that coyote?,Tu entends ce coyote ?
 CONVO_NIGHT_2_B,He sings better than the pianist.,Il chante mieux que le pianiste.
 CONVO_NIGHT_3_A,Quiet night.,Nuit calme.
 CONVO_NIGHT_3_B,Don't say that out loud.,Ne dis pas ça à voix haute.
+FUR_FORGE_BACK_BAR,Back bar,Meuble arrière de bar
+FUR_FORGE_BACK_BAR_DESC,Back bar for the saloon.,Meuble arrière de bar pour le saloon.
+FUR_FORGE_BAR_COUNTER,Saloon counter,Comptoir de saloon
+FUR_FORGE_BAR_COUNTER_DESC,Saloon counter for the saloon.,Comptoir de saloon pour le saloon.
+FUR_FORGE_BAR_COUNTER_END,Counter return,Retour de comptoir
+FUR_FORGE_BAR_COUNTER_END_DESC,Counter return for the saloon.,Retour de comptoir pour le saloon.
+FUR_FORGE_BARREL_V2,Bound barrel,Tonneau cerclé
+FUR_FORGE_BARREL_V2_DESC,Bound barrel for the saloon.,Tonneau cerclé pour le saloon.
+FUR_FORGE_CHAIR_SALOON,Saloon chair,Chaise de saloon
+FUR_FORGE_CHAIR_SALOON_DESC,Saloon chair for the saloon.,Chaise de saloon pour le saloon.
+FUR_FORGE_CRATE_V2,Open crate,Caisse ouverte
+FUR_FORGE_CRATE_V2_DESC,Open crate for the saloon.,Caisse ouverte pour le saloon.
+FUR_FORGE_DISPLAY_CASE,Display case,Vitrine
+FUR_FORGE_DISPLAY_CASE_DESC,Display case for the saloon.,Vitrine pour le saloon.
+FUR_FORGE_LANTERN,Oil lantern,Lanterne à huile
+FUR_FORGE_LANTERN_DESC,Oil lantern for the saloon.,Lanterne à huile pour le saloon.
+FUR_FORGE_PIANO,Upright piano,Piano droit
+FUR_FORGE_PIANO_DESC,Upright piano for the saloon.,Piano droit pour le saloon.
+FUR_FORGE_STOOL_BAR,Bar stool,Tabouret de bar
+FUR_FORGE_STOOL_BAR_DESC,Bar stool for the saloon.,Tabouret de bar pour le saloon.
+FUR_FORGE_STOVE,Cast iron stove,Poêle en fonte
+FUR_FORGE_STOVE_DESC,Cast iron stove for the saloon.,Poêle en fonte pour le saloon.
+FUR_FORGE_TABLE_ROUND,Round table,Table ronde
+FUR_FORGE_TABLE_ROUND_DESC,Round table for the saloon.,Table ronde pour le saloon.
+FUR_FORGE_TABLE_SQUARE,Square table,Table carrée
+FUR_FORGE_TABLE_SQUARE_DESC,Square table for the saloon.,Table carrée pour le saloon.
+FUR_FORGE_WALL_LAMP,Wall lamp,Applique murale
+FUR_FORGE_WALL_LAMP_DESC,Wall lamp for the saloon.,Applique murale pour le saloon.
+FUR_FORGE_WARDROBE,Wardrobe,Armoire
+FUR_FORGE_WARDROBE_DESC,Wardrobe for the saloon.,Armoire pour le saloon.
+FUR_FORGE_BAR_COUNTER_SHORT,Short counter,Comptoir court
+FUR_FORGE_BAR_COUNTER_SHORT_DESC,Short counter for the saloon.,Comptoir court pour le saloon.
+FUR_FORGE_BAR_COUNTER_CURVE,Curved counter,Comptoir courbe
+FUR_FORGE_BAR_COUNTER_CURVE_DESC,Curved counter for the saloon.,Comptoir courbe pour le saloon.
+FUR_FORGE_BAR_COUNTER_GATE,Counter passthrough,Passage de comptoir
+FUR_FORGE_BAR_COUNTER_GATE_DESC,Counter passthrough for the saloon.,Passage de comptoir pour le saloon.
+FUR_FORGE_CASH_COUNTER,Cash counter,Comptoir de caisse
+FUR_FORGE_CASH_COUNTER_DESC,Cash counter for the saloon.,Comptoir de caisse pour le saloon.
+FUR_FORGE_CHANDELIER,Wagon-wheel chandelier,Lustre en roue de chariot
+FUR_FORGE_CHANDELIER_DESC,Wagon-wheel chandelier for the saloon.,Lustre en roue de chariot pour le saloon.
+BUILD_WHY_CEILING,Aim at the saloon ceiling.,Visez le plafond du saloon.

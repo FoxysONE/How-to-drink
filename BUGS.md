@@ -1,3 +1,12 @@
+## Asset Integration V3
+
+- The normal quit flow stops WAV playbacks before freeing the scene. The direct headless suite still reports a resource at exit.
+- TownSim now frees never-spawned residents on teardown. The Windows QA cycle reported no leaked object or remaining resource.
+
+## Asset Forge integration
+
+- The pilot enables vertex colors explicitly on imported Forge materials. Check the visual match with the textured counter return before extending the swap.
+
 - #16 FIXED: exported build crashed at exit (heap corruption, 0xC0000374) after the audio/FX commit; cause: orphan CPUParticles3D created only to read its mesh. Verified with tools/smoke_exe.ps1.
 - #17 open: wall furniture can overlap windows/doors (no collider to test against); the navmesh check covers table seats only.
 - #18 open: LookAt-style head gaze needs a human eye on all body types (checked on a cowboy only).
@@ -35,3 +44,8 @@ V0.7 entries:
 
 Fixed in 0.1.0: the factory-startup cube leaked into table.glb (tables rendered as solid boxes); the tap labels overlapped; the nav test was flaky (async region sync).
 - #15 open: gamepad unsupported; white-box cause of draw_texture_rect on the map not investigated.
+
+- The V4 suite now uses the normal audio shutdown path. The convergence run completed without the previous remaining-resource warning.
+
+- Ceiling furniture used to reload at the generic 3 m clamp. It now restores the shared ceiling anchor and passes the furnished round-trip test.
+- The headless suite can retain a WAV playback at exit. The Windows QA lifecycle returned 0 without a resource report.

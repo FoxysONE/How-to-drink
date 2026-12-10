@@ -1,3 +1,11 @@
+## Asset Integration V3
+
+Worktree `How to drink - Asset Integration`, branch `asset-integration/v3`, Forge base `71211c0`, game base `d36c757`. The [V3 report](docs/forge-integration/V3.md) lists the 63 supported furniture IDs, staging and compile commands, shutdown changes, and pending coordination with the animal and TownSim work after this base. Preserve save IDs during rollback. No merge into master was performed.
+
+## Asset Forge integration pilot
+
+Three furniture models from Forge commit `71211c0` are active in the separate `asset-integration/v2` worktree. `HTD_LEGACY_FURNITURE=1` restores the legacy visuals. See [measurements, screenshots and next integration checks](docs/forge-integration/README.md).
+
 # HANDOFF — read this first in a new session
 
 **V0.7.5 convergence (2026-12-10):** report and human checklist in [docs/V075_REPORT.md](docs/V075_REPORT.md). Codex Asset Forge V2 was audited, not merged: 39 furniture pieces (`assets/models/forge2/`, vertex colours via `Visuals.texture()`), rooster/donkey/rabbit kept; buildings and characters not adopted (boards in docs/compare/v075/). Catalogue data: `scripts/data/furniture.gd` (category, unlock level). Exe play-through: `tools/autoplay_exe.ps1` (`scripts/debug/autoplay.gd`, `-- --autoplay`). Portable FFmpeg in `tools/ffmpeg/` (gitignored, re-download per the report). Tests 340 passed.
@@ -81,3 +89,7 @@ Open: dominoes/other activities, FX system (V7 particles), music/ambience beyond
 Read docs/AUDIT_V06.md first, then BUILD_MODE.md, AUDIO_VFX.md, GRAPHICS.md, PERFORMANCE.md (lab), ASSET_PIPELINE.md. Tools added: perf_lab.ps1, demo.ps1, smoke_exe.ps1 (use it: it prints the real exit code), tools/refs/assets_report.py. Build mode replaced the fixed layout slots (V0.5 saves migrate in Game.from_dict). Keep static vars free of engine resources created at runtime (shutdown crash class).
 ## Next priority
 P3 townsfolk (TASKS.md), then TASKS.md #1: owner playtest, then customer avoidance, then phase 4 (staff).
+
+- V4 candidate continues in the independent integration worktree. The first merge from Claude preserves all three Forge animals and the historical building identities.
+
+- Final V4 candidate includes all committed upstream work through `a5abbd6` on the integration worktree. See [the V4 report](docs/forge-integration/V4.md) for asset selections, performance, Windows build validation and the human checklist. Preserve the historical building and character setups when applying the convergence commits.

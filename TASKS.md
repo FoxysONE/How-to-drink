@@ -1,3 +1,15 @@
+## Asset Integration V3
+
+- [x] Stage and verify all 64 Forge furniture entries and publish 63 compatible floor or wall IDs.
+- [x] Measure the fixed furniture swap at 26, 35 and 50 NPCs. Run the catalog smoke scenario in a Windows executable.
+- [ ] Add ceiling placement, deeper arrangement checks and finish character, building, environment and sprite integration.
+
+## Asset Forge integration
+
+- [x] Integrate the counter, round table and chair with reversible rendering and 26/35/50 NPC measurements.
+- [ ] Stage a small compatible construction selection from the full Forge catalog. Check save IDs, placement support and localization.
+- [ ] Pilot one cast member and one building before staging wildlife or sprite replacements.
+
 - [x] V0.7 lots A (UI/UX design system, all screens), B (characters, animals, trough), D (NPC draw calls), H (per-file GPT inventory, WANTED portraits), K (exe + smoke + demo). Partial: E (window/door check only), J (build rebinding, dead zone). Open: C (conversations/gestures/furniture use), F, G (furniture/door sounds, subtitles, licence audit), I (same-camera lighting boards), J (device-adaptive key hints, physical gamepad test), Lot B follow-ups (barrels/crates/benches/porch steps, buildings), low/high/ultra perf re-run, compressed demo video (needs ffmpeg), human playtest. Details: docs/V07_REPORT.md.
 - [x] V0.6 lots A, D, E, F(partial), G, H(partial), I(partial), J. Open: full UI redesign (design-system pass beyond transitions/focus/wrapping), forge model quality pass beyond cactus/rock, per-file GPT asset review (488 reserved), conversations/gestures/activities for residents, loading and pause screens, subtitles, rebinding for build keys, human playtests, licence confirmation.
 # TASKS
@@ -29,3 +41,7 @@
 - Exe icon (rcedit) and a splash screen.
 - Measure FPS at Low/Med/High on owner hardware plus a modest PC.
 - [x] Lots 1-7, 12, 14 of the expansion brief (see CHANGELOG). Open: FX/audio, UI+gamepad, GPT assets triage, dominoes, perf sweep, human playtest.
+
+- V4 candidate validates ceiling placement, camera selection, overlap refusal and undo/redo. Sync the committed contextual conversation changes and verify the consolidated build next.
+
+- V4 checked 18 live character types, ten Forge cast pairs, 74 catalog entries, furnished save/load, and Windows lifecycle. The ten Forge building shells remain reserved after visual and interface review.

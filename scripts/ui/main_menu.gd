@@ -100,7 +100,7 @@ func _build() -> void:
 		Game.reset_new_game()
 		_start_game(), "secondary" if has_save else "primary"))
 	box.add_child(UITheme.button(tr("MENU_SETTINGS"), _open_settings))
-	box.add_child(UITheme.button(tr("MENU_QUIT"), func() -> void: get_tree().quit(), "ghost"))
+	box.add_child(UITheme.button(tr("MENU_QUIT"), Game.request_quit, "ghost"))
 	var foot := HBoxContainer.new()
 	foot.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	foot.grow_vertical = Control.GROW_DIRECTION_BEGIN

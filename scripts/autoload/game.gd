@@ -76,8 +76,14 @@ const MAX_SFX := 24
 
 
 func _ready() -> void:
+	get_tree().auto_accept_quit = false
 	_begin_prep()
 	train_arrived.connect(_on_train)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		request_quit()
 
 
 func _process(delta: float) -> void:
@@ -760,8 +766,10 @@ func from_dict(d: Dictionary) -> bool:
 	if pl is Array:
 		for e in pl:
 			if e is Dictionary and Furniture.ITEMS.has(str(e.get("item", ""))) and free_count(str(e.item)) > 0:
-				var pos := Vector3(clampf(float(e.get("x", 0)), -6, 6), clampf(float(e.get("y", 0)), 0, 3), clampf(float(e.get("z", 0)), -16, 0))
-				place_item(str(e.item), pos, float(e.get("rot", 0)), int(e.get("mat", 0)), maxi(int(e.get("id", 0)), 0))
+				var item_id := str(e.item)
+				var height := Furniture.CEILING_Y if Furniture.is_ceiling(item_id) else clampf(float(e.get("y", 0)), 0, 3)
+				var pos := Vector3(clampf(float(e.get("x", 0)), -6, 6), height, clampf(float(e.get("z", 0)), -16, 0))
+				place_item(item_id, pos, float(e.get("rot", 0)), int(e.get("mat", 0)), maxi(int(e.get("id", 0)), 0))
 	var lay = d.get("layout", {}) # V0.5 saves: fixed slots
 	if lay is Dictionary and placed.is_empty():
 		for k: String in lay:
@@ -864,8 +872,28 @@ const SFX_TRIM_DB := {
 	"success": -5.0, "door_creak": -4.0, "cow_moo": -3.0, "glass_clink": 2.0,
 }
 
+var _quit_requested := false
+
+
+## Let the audio server release active WAV playbacks before freeing the scene tree.
+func request_quit(exit_code := 0) -> void:
+	if _quit_requested:
+		return
+	_quit_requested = true
+	var scene_tree := get_tree()
+	scene_tree.paused = true
+	for node: Node in scene_tree.root.find_children("*", "", true, false):
+		if node is AudioStreamPlayer or node is AudioStreamPlayer3D or node is AudioStreamPlayer2D:
+			node.stop()
+			node.stream = null
+	await scene_tree.create_timer(0.1, true, false, true).timeout
+	_sfx_cache.clear()
+	scene_tree.quit(exit_code)
+
 
 func sfx(sound: String, at: Variant = null, volume_db := 0.0) -> void:
+	if _quit_requested:
+		return
 	var s: AudioStream = _sfx_cache.get(sound)
 	if s == null:
 		var p := "res://assets/audio/%s.wav" % sound

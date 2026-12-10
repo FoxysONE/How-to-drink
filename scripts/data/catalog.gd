@@ -78,6 +78,10 @@ const INGREDIENTS := {
 }
 const ING_ICON := "res://assets/ui/ingredients/%s.png"
 
+
+static func ingredient_icon(id: String) -> String:
+	return ING_ICON % ("mint_forge" if id == "mint" else id)
+
 # id: [glass model, price]
 const CONTAINERS := {
 	"tankard": ["glass_tankard", 0], "pint": ["glass_pint", 0], "shot": ["glass_shot", 0],

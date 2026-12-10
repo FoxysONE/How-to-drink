@@ -211,7 +211,7 @@ static func _store(ui: GameUI, box: VBoxContainer, tab: String, again: Callable)
 		"ing":
 			for id: String in Catalog.INGREDIENTS:
 				var price := Catalog.ing_pack_price(id)
-				_row(list, Catalog.ING_ICON % id, _t("ING_" + id.to_upper()), _t("SHOP_PACK") % [Catalog.PACK, price] + "   " + _t("SHOP_HAVE") % int(Game.pantry.get(id, 0)),
+				_row(list, Catalog.ingredient_icon(id), _t("ING_" + id.to_upper()), _t("SHOP_PACK") % [Catalog.PACK, price] + "   " + _t("SHOP_HAVE") % int(Game.pantry.get(id, 0)),
 					_t("SHOP_BUY") % price, Game.money >= price, func() -> void:
 						Game.buy_ingredient(id)
 						Game.sfx("coin")
@@ -417,7 +417,7 @@ static func _inventory(ui: GameUI, box: VBoxContainer) -> void:
 		list.add_child(UITheme.empty_state(_t("INV_NONE")))
 	_section(list, _t("INV_PANTRY"))
 	for id: String in Game.pantry:
-		_row(list, Catalog.ING_ICON % id, _t("ING_" + id.to_upper()), "", "x%d" % Game.pantry[id], false, Callable())
+		_row(list, Catalog.ingredient_icon(id), _t("ING_" + id.to_upper()), "", "x%d" % Game.pantry[id], false, Callable())
 	if Game.pantry.is_empty():
 		list.add_child(UITheme.empty_state(_t("INV_NONE")))
 	_section(list, _t("INV_GLASS"))

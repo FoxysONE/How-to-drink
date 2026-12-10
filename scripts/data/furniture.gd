@@ -9,6 +9,7 @@ const VARIANTS := [Color(1, 1, 1), Color(0.66, 0.55, 0.5), Color(0.72, 0.95, 0.8
 const GRID := 0.25
 const TURN_STEP := PI / 12.0 ## 15 degrees
 const WALL_Y := Vector2(1.2, 2.7)
+const CEILING_Y := 4.05
 
 # id: [kind, model, price, comfort, GPT icon (fallback), name key, size (w, h, d), solid, category, unlock level]
 # "flat" floor items (rug) never collide; "solid" ones get a collider and are baked into the navmesh.
@@ -69,6 +70,28 @@ const ITEMS := {
 	"workshop_crate": ["floor", "forge2/workshop_crate", 40, 2, "", "FUR_WORKSHOP_CRATE", Vector3(0.50, 0.49, 0.46), true, "storage", 1],
 	"water_barrel_tap": ["floor", "forge2/water_barrel_tap", 48, 2, "", "FUR_WATER_BARREL_TAP", Vector3(0.53, 0.77, 0.66), true, "storage", 2],
 	"reading_lamp": ["floor", "forge2/reading_lamp", 33, 1, "", "FUR_READING_LAMP", Vector3(0.28, 0.50, 0.27), true, "decor", 1],
+	# Begin generated Forge catalog
+	"back_bar": ["floor", "forge3/back_bar", 135, 2, "", "FUR_FORGE_BACK_BAR", Vector3(3.11000, 3.37000, 0.56000), true, "storage", 1],
+	"bar_counter": ["floor", "forge3/bar_counter", 101, 2, "", "FUR_FORGE_BAR_COUNTER", Vector3(3.08000, 1.10000, 0.87200), true, "tables", 1],
+	"bar_counter_end": ["floor", "forge3/bar_counter_end", 61, 2, "", "FUR_FORGE_BAR_COUNTER_END", Vector3(0.71000, 1.10000, 0.87200), true, "tables", 1],
+	"barrel_v2": ["floor", "forge3/barrel_v2", 55, 2, "", "FUR_FORGE_BARREL_V2", Vector3(0.71010, 0.95120, 0.69000), true, "storage", 1],
+	"chair_saloon": ["floor", "forge3/chair_saloon", 48, 2, "", "FUR_FORGE_CHAIR_SALOON", Vector3(0.48000, 1.02000, 0.47050), true, "seating", 1],
+	"chandelier": ["ceiling", "forge3/chandelier", 53, 1, "", "FUR_FORGE_CHANDELIER", Vector3(1.10400, 0.91300, 1.08600), false, "decor", 1],
+	"crate_v2": ["floor", "forge3/crate_v2", 52, 2, "", "FUR_FORGE_CRATE_V2", Vector3(0.72660, 0.72000, 0.70700), true, "storage", 1],
+	"display_case": ["floor", "forge3/display_case", 69, 2, "", "FUR_FORGE_DISPLAY_CASE", Vector3(1.29000, 1.35000, 0.54350), true, "storage", 1],
+	"lantern": ["floor", "forge3/lantern", 20, 2, "", "FUR_FORGE_LANTERN", Vector3(0.19200, 0.39400, 0.16630), false, "decor", 1],
+	"piano": ["floor", "forge3/piano", 78, 2, "", "FUR_FORGE_PIANO", Vector3(1.56000, 1.44500, 0.69900), true, "decor", 1],
+	"stool_bar": ["floor", "forge3/stool_bar", 43, 2, "", "FUR_FORGE_STOOL_BAR", Vector3(0.39800, 0.84700, 0.37850), true, "seating", 1],
+	"stove": ["floor", "forge3/stove", 88, 2, "", "FUR_FORGE_STOVE", Vector3(0.50420, 3.20000, 0.56700), true, "decor", 1],
+	"table_round": ["floor", "forge3/table_round", 63, 2, "", "FUR_FORGE_TABLE_ROUND", Vector3(1.04000, 0.75000, 1.04000), true, "tables", 1],
+	"table_square": ["floor", "forge3/table_square", 66, 2, "", "FUR_FORGE_TABLE_SQUARE", Vector3(1.10000, 0.78400, 1.10000), true, "tables", 1],
+	"wall_lamp": ["wall", "forge3/wall_lamp", 20, 2, "", "FUR_FORGE_WALL_LAMP", Vector3(0.14000, 0.30050, 0.28000), false, "wall", 1],
+	"wardrobe": ["floor", "forge3/wardrobe", 79, 2, "", "FUR_FORGE_WARDROBE", Vector3(1.08000, 2.06700, 0.62300), true, "storage", 1],
+	"bar_counter_short": ["floor", "forge3/bar_counter_short", 74, 2, "", "FUR_FORGE_BAR_COUNTER_SHORT", Vector3(1.58000, 1.10000, 0.81000), true, "tables", 1],
+	"bar_counter_curve": ["floor", "forge3/bar_counter_curve", 86, 2, "", "FUR_FORGE_BAR_COUNTER_CURVE", Vector3(2.03000, 1.10000, 1.04000), true, "tables", 1],
+	"bar_counter_gate": ["floor", "forge3/bar_counter_gate", 68, 2, "", "FUR_FORGE_BAR_COUNTER_GATE", Vector3(1.25000, 1.09000, 0.78000), true, "tables", 1],
+	"cash_counter": ["floor", "forge3/cash_counter", 74, 2, "", "FUR_FORGE_CASH_COUNTER", Vector3(1.28000, 1.52000, 0.70000), true, "tables", 1],
+	# End generated Forge catalog
 }
 const CATEGORIES := ["seating", "tables", "storage", "wall", "decor"]
 
@@ -96,6 +119,10 @@ static func unlock_level(id: String) -> int:
 
 static func is_wall(id: String) -> bool:
 	return ITEMS[id][0] == "wall"
+
+
+static func is_ceiling(id: String) -> bool:
+	return ITEMS[id][0] == "ceiling"
 
 
 ## Multiplies every surface colour of `root` by the variant tint (variant 0 = untouched).

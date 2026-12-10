@@ -1,3 +1,12 @@
+## Asset Integration V3
+
+- Synced Claude's V0.7.5 catalog work and compiled 19 additional Forge construction entries. Matched the fixed counter return to the optimized counter.
+- Added staged manifest import, Godot verification, runtime reconciliation and a Windows QA cycle. Closed the normal audio shutdown path and freed unattached residents at scene exit.
+
+## Asset Forge integration pilot
+
+- Swapped the saloon counter, round table and chair for the reviewed vertex-colored Forge exports. The legacy models remain available through `HTD_LEGACY_FURNITURE=1`.
+
 # CHANGELOG
 
 ## 0.7.5 — Convergence update (Claude V0.7 + Codex Asset Forge V2), report: docs/V075_REPORT.md
@@ -138,3 +147,7 @@
 - UI: main menu (3D background), HUD, ledger, incident dialogue, summary, pause, settings (sensitivity, invert Y, volume, quality, fullscreen, language, key rebinding). FR and EN.
 - Save system: versioned JSON, atomic write, .bak rotation, corruption fallback.
 - 59 automated headless tests; screenshot capture; Windows release export.
+
+- V4 candidate brings Claude's roster of seven animated species together with the Forge catalog, ceiling fixtures and ten scenery resources.
+
+- The V4 release candidate synchronizes Claude through `a5abbd6`. Ceiling saves preserve their mount height. The shop and pantry use the cropped Forge mint sprite.
