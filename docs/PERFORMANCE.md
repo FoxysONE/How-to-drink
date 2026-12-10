@@ -28,6 +28,30 @@ v0.2.0 and v0.3.0 frame rates were single-frame readings (not comparable); from 
 ## Refresh 2026-12-10 (after progression/layout/mini-games)
 RTX 4060 Ti, 1600x900, mean of 60 frames: saloon interior 3.0 ms (1309 draws), street 4.9 ms (2909 draws, 551k prims), east street 5.5 ms (worst outdoors), church 3.6-4.2 ms (3100 draws, worst interior), small interiors 1.6-2.5 ms. VRAM 276 MB, static 150-160 MB. Exe 128 MB. Load time and NPC-density sweeps not done.
 
+## Performance lab (tools/perf_lab.ps1, raw data docs/perf_lab_raw.txt)
+Method: 240 frames per cell after warm-up, 1600x900, vsync off, sunset (17.5 h), saloon open, same two viewpoints (street / saloon). "NPC" = visible characters (residents + visitors + customers); the town holds ~26 at minimum, so the 10 and 20 targets both measure 26-27. Machine: RTX 4060 Ti only; do not extrapolate. Scene load 0.93 s (headless-free window, SSD).
+
+| NPC | profile | street avg ms (fps) | street 1 % low | saloon avg ms | street draws | street tris | VRAM |
+|---|---|---|---|---|---|---|---|
+| 26 | low | 1.81 (552) | 191 | 1.18 | 564 | 112 k | 206 MB |
+| 26 | medium | 3.76 (266) | 133 | 1.58 | 2775 | 541 k | 267 MB |
+| 26 | high | 3.96 (252) | 115 | 1.93 | 2811 | 546 k | 388 MB |
+| 26 | ultra | 3.48 (287) | 158 | 1.80 | 2855 | 553 k | 411 MB |
+| 35 | low | 2.36 (424) | 146 | 1.88 | 747 | 134 k | 251 MB |
+| 35 | medium | 4.69 (213) | 111 | 1.96 | 3214 | 599 k | 313 MB |
+| 35 | high | 4.04 (248) | 143 | 2.44 | 3200 | 597 k | 393 MB |
+| 35 | ultra | 4.17 (240) | 146 | 3.07 | 3220 | 601 k | 414 MB |
+| 50 | low | 3.27 (306) | 114 | 1.93 | 910 | 156 k | 254 MB |
+| 50 | medium | 5.79 (173) | 91 | 1.94 | 3911 | 689 k | 315 MB |
+| 50 | high | 5.43 (184) | 92 | 2.68 | 3897 | 687 k | 396 MB |
+| 50 | ultra | 6.41 (156) | 87 | 2.62 | 3905 | 687 k | 417 MB |
+
+Findings:
+- NPCs are the main CPU lever: 26 -> 50 characters adds ~1100 draw calls (~45 per character, they are multi-mesh) and ~2 ms on the street at medium. A merged/LOD'd character mesh is the best next optimisation.
+- "Low" is cheap because the sun shadow pass is off (shadows are ~80 % of the street draw calls). Medium->ultra adds ~100 MB VRAM (shadow maps, MSAA 4x, SSAO) but little frame time on this GPU; weaker GPUs will show it in `gpu ms`, which is the column to watch.
+- Physics step is 2-8 ms with spikes to 17 ms while NPCs spawn (visitor arrival). Nav server cost is ~0.
+- RAM 145-156 MB static. All cells stay above 85 fps 1 % low on this machine; a human test on a weaker PC is still needed.
+
 ## Next levers (measured candidates)
 - The saloon is ~50 separate meshes (floor tiles, wall modules): lot B merges them per material.
 - Characters: one skinned mesh per outfit part; lot C adds a visibility range for small parts (beards, badges) and LOD by distance.
