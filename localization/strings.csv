@@ -546,3 +546,15 @@ SET_SFX,Effects volume,Volume effets
 SET_AMBIENCE,Ambience volume,Volume ambiance
 SET_UI_SCALE,Interface size,Taille de l'interface
 SET_Q_ULTRA,Ultra,Ultra
+BUILD_TITLE,BUILD MODE,MODE CONSTRUCTION
+BUILD_EMPTY,"Nothing to place: buy furniture at the general store, or grab a piece","Rien a poser : achetez du mobilier au magasin general, ou saisissez une piece"
+BUILD_VARIANT,finish %d,finition %d
+BUILD_GRID_ON,grid on,grille active
+BUILD_GRID_OFF,grid off,grille inactive
+BUILD_KEYS,%s place   %s rotate   %s grid   %s finish   %s grab   %s store   %s undo/redo   %s exit   wheel/Tab: item,%s poser   %s pivoter   %s grille   %s finition   %s saisir   %s ranger   %s annuler/refaire   %s quitter   molette/Tab : objet
+BUILD_BLOCKS,That would cut a seat off from the door.,Cela couperait l'acces a une place.
+FUR_BENCH,Wooden bench,Banc en bois
+FUR_TRUNK,Travel trunk,Malle de voyage
+FUR_HAY,Hay bale,Botte de foin
+FUR_SPITTOON,Spittoon,Crachoir
+FUR_POSTER,Wanted poster,Avis de recherche

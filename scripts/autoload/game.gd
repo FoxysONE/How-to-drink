@@ -56,7 +56,9 @@ var parcels: Array = [] # crates waiting at the station: {id, qty}
 const TUTORIAL := ["moved", "held", "open", "served", "map", "buy", "progress"] ## first-day guide: one contextual hint at a time
 var tutorial := TUTORIAL.size() ## step index; a new game starts at 0, old saves skip it
 var furniture := {}   # item id -> owned count
-var layout := {}      # slot id -> {item, turn}
+var placed: Array = [] # free-placed furniture, see place_item
+var _next_pid := 1
+var build_active := false
 var xp := 0
 var minigame_best := {} # game id -> best score
 var skills := {}        # skill id -> level
@@ -100,7 +102,8 @@ func reset_new_game() -> void:
 	total_stats = {"customers": 0, "earned": 0, "served": 0, "peaceful": 0}
 	friendship = {}
 	furniture = {}
-	layout = {}
+	placed = []
+	_next_pid = 1
 	tutorial = 0
 	xp = 0
 	minigame_best = {}
@@ -370,47 +373,47 @@ func buy_furniture(id: String) -> bool:
 	return true
 
 
-func placed_count(id: String) -> int:
-	var n := 0
-	for s: String in layout:
-		if layout[s].item == id:
-			n += 1
+## Entries of `placed`: {id, item, x, y, z, rot, mat}. `id` is unique and stable (undo/redo and nodes use it).
+func free_count(item: String) -> int:
+	var n := int(furniture.get(item, 0))
+	for e: Dictionary in placed:
+		if e.item == item:
+			n -= 1
 	return n
 
 
-## Items of the slot's kind that are owned and not placed yet (the slot's own item counts as free).
-func available_for(slot: String) -> Array:
-	var out: Array = [""]
-	for id: String in Furniture.ITEMS:
-		if Furniture.ITEMS[id][0] != Furniture.SLOTS[slot][0]:
-			continue
-		var own := int(furniture.get(id, 0)) - placed_count(id) + (1 if layout.has(slot) and layout[slot].item == id else 0)
-		if own > 0:
-			out.append(id)
-	return out
-
-
-func cycle_slot(slot: String) -> void:
-	var opts := available_for(slot)
-	var cur: String = layout[slot].item if layout.has(slot) else ""
-	var next: String = opts[(opts.find(cur) + 1) % opts.size()]
-	if next == "":
-		layout.erase(slot)
-	else:
-		layout[slot] = {"item": next, "turn": 0}
+func place_item(item: String, pos: Vector3, rot: float, mat: int, id := 0) -> int:
+	if not Furniture.ITEMS.has(item) or free_count(item) <= 0:
+		return 0
+	if id == 0:
+		id = _next_pid
+	_next_pid = maxi(_next_pid, id) + 1
+	placed.append({"id": id, "item": item, "x": pos.x, "y": pos.y, "z": pos.z, "rot": rot, "mat": clampi(mat, 0, Furniture.VARIANTS.size() - 1)})
 	layout_changed.emit()
+	return id
 
 
-func turn_slot(slot: String) -> void:
-	if layout.has(slot):
-		layout[slot].turn = (int(layout[slot].turn) + 1) % 4
-		layout_changed.emit()
+func placed_index(id: int) -> int:
+	for i in placed.size():
+		if placed[i].id == id:
+			return i
+	return -1
+
+
+func remove_placed(id: int) -> Dictionary:
+	var i := placed_index(id)
+	if i < 0:
+		return {}
+	var e: Dictionary = placed[i]
+	placed.remove_at(i)
+	layout_changed.emit()
+	return e
 
 
 func comfort() -> int:
 	var c := 0
-	for s: String in layout:
-		c += int(Furniture.ITEMS[layout[s].item][3])
+	for e: Dictionary in placed:
+		c += int(Furniture.ITEMS[e.item][3])
 	return mini(c, Furniture.COMFORT_CAP)
 
 
@@ -702,7 +705,7 @@ func to_dict() -> Dictionary:
 		"upgrades": upgrades, "total_stats": total_stats, "friendship": friendship,
 		"inventory": inventory, "pantry": pantry, "containers": containers, "licenses": licenses, "bank": bank, "loan": loan,
 		"brewing": brewing, "orders": orders, "parcels": parcels,
-		"furniture": furniture, "layout": layout, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "saved_at": Time.get_datetime_string_from_system()}
+		"furniture": furniture, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "saved_at": Time.get_datetime_string_from_system()}
 
 
 func from_dict(d: Dictionary) -> bool:
@@ -749,14 +752,21 @@ func from_dict(d: Dictionary) -> bool:
 	bank = maxi(0, int(d.get("bank", 0)))
 	loan = clampi(int(d.get("loan", 0)), 0, 10000)
 	furniture = _ids(d.get("furniture"), Furniture.ITEMS)
-	layout = {}
-	var lay = d.get("layout", {})
-	if lay is Dictionary:
+	placed = []
+	_next_pid = 1
+	var pl = d.get("placed", [])
+	if pl is Array:
+		for e in pl:
+			if e is Dictionary and Furniture.ITEMS.has(str(e.get("item", ""))) and free_count(str(e.item)) > 0:
+				var pos := Vector3(clampf(float(e.get("x", 0)), -6, 6), clampf(float(e.get("y", 0)), 0, 3), clampf(float(e.get("z", 0)), -16, 0))
+				place_item(str(e.item), pos, float(e.get("rot", 0)), int(e.get("mat", 0)), maxi(int(e.get("id", 0)), 0))
+	var lay = d.get("layout", {}) # V0.5 saves: fixed slots
+	if lay is Dictionary and placed.is_empty():
 		for k: String in lay:
 			var e = lay[k]
-			if Furniture.SLOTS.has(k) and e is Dictionary and Furniture.ITEMS.has(str(e.get("item", ""))) \
-					and Furniture.ITEMS[str(e.item)][0] == Furniture.SLOTS[k][0] and placed_count(str(e.item)) < int(furniture.get(str(e.item), 0)):
-				layout[k] = {"item": str(e.item), "turn": clampi(int(e.get("turn", 0)), 0, 3)}
+			if Furniture.LEGACY_SLOTS.has(k) and e is Dictionary and Furniture.ITEMS.has(str(e.get("item", ""))) \
+					and Furniture.ITEMS[str(e.item)][0] == Furniture.LEGACY_SLOTS[k][0]:
+				place_item(str(e.item), Furniture.LEGACY_SLOTS[k][1], float(Furniture.LEGACY_SLOTS[k][2]) + int(e.get("turn", 0)) * PI / 2.0, 0)
 	tutorial = clampi(int(d.get("tutorial", TUTORIAL.size())), 0, TUTORIAL.size())
 	xp = clampi(int(d.get("xp", 0)), 0, 10000000)
 	minigame_best = _ids(d.get("minigame_best"), {"darts": 1, "memory": 1})

@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_tutorial, test_layout, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_customer_flow, test_incident, test_full_day, test_ui_panels]
+		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_customer_flow, test_incident, test_build_mode, test_full_day, test_ui_panels]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -189,20 +189,50 @@ func test_tutorial() -> void:
 func test_layout() -> void:
 	Game.reset_new_game()
 	Game.money = 500
-	check(Game.available_for("f1") == [""], "nothing to place at first")
+	check(Game.free_count("cactus") == 0, "nothing to place at first")
+	check(Game.place_item("cactus", Vector3.ZERO, 0.0, 0) == 0, "cannot place furniture you do not own")
 	check(Game.buy_furniture("cactus") and Game.buy_furniture("mirror"), "furniture bought")
-	check(Game.available_for("f1").has("cactus") and not Game.available_for("f1").has("mirror"), "only items of the slot kind are offered")
-	Game.cycle_slot("f1")
-	check(Game.layout.f1.item == "cactus" and Game.comfort() == 2, "placing adds comfort")
-	check(not Game.available_for("f2").has("cactus"), "one cactus cannot fill two slots")
-	Game.turn_slot("f1")
-	check(Game.layout.f1.turn == 1, "slot turns")
-	var tip := Game.tip_mult()
-	check(tip > 1.0 or Game.skill_mult("style") > 1.0, "comfort raises tips")
+	var id := Game.place_item("cactus", Vector3(2, 0, -3), 1.0, 2)
+	check(id > 0 and Game.comfort() == 2 and Game.free_count("cactus") == 0, "placing adds comfort and uses the stock")
+	check(Game.place_item("cactus", Vector3(1, 0, -3), 0.0, 0) == 0, "one cactus cannot be placed twice")
+	check(Game.tip_mult() > Game.skill_mult("style"), "comfort raises tips")
 	Game.save_game("test")
 	Game.reset_new_game()
-	check(Game.load_game("test") and Game.layout.get("f1", {}).get("item", "") == "cactus" and Game.layout.f1.turn == 1, "layout survives save/load")
-	check(Game.from_dict({"version": 2, "furniture": {}, "layout": {"f1": {"item": "cactus", "turn": 0}, "zz": {"item": "rug"}}}) and Game.layout.is_empty(), "unowned or unknown layout entries are dropped")
+	check(Game.load_game("test") and Game.placed.size() == 1 and Game.placed[0].rot == 1.0 and Game.placed[0].mat == 2, "free layout survives save/load")
+	check(Game.remove_placed(Game.placed[0].id).item == "cactus" and Game.free_count("cactus") == 1, "stored piece returns to the inventory")
+	check(Game.from_dict({"version": 2, "furniture": {}, "placed": [{"item": "rug", "x": 0, "z": -3}, {"item": "nope"}]}) and Game.placed.is_empty(), "unowned or unknown pieces are dropped")
+	check(Game.from_dict({"version": 2, "furniture": {"cactus": 1}, "layout": {"f1": {"item": "cactus", "turn": 1}, "zz": {"item": "rug"}}}) and Game.placed.size() == 1, "V0.5 slot layouts migrate to free placements")
+
+
+## Real placement flow on the live world: valid spot, navmesh refresh, blocked doorway refused.
+func test_build_mode() -> void:
+	Game.reset_new_game()
+	Game.money = 1000
+	for id in ["cactus", "bookcase"]:
+		Game.buy_furniture(id)
+	var b := world.build
+	world.player.global_position = Vector3(0, 0.05, -3)
+	b.enter()
+	check(b.active and Game.build_active, "build mode opens inside the saloon")
+	b.item = "cactus"
+	check(b._floor_free(Vector3(-4.5, 0, -14.0), 0.0, Furniture.ITEMS.cactus[6], true), "free floor spot is valid")
+	check(not b._floor_free(Vector3(9.0, 0, -3.0), 0.0, Furniture.ITEMS.cactus[6], true), "outside the room is invalid")
+	check(not b._floor_free(world.tables[0].global_position, 0.0, Furniture.ITEMS.cactus[6], true), "on a table is invalid")
+	var before := world.reachable_seats()
+	check(before > 0, "seats are reachable at start (%d)" % before)
+	b._pos = Vector3(-4.5, 0, -14.0)
+	b.valid = true
+	b.rot = 0.0
+	b._place()
+	await _until(func() -> bool: return not b._busy, 600)
+	check(Game.placed.size() == 1 and world.reachable_seats() >= before, "a piece is placed and every seat stays reachable")
+	b._step(b._undo, b._redo)
+	check(Game.placed.is_empty() and not b._redo.is_empty(), "undo stores the piece again")
+	b._step(b._redo, b._undo)
+	check(Game.placed.size() == 1, "redo places it again")
+	b.exit()
+	check(not Game.build_active, "build mode closes")
+	Game.remove_placed(Game.placed[0].id)
 
 
 func test_dialogue() -> void:
@@ -547,7 +577,7 @@ func test_ui_panels() -> void:
 	check(ui.is_modal_open() and Game.ui_blocking, "ledger opens and blocks input")
 	ui.close_modal()
 	check(not ui.is_modal_open() and not Game.ui_blocking, "ledger closes")
-	for kind: String in ["general_store", "bank", "post", "station", "hotel", "sheriff", "church", "bar", "inventory", "barber", "undertaker", "stable", "progress", "layout"]:
+	for kind: String in ["general_store", "bank", "post", "station", "hotel", "sheriff", "church", "bar", "inventory", "barber", "undertaker", "stable", "progress"]:
 		Services.open(ui, kind)
 		check(ui.is_modal_open(), "services panel opens: " + kind)
 		ui.close_modal()

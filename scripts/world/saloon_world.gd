@@ -29,6 +29,7 @@ var _sign_label: Label3D
 var _saloon_label: Label3D
 var _piano: Node3D
 var _layout_root: Node3D
+var build: BuildMode
 var _music: AudioStreamPlayer3D
 var _crowd: AudioStreamPlayer
 var _bonus_lights: Array[Node3D] = []
@@ -828,22 +829,53 @@ func _build_audio() -> void:
 
 
 # ------------------------------------------------------------ upgrades & quality
-## Places the bought furniture on its slots (visual only: slots stay clear of the walking paths).
+## Builds the nodes of every placed piece. Solid pieces get a collider so the navmesh goes around them.
 func _refresh_layout() -> void:
 	if _layout_root:
 		_layout_root.queue_free()
 	_layout_root = Node3D.new()
 	_layout_root.name = "Layout"
-	add_child(_layout_root)
-	for slot: String in Game.layout:
-		var item: Array = Furniture.ITEMS[Game.layout[slot].item]
-		var s: Array = Furniture.SLOTS[slot]
-		_inst(item[1], s[1], s[2] + Game.layout[slot].turn * PI / 2.0, _layout_root)
+	level.add_child(_layout_root)
+	for e: Dictionary in Game.placed:
+		var item: Array = Furniture.ITEMS[e.item]
+		var body := StaticBody3D.new()
+		body.position = Vector3(e.x, e.y, e.z)
+		body.rotation.y = e.rot
+		_layout_root.add_child(body)
+		var model := _inst(item[1], Vector3.ZERO, 0.0, body)
+		Furniture.apply_variant(model, int(e.mat))
+		if item[7]:
+			var size: Vector3 = item[6]
+			_shape(body, size, Vector3(0, size.y / 2, 0))
+		else:
+			body.collision_layer = 0
+
+
+## Rebuilds the navmesh and waits until the navigation server has the new map.
+func rebake() -> void:
+	level.bake_navigation_mesh(false)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
+
+## How many seats a customer entering from the west gate can still reach.
+func reachable_seats() -> int:
+	var map := level.get_navigation_map()
+	var n := 0
+	for t in tables:
+		for seat: Dictionary in t.seats:
+			var path := NavigationServer3D.map_get_path(map, SPAWNS[0], seat.approach, true)
+			if path.size() > 0 and path[path.size() - 1].distance_to(seat.approach) < 0.7:
+				n += 1
+	return n
 
 
 func _apply_upgrades(rebake: bool) -> void:
 	if _layout_root == null:
 		Game.layout_changed.connect(_refresh_layout)
+		build = BuildMode.new()
+		build.world = self
+		add_child(build)
 	_refresh_layout()
 	var changed := false
 	var want := mini(3 + Game.upgrade_level("extra_table"), TABLE_SLOTS.size())

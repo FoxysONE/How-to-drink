@@ -157,8 +157,15 @@ func _services() -> void:
 	Game.furniture = {}
 	for id in Furniture.ITEMS:
 		Game.furniture[id] = 1
-	for slot in Furniture.SLOTS:
-		Game.cycle_slot(slot)
+	var spots := {"cactus": [Vector3(5.4, 0, -2.4), PI / 2], "barrel": [Vector3(-5.5, 0, -1.2), 0.0], "candles": [Vector3(-4.8, 0, -14.8), 0.0],
+		"hat_rack": [Vector3(-5.4, 0, -3.2), -PI / 2], "bookcase": [Vector3(4.2, 0, -15.5), PI], "rug": [Vector3(0.0, 0.008, -3.2), 0.0], "bench": [Vector3(5.5, 0, -11.2), PI / 2],
+		"trunk": [Vector3(-5.3, 0, -9.0), -PI / 2], "hay": [Vector3(2.4, 0, -15.4), PI], "spittoon": [Vector3(-0.6, 0, -1.0), 0.0],
+		"clock": [Vector3(-5.84, 2.0, -6.0), -PI / 2], "mirror": [Vector3(-5.84, 1.9, -8.0), -PI / 2], "longhorn": [Vector3(-3.0, 2.6, -15.83), 0.0], "frame": [Vector3(5.84, 1.9, -5.0), PI / 2], "poster": [Vector3(-1.0, 1.7, -0.17), 0.0]}
+	var mat := 0
+	for id: String in spots:
+		Game.place_item(id, spots[id][0], spots[id][1], mat % 4)
+		mat += 1
+	await world.rebake()
 	world.player.global_position = Vector3(0, 0.05, -6)
 	world.player.rotation.y = 0.0
 	world.player.camera.rotation.x = -0.15
@@ -170,7 +177,19 @@ func _services() -> void:
 	await _wait(0.5)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "33_layout_right.png"))
+	Game.furniture.cactus = 2
+	world.player.global_position = Vector3(0, 0.05, -2.5)
+	world.player.rotation.y = 0.5
+	world.player.camera.rotation.x = -0.45
+	world.build.enter()
+	world.build.item = "cactus"
+	world.build._make_ghost()
+	await _wait(0.6)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "34_build_mode.png"))
+	world.build.exit()
 	world.player.rotation.y = 0
+	world.player.camera.rotation.x = 0
 	world.player.global_position = Vector3(0, 0.05, 5)
 	Minigames.open(world.ui, "memory")
 	await _wait(0.4)

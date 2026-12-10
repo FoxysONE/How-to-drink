@@ -15,6 +15,10 @@
 - Contextual resident greetings (level, money, night, comfort) and a friend line per resident (`Dialogue`).
 - Menu board lists the house taps only; darts interactable moved to the 3D dartboard.
 - Scripted full-day scenario test; Windows build rebuilt (128 MB), boots and exits 0.
+### V0.6 - quality update
+- Audit (docs/AUDIT_V06.md). Settings: ultra profile, music/SFX/ambience buses and volumes, UI scale, gamepad bindings (move, look, buttons), menu focus for pad/keyboard, modal pop-in and note fade, HUD wrapping fix, Host/Join stubs removed, version 0.6.0. Bloom now Ultra only (docs/GRAPHICS.md).
+- Performance lab (tools/perf_lab.ps1, docs/PERFORMANCE.md): NPC density x profile, avg/1 % low/CPU/GPU/draws/VRAM/RAM.
+- Free build mode replaces the 10 fixed slots (docs/BUILD_MODE.md): ghost preview, rotate, grid and wall magnet, grab/store, undo/redo, 4 finishes, 15 items, navmesh-safe placement, V0.5 saves migrate.
 ### Lot A — audit, optimisation, Asset Forge
 - `tools/forge/`: shared core (palette, `Part` with lathe/prism/chamfer, families, triangle budgets, `assets/models/MANIFEST.json`), 55 new parametric models, control-render sheets in `docs/forge/` (`tools/forge_previews.ps1`). See docs/FORGE.md (including the study of the external Blender repositories: nothing installed).
 - Every box is chamfered automatically: the 75 first-generation models lose their raw-cube look.

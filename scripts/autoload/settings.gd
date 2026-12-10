@@ -19,6 +19,8 @@ const DEFAULT_KEYS := {
 	"inventory": [KEY_I],
 	"progress": [KEY_P],
 	"layout": [KEY_B],
+	"build_rotate": [KEY_R], "build_snap": [KEY_V], "build_variant": [KEY_F], "build_next": [KEY_TAB],
+	"build_grab": [KEY_Q], "build_store": [KEY_X], "build_undo": [KEY_Z], "build_redo": [KEY_Y],
 	"pause": [KEY_ESCAPE],
 }
 const REBINDABLE := ["move_forward", "move_back", "move_left", "move_right", "jump", "sprint", "crouch", "interact", "drop", "map", "inventory", "progress", "layout"]
@@ -42,6 +44,8 @@ const BUSES := ["Music", "SFX", "Ambience"]
 ## Gamepad layout: action -> list of JOY_BUTTON_* (axes are handled in setup_inputs and Player).
 const PAD_BUTTONS := {"jump": [JOY_BUTTON_A], "drop": [JOY_BUTTON_B], "interact": [JOY_BUTTON_X], "map": [JOY_BUTTON_Y],
 	"inventory": [JOY_BUTTON_LEFT_SHOULDER], "progress": [JOY_BUTTON_RIGHT_SHOULDER], "layout": [JOY_BUTTON_DPAD_UP],
+	"build_rotate": [JOY_BUTTON_DPAD_DOWN], "build_snap": [JOY_BUTTON_RIGHT_STICK], "build_variant": [JOY_BUTTON_DPAD_RIGHT], "build_next": [JOY_BUTTON_RIGHT_SHOULDER],
+	"build_grab": [JOY_BUTTON_Y], "build_store": [JOY_BUTTON_B], "build_undo": [JOY_BUTTON_DPAD_LEFT],
 	"sprint": [JOY_BUTTON_LEFT_STICK], "crouch": [JOY_BUTTON_RIGHT_STICK], "pause": [JOY_BUTTON_START]}
 var fullscreen := false
 var locale := ""

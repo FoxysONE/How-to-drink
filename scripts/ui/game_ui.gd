@@ -231,6 +231,12 @@ func open_map() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Game.build_active and _modal == null:
+		if event.is_action_pressed("layout"):
+			get_viewport().set_input_as_handled()
+			world.build.exit()
+		elif not event.is_action_pressed("pause"):
+			return # build mode owns the keys (BuildMode); map/inventory/progress wait until it is closed
 	if event.is_action_pressed("map") or event.is_action_pressed("inventory") or event.is_action_pressed("progress") or event.is_action_pressed("layout"):
 		if _modal == null and Game.phase != Game.Phase.SUMMARY:
 			get_viewport().set_input_as_handled()
@@ -239,11 +245,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif event.is_action_pressed("progress"):
 				Services.open(self, "progress")
 			elif event.is_action_pressed("layout"):
-				var p := world.player.global_position
-				if p.z < 3.0 and absf(p.x) < 9.5:
-					Services.open(self, "layout")
-				else:
-					Game.notify(tr("LAYOUT_OUTSIDE"))
+				world.build.enter()
 			else:
 				Services.open(self, "inventory")
 		elif _modal_kind in ["map", "services"]:

@@ -74,6 +74,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_sway = (_sway + event.relative * 0.0003).limit_length(0.06)
 		_pitch = clampf(_pitch - event.relative.y * s * (-1.0 if Settings.invert_y else 1.0), -1.45, 1.45)
 		camera.rotation.x = _pitch
+	elif Game.build_active:
+		return
 	elif event.is_action_pressed("interact"):
 		_kick = 1.0
 		if target and target.has_method("interact") and target.get_prompt(self) != "":
@@ -156,7 +158,7 @@ func _update_target() -> void:
 
 func _refresh_prompt(force := false) -> void:
 	var p := ""
-	if target and is_instance_valid(target):
+	if target and is_instance_valid(target) and not Game.build_active:
 		p = target.get_prompt(self)
 	if p != _last_prompt or force:
 		_last_prompt = p
