@@ -17,7 +17,7 @@ func check(cond: bool, msg: String) -> void:
 
 func _ready() -> void:
 	await get_tree().process_frame
-	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_upgrades, test_save_load, test_corrupt_save, test_localization,
+	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_upgrades, test_save_load, test_corrupt_save, test_localization,
 		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_customer_flow, test_incident, test_ui_panels]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -153,6 +153,20 @@ func test_progression() -> void:
 	Game.reset_new_game()
 	check(Game.load_game("test") and Game.level() == lvl and Game.skill("earnings") == 1 and Game.collection.size() >= 10, "progression survives save/load")
 	check(Progression.rank_of(1)[2] == "novice" and Progression.rank_of(30)[2] == "legend", "ranks by level")
+
+
+func test_minigames() -> void:
+	check(Minigames.DartsGame.score_at(0.05) == 50 and Minigames.DartsGame.score_at(0.5) == 15 and Minigames.DartsGame.score_at(1.2) == 0, "dart scoring rings")
+	Game.reset_new_game()
+	var xp := Game.xp
+	var money := Game.money
+	Game.finish_minigame("darts", 80)
+	check(Game.minigame_best.darts == 80 and Game.xp > xp and Game.money == money + 8, "result gives XP, a small prize and a best score")
+	Game.finish_minigame("darts", 30)
+	check(Game.minigame_best.darts == 80, "best score is kept")
+	Game.save_game("test")
+	Game.reset_new_game()
+	check(Game.load_game("test") and Game.minigame_best.get("darts", 0) == 80, "best score survives save/load")
 
 
 func test_upgrades() -> void:
@@ -415,6 +429,10 @@ func test_ui_panels() -> void:
 	for kind: String in ["general_store", "bank", "post", "station", "hotel", "sheriff", "church", "bar", "inventory", "barber", "undertaker", "stable", "progress"]:
 		Services.open(ui, kind)
 		check(ui.is_modal_open(), "services panel opens: " + kind)
+		ui.close_modal()
+	for mg in ["darts", "memory"]:
+		Minigames.open(ui, mg)
+		check(ui.is_modal_open(), "mini-game opens: " + mg)
 		ui.close_modal()
 	ui.open_map()
 	check(ui.is_modal_open(), "town map opens")

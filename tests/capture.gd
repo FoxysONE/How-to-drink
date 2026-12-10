@@ -154,6 +154,16 @@ func _services() -> void:
 		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + shot[0] + ".png"))
 		print("SHOT ", shot[0])
 		world.ui.close_modal()
+	Minigames.open(world.ui, "memory")
+	await _wait(0.4)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "30_memory.png"))
+	world.ui.close_modal()
+	Minigames.open(world.ui, "darts")
+	await _wait(0.9)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "31_darts.png"))
+	world.ui.close_modal()
 	world.ui.open_map()
 	await _wait(0.4)
 	await RenderingServer.frame_post_draw

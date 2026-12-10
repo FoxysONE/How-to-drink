@@ -73,6 +73,11 @@ USED = {  # destination (under assets/) : (zip name, path inside zip)
     **{"ui/progress/ach_%s.png" % n: ("How_to_Drink_V9", "How_to_Drink_V9/achievements/%s.png" % n) for n in ("wealth", "cowboy", "serve", "accuracy", "saloon", "customers")},
     **{"ui/progress/rarity_%s.png" % n: ("How_to_Drink_V9", "How_to_Drink_V9/rarity/%s.png" % n) for n in ("common", "rare", "epic", "legendary")},
     **{"ui/progress/medal_%s.png" % n: ("How_to_Drink_V9", "How_to_Drink_V9/medals/%s.png" % n) for n in ("gold", "silver", "bronze", "epic", "crown")},
+    # mini-games (scripts/ui/minigames.gd): V8 cards (no stakes), dartboard
+    **{"ui/cards/%s_%s.png" % (su, r): ("How_to_Drink_V8", "deck/%s_%s.png" % (su, r))
+       for su in ("clubs", "spades", "hearts", "diamonds") for r in ("a", "2", "3", "4", "5", "6", "7", "8", "9", "10", "j", "q", "k")},
+    "ui/cards/back.png": ("How_to_Drink_V8", "cards_extra/back.png"),
+    "ui/cards/dartboard.png": ("How_to_Drink_V8", "minigames/dartboard.png"),
     "ui/map/world_map.png": ("How_to_Drink_V11", "How_to_Drink_V11/maps/world_map.png"),
 }
 

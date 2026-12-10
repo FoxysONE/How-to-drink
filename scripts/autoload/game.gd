@@ -53,6 +53,7 @@ var brewing := {}     # drink id -> seconds left
 var orders: Array = [] # crates in transit: {id, qty, trains}
 var parcels: Array = [] # crates waiting at the station: {id, qty}
 var xp := 0
+var minigame_best := {} # game id -> best score
 var skills := {}        # skill id -> level
 var spent_points := 0
 var achievements := {}  # id -> true
@@ -94,6 +95,7 @@ func reset_new_game() -> void:
 	total_stats = {"customers": 0, "earned": 0, "served": 0, "peaceful": 0}
 	friendship = {}
 	xp = 0
+	minigame_best = {}
 	skills = {}
 	spent_points = 0
 	achievements = {}
@@ -315,6 +317,18 @@ func _check_achievements() -> void:
 			money += int(a[5])
 			money_changed.emit(money)
 			notify(tr("NOTE_ACHIEVEMENT") % tr(a[0]))
+
+
+## Result of a mini-game: best score, XP, and a small house prize (no stake is ever taken).
+func finish_minigame(id: String, score: int) -> void:
+	minigame_best[id] = maxi(int(minigame_best.get(id, 0)), score)
+	var prize := score / Minigames.PRIZE_DIV
+	money += prize
+	money_changed.emit(money)
+	add_xp("minigame")
+	if score >= 100:
+		add_xp("minigame")
+	notify(tr("NOTE_MINIGAME") % [score, prize])
 
 
 ## A drink was served: collection book, XP.
@@ -615,7 +629,7 @@ func to_dict() -> Dictionary:
 		"upgrades": upgrades, "total_stats": total_stats, "friendship": friendship,
 		"inventory": inventory, "pantry": pantry, "containers": containers, "licenses": licenses, "bank": bank, "loan": loan,
 		"brewing": brewing, "orders": orders, "parcels": parcels,
-		"xp": xp, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "saved_at": Time.get_datetime_string_from_system()}
+		"xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "saved_at": Time.get_datetime_string_from_system()}
 
 
 func from_dict(d: Dictionary) -> bool:
@@ -662,6 +676,7 @@ func from_dict(d: Dictionary) -> bool:
 	bank = maxi(0, int(d.get("bank", 0)))
 	loan = clampi(int(d.get("loan", 0)), 0, 10000)
 	xp = clampi(int(d.get("xp", 0)), 0, 10000000)
+	minigame_best = _ids(d.get("minigame_best"), {"darts": 1, "memory": 1})
 	skills = {}
 	var sk = d.get("skills", {})
 	if sk is Dictionary:

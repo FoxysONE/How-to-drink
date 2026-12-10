@@ -29,6 +29,7 @@ const ACTION_LABELS := {
 
 var mouse_sensitivity := 0.25
 var invert_y := false
+var motion := 1.0 ## 0..1: head bob, sprint FOV kick, hand sway and landing dip
 var master_volume := 0.8
 var quality := 1 # 0 low, 1 medium, 2 high
 var fullscreen := false
@@ -103,6 +104,7 @@ func save() -> void:
 	var c := ConfigFile.new()
 	c.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
 	c.set_value("controls", "invert_y", invert_y)
+	c.set_value("controls", "motion", motion)
 	c.set_value("controls", "bindings", bindings)
 	c.set_value("audio", "master_volume", master_volume)
 	c.set_value("video", "quality", quality)
@@ -117,6 +119,7 @@ func _load() -> void:
 		return
 	mouse_sensitivity = clampf(float(c.get_value("controls", "mouse_sensitivity", mouse_sensitivity)), 0.05, 1.0)
 	invert_y = bool(c.get_value("controls", "invert_y", invert_y))
+	motion = clampf(float(c.get_value("controls", "motion", motion)), 0.0, 1.0)
 	var b = c.get_value("controls", "bindings", {})
 	bindings = b if b is Dictionary else {}
 	master_volume = clampf(float(c.get_value("audio", "master_volume", master_volume)), 0.0, 1.0)

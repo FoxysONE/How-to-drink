@@ -30,6 +30,12 @@ var _held_visual: Node3D
 var _pitch := 0.0
 var _bob := 0.0
 var _step_dist := 0.0
+var _kick := 0.0      # hand punch on interaction
+var _pop := 0.0       # held item rising into the hand
+var _sway := Vector2.ZERO # hand lag behind the mouse
+var _dip := 0.0       # camera dip on landing
+var _was_air := false
+var _base_fov := 75.0
 var _last_prompt := ""
 
 
@@ -64,9 +70,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var s := Settings.mouse_sensitivity * 0.01
 		rotate_y(-event.relative.x * s)
+		_sway = (_sway + event.relative * 0.0003).limit_length(0.06)
 		_pitch = clampf(_pitch - event.relative.y * s * (-1.0 if Settings.invert_y else 1.0), -1.45, 1.45)
 		camera.rotation.x = _pitch
 	elif event.is_action_pressed("interact"):
+		_kick = 1.0
 		if target and target.has_method("interact") and target.get_prompt(self) != "":
 			target.interact(self)
 			_refresh_prompt(true)
@@ -100,7 +108,19 @@ func _physics_process(delta: float) -> void:
 	var moving := is_on_floor() and flat_speed > 0.5
 	_bob += delta * flat_speed * 2.2 if moving else 0.0
 	var eye := CROUCH_EYE if crouching else EYE
-	camera.position.y = lerpf(camera.position.y, eye + (sin(_bob) * 0.035 if moving else 0.0), clampf(delta * 12, 0, 1))
+	var m := Settings.motion
+	if is_on_floor() and _was_air:
+		_dip = 0.07
+	_was_air = not is_on_floor()
+	_dip = move_toward(_dip, 0.0, delta * 0.4)
+	camera.position.y = lerpf(camera.position.y, eye + (sin(_bob) * 0.035 * m if moving else 0.0) - _dip * m, clampf(delta * 12, 0, 1))
+	var running := active and Input.is_action_pressed("sprint") and flat_speed > 4.0
+	camera.fov = lerpf(camera.fov, _base_fov + (5.0 * m if running else 0.0), clampf(delta * 6, 0, 1))
+	_kick = move_toward(_kick, 0.0, delta * 7.0)
+	_pop = move_toward(_pop, 0.0, delta * 5.0)
+	_sway = _sway.lerp(Vector2.ZERO, clampf(delta * 8.0, 0, 1))
+	_hand.position = Vector3(0.32 - _sway.x * m, -0.32 + _sway.y * m - _kick * 0.05 * m, -0.55 - _kick * 0.08 * m)
+	_hand.rotation.x = -_kick * 0.25 * m
 	if moving:
 		_step_dist += flat_speed * delta
 		if _step_dist > 1.6:
@@ -110,7 +130,7 @@ func _physics_process(delta: float) -> void:
 
 	_update_target()
 	if _held_visual:
-		_held_visual.position.y = sin(_bob * 0.5) * 0.01
+		_held_visual.position.y = sin(_bob * 0.5) * 0.01 * Settings.motion - _pop * 0.22 * Settings.motion
 
 
 func _update_target() -> void:
@@ -134,6 +154,7 @@ func _refresh_prompt(force := false) -> void:
 
 func set_held(item: String) -> void:
 	held = item
+	_pop = 1.0 if item != "" else 0.0
 	if _held_visual:
 		_held_visual.queue_free()
 		_held_visual = null

@@ -20,6 +20,7 @@ func _ready() -> void:
 	box.add_child(grid)
 
 	_row(grid, "SET_SENSITIVITY", _slider(0.05, 1.0, Settings.mouse_sensitivity, func(v: float) -> void: Settings.mouse_sensitivity = v))
+	_row(grid, "SET_MOTION", _slider(0.0, 1.0, Settings.motion, func(v: float) -> void: Settings.motion = v))
 	var inv := CheckBox.new()
 	inv.button_pressed = Settings.invert_y
 	inv.toggled.connect(func(v: bool) -> void:

@@ -619,6 +619,17 @@ func _build_decor() -> void:
 	l.outline_size = 0
 	_wall_picture("ui/decor/landscape.png", Vector3(4.0, 2.6, -15.84), PI, Vector2(1.2, 0.84))
 	_wall_picture("ui/decor/poker.png", Vector3(-4.8, 2.4, -15.84), PI, Vector2(0.8, 0.8))
+	_wall_picture("ui/decor/darts.png", Vector3(-2.2, 2.4, -15.84), PI, Vector2(0.8, 0.8))
+	for g: Array in [["memory", -4.8, "PROMPT_MEMORY"], ["darts", -2.2, "PROMPT_DARTS"]]:
+		var it := Interactable.make(Vector3(1.0, 0.9, 0.5), Vector3.ZERO)
+		it.position = Vector3(g[1], 2.4, -15.35)
+		it.collision_layer = 8
+		level.add_child(it)
+		it.prompt_key = g[2]
+		var kind: String = g[0]
+		it.interacted.connect(func(_p: Player) -> void:
+			if ui:
+				Minigames.open(ui, kind))
 	for i in 2:
 		_wall_picture("ui/posters/wanted_%d.png" % (i + 2), Vector3(5.84, 1.85, -7.7 - i * 0.9), PI / 2, Vector2(0.6, 0.82), false)
 

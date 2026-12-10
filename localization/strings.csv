@@ -473,3 +473,14 @@ ACH_COLLECTOR,Collector,Collectionneur
 ACH_COLLECTOR_DESC,Serve 10 different drinks,Servir 10 boissons différentes
 ACH_RICH,Prosperous,Prospère
 ACH_RICH_DESC,Earn $1500 in total,Gagner 1500 $ au total
+SET_MOTION,Camera motion and effects,Mouvements de caméra et effets
+PROMPT_MEMORY,Play Memory (cards),Jouer au Memory (cartes)
+PROMPT_DARTS,Throw darts,Lancer des fléchettes
+MG_DARTS,Darts,Fléchettes
+MG_DARTS_HINT,"Click (or E) to throw when the crosshair is on the target. 3 darts, the crosshair speeds up.","Cliquez (ou E) pour lancer quand le viseur est sur la cible. 3 fléchettes, le viseur accélère."
+MG_MEMORY,Memory,Memory
+MG_MEMORY_HINT,Find the 6 pairs in as few moves as you can.,Trouvez les 6 paires en un minimum de coups.
+MG_DARTS_LEFT,Darts left: %d,Fléchettes restantes : %d
+MG_MOVES,Moves: %d,Coups : %d
+MG_RESULT,Score %d (best %d),Score %d (record %d)
+NOTE_MINIGAME,Score %d: the house gives $%d.,Score %d : la maison offre %d $.
