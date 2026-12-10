@@ -408,6 +408,9 @@ func conversation(a_name: String, b_name: String, a_id := "", b_id := "") -> Dic
 	var t := topic()
 	var n := 1 + rng.randi() % CONVO_PAIRS
 	var key := "CONVO_%s_%d" % [t.to_upper(), n]
+	if Game.event != "" and rng.randf() < 0.35: # the town talks about today's event
+		t = "event"
+		key = "CONVO_EVENT_%s" % Game.event.to_upper()
 	return {"topic": t, "lines": [[0, tr("CONVO_GREET_%d" % (1 + rng.randi() % 3)) % b_name], [1, tr("CONVO_HELLO_%d" % (1 + rng.randi() % 3)) % a_name],
 		[0, tr(key + "_A")], [1, tr(key + "_B")]],
 		"reaction": CharacterVisual.Pose.LAUGH if t in ["saloon_new", "night", "noon"] else (CharacterVisual.Pose.ANGRY if t == "trouble" else CharacterVisual.Pose.CHEER)}

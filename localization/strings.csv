@@ -837,3 +837,15 @@ REL_NORA_PIP_1_A,"Pip, did you feed the cat?","Pip, tu as nourri le chat ?"
 REL_NORA_PIP_1_B,The cat fed itself. On my breakfast.,Le chat s'est servi. Dans mon petit-déjeuner.
 REL_NORA_PIP_2_A,Race you to the water tower!,Le premier au château d'eau !
 REL_NORA_PIP_2_B,"You always cheat, Nora!","Tu triches toujours, Nora !"
+CONVO_EVENT_FESTIVAL_A,Coming to the festival tonight?,Tu viens à la fête ce soir ?
+CONVO_EVENT_FESTIVAL_B,I've ironed my good shirt for it.,J'ai repassé ma belle chemise exprès.
+CONVO_EVENT_SANDSTORM_A,Feel that wind? Storm's coming.,Tu sens ce vent ? La tempête arrive.
+CONVO_EVENT_SANDSTORM_B,I'll wait it out at the saloon.,Je l'attendrai au saloon.
+CONVO_EVENT_MUSICIAN_VISIT_A,There's a fiddler in town!,Il y a un violoneux en ville !
+CONVO_EVENT_MUSICIAN_VISIT_B,"Finally, a tune that isn't the wind.",Enfin un air qui n'est pas le vent.
+CONVO_EVENT_FAMOUS_GUEST_A,They say somebody famous is coming tonight.,On dit que quelqu'un de célèbre vient ce soir.
+CONVO_EVENT_FAMOUS_GUEST_B,"I'll wear my hat straight, then.",Alors je porterai mon chapeau droit.
+CONVO_EVENT_BIG_ORDER_A,The mine ordered a barrel of Golden Dust.,La mine a commandé un tonneau de Poussière d'Or.
+CONVO_EVENT_BIG_ORDER_B,Somebody struck it rich.,Quelqu'un a fait fortune.
+CONVO_EVENT_THIRSTY_MINERS_A,Payday at the mine.,Jour de paie à la mine.
+CONVO_EVENT_THIRSTY_MINERS_B,Keep your glass close tonight.,Garde ton verre près de toi ce soir.

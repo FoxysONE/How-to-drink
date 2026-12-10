@@ -617,6 +617,8 @@ func test_town_sim() -> void:
 				if tr(k) == k:
 					missing.append(k)
 	check(missing.is_empty(), "every conversation topic has its lines (%s)" % [missing])
+	for ev: String in Game.EVENTS:
+		check(tr("CONVO_EVENT_%s_A" % ev.to_upper()) != "CONVO_EVENT_%s_A" % ev.to_upper(), "the town talks about event %s" % ev)
 	var rel_missing := []
 	for r: Array in Residents.RELATIONS:
 		for n in [1, 2]:

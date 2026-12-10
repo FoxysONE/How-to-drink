@@ -78,7 +78,8 @@ const VOICE := {"dog": "dog_bark", "cat": "cat_meow", "chicken": "chicken_cluck"
 
 
 func _pick_target() -> void:
-	if player and rng.randf() < 0.12 and global_position.distance_to(player.global_position) < 25.0:
+	var dawn := kind == "rooster" and Game.hour() < 8.0 # the rooster earns its keep at sunrise
+	if player and rng.randf() < (0.6 if dawn else 0.12) and global_position.distance_to(player.global_position) < (60.0 if dawn else 25.0):
 		if VOICE.has(kind): # the rabbit stays silent
 			Game.sfx(VOICE[kind], global_position, -8.0)
 	var map := get_world_3d().navigation_map
