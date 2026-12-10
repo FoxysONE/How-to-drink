@@ -120,3 +120,15 @@ attribute single frames; frame time, render CPU/GPU, physics steps and object-co
   A spawn still costs ~7 ms (merge loops + mesh upload), so a 240-frame cell that contains a spawn shows a lower 1 % low.
 - Not measured: audio and UI per frame (no hitch correlated with them in the trace), memory allocation counts
   (the static memory monitor stayed flat).
+
+## V0.8 lot K — low profile keeps a cheap sun shadow
+Low had no shadow at all: the sun lit the saloon through its roof, so the room looked flat.
+Low now keeps the sun shadow as one orthogonal map limited to 30 m (medium+ unchanged: 4 splits, 70 m).
+perf_lab, PERF_Q=0, same machine, before -> after:
+| view | avg ms | GPU ms | draws |
+|---|---|---|---|
+| street, 10 NPC | 2.72 -> 3.39 | 0.63 -> 0.81 | 488 -> 1049 |
+| saloon, 35 NPC | 1.89 -> 1.79 | 0.66 -> 0.80 | 288 -> 496 |
+| saloon, 50 NPC | 2.29 -> 2.11 | 0.67 -> 0.81 | 296 -> 516 |
+Cost: about +0.15 ms GPU and double draw calls (shadow pass). Board: docs/compare/v08/board_lighting.jpg.
+Not measured on weak hardware: the low-profile gain/cost must be checked on a real low-end PC.

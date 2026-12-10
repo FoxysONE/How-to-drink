@@ -1008,7 +1008,10 @@ func _apply_upgrades(rebake: bool) -> void:
 
 func _apply_quality() -> void:
 	var q := Settings.quality
-	sun.shadow_enabled = q >= 1
+	# Low keeps a cheap sun shadow (one orthogonal map, 30 m) so the saloon is not flat (V0.8 lot K).
+	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 0 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_max_distance = 30.0 if q == 0 else 70.0
 	env.ssao_enabled = q >= 2
 	env.glow_enabled = q >= 3 # bloom only on ultra: it is subtle (see docs/GRAPHICS.md)
 	env.fog_enabled = true
