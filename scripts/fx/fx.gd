@@ -9,7 +9,7 @@ const KINDS := {
 	"smoke": {"tex": "smoke_curl", "amount": 6, "life": 2.2, "speed": [0.6, 1.2], "size": [0.5, 0.9], "color": Color(0.8, 0.78, 0.75, 0.75), "gravity": Vector3(-0.4, 0.4, 0), "spread": 18.0, "grow": 2.0},
 	"splash": {"tex": "liquid_splash", "amount": 5, "life": 0.5, "speed": [1.0, 2.0], "size": [0.2, 0.35], "color": Color(1.0, 0.85, 0.5, 0.9), "gravity": Vector3(0, -4.0, 0), "spread": 45.0, "grow": 1.2},
 	"foam": {"tex": "beer_foam", "amount": 4, "life": 0.7, "speed": [0.4, 0.8], "size": [0.2, 0.3], "color": Color(1, 1, 0.95, 0.9), "gravity": Vector3(0, 0.2, 0), "spread": 40.0, "grow": 1.5},
-	"sparkle": {"tex": "sparkles", "amount": 10, "life": 1.0, "speed": [0.8, 1.8], "size": [0.2, 0.4], "color": Color(1.0, 0.9, 0.5, 1.0), "gravity": Vector3(0, -0.6, 0), "spread": 180.0, "grow": 0.4},
+	"sparkle": {"tex": "sparkles", "amount": 7, "life": 0.9, "speed": [0.6, 1.3], "size": [0.1, 0.22], "color": Color(1.0, 0.9, 0.5, 1.0), "gravity": Vector3(0, -0.6, 0), "spread": 180.0, "grow": 0.4},
 	"wind": {"tex": "wind_gust", "amount": 3, "life": 2.5, "speed": [1.5, 2.5], "size": [1.0, 1.6], "color": Color(1, 0.95, 0.85, 0.35), "gravity": Vector3(0.5, 0, 0), "spread": 8.0, "grow": 1.0},
 }
 
@@ -77,3 +77,25 @@ static func burst(tree: SceneTree, kind: String, pos: Vector3) -> void:
 	p.global_position = pos
 	p.emitting = true
 	tree.create_timer(float(KINDS[kind].life) + 0.5).timeout.connect(p.queue_free)
+
+
+## Floating "+$12"-style text that rises half a metre and fades (reward feedback; no-op headless).
+static func float_text(tree: SceneTree, text: String, pos: Vector3, color := Color("f2c94c")) -> void:
+	if DisplayServer.get_name() == "headless" or tree == null or tree.current_scene == null:
+		return
+	var l := Label3D.new()
+	l.text = text
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.fixed_size = true
+	l.pixel_size = 0.0007
+	l.font_size = 44
+	l.outline_size = 12
+	l.outline_modulate = Color("2b2724")
+	l.modulate = color
+	l.no_depth_test = true
+	tree.current_scene.add_child(l)
+	l.global_position = pos
+	var tw := l.create_tween().set_parallel()
+	tw.tween_property(l, "global_position:y", pos.y + 0.5, 1.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "modulate:a", 0.0, 0.45).set_delay(0.65)
+	tw.chain().tween_callback(l.queue_free)

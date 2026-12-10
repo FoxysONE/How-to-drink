@@ -31,6 +31,7 @@ var visual: CharacterVisual
 var agent: NavigationAgent3D
 var bubble: Label3D
 var _emote: Sprite3D # painted icon above the bubble: ordered drink or anger
+var _react_t := 0.0 # seconds left on a reaction emote (heart / question) that overrides the order icon
 var _bar: MeshInstance3D
 var _bar_mat: StandardMaterial3D
 var _target := Vector3.ZERO
@@ -336,6 +337,7 @@ func serve(player: Player) -> void:
 		patience -= 8.0
 		Game.notify(tr("NOTE_WRONG_DRINK"))
 		Game.sfx("grumble", global_position, -6.0)
+		react("emote_wrong", 1.4)
 		return
 	player.set_held("")
 	_release()
@@ -348,20 +350,39 @@ func serve(player: Player) -> void:
 	Game.notify(tr("NOTE_SERVED") % [price + tip, tr(Game.DRINKS[order].name)])
 	Game.sfx("coin", global_position)
 	Game.sfx("glass_clink", global_position, -6.0)
-	FX.burst(get_tree(), "sparkle", global_position + Vector3(0, 1.6, 0))
+	FX.burst(get_tree(), "sparkle", global_position + Vector3(0, 2.0, 0))
+	FX.float_text(get_tree(), "+$%d" % (price + tip), global_position + Vector3(0, 2.2, 0), Color("f2c94c") if satisfaction > 0.75 else Color("efe3c8"))
+	if satisfaction > 0.75:
+		react("emote_heart", 1.6)
 	if type_id == "mysterious":
 		Game.notify(tr("NOTE_MYSTERY"))
 	state = State.CONSUMING
 	timer = rng.randf_range(9.0, 14.0)
 
 
+## Short reaction above the head (game feel): the emote pops in, holds `seconds`, then the normal bubble returns.
+func react(icon: String, seconds := 1.6) -> void:
+	_react_t = seconds
+	_emote.texture = load("res://assets/ui/icons/%s.png" % icon)
+	bubble.text = ""
+	_bar.visible = false
+	_emote.scale = Vector3.ONE * 0.4
+	create_tween().tween_property(_emote, "scale", Vector3.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
 func _update_bubble() -> void:
+	if _react_t > 0.0:
+		_react_t -= get_physics_process_delta_time()
+		return
 	_emote.texture = null
+	_emote.scale = Vector3.ONE
 	match state:
 		State.ORDERING:
 			var r := clampf(patience / patience_max, 0.0, 1.0)
 			bubble.text = tr(Game.DRINKS[order].name)
 			_emote.texture = Icons.tex(Game.DRINKS[order].icon)
+			if r < 0.3: # running out of patience: the order icon throbs
+				_emote.scale = Vector3.ONE * (1.0 + 0.14 * absf(sin(seated_time * 6.0)))
 			bubble.modulate = Game.DRINKS[order].color.lightened(0.35)
 			_bar.visible = true
 			_bar.scale.x = maxf(r, 0.02)

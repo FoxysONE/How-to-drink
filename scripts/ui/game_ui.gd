@@ -41,6 +41,9 @@ func _ready() -> void:
 	Game.notified.connect(_note)
 	Game.day_ended.connect(_open_summary)
 	world.player.target_changed.connect(func(p: String) -> void:
+		if p != "" and not _prompt.visible: # the prompt eases in instead of popping
+			_prompt.modulate.a = 0.0
+			create_tween().tween_property(_prompt, "modulate:a", 1.0, 0.12)
 		_prompt.visible = p != ""
 		_prompt_key.text = Settings.key_label("interact")
 		_prompt_text.text = p)

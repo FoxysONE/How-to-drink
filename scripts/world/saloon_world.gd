@@ -877,13 +877,20 @@ func _build_audio() -> void:
 
 # ------------------------------------------------------------ upgrades & quality
 ## Builds the nodes of every placed piece. Solid pieces get a collider so the navmesh goes around them.
+var _shown_ids := {}       ## placed ids already on screen (new ones get the placement pop)
+var _layout_shown := false
+
+
 func _refresh_layout() -> void:
 	if _layout_root:
 		_layout_root.queue_free()
 	_layout_root = Node3D.new()
 	_layout_root.name = "Layout"
 	level.add_child(_layout_root)
+	var first := _shown_ids.is_empty() and not _layout_shown
+	var shown := {}
 	for e: Dictionary in Game.placed:
+		shown[int(e.id)] = true
 		var item: Array = Furniture.ITEMS[e.item]
 		var body := StaticBody3D.new()
 		body.position = Vector3(e.x, e.y, e.z)
@@ -891,11 +898,16 @@ func _refresh_layout() -> void:
 		_layout_root.add_child(body)
 		var model := _inst(item[1], Vector3.ZERO, 0.0, body)
 		Furniture.apply_variant(model, int(e.mat))
+		if not first and not _shown_ids.has(int(e.id)): # a piece just placed settles in with a small pop
+			model.scale = Vector3(0.88, 0.8, 0.88)
+			model.create_tween().tween_property(model, "scale", Vector3.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		if item[7]:
 			var size: Vector3 = item[6]
 			_shape(body, size, Vector3(0, size.y / 2, 0))
 		else:
 			body.collision_layer = 0
+	_shown_ids = shown
+	_layout_shown = true
 
 
 ## Rebuilds the navmesh and waits until the navigation server has the new map.

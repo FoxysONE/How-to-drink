@@ -15,6 +15,11 @@ const CROUCH_HEIGHT := 1.1
 const EYE := 1.6
 const CROUCH_EYE := 0.95
 const REACH := 2.6
+const ACCEL := 11.0      ## ground response when pushing a direction (1/s)
+const DECEL := 17.0      ## ground response when letting go: stops fast, no ice skating
+const AIR := 3.0
+const COYOTE := 0.12     ## a jump still works this long after walking off an edge
+const JUMP_BUFFER := 0.12 ## a jump pressed this long before landing still fires
 
 var held := ""
 var target: Node = null
@@ -36,6 +41,10 @@ var _pop := 0.0       # held item rising into the hand
 var _sway := Vector2.ZERO # hand lag behind the mouse
 var _dip := 0.0       # camera dip on landing
 var _was_air := false
+var _air_t := 0.0
+var _jump_buf := 0.0
+var _fall_v := 0.0
+var _roll := 0.0      # camera lean into strafes
 var _base_fov := 75.0
 var _last_prompt := ""
 
@@ -61,7 +70,7 @@ func _ready() -> void:
 	ray.collision_mask = 1 | 4 | 8
 	camera.add_child(ray)
 	_hand = Node3D.new()
-	_hand.position = Vector3(0.32, -0.32, -0.55)
+	_hand.position = Vector3(0.36, -0.36, -0.55)
 	camera.add_child(_hand)
 	camera.make_current()
 
@@ -85,6 +94,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("drop") and held != "":
 		if held in Game.DRINKS:
 			Game.notify(tr("NOTE_POURED"))
+		Game.sfx("pour" if held in Game.DRINKS else "thud", global_position, -12.0)
 		set_held("")
 
 
@@ -104,13 +114,20 @@ func _physics_process(delta: float) -> void:
 		crouching = want_crouch
 		_shape.height = CROUCH_HEIGHT if crouching else STAND_HEIGHT
 		_col.position.y = _shape.height / 2
-	if active and Input.is_action_just_pressed("jump") and is_on_floor() and not crouching:
+	_air_t = 0.0 if is_on_floor() else _air_t + delta
+	_jump_buf = JUMP_BUFFER if active and Input.is_action_just_pressed("jump") else maxf(0.0, _jump_buf - delta)
+	if _jump_buf > 0.0 and _air_t < COYOTE and not crouching and velocity.y <= 0.01:
 		velocity.y = JUMP
+		_jump_buf = 0.0
+		_air_t = COYOTE # no second jump from the coyote window
 	var speed := (CROUCH if crouching else (RUN if active and Input.is_action_pressed("sprint") else WALK)) * Game.skill_mult("speed")
 	var dir := (transform.basis * Vector3(input.x, 0, input.y)).normalized()
-	var accel := 14.0 if is_on_floor() else 3.0
-	velocity.x = lerpf(velocity.x, dir.x * speed, clampf(accel * delta, 0, 1))
-	velocity.z = lerpf(velocity.z, dir.z * speed, clampf(accel * delta, 0, 1))
+	var k := (ACCEL if dir != Vector3.ZERO else DECEL) if is_on_floor() else AIR
+	var w := 1.0 - exp(-k * delta) # frame-rate independent ease toward the wanted velocity
+	velocity.x = lerpf(velocity.x, dir.x * speed, w)
+	velocity.z = lerpf(velocity.z, dir.z * speed, w)
+	if not is_on_floor():
+		_fall_v = maxf(_fall_v, -velocity.y)
 	move_and_slide()
 
 	# camera height, bob and footsteps
@@ -124,16 +141,19 @@ func _physics_process(delta: float) -> void:
 	var eye := CROUCH_EYE if crouching else EYE
 	var m := Settings.motion
 	if is_on_floor() and _was_air:
-		_dip = 0.07
+		_dip = clampf(_fall_v * 0.012, 0.015, 0.09) # a small hop barely dips, a real fall lands heavier
+		_fall_v = 0.0
 	_was_air = not is_on_floor()
-	_dip = move_toward(_dip, 0.0, delta * 0.4)
+	_dip = lerpf(_dip, 0.0, 1.0 - exp(-7.0 * delta))
+	_roll = lerpf(_roll, -input.x * 0.022 * m, 1.0 - exp(-6.0 * delta))
+	camera.rotation.z = _roll
 	camera.position.y = lerpf(camera.position.y, eye + (sin(_bob) * 0.035 * m if moving else 0.0) - _dip * m, clampf(delta * 12, 0, 1))
 	var running := active and Input.is_action_pressed("sprint") and flat_speed > 4.0
 	camera.fov = lerpf(camera.fov, _base_fov + (5.0 * m if running else 0.0), clampf(delta * 6, 0, 1))
 	_kick = move_toward(_kick, 0.0, delta * 7.0)
 	_pop = move_toward(_pop, 0.0, delta * 5.0)
 	_sway = _sway.lerp(Vector2.ZERO, clampf(delta * 8.0, 0, 1))
-	_hand.position = Vector3(0.32 - _sway.x * m, -0.32 + _sway.y * m - _kick * 0.05 * m, -0.55 - _kick * 0.08 * m)
+	_hand.position = Vector3(0.36 - _sway.x * m, -0.36 + _sway.y * m - _kick * 0.05 * m, -0.55 - _kick * 0.08 * m)
 	_hand.rotation.x = -_kick * 0.25 * m
 	if moving:
 		_step_dist += flat_speed * delta
@@ -170,14 +190,18 @@ func set_held(item: String) -> void:
 	_pop = 1.0 if item != "" else 0.0
 	if item != "":
 		Game.tutorial_event("held")
-	if _held_visual:
-		_held_visual.queue_free()
+	if _held_visual: # put down: the item slips out of view instead of vanishing
+		var old := _held_visual
 		_held_visual = null
+		var tw := old.create_tween().set_parallel()
+		tw.tween_property(old, "position", old.position + Vector3(0.05, -0.28, 0.06), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(old, "scale", old.scale * 0.7, 0.16)
+		tw.chain().tween_callback(old.queue_free)
 	if item in Game.DRINKS:
 		var d: Dictionary = Game.DRINKS[item]
 		var model: String = "bottle" if d.infinite else Catalog.CONTAINERS[d.container][0]
 		_held_visual = load("res://assets/models/%s.glb" % model).instantiate()
-		_held_visual.scale = Vector3.ONE * (1.4 if d.infinite else 2.2)
+		_held_visual.scale = Vector3.ONE * (0.95 if d.infinite else 1.6)
 		Visuals.tint(_held_visual, {"glass": d.color, "liquid": d.color})
 	elif item == "dirty_mugs":
 		_held_visual = Node3D.new()
