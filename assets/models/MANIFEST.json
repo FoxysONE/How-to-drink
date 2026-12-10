@@ -1413,6 +1413,84 @@
   ],
   "within_budget": true
  },
+ "proto_cowboy_a": {
+  "family": "characters_proto",
+  "tris": 1590,
+  "budget": 4000,
+  "size_m": [
+   0.509,
+   2.055,
+   0.421
+  ],
+  "materials": [
+   "boots",
+   "brass",
+   "eyes",
+   "hair",
+   "hat",
+   "leather",
+   "mouth",
+   "pants",
+   "shirt",
+   "skin",
+   "white"
+  ],
+  "within_budget": true
+ },
+ "proto_cowboy_b": {
+  "family": "characters_proto",
+  "tris": 1954,
+  "budget": 4000,
+  "size_m": [
+   0.539,
+   2.11,
+   0.524
+  ],
+  "materials": [
+   "accent",
+   "boots",
+   "brass",
+   "eyes",
+   "hair",
+   "hat",
+   "leather",
+   "mouth",
+   "pants",
+   "shirt",
+   "skin",
+   "vest",
+   "white"
+  ],
+  "within_budget": true
+ },
+ "proto_cowboy_c": {
+  "family": "characters_proto",
+  "tris": 2102,
+  "budget": 4000,
+  "size_m": [
+   0.694,
+   2.102,
+   0.659
+  ],
+  "materials": [
+   "boots",
+   "brass",
+   "eyes",
+   "hair",
+   "hat",
+   "iron",
+   "leather",
+   "mouth",
+   "pants",
+   "poncho",
+   "poncho_band",
+   "shirt",
+   "skin",
+   "vest",
+   "white"
+  ],
+  "within_budget": true
+ },
  "railing": {
   "family": "building_kit",
   "tris": 212,

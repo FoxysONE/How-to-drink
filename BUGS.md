@@ -12,6 +12,8 @@
 - #18 open: LookAt-style head gaze needs a human eye on all body types (checked on a cowboy only).
 # BUGS / KNOWN ISSUES
 
+- Prototypes (phase 1): raised arms pass through the poncho of variant C; total height 2.1 m with hat (doors not checked). See docs/characters_proto/REPORT.md.
+
 - Characters restyle: UI portraits were not regenerated and still show the old faces.
 
 V0.7 entries:

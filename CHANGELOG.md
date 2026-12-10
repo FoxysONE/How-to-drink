@@ -9,6 +9,11 @@
 
 # CHANGELOG
 
+## 2026-12-10 - Character overhaul phase 1 (branch characters-ugly-proto)
+- Three ugly low-poly cowboy prototypes (A raw, B goofy, C western) after the owner's style sheet: hand-placed vertex rings and convex hulls, flat shading, game skeleton + face bones, the 14 game actions. `tools/forge/families/cowboy_proto.py`, sources in `art_src/characters_proto/`.
+- `scripts/npc/face_rig.gd`: 8 expressions (pupils, lids, jaw, head tilt).
+- Benches: `tools/forge/render_proto.py` (Blender), `tools/proto_bench.ps1` (Godot studio/world/anim), `tools/forge/proto_board.py` (boards). Report: docs/characters_proto/REPORT.md. Game characters unchanged.
+
 ## 2026-12-10 - Deadpan absurd characters (owner rejected the chibi pass)
 - Townsfolk restyled after the owner's How to Fish reference (style only, original western cast): adult body kept, long 'thumb' head flowing into a thick neck, huge bulging eyes with pin pupils, clenched-teeth grimace, thin worried brows, small ears, hands with four fingers and a thumb, per-face mottled colour attribute (faceted dirty finish). Same skeleton, part names, material slots and animations. 6162 tris.
 - Forge: animated exports carry the active colour attribute (`export_vertex_color='ACTIVE'`).

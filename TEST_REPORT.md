@@ -24,6 +24,9 @@
 - NOT tested by a human: feel of build mode, gamepad (no pad was connected: bindings are only checked in the InputMap), subjective quality of grading, domino pacing, audio mix.
 # TEST REPORT
 
+## 2026-12-10 - Character prototypes
+- `tools/run_tests.ps1`: **494 passed, 0 failed** (new: test_character_protos). Visual checks: Blender renders, Godot studio/world/pose captures, animation video. Not measured: 26/35/50 NPC perf. Not tested by a human.
+
 ## 2026-12-10 - Deadpan characters
 - `tools/run_tests.ps1`: **416 passed, 0 failed**. Visual check through `tools/capture_cast.ps1 v10` (standing, close, back, poses with a saloon chair). Not tested in a human play session.
 

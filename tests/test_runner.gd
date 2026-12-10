@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_ui_panels]
+		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_ui_panels]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -699,6 +699,25 @@ func test_interaction() -> void:
 		p.target.interact(p)
 		check(p.held == "cactus_fizz", "picked up drink")
 	p.set_held("")
+
+
+## Character overhaul prototypes: game skeleton + face bones, the 14 actions, one merged body, the face rig moves bones.
+func test_character_protos() -> void:
+	for k: String in ["a", "b", "c"]:
+		var v: CharacterVisual = load("res://tests/proto_bench.gd").make_proto(k)
+		add_child(v)
+		var sk: Skeleton3D = v.find_children("*", "Skeleton3D", true, false)[0]
+		for bone: String in ["hips", "neck", "head", "hand_l", "foot_r", "eye_l", "eye_r", "lid_l", "lid_r", "jaw"]:
+			check(sk.find_bone(bone) >= 0, "proto %s has bone %s" % [k, bone])
+		for a: String in CharacterVisual.ANIM.values():
+			check(v.anim.has_animation(a + "_loop") or v.anim.has_animation(a), "proto %s has action %s" % [k, a])
+		check(v.find_children("Body", "MeshInstance3D", true, false).size() == 1, "proto %s merges into one body" % k)
+		var fr: FaceRig = load("res://tests/proto_bench.gd").face(v)
+		fr.expression = "surprised"
+		await _frames(30)
+		# modifier results are not stored in the pose (Godot 4.3+): check the rig ran and blended toward the preset
+		check(float(fr._cur.get("jaw", 0.0)) > 0.5, "proto %s face rig opens the jaw" % k)
+		v.queue_free()
 
 
 func test_characters() -> void:

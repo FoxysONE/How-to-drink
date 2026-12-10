@@ -8,6 +8,8 @@ Three furniture models from Forge commit `71211c0` are active in the separate `a
 
 # HANDOFF — read this first in a new session
 
+**Character overhaul phase 1 (2026-12-10, branch `characters-ugly-proto`):** three cowboy prototypes waiting for the owner's choice; report docs/characters_proto/REPORT.md, boards docs/characters_proto/boards/. The game still uses townsfolk.glb. Do not rebuild the 18 archetypes before the owner validates a variant.
+
 **Characters restyled (2026-12-10):** deadpan absurd look (thumb head, bulging pin-pupil eyes, teeth grimace, adult body, mottled facets) in `tools/forge/families/characters.py` (`_head_sections`, `_head`, `_mottle`). The owner rejected the chibi version as childish: keep adult proportions. Bench: `tools/capture_cast.ps1 <tag>` (pose row included). Awaiting owner approval.
 
 **V0.8 gameplay & immersion (2026-12-10):** report and human checklist in [docs/V08_REPORT.md](docs/V08_REPORT.md).
