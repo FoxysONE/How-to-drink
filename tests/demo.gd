@@ -1,5 +1,6 @@
-extends Node
-## Reproducible presentation tour: menu, town, residents, shops, train, saloon, build mode, progression, sunset, night.
+﻿extends Node
+## Reproducible presentation tour: menu, town, residents, shops, train, saloon, build mode, progression, sunset, night,
+## then (V0.8) staff at work during the festival and the day summary.
 ## Run: tools/demo.ps1  (opens a window; records docs/demo/demo.avi with Godot's movie writer at a fixed 30 fps,
 ## so the result does not depend on the machine speed). Camera and clock are scripted; nothing is faked:
 ## every system shown is the live game.
@@ -19,6 +20,7 @@ const TOUR := [
 	[6.0, 18.6, Vector3(-4, 0, 9.5), Vector3(8, 2.0, 7), "DEMO_SUNSET"],
 	[7.0, 22.0, Vector3(-12, 0, 8), Vector3(4, 2.5, 9), "DEMO_NIGHT"],
 	[5.0, 22.5, Vector3(0, 0, 3.5), Vector3(0, 1.8, -4), "DEMO_NIGHT"],
+	[7.0, 23.0, Vector3(2.5, 0, -3.0), Vector3(-2.0, 1.2, -10.0), "DEMO_STAFF"],
 ]
 
 var world: SaloonWorld
@@ -34,6 +36,9 @@ func _ready() -> void:
 	for id in ["cactus", "bookcase", "bench", "rug", "mirror", "clock"]:
 		Game.furniture[id] = 1
 	Game.tutorial = Game.TUTORIAL.size()
+	Game.day = 3
+	Game.event = "festival" # V0.8: a day with an event, and staff at work
+	Game.staff = {"waiter": 1, "cleaner": 1, "musician": 1}
 	var menu: Node = load("res://scenes/main_menu.tscn").instantiate()
 	add_child(menu)
 	await _wait(3.0)
@@ -54,6 +59,7 @@ func _ready() -> void:
 	_caption.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_caption.position.y -= 70
 	layer.add_child(_caption)
+	Game.notify(tr("EVT_FESTIVAL"))
 	for i in 4:
 		world.spawn_customer()
 	var prev: Array = TOUR[0]
@@ -80,6 +86,10 @@ func _ready() -> void:
 			await _wait(2.5)
 			world.ui.close_modal()
 		prev = seg
+	_caption.text = tr("DEMO_SUMMARY")
+	Game.last_call()
+	Game.finish_day() # the day summary explains its causes
+	await _wait(5.0)
 	get_tree().quit()
 
 

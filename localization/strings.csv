@@ -849,3 +849,5 @@ CONVO_EVENT_BIG_ORDER_A,The mine ordered a barrel of Golden Dust.,La mine a comm
 CONVO_EVENT_BIG_ORDER_B,Somebody struck it rich.,Quelqu'un a fait fortune.
 CONVO_EVENT_THIRSTY_MINERS_A,Payday at the mine.,Jour de paie à la mine.
 CONVO_EVENT_THIRSTY_MINERS_B,Keep your glass close tonight.,Garde ton verre près de toi ce soir.
+DEMO_STAFF,"Hire staff: the waiter serves, the cleaner clears tables, the musician plays","Embauchez : le serveur sert, l'agent d'entretien débarrasse, le musicien joue"
+DEMO_SUMMARY,The day summary explains what went well and what to fix,Le bilan du jour explique ce qui a marché et quoi améliorer
