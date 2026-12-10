@@ -33,6 +33,8 @@ var _crowd: AudioStreamPlayer
 var _bonus_lights: Array[Node3D] = []
 var _title_font: Font
 var buildings := {} ## kind -> Building (enterable town buildings)
+const INTERIOR_VIEW := 16.0 ## interiors further than this from the player are hidden
+var _cull_t := 0.0
 
 
 func _ready() -> void:
@@ -78,6 +80,10 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_cull_t -= delta
+	if _cull_t <= 0.0:
+		_cull_t = 0.25
+		_cull_interiors()
 	if _crowd:
 		_crowd.volume_db = lerpf(_crowd.volume_db, -34.0 + minf(customers.get_child_count(), 10) * 2.2, delta)
 	if menu_mode:
@@ -95,6 +101,12 @@ func _process(delta: float) -> void:
 		Game.Phase.LAST_CALL:
 			if customers.get_child_count() == 0:
 				Game.finish_day()
+
+
+func _cull_interiors() -> void:
+	var p := player.global_position if player else Vector3(0, 0, 8)
+	for b: Building in buildings.values():
+		b.set_interior_active(b.interior_distance(p) < INTERIOR_VIEW)
 
 
 # ------------------------------------------------------------ gameplay API

@@ -68,13 +68,18 @@ func _shot(name: String, pos: Vector3, look: Vector3) -> void:
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(ProjectSettings.globalize_path(OUT + name + ".png"))
 	print("SHOT ", name)
-	_perf(name)
+	await _perf(name)
 
 
-## One PERF line per shot; tools/capture.ps1 keeps them (docs/PERFORMANCE.md).
+## One PERF line per shot; tools/capture.ps1 keeps them (docs/PERFORMANCE.md). Frame time is the
+## mean over 60 rendered frames at the shot's viewpoint (1600x900, vsync off, same scene each run).
 func _perf(name: String) -> void:
-	print("PERF %-18s fps %5.0f  draws %5d  prims %7d  objs %5d  vram %4.0f MB  static %4.0f MB" % [name,
-		Performance.get_monitor(Performance.TIME_FPS),
+	var t0 := Time.get_ticks_usec()
+	for i in 60:
+		await RenderingServer.frame_post_draw
+	var ms := (Time.get_ticks_usec() - t0) / 60000.0
+	print("PERF %-18s ms %5.2f  fps %5.0f  draws %5d  prims %7d  objs %5d  vram %4.0f MB  static %4.0f MB" % [name,
+		ms, 1000.0 / ms,
 		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 		Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),

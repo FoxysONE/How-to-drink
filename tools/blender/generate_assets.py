@@ -1,146 +1,16 @@
-"""Procedural low-poly asset generator for HOW TO SALOON.
+"""Procedural low-poly asset generator for HOW TO DRINK (entry point of the Asset Forge).
 
 Run (from project root):
-    blender -b --python tools/blender/generate_assets.py -- assets/models [asset_name ...]
+    blender -b --factory-startup --python tools/blender/generate_assets.py -- assets/models [name or family ...]
 
-Every model is rebuilt from code: edit a builder below, rerun, Godot reimports.
-Blender is Z-up; the glTF exporter converts to Godot Y-up.
-Convention: a model's "front" faces Blender +Y, which becomes Godot -Z (node forward).
+This file holds the first-generation models (family "legacy" and "building_kit"); the parametric
+families live in tools/forge/families/*.py. Shared machinery (palette, Part, export, manifest,
+budgets) is tools/forge/core.py. See docs/FORGE.md.
 """
-import bpy, bmesh, math, os, sys, random
-from mathutils import Matrix, Vector, Euler
-
-argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-OUT = os.path.abspath(argv[0] if argv else "assets/models")
-ONLY = set(argv[1:])
-os.makedirs(OUT, exist_ok=True)
-
-# Palette: see ART_DIRECTION.md. Material names are stable: Godot recolors by name.
-PALETTE = {
-    "wood": "6B4226", "wood_dark": "4A2C1A", "wood_light": "9C6B3F", "wood_pale": "B88A5A",
-    "sand": "E8D5B0", "ochre": "C8892E", "brick": "A4452C", "sage": "8FA37E",
-    "charcoal": "2B2724", "gold": "E0B54A", "cream": "EFE3C8", "metal": "55504A",
-    "glass": "5E8C5A", "glass_amber": "B8732E", "lamp_glow": "FFD27A", "window_light": "F6E2B8",
-    "cactus": "6E8F4E", "rock": "B9936A", "mountain": "C58A5C", "paper": "F3E9D2",
-    "water": "6F8F99", "felt": "3F6B4A", "white": "F4F1EA", "coat": "8A5A35", "mane": "3A2A20", "hay": "D9B45A",
-    # recolorable character slots
-    "skin": "E9B994", "shirt": "EFE3C8", "pants": "4F6178", "boots": "4A2C1A",
-    "hat": "C8892E", "hair": "4A3426", "vest": "A4452C", "eyes": "2B2724",
-}
-EMISSIVE = {"lamp_glow": 4.0, "window_light": 1.2}
-
-
-def lin(h):
-    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
-    return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
-
-
-def mat(name):
-    m = bpy.data.materials.get(name)
-    if m:
-        return m
-    m = bpy.data.materials.new(name)
-    try:
-        m.use_nodes = True
-    except Exception:
-        pass
-    col = (*lin(PALETTE[name]), 1.0)
-    m.diffuse_color = col
-    nt = m.node_tree
-    if nt:
-        b = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
-        if b is None:
-            b = nt.nodes.new("ShaderNodeBsdfPrincipled")
-            out = next((n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'), None) or nt.nodes.new("ShaderNodeOutputMaterial")
-            nt.links.new(b.outputs[0], out.inputs[0])
-        b.inputs["Base Color"].default_value = col
-        b.inputs["Roughness"].default_value = 0.35 if name.startswith("glass") else 0.9
-        if name in EMISSIVE:
-            b.inputs["Emission Color"].default_value = col
-            b.inputs["Emission Strength"].default_value = EMISSIVE[name]
-    return m
-
-
-class Part:
-    """Accumulates primitives into one mesh with one material slot per palette color."""
-
-    def __init__(self, name):
-        self.name, self.bm, self.mats = name, bmesh.new(), []
-
-    def add(self, kind, material, loc=(0, 0, 0), size=(1, 1, 1), rot=(0, 0, 0), seg=8, taper=1.0, sub=1, deform=None):
-        t = bmesh.new()
-        if kind == "box":
-            bmesh.ops.create_cube(t, size=1.0)
-        elif kind in ("cyl", "cone"):
-            bmesh.ops.create_cone(t, cap_ends=True, cap_tris=False, segments=seg,
-                                  radius1=0.5, radius2=0.0 if kind == "cone" else 0.5 * taper, depth=1.0)
-        elif kind == "sphere":
-            bmesh.ops.create_icosphere(t, subdivisions=sub, radius=0.5)
-        m = Matrix.Translation(loc) @ Euler(rot).to_matrix().to_4x4() @ Matrix.Diagonal((*size, 1.0))
-        bmesh.ops.transform(t, matrix=m, verts=t.verts)
-        if deform:
-            for v in t.verts:
-                v.co = deform(v.co.copy())
-        if material not in self.mats:
-            self.mats.append(material)
-        mi = self.mats.index(material)
-        for f in t.faces:
-            f.material_index = mi
-        tmp = bpy.data.meshes.new("tmp")
-        t.to_mesh(tmp)
-        t.free()
-        self.bm.from_mesh(tmp)
-        bpy.data.meshes.remove(tmp)
-        return self
-
-    def build(self, parent=None, origin=(0, 0, 0)):
-        bmesh.ops.translate(self.bm, vec=-Vector(origin), verts=self.bm.verts)
-        me = bpy.data.meshes.new(self.name)
-        self.bm.to_mesh(me)
-        self.bm.free()
-        for m in self.mats:
-            me.materials.append(mat(m))
-        o = bpy.data.objects.new(self.name, me)
-        bpy.context.scene.collection.objects.link(o)
-        o.location = origin
-        if parent:
-            o.parent = parent
-            base, q = Vector((0, 0, 0)), parent
-            while q:  # parents are never rotated, so summing locations gives world position
-                base += q.location
-                q = q.parent
-            o.location = Vector(origin) - base
-        return o
-
-
-def empty(name, loc=(0, 0, 0), parent=None):
-    o = bpy.data.objects.new(name, None)
-    bpy.context.scene.collection.objects.link(o)
-    o.location = loc
-    if parent:
-        o.parent = parent
-    return o
-
-
-def export(name):
-    for o in bpy.context.scene.objects:
-        o.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format='GLB',
-                              use_selection=True, export_apply=True, export_yup=True)
-    for o in list(bpy.context.scene.objects):
-        bpy.data.objects.remove(o, do_unlink=True)
-    for me in list(bpy.data.meshes):
-        bpy.data.meshes.remove(me)
-    print("EXPORTED", name)
-
-
-ASSETS = {}
-
-
-def asset(fn):
-    ASSETS[fn.__name__] = fn
-    return fn
-
+import math, os, random, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "forge"))
+from core import *  # noqa: F401,F403  (Part, asset, empty, PALETTE, ...)
+import families  # noqa: F401  registers the forge families
 
 # ---------------------------------------------------------------- furniture
 @asset
@@ -694,8 +564,9 @@ def character():
 
 
 # ------------------------------------------------------------ building kit (interiors)
+_kit = lambda f: asset(f, family="building_kit")
 # Standard: origin on the floor, front = +Y (Godot -Z). Wall-mounted items: back face at y = 0.
-@asset
+@_kit
 def door_leaf():
     """Panel door 1 x 2.4 m. Origin = hinge; the leaf extends along +X. Godot scales X to the opening."""
     p = Part("door_leaf")
@@ -709,7 +580,7 @@ def door_leaf():
     p.build()
 
 
-@asset
+@_kit
 def porch_steps():
     """Three steps 1.6 m wide climbing 0.4 m towards -Y (the porch); Godot scales height to the porch."""
     p = Part("porch_steps")
@@ -721,7 +592,7 @@ def porch_steps():
     p.build()
 
 
-@asset
+@_kit
 def stairs():
     """Straight stair, 1 m wide, rising 3.3 m over 4.2 m towards +Y, with a handrail on the +X side."""
     p = Part("stairs")
@@ -738,7 +609,7 @@ def stairs():
     p.build()
 
 
-@asset
+@_kit
 def railing():
     """1 m balustrade module along X, 1 m high."""
     p = Part("railing")
@@ -750,7 +621,7 @@ def railing():
     p.build()
 
 
-@asset
+@_kit
 def partition():
     """1 m interior plank wall module along X, 3.2 m high, 0.1 m thick."""
     p = Part("partition")
@@ -760,7 +631,7 @@ def partition():
     p.build()
 
 
-@asset
+@_kit
 def shop_counter():
     """2.4 m shop counter, customer side +Y, cash register on top."""
     p = Part("shop_counter")
@@ -776,7 +647,7 @@ def shop_counter():
     p.build()
 
 
-@asset
+@_kit
 def shelf_goods():
     """2 m tall shop shelving (0.5 deep) stocked with jars, tins, sacks and boxes. Back at y = -0.25."""
     p = Part("shelf_goods")
@@ -811,7 +682,7 @@ def shelf_goods():
     p.build()
 
 
-@asset
+@_kit
 def sack():
     p = Part("sack")
     p.add("sphere", "sand", (0, 0, 0.28), (0.5, 0.4, 0.6), sub=1)
@@ -820,7 +691,7 @@ def sack():
     p.build()
 
 
-@asset
+@_kit
 def teller_counter():
     """3 m counter with a brass grille and two service windows (bank, station ticket office)."""
     p = Part("teller_counter")
@@ -840,7 +711,7 @@ def teller_counter():
     p.build()
 
 
-@asset
+@_kit
 def vault():
     """Bank vault door set in a steel frame, 2 m high, against the wall (back at y = 0)."""
     p = Part("vault")
@@ -855,7 +726,7 @@ def vault():
     p.build()
 
 
-@asset
+@_kit
 def safe():
     p = Part("safe")
     p.add("box", "charcoal", (0, 0, 0.45), (0.7, 0.6, 0.9))
@@ -866,7 +737,7 @@ def safe():
     p.build()
 
 
-@asset
+@_kit
 def filing_cabinet():
     p = Part("filing_cabinet")
     p.add("box", "wood_dark", (0, 0, 0.65), (0.55, 0.6, 1.3))
@@ -878,7 +749,7 @@ def filing_cabinet():
     p.build()
 
 
-@asset
+@_kit
 def bookcase():
     p = Part("bookcase")
     rnd = random.Random(21)
@@ -892,12 +763,12 @@ def bookcase():
         x = -0.55
         while x < 0.52:
             w, h = rnd.uniform(0.04, 0.08), rnd.uniform(0.25, 0.38)
-            p.add("box", rnd.choice(["brick", "sage", "ochre", "wood_dark", "cream", "felt"]), (x + w / 2, 0.02, z + 0.02 + h / 2), (w, 0.28, h))
+            p.add("box", rnd.choice(["brick", "sage", "ochre", "wood_dark", "cream", "felt"]), (x + w / 2, 0.02, z + 0.02 + h / 2), (w, 0.28, h), bevel=-1)
             x += w + 0.005
     p.build()
 
 
-@asset
+@_kit
 def bed():
     """Single bed 1 x 2 m, headboard at -Y."""
     p = Part("bed")
@@ -911,7 +782,7 @@ def bed():
     p.build()
 
 
-@asset
+@_kit
 def wardrobe():
     p = Part("wardrobe")
     p.add("box", "wood_dark", (0, 0, 1.0), (1.0, 0.55, 2.0))
@@ -922,7 +793,7 @@ def wardrobe():
     p.build()
 
 
-@asset
+@_kit
 def nightstand():
     p = Part("nightstand")
     p.add("box", "wood", (0, 0, 0.3), (0.45, 0.4, 0.6))
@@ -933,7 +804,7 @@ def nightstand():
     p.build()
 
 
-@asset
+@_kit
 def key_board():
     """Hotel key rack, wall mounted (back at y = 0)."""
     p = Part("key_board")
@@ -947,7 +818,7 @@ def key_board():
     p.build()
 
 
-@asset
+@_kit
 def jail_cell():
     """Cell front 3 m wide x 2.6 m high (bars) with a door; the cell is behind it (-Y)."""
     p = Part("jail_cell")
@@ -961,7 +832,7 @@ def jail_cell():
     p.build()
 
 
-@asset
+@_kit
 def mail_cabinet():
     """Post office sorting cabinet with pigeonholes, 1.6 x 2 m (back at y = -0.2)."""
     p = Part("mail_cabinet")
@@ -981,7 +852,7 @@ def mail_cabinet():
     p.build()
 
 
-@asset
+@_kit
 def parcel():
     p = Part("parcel")
     p.add("box", "wood_pale", (0, 0, 0.13), (0.45, 0.32, 0.26))
@@ -991,7 +862,7 @@ def parcel():
     p.build()
 
 
-@asset
+@_kit
 def pew():
     """Church pew 2.4 m, seat facing +Y."""
     p = Part("pew")
@@ -1003,7 +874,7 @@ def pew():
     p.build()
 
 
-@asset
+@_kit
 def altar():
     p = Part("altar")
     p.add("box", "wood_dark", (0, 0, 0.5), (1.6, 0.7, 1.0))
@@ -1018,7 +889,7 @@ def altar():
     p.build()
 
 
-@asset
+@_kit
 def lectern():
     p = Part("lectern")
     p.add("box", "wood_dark", (0, 0, 0.55), (0.12, 0.12, 1.1))
@@ -1028,7 +899,7 @@ def lectern():
     p.build()
 
 
-@asset
+@_kit
 def bench():
     """Waiting-room bench 1.8 m with a backrest, seat facing +Y."""
     p = Part("bench")
@@ -1042,7 +913,7 @@ def bench():
     p.build()
 
 
-@asset
+@_kit
 def trunk():
     p = Part("trunk")
     p.add("box", "brick", (0, 0, 0.25), (0.9, 0.5, 0.5))
@@ -1053,7 +924,7 @@ def trunk():
     p.build()
 
 
-@asset
+@_kit
 def suitcase():
     p = Part("suitcase")
     p.add("box", "wood", (0, 0, 0.22), (0.6, 0.2, 0.44))
@@ -1062,7 +933,7 @@ def suitcase():
     p.build()
 
 
-@asset
+@_kit
 def coffin():
     """Pine coffin 2 m long along Y, lid slightly ajar."""
     p = Part("coffin")
@@ -1076,7 +947,7 @@ def coffin():
     p.build()
 
 
-@asset
+@_kit
 def workbench():
     p = Part("workbench")
     p.add("box", "wood_light", (0, 0, 0.88), (2.0, 0.75, 0.08))
@@ -1092,7 +963,7 @@ def workbench():
     p.build()
 
 
-@asset
+@_kit
 def plank_stack():
     p = Part("plank_stack")
     rnd = random.Random(4)
@@ -1101,7 +972,7 @@ def plank_stack():
     p.build()
 
 
-@asset
+@_kit
 def hay_bale():
     p = Part("hay_bale")
     p.add("box", "hay", (0, 0, 0.23), (1.0, 0.5, 0.46))
@@ -1111,7 +982,7 @@ def hay_bale():
     p.build()
 
 
-@asset
+@_kit
 def stall():
     """Horse stall divider 2.6 m deep along Y with a front post and half gate."""
     p = Part("stall")
@@ -1123,7 +994,7 @@ def stall():
     p.build()
 
 
-@asset
+@_kit
 def saddle_stand():
     p = Part("saddle_stand")
     for x in (-0.35, 0.35):
@@ -1135,7 +1006,7 @@ def saddle_stand():
     p.build()
 
 
-@asset
+@_kit
 def horse():
     """Stylised low-poly horse, 2.2 m long, facing +Y. Recolor: coat, mane."""
     p = Part("horse")
@@ -1157,7 +1028,7 @@ def horse():
     p.build()
 
 
-@asset
+@_kit
 def barber_chair():
     p = Part("barber_chair")
     p.add("cyl", "metal", (0, 0, 0.2), (0.4, 0.4, 0.4), seg=8, taper=0.5)
@@ -1169,7 +1040,7 @@ def barber_chair():
     p.build()
 
 
-@asset
+@_kit
 def mirror():
     """Wall mirror 0.7 x 1.0 m (back at y = 0)."""
     p = Part("mirror")
@@ -1179,7 +1050,7 @@ def mirror():
     p.build()
 
 
-@asset
+@_kit
 def washbasin():
     p = Part("washbasin")
     p.add("box", "wood", (0, 0, 0.4), (0.7, 0.45, 0.8))
@@ -1189,7 +1060,7 @@ def washbasin():
     p.build()
 
 
-@asset
+@_kit
 def stove():
     """Pot-belly stove with a stovepipe up to 3.2 m."""
     p = Part("stove")
@@ -1204,7 +1075,7 @@ def stove():
     p.build()
 
 
-@asset
+@_kit
 def candle_stand():
     p = Part("candle_stand")
     p.add("cyl", "gold", (0, 0, 0.03), (0.35, 0.35, 0.06), seg=8)
@@ -1215,7 +1086,7 @@ def candle_stand():
     p.build()
 
 
-@asset
+@_kit
 def hat_rack():
     p = Part("hat_rack")
     p.add("cyl", "wood_dark", (0, 0, 0.9), (0.06, 0.06, 1.8), seg=6)
@@ -1226,7 +1097,7 @@ def hat_rack():
     p.build()
 
 
-@asset
+@_kit
 def anvil():
     p = Part("anvil")
     p.add("cyl", "wood_dark", (0, 0, 0.3), (0.5, 0.5, 0.6), seg=8)
@@ -1236,14 +1107,4 @@ def anvil():
     p.build()
 
 
-def main():
-    for o in list(bpy.data.objects):  # factory scene ships a cube/camera/light
-        bpy.data.objects.remove(o, do_unlink=True)
-    for name, fn in ASSETS.items():
-        if ONLY and name not in ONLY:
-            continue
-        fn()
-        export(name)
-
-
-main()
+run()

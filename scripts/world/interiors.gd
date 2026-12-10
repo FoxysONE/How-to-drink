@@ -44,8 +44,10 @@ static func furnish(b: Building) -> void:
 		"stable": _stable(b)
 		"church": _church(b)
 		"station": _station(b)
-	# far interiors: props and lights fade out (they are hidden by the shell anyway)
+	# far interiors: props and lights fade out (they are hidden by the shell anyway); the roof
+	# already shadows the room, so interior geometry skips the sun shadow pass
 	for gi: GeometryInstance3D in b.interior_root.find_children("*", "GeometryInstance3D", true, false):
+		gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		gi.visibility_range_end = 45.0
 		gi.visibility_range_end_margin = 5.0
 		gi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
