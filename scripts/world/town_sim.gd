@@ -365,8 +365,20 @@ func _try_chat(r: Resident, now: float) -> void:
 	for o in residents:
 		if o == r or o.at_home or o.get_meta("in_saloon", false) or o.activity != "stroll" or o.get_meta("chat_cd", 0.0) > now:
 			continue
-		if o.global_position.distance_to(r.global_position) < 3.2:
+		var d := o.global_position.distance_to(r.global_position)
+		if d < 3.2:
 			_chat(r, o, now)
+			return
+		if d < 9.0 and not Residents.relation(String(r.data.id), String(o.data.id)).is_empty():
+			# friends and rivals notice each other from further away: one waits, the other walks over
+			o.stop()
+			o.face_toward(r.global_position)
+			o.set_meta("chat_cd", now + 12.0)
+			r.set_meta("chat_cd", now + 12.0)
+			var meet := o.global_position + (r.global_position - o.global_position).normalized() * 1.3
+			r.go_to(meet, func() -> void:
+				if is_instance_valid(o) and not o.at_home and o.activity == "stroll":
+					_chat(r, o, Time.get_ticks_msec() / 1000.0))
 			return
 
 
@@ -385,7 +397,14 @@ func topic() -> String:
 
 ## Lines of one exchange: a greeting by name, then a question/answer pair on `topic()`.
 ## Returns [[speaker index 0|1, text], ...] and the listener's reaction pose at the end.
-func conversation(a_name: String, b_name: String) -> Dictionary:
+func conversation(a_name: String, b_name: String, a_id := "", b_id := "") -> Dictionary:
+	var rel := Residents.relation(a_id, b_id)
+	if not rel.is_empty() and rng.randf() < 0.6: # people who know each other talk about their own business
+		var k := "REL_%s_%d" % [String(rel[1]).to_upper(), 1 + rng.randi() % 2]
+		var first := 0 if rel[2] else 1 # the pair's lines are written from the first-named person's side
+		return {"topic": rel[0], "lines": [[0, tr("CONVO_GREET_%d" % (1 + rng.randi() % 3)) % b_name], [1, tr("CONVO_HELLO_%d" % (1 + rng.randi() % 3)) % a_name],
+			[first, tr(k + "_A")], [1 - first, tr(k + "_B")]],
+			"reaction": CharacterVisual.Pose.ANGRY if rel[0] == "rival" else CharacterVisual.Pose.LAUGH}
 	var t := topic()
 	var n := 1 + rng.randi() % CONVO_PAIRS
 	var key := "CONVO_%s_%d" % [t.to_upper(), n]
@@ -401,7 +420,7 @@ func _chat(a: Resident, b: Resident, now: float) -> void:
 		r.set_meta("chat_cd", now + 40.0)
 	a.face_toward(b.global_position)
 	b.face_toward(a.global_position)
-	var c := conversation(a.display_name().get_slice(" ", 0), b.display_name().get_slice(" ", 0))
+	var c := conversation(a.display_name().get_slice(" ", 0), b.display_name().get_slice(" ", 0), String(a.data.id), String(b.data.id))
 	var lines: Array = c.lines
 	for i in lines.size():
 		var speaker: Resident = a if lines[i][0] == 0 else b

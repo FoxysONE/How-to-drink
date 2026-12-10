@@ -805,3 +805,35 @@ EVTS_MUSICIAN_VISIT,Today: visiting musician,Aujourd'hui : musicien de passage
 EVTS_FAMOUS_GUEST,Today: a famous guest at 19:00,Aujourd'hui : un client célèbre à 19 h
 EVTS_BIG_ORDER,Today: the mine's order,Aujourd'hui : commande de la mine
 EVTS_THIRSTY_MINERS,Today: miners' payday,Aujourd'hui : paie des mineurs
+REL_AMOS_BILLY_1_A,Billy Ray. Keep your boots on the ground tonight.,Billy Ray. Garde les bottes sur le plancher ce soir.
+REL_AMOS_BILLY_1_B,"Sheriff, my boots have never left it.","Shérif, mes bottes ne l'ont jamais quitté."
+REL_AMOS_BILLY_2_A,I heard about the piano last week.,J'ai entendu parler du piano la semaine dernière.
+REL_AMOS_BILLY_2_B,The piano started it.,C'est le piano qui a commencé.
+REL_SILAS_GUS_1_A,"Gus! A shave today, on the house?","Gus ! Un rasage aujourd'hui, offert ?"
+REL_SILAS_GUS_1_B,Only if you tell me who's courting whom.,Seulement si tu me dis qui courtise qui.
+REL_SILAS_GUS_2_A,Still digging in that dry old mine?,Tu creuses toujours dans ta vieille mine sèche ?
+REL_SILAS_GUS_2_B,Found a nugget. Size of a pea. Rich man now.,Trouvé une pépite. Grosse comme un pois. Riche à présent.
+REL_HATTIE_WENDELL_1_A,"Wendell, has my catalogue come in?","Wendell, mon catalogue est arrivé ?"
+REL_HATTIE_WENDELL_1_B,"On the next train, Hattie. Like yesterday.","Au prochain train, Hattie. Comme hier."
+REL_HATTIE_WENDELL_2_A,Saving you a peppermint stick.,Je te garde un sucre d'orge.
+REL_HATTIE_WENDELL_2_B,And I'll sort your letters first.,Et je trierai tes lettres en premier.
+REL_EZRA_LUCAS_1_A,"Your loan is due Friday, Mr Brandt.","Votre prêt arrive à échéance vendredi, M. Brandt."
+REL_EZRA_LUCAS_1_B,And your interest is due a conscience.,Et vos intérêts mériteraient une conscience.
+REL_EZRA_LUCAS_2_A,"Business is slow, I hear.","Les affaires ralentissent, paraît-il."
+REL_EZRA_LUCAS_2_B,Faster than your bank's clock.,Plus vite que l'horloge de votre banque.
+REL_CORNELIUS_AMBROSE_1_A,"Quiet week, Reverend.","Semaine calme, révérend."
+REL_CORNELIUS_AMBROSE_1_B,"For both our trades, thank the Lord.","Pour nos deux métiers, Dieu merci."
+REL_CORNELIUS_AMBROSE_2_A,Chess tonight?,Une partie d'échecs ce soir ?
+REL_CORNELIUS_AMBROSE_2_B,If you promise not to measure me again.,Si tu promets de ne plus me mesurer.
+REL_MABEL_ROSALIE_1_A,"Rosalie, the guests asked for your song again.","Rosalie, les clients ont redemandé ta chanson."
+REL_MABEL_ROSALIE_1_B,"Then I'll sing it twice, Mabel.","Alors je la chanterai deux fois, Mabel."
+REL_MABEL_ROSALIE_2_A,Your room is aired out.,Ta chambre est aérée.
+REL_MABEL_ROSALIE_2_B,You spoil me. I'll play you a waltz.,Tu me gâtes. Je te jouerai une valse.
+REL_TOBIAS_CLEM_1_A,"Clem, your mule ate my fence again.","Clem, ta mule a encore mangé ma clôture."
+REL_TOBIAS_CLEM_1_B,She has good taste in timber.,Elle a bon goût en matière de bois.
+REL_TOBIAS_CLEM_2_A,Rain this week?,De la pluie cette semaine ?
+REL_TOBIAS_CLEM_2_B,My knee says no. My knee is never wrong.,Mon genou dit non. Mon genou ne se trompe jamais.
+REL_NORA_PIP_1_A,"Pip, did you feed the cat?","Pip, tu as nourri le chat ?"
+REL_NORA_PIP_1_B,The cat fed itself. On my breakfast.,Le chat s'est servi. Dans mon petit-déjeuner.
+REL_NORA_PIP_2_A,Race you to the water tower!,Le premier au château d'eau !
+REL_NORA_PIP_2_B,"You always cheat, Nora!","Tu triches toujours, Nora !"

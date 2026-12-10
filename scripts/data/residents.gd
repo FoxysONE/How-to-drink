@@ -28,6 +28,23 @@ const ROSTER := [
 ]
 
 
+## Who knows whom (V0.8): friends seek each other out in the street and have their own exchanges
+## (strings REL_<a>_<b>_<n>_A / _B, 2 per pair); rivals bicker.
+const RELATIONS := [
+	["amos", "billy", "rival"], ["silas", "gus", "friend"], ["hattie", "wendell", "friend"],
+	["ezra", "lucas", "rival"], ["cornelius", "ambrose", "friend"], ["mabel", "rosalie", "friend"],
+	["tobias", "clem", "friend"], ["nora", "pip", "friend"],
+]
+
+
+## [kind, ordered pair key] or [] when the two do not know each other.
+static func relation(a: String, b: String) -> Array:
+	for r: Array in RELATIONS:
+		if (r[0] == a and r[1] == b) or (r[0] == b and r[1] == a):
+			return [r[2], "%s_%s" % [r[0], r[1]], r[0] == a]
+	return []
+
+
 static func get_data(id: String) -> Dictionary:
 	for r: Dictionary in ROSTER:
 		if r.id == id:

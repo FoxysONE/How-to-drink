@@ -617,6 +617,20 @@ func test_town_sim() -> void:
 				if tr(k) == k:
 					missing.append(k)
 	check(missing.is_empty(), "every conversation topic has its lines (%s)" % [missing])
+	var rel_missing := []
+	for r: Array in Residents.RELATIONS:
+		for n in [1, 2]:
+			for side: String in ["_A", "_B"]:
+				var k := "REL_%s_%s_%d%s" % [String(r[0]).to_upper(), String(r[1]).to_upper(), n, side]
+				if tr(k) == k:
+					rel_missing.append(k)
+	check(rel_missing.is_empty() and Residents.relation("billy", "amos")[0] == "rival" and Residents.relation("amos", "nora").is_empty(), "relations have their own lines (%s)" % [rel_missing])
+	var rel_seen := false
+	for i in 12:
+		var rc := sim.conversation("Silas", "Gus", "silas", "gus")
+		if String(rc.lines[2][1]) in [tr("REL_SILAS_GUS_1_A"), tr("REL_SILAS_GUS_2_A")]:
+			rel_seen = true
+	check(rel_seen, "friends talk about their own business")
 	var convo := sim.conversation("Ada", "Bo")
 	check(convo.lines.size() == 4 and "Bo" in String(convo.lines[0][1]) and "Ada" in String(convo.lines[1][1]), "conversations greet each other by name (%s)" % convo.topic)
 	var kinds := world.get_node("Animals").get_children().map(func(n: Node) -> String: return n.kind)
