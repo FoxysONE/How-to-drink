@@ -55,8 +55,8 @@ func _ready() -> void:
 	_smoke.gravity = Vector3(-0.8, 0.3, 0.0)
 	_smoke.scale_amount_min = 0.7
 	_smoke.scale_amount_max = 1.4
-	_smoke.mesh = FX.emitter("smoke").mesh # V7 smoke_curl sprite
-	_smoke.color_ramp = FX.emitter("smoke").color_ramp
+	_smoke.mesh = FX.quad("smoke") # V7 smoke_curl sprite
+	_smoke.color_ramp = FX.ramp("smoke")
 	_smoke.emitting = false
 	_smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_smoke)

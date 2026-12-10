@@ -12,7 +12,6 @@ const KINDS := {
 	"sparkle": {"tex": "sparkles", "amount": 10, "life": 1.0, "speed": [0.8, 1.8], "size": [0.2, 0.4], "color": Color(1.0, 0.9, 0.5, 1.0), "gravity": Vector3(0, -0.6, 0), "spread": 180.0, "grow": 0.4},
 	"wind": {"tex": "wind_gust", "amount": 3, "life": 2.5, "speed": [1.5, 2.5], "size": [1.0, 1.6], "color": Color(1, 0.95, 0.85, 0.35), "gravity": Vector3(0.5, 0, 0), "spread": 8.0, "grow": 1.0},
 }
-static var _mats := {}
 
 
 static func _scale() -> float:
@@ -20,17 +19,28 @@ static func _scale() -> float:
 
 
 static func _material(tex: String) -> StandardMaterial3D:
-	if not _mats.has(tex):
-		var m := StandardMaterial3D.new()
-		m.albedo_texture = Icons.tex("res://assets/ui/fx/%s.png" % tex)
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-		m.particles_anim_h_frames = 1
-		m.vertex_color_use_as_albedo = true
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		_mats[tex] = m
-	return _mats[tex]
+	var m := StandardMaterial3D.new() # no static cache: statics outlive the renderer and crashed the exported build at exit
+	m.albedo_texture = Icons.tex("res://assets/ui/fx/%s.png" % tex)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.particles_anim_h_frames = 1
+	m.vertex_color_use_as_albedo = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return m
+
+
+static func ramp(kind: String) -> Gradient:
+	var grad := Gradient.new()
+	grad.set_color(0, KINDS[kind].color)
+	grad.set_color(1, Color(KINDS[kind].color, 0.0))
+	return grad
+
+
+static func quad(kind: String) -> QuadMesh:
+	var q := QuadMesh.new()
+	q.material = _material(KINDS[kind].tex)
+	return q
 
 
 ## A configured emitter (not yet in the tree). `continuous` loops, otherwise it is a one-shot burst.
@@ -52,13 +62,8 @@ static func emitter(kind: String, continuous := false) -> CPUParticles3D:
 	curve.add_point(Vector2(0, 0.5))
 	curve.add_point(Vector2(1, d.grow))
 	p.scale_amount_curve = curve
-	var grad := Gradient.new()
-	grad.set_color(0, d.color)
-	grad.set_color(1, Color(d.color, 0.0))
-	p.color_ramp = grad
-	var q := QuadMesh.new()
-	q.material = _material(d.tex)
-	p.mesh = q
+	p.color_ramp = ramp(kind)
+	p.mesh = quad(kind)
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return p
 

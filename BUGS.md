@@ -1,3 +1,6 @@
+- #16 FIXED: exported build crashed at exit (heap corruption, 0xC0000374) after the audio/FX commit; cause: orphan CPUParticles3D created only to read its mesh. Verified with tools/smoke_exe.ps1.
+- #17 open: wall furniture can overlap windows/doors (no collider to test against); the navmesh check covers table seats only.
+- #18 open: LookAt-style head gaze needs a human eye on all body types (checked on a cowboy only).
 # BUGS / KNOWN ISSUES
 
 | # | Severity | Issue | Status |

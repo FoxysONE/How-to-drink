@@ -468,28 +468,53 @@ def trough():
     p.build()
 
 
+def _flute(n, depth=0.1):
+    """Ribbed (fluted) cross-section: radius modulated by n ribs, like a real saguaro."""
+    def f(v):
+        k = 1.0 + depth * math.cos(n * math.atan2(v.y, v.x))
+        v.x *= k
+        v.y *= k
+        return v
+    return f
+
+
 @asset
 def cactus():
+    """Saguaro: fluted trunk, two elbow arms of different height, rounded tips, a small red flower."""
     p = Part("cactus")
-    p.add("cyl", "cactus", (0, 0, 1.0), (0.4, 0.4, 2.0), seg=8, taper=0.85)
-    p.add("sphere", "cactus", (0, 0, 2.0), (0.34, 0.34, 0.3))
-    p.add("cyl", "cactus", (0.32, 0, 0.9), (0.28, 0.24, 0.24), rot=(0, math.pi / 2, 0), seg=7)
-    p.add("cyl", "cactus", (0.42, 0, 1.25), (0.24, 0.24, 0.7), seg=7, taper=0.85)
-    p.add("sphere", "cactus", (0.42, 0, 1.6), (0.2, 0.2, 0.18))
-    p.add("cyl", "cactus", (-0.3, 0, 1.25), (0.22, 0.2, 0.2), rot=(0, math.pi / 2, 0), seg=7)
-    p.add("cyl", "cactus", (-0.38, 0, 1.5), (0.2, 0.2, 0.5), seg=7, taper=0.85)
-    p.add("sphere", "cactus", (-0.38, 0, 1.75), (0.17, 0.17, 0.15))
-    p.add("sphere", "ochre", (0, 0.05, 2.17), (0.1, 0.1, 0.08))
+    p.add("cyl", "cactus", (0, 0, 1.05), (0.46, 0.46, 2.1), seg=16, taper=0.78, deform=_flute(8, 0.11))
+    p.add("sphere", "cactus", (0, 0, 2.08), (0.36, 0.36, 0.34), sub=1)
+    # right arm: elbow out, then up
+    p.add("cyl", "cactus", (0.34, 0, 0.95), (0.27, 0.27, 0.46), rot=(0, math.pi / 2, 0), seg=12, deform=_flute(6, 0.1))
+    p.add("cyl", "cactus", (0.55, 0, 1.4), (0.27, 0.27, 0.9), seg=12, taper=0.8, deform=_flute(6, 0.1))
+    p.add("sphere", "cactus", (0.55, 0, 1.85), (0.22, 0.22, 0.2), sub=1)
+    # left arm: lower and shorter
+    p.add("cyl", "cactus", (-0.3, 0, 1.3), (0.23, 0.23, 0.4), rot=(0, math.pi / 2, 0), seg=12, deform=_flute(6, 0.1))
+    p.add("cyl", "cactus", (-0.47, 0, 1.62), (0.23, 0.23, 0.62), seg=12, taper=0.8, deform=_flute(6, 0.1))
+    p.add("sphere", "cactus", (-0.47, 0, 1.94), (0.19, 0.19, 0.17), sub=1)
+    p.add("sphere", "cloth_red", (0.08, 0.06, 2.24), (0.13, 0.13, 0.1), sub=1)
+    p.add("sphere", "gold", (0.08, 0.06, 2.3), (0.06, 0.06, 0.05), sub=1)
+    # a few ground pebbles so the base does not look planted in nothing
+    p.add("sphere", "rock", (0.35, -0.3, 0.05), (0.22, 0.18, 0.12), sub=1)
+    p.add("sphere", "rock", (-0.3, 0.32, 0.04), (0.18, 0.16, 0.1), sub=1)
     p.build()
 
 
 @asset
 def rock():
+    """Three faceted boulders with flat bases and two tones (value variation, no noise)."""
     p = Part("rock")
     rnd = random.Random(5)
-    jit = lambda v: v * rnd.uniform(0.85, 1.15)
-    p.add("sphere", "rock", (0, 0, 0.25), (1.2, 0.9, 0.7), sub=1, deform=jit)
-    p.add("sphere", "rock", (0.5, 0.2, 0.15), (0.6, 0.5, 0.4), sub=1, deform=jit)
+
+    def stone(v):
+        v.x *= rnd.uniform(0.82, 1.18)
+        v.y *= rnd.uniform(0.82, 1.18)
+        v.z = max(v.z * rnd.uniform(0.85, 1.1), -0.18)
+        return v
+
+    p.add("sphere", "rock", (0, 0, 0.28), (1.25, 0.95, 0.75), sub=1, deform=stone)
+    p.add("sphere", "mountain", (0.62, 0.25, 0.17), (0.62, 0.5, 0.42), sub=1, deform=stone)
+    p.add("sphere", "rock", (-0.5, -0.35, 0.12), (0.4, 0.34, 0.28), sub=1, deform=stone)
     p.build()
 
 

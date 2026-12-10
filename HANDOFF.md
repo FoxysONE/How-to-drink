@@ -69,5 +69,7 @@ The game is renamed **How to Drink**, and the logos are integrated. The GPT Imag
 Done: train wheels, stock reservation, trades, progression, game feel, darts+memory, saloon layout (key B), first-day guide, contextual dialogue, full-day test, exe rebuilt. See CHANGELOG and docs/AUDIT.md.
 Open: dominoes/other activities, FX system (V7 particles), music/ambience beyond piano, UI redesign + gamepad, 506 undecided GPT assets (inventory CSV not regenerated), NPC-density perf sweep, human playtest, licence confirmation.
 
+## V0.6 state (2026-12-10)
+Read docs/AUDIT_V06.md first, then BUILD_MODE.md, AUDIO_VFX.md, GRAPHICS.md, PERFORMANCE.md (lab), ASSET_PIPELINE.md. Tools added: perf_lab.ps1, demo.ps1, smoke_exe.ps1 (use it: it prints the real exit code), tools/refs/assets_report.py. Build mode replaced the fixed layout slots (V0.5 saves migrate in Game.from_dict). Keep static vars free of engine resources created at runtime (shutdown crash class).
 ## Next priority
 P3 townsfolk (TASKS.md), then TASKS.md #1: owner playtest, then customer avoidance, then phase 4 (staff).

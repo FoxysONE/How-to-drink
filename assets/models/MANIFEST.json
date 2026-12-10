@@ -390,16 +390,18 @@
  },
  "cactus": {
   "family": "legacy",
-  "tris": 204,
+  "tris": 376,
   "budget": 2500,
   "size_m": [
-   1.014,
-   2.21,
-   0.4
+   1.397,
+   2.335,
+   0.765
   ],
   "materials": [
    "cactus",
-   "ochre"
+   "cloth_red",
+   "gold",
+   "rock"
   ],
   "within_budget": true
  },
@@ -1421,14 +1423,15 @@
  },
  "rock": {
   "family": "legacy",
-  "tris": 40,
+  "tris": 60,
   "budget": 2500,
   "size_m": [
-   1.445,
-   0.634,
-   0.827
+   1.753,
+   0.767,
+   1.031
   ],
   "materials": [
+   "mountain",
    "rock"
   ],
   "within_budget": true

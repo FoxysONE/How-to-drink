@@ -890,8 +890,12 @@ func sfx(sound: String, at: Variant = null, volume_db := 0.0) -> void:
 		player = p2
 		p2.play()
 	_sfx_playing += 1
-	player.tree_exiting.connect(func() -> void: _sfx_playing -= 1) # also fires when a scene change frees it
+	player.tree_exiting.connect(_sfx_done, CONNECT_ONE_SHOT) # also fires when a scene change frees it (a method, not a lambda: safe at shutdown)
 	player.finished.connect(player.queue_free)
+
+
+func _sfx_done() -> void:
+	_sfx_playing = maxi(_sfx_playing - 1, 0)
 
 
 ## Loads a wav and makes it loop over its whole length.

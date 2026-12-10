@@ -1,3 +1,4 @@
+- [x] V0.6 lots A, D, E, F(partial), G, H(partial), I(partial), J. Open: full UI redesign (design-system pass beyond transitions/focus/wrapping), forge model quality pass beyond cactus/rock, per-file GPT asset review (488 reserved), conversations/gestures/activities for residents, loading and pause screens, subtitles, rebinding for build keys, human playtests, licence confirmation.
 # TASKS
 
 ## Next (priority order)

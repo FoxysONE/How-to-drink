@@ -1,3 +1,9 @@
+
+## 2026-12-10 - V0.6
+- `tools/run_tests.ps1`: **304 passed, 0 failed** (new: settings/input/buses, build mode on the live world, audio director, head gaze, dominoes, free layout + migration).
+- Windows exe rebuilt (128.5 MB); `tools/smoke_exe.ps1` real exit code 0 after the shutdown fix (earlier claims of exit 0 were unreliable, see CHANGELOG).
+- Performance lab and demo tour run on the dev PC only (docs/PERFORMANCE.md, docs/demo/contact_sheet.png; the 243 MB avi is not committed).
+- NOT tested by a human: feel of build mode, gamepad (no pad was connected: bindings are only checked in the InputMap), subjective quality of grading, domino pacing, audio mix.
 # TEST REPORT
 
 ## 2026-12-10 — 3D asset review
