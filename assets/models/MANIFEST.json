@@ -1910,12 +1910,12 @@
  },
  "townsfolk": {
   "family": "characters",
-  "tris": 4430,
+  "tris": 5188,
   "budget": 12000,
   "size_m": [
-   0.701,
-   2.151,
-   0.7
+   0.72,
+   2.136,
+   0.685
   ],
   "materials": [
    "accent",

@@ -75,15 +75,15 @@ def _limbs(arm):
     for s, sx in (("l", 1), ("r", -1)):
         p = Part("ArmUp_" + s.upper())
         p.add("cyl", "sleeve", (0.26 * sx, 0, 1.27), (0.13, 0.13, 0.3), seg=6, taper=0.9)
-        p.add("sphere", "sleeve", (0.25 * sx, 0, 1.4), (0.15, 0.15, 0.13), sub=1)
+        p.add("sphere", "sleeve", (0.245 * sx, 0, 1.395), (0.14, 0.15, 0.13), sub=2)  # round shoulder, no spikes
         _skin(p, arm, "arm_up_" + s)
         p = Part("ArmLo_" + s.upper())
         p.add("cyl", "sleeve", (0.275 * sx, 0, 1.02), (0.11, 0.11, 0.26), seg=6, taper=0.85)
         p.add("cyl", "shirt", (0.28 * sx, 0, 0.9), (0.1, 0.1, 0.04), seg=6)
         _skin(p, arm, "arm_lo_" + s)
         p = Part("Hand_" + s.upper())
-        p.add("box", "skin", (0.28 * sx, 0.0, 0.83), (0.07, 0.1, 0.12), bevel=0.02)
-        p.add("box", "skin", (0.28 * sx - 0.03 * sx, 0.04, 0.85), (0.03, 0.04, 0.06), bevel=0.01)
+        p.add("sphere", "skin", (0.28 * sx, 0.01, 0.83), (0.085, 0.105, 0.125), sub=2)  # mitten hand
+        p.add("sphere", "skin", (0.28 * sx - 0.035 * sx, 0.05, 0.855), (0.035, 0.04, 0.065), sub=1)  # thumb
         _skin(p, arm, "hand_" + s)
         p = Part("LegUp_" + s.upper())
         p.add("cyl", "pants", (0.1 * sx, 0, 0.7), (0.17, 0.18, 0.42), seg=6, taper=0.85)
@@ -106,94 +106,135 @@ def _limbs(arm):
     _skin(p, arm, "hips")
 
 
+CHEST_D = 0.24  # upper-chest depth shared by every morph: collars, ties and badges sit at one depth
+
+
+def _body_deform(w, d, belly, grow=0.0, flatten_back=False):
+    """Shapes a torso lathe: oval section, the shared upper-chest depth, a belly that bulges forward
+    (part of the silhouette, not a ball stuck on it) and, for front-only garments, the back pushed inside."""
+    def f(v):
+        t = min(1.0, max(0.0, (v.z - 1.27) / 0.1))
+        v.y *= (d + (CHEST_D - d) * t) / d
+        b = max(0.0, 1.0 - abs(v.z - 1.12) / 0.18)
+        if v.y > 0:
+            v.y += belly * 1.5 * b * min(1.0, v.y / (d * 0.5)) + grow * 0.5
+        else:
+            v.y -= grow * 0.5
+        v.x *= 1.0 + belly * 0.5 * b
+        if flatten_back and v.y < 0:
+            v.y *= 0.15
+        return v
+    return f
+
+
+def _torso_profile(w, lo, hi, grow, flare=0.0):
+    """Half-width profile, hips -> waist -> chest -> shoulders, clipped to [lo, hi]."""
+    pts = [(w * 0.43 + flare, 0.86), (w * 0.42 + flare * 0.5, 0.98), (w * 0.43, 1.08), (w * 0.47, 1.22),
+           (w * 0.52, 1.35), (w * 0.47, 1.43), (0.09, 1.49)]
+    out = [(r + grow, z) for r, z in pts if lo - 1e-6 <= z <= hi + 1e-6]
+    return [(0, out[0][1])] + out + [(0, out[-1][1])]
+
+
 def _torsos(arm):
     for m, (w, d, belly) in MORPHS.items():
+        ys = d / w  # lathe radius is in half-width units: scale Y to the morph depth
         p = Part("Torso_" + m)
-        p.add("box", "shirt", (0, 0, 1.24), (w, d, 0.42), bevel=0.05)
-        p.add("box", "shirt", (0, 0, 1.4), (w + 0.04, d, 0.1), bevel=0.04)  # shoulders
-        if belly:
-            p.add("sphere", "shirt", (0, d * 0.3, 1.14), (w * 0.85, d + belly * 1.6, 0.34), sub=1)
-        p.add("box", "shirt", (0, d / 2 + 0.002, 1.38), (0.1, 0.01, 0.08), bevel=-1)  # collar
+        p.add("lathe", "shirt", size=(1, ys, 1), seg=8, profile=_torso_profile(w, 0.98, 1.49, 0.0), deform=_body_deform(w, d, belly))
+        p.add("box", "shirt", (0, CHEST_D * 0.47, 1.42), (0.13, 0.03, 0.07), bevel=0.01)  # collar
         _skin(p, arm, "chest")
-        f = d / 2 + belly * 0.8
         p = Part("Vest_" + m)
-        for sx in (-1, 1):
-            p.add("box", "vest", (sx * w * 0.27, f * 0.6 + 0.012, 1.22), (w * 0.46, d * 0.55, 0.4), bevel=0.02)
-        p.add("box", "vest", (0, -d * 0.25, 1.24), (w + 0.02, d * 0.55, 0.42), bevel=0.03)
-        p.add("cyl", "brass", (w * 0.06, f + 0.02, 1.16), (0.025, 0.025, 0.012), rot=(math.pi / 2, 0, 0), seg=6)
-        if belly:
-            p.add("sphere", "vest", (0, d * 0.3, 1.14), (w * 0.85 + 0.03, d + belly * 1.6 + 0.04, 0.37), sub=1)
+        p.add("lathe", "vest", size=(1, ys, 1), seg=8, profile=_torso_profile(w, 0.98, 1.43, 0.018), deform=_body_deform(w, d, belly, 0.012))
+        p.add("box", "shirt", (0, CHEST_D * 0.53 + 0.012, 1.36), (w * 0.2, 0.012, 0.14), bevel=-1)  # V opening
+        for i, z in enumerate((1.25, 1.17, 1.09)):
+            p.add("cyl", "brass", (0, CHEST_D * 0.5 + belly * 1.3 * (1 if i else 0.6) + 0.03, z), (0.022, 0.022, 0.012), rot=(math.pi / 2, 0, 0), seg=6)
         _skin(p, arm, "chest")
         p = Part("Jacket_" + m)
-        p.add("box", "jacket", (0, 0, 1.24), (w + 0.05, d + 0.05, 0.44), bevel=0.04)
-        p.add("box", "jacket", (0, -0.01, 0.9), (w + 0.07, d + 0.06, 0.32), bevel=0.03)  # coat tails
-        if belly:
-            p.add("sphere", "jacket", (0, d * 0.3, 1.14), (w * 0.85 + 0.06, d + belly * 1.6 + 0.07, 0.4), sub=1)
+        p.add("lathe", "jacket", size=(1, ys, 1), seg=8, profile=_torso_profile(w, 0.86, 1.45, 0.035, flare=0.03), deform=_body_deform(w, d, belly, 0.03))
+        p.add("box", "shirt", (0, CHEST_D * 0.55 + 0.026, 1.34), (w * 0.22, 0.012, 0.18), bevel=-1)  # open front
         for sx in (-1, 1):
-            p.add("box", "jacket", (sx * w * 0.22, f + 0.035, 1.36), (0.08, 0.02, 0.16), rot=(0, sx * 0.4, 0))  # lapels
+            p.add("box", "jacket", (sx * w * 0.2, CHEST_D * 0.55 + 0.034, 1.33), (0.075, 0.02, 0.2), rot=(0, sx * 0.35, sx * 0.25), bevel=-1)  # lapels
         _skin(p, arm, "chest")
         p = Part("Apron_" + m)
-        p.add("box", "cream", (0, f + 0.012, 0.98), (w * 0.85, 0.02, 0.5), bevel=-1)
-        p.add("box", "cream", (0, f + 0.012, 1.3), (w * 0.45, 0.02, 0.18), bevel=-1)
+        p.add("lathe", "cream", size=(0.8, ys, 1), seg=10, profile=[(0, 0.62), (w * 0.55, 0.62), (w * 0.49, 0.9), (w * 0.47, 1.1),
+                                                                     (w * 0.45, 1.3), (0, 1.3)],
+              deform=_body_deform(w, d, belly, 0.05, flatten_back=True))
+        p.add("box", "cream", (0, 0, 1.02), (w + 0.06, d * 0.9, 0.04), bevel=-1)  # waist tie
         _skin(p, arm, "hips")
         p = Part("Overalls_" + m)
-        p.add("box", "pants", (0, f + 0.012, 1.2), (w * 0.55, 0.02, 0.36), bevel=-1)
+        p.add("lathe", "pants", size=(0.85, ys, 1), seg=10, profile=[(0, 0.96), (w * 0.47, 0.96), (w * 0.47, 1.1), (w * 0.45, 1.27), (0, 1.27)],
+              deform=_body_deform(w, d, belly, 0.04, flatten_back=True))
         for sx in (-1, 1):
-            p.add("box", "pants", (sx * w * 0.22, 0, 1.43), (0.05, d + 0.04, 0.03), bevel=-1)
-            p.add("cyl", "brass", (sx * w * 0.2, f + 0.025, 1.35), (0.03, 0.03, 0.01), rot=(math.pi / 2, 0, 0), seg=6)
+            p.add("box", "pants", (sx * w * 0.24, 0, 1.4), (0.05, CHEST_D + 0.05, 0.03), bevel=-1)
+            p.add("cyl", "brass", (sx * w * 0.22, CHEST_D * 0.5 + belly * 0.6 + 0.04, 1.25), (0.03, 0.03, 0.012), rot=(math.pi / 2, 0, 0), seg=6)
         _skin(p, arm, "chest")
     p = Part("Skirt")
-    p.add("lathe", "pants", profile=[(0.2, 1.02), (0.26, 0.7), (0.34, 0.2), (0.35, 0.12), (0, 0.12)], seg=8)
+    p.add("lathe", "pants", profile=[(0, 1.02), (0.2, 1.02), (0.26, 0.7), (0.34, 0.2), (0.36, 0.12), (0, 0.12)], seg=10)
     _skin(p, arm, "hips")
+
+
+def _jaw(v):
+    """Rounded skull with a narrower, slightly forward jaw (caricature, reads at distance)."""
+    t = min(1.0, max(0.0, (1.67 - v.z) / 0.15))
+    v.x *= 1.0 - 0.24 * t
+    v.y = v.y * (1.0 - 0.08 * t) + 0.018 * t
+    return v
+
+
+def _cap(front_cut, back_cut):
+    """Hair cap: a shell over the skull cut by a plane that is high on the forehead and low at the nape."""
+    def f(v):
+        k = min(1.0, max(0.0, (v.y + 0.12) / 0.2))
+        v.z = max(v.z, back_cut + (front_cut - back_cut) * k)
+        return v
+    return f
 
 
 def _head(arm):
     p = Part("Head")
-    p.add("box", "skin", (0, 0.01, 1.68), (0.3, 0.3, 0.34), bevel=0.06)
-    p.add("box", "skin", (0, 0.04, 1.56), (0.22, 0.22, 0.1), bevel=0.04)  # jaw
+    p.add("sphere", "skin", (0, 0.0, 1.70), (0.34, 0.33, 0.37), sub=2, deform=_jaw)
     for sx in (-1, 1):
-        p.add("box", "skin", (sx * 0.155, 0, 1.68), (0.04, 0.08, 0.1), bevel=0.015)  # ears
-        p.add("box", "eyes", (sx * 0.065, 0.16, 1.7), (0.045, 0.02, 0.055), bevel=0.01)
-        p.add("box", "white", (sx * 0.065 + sx * 0.012, 0.165, 1.71), (0.015, 0.01, 0.015), bevel=-1)
-        p.add("box", "hair", (sx * 0.07, 0.163, 1.76), (0.08, 0.02, 0.022), rot=(0, sx * -0.12, 0), bevel=-1)  # brows
-    p.add("box", "lips", (0, 0.162, 1.58), (0.08, 0.015, 0.022), bevel=-1)
+        p.add("sphere", "skin", (sx * 0.168, -0.005, 1.69), (0.05, 0.08, 0.1), sub=1)  # ears
+        p.add("sphere", "eyes", (sx * 0.068, 0.15, 1.715), (0.048, 0.035, 0.064), sub=1)
+        p.add("box", "white", (sx * 0.07 + sx * 0.012, 0.166, 1.73), (0.018, 0.01, 0.018), bevel=-1)
+        p.add("box", "hair", (sx * 0.075, 0.158, 1.79), (0.085, 0.025, 0.026), rot=(0, sx * -0.14, 0), bevel=-1)  # brows
+    p.add("box", "lips", (0, 0.158, 1.6), (0.08, 0.02, 0.022), bevel=-1)
     _skin(p, arm, "head")
-    for name, (size, loc) in {"Round": ((0.07, 0.07, 0.07), (0, 0.175, 1.64)),
-                              "Long": ((0.05, 0.08, 0.1), (0, 0.18, 1.65)),
-                              "Big": ((0.09, 0.09, 0.09), (0, 0.18, 1.635))}.items():
+    for name, (kind, size, loc) in {"Round": ("sphere", (0.075, 0.075, 0.075), (0, 0.178, 1.66)),
+                                    "Long": ("box", (0.05, 0.08, 0.11), (0, 0.18, 1.665)),
+                                    "Big": ("sphere", (0.1, 0.095, 0.095), (0, 0.183, 1.655))}.items():
         p = Part("Nose_" + name)
-        p.add("box" if name != "Round" else "sphere", "skin", loc, size, bevel=0.015 if name != "Round" else 0.0, sub=1)
+        p.add(kind, "skin", loc, size, bevel=0.015 if kind == "box" else 0.0, sub=1)
         _skin(p, arm, "head")
+    cap = ("sphere", (0, -0.006, 1.712), (0.37, 0.362, 0.392))
     hair = {
-        "Short": [("box", (0, -0.01, 1.84), (0.32, 0.32, 0.08)), ("box", (0, -0.14, 1.72), (0.31, 0.06, 0.22))],
-        "Long": [("box", (0, -0.01, 1.84), (0.33, 0.33, 0.09)), ("box", (0, -0.15, 1.6), (0.34, 0.08, 0.42)),
-                 ("box", (0.16, -0.05, 1.66), (0.05, 0.2, 0.3)), ("box", (-0.16, -0.05, 1.66), (0.05, 0.2, 0.3))],
-        "Bun": [("box", (0, -0.01, 1.84), (0.32, 0.32, 0.08)), ("box", (0, -0.14, 1.72), (0.31, 0.06, 0.22)),
-                ("sphere", (0, -0.12, 1.9), (0.16, 0.16, 0.14))],
-        "Slick": [("box", (0, -0.02, 1.85), (0.31, 0.31, 0.05)), ("box", (0, -0.15, 1.76), (0.3, 0.04, 0.16))],
+        "Short": [cap + (_cap(1.775, 1.6),)],
+        "Long": [cap + (_cap(1.775, 1.6),), ("sphere", (0, -0.1, 1.55), (0.36, 0.16, 0.48), None),
+                 ("sphere", (0.16, -0.02, 1.6), (0.07, 0.17, 0.32), None), ("sphere", (-0.16, -0.02, 1.6), (0.07, 0.17, 0.32), None)],
+        "Bun": [cap + (_cap(1.775, 1.6),), ("sphere", (0, -0.15, 1.86), (0.16, 0.16, 0.15), None)],
+        "Slick": [("sphere", (0, -0.006, 1.712), (0.358, 0.35, 0.38), _cap(1.795, 1.63))],
     }
     for name, prims in hair.items():
         p = Part("Hair_" + name)
-        for kind, loc, size in prims:
-            p.add(kind, "hair", loc, size, bevel=0.025 if kind == "box" else 0.0, sub=1)
+        for kind, loc, size, deform in prims:
+            p.add(kind, "hair", loc, size, bevel=0.035 if kind == "box" else 0.0, sub=2, deform=deform)
         _skin(p, arm, "head")
     beards = {
-        "Full": [("box", (0, 0.1, 1.56), (0.28, 0.14, 0.16)), ("box", (0, 0.14, 1.5), (0.2, 0.08, 0.1))],
-        "Goatee": [("box", (0, 0.15, 1.53), (0.07, 0.05, 0.08))],
-        "Chops": [("box", (0.14, 0.06, 1.6), (0.05, 0.12, 0.16)), ("box", (-0.14, 0.06, 1.6), (0.05, 0.12, 0.16))],
+        "Full": [("box", (0, 0.085, 1.575), (0.3, 0.17, 0.16)), ("box", (0, 0.12, 1.5), (0.2, 0.1, 0.11))],
+        "Goatee": [("box", (0, 0.155, 1.535), (0.075, 0.055, 0.085))],
+        "Chops": [("box", (0.15, 0.05, 1.615), (0.05, 0.12, 0.15)), ("box", (-0.15, 0.05, 1.615), (0.05, 0.12, 0.15))],
     }
     for name, prims in beards.items():
         p = Part("Beard_" + name)
         for kind, loc, size in prims:
-            p.add(kind, "beard", loc, size, bevel=0.02)
+            p.add(kind, "beard", loc, size, bevel=0.035)
         _skin(p, arm, "head")
     staches = {
-        "Walrus": [("box", (0, 0.17, 1.605), (0.16, 0.04, 0.05), (0, 0, 0))],
-        "Handlebar": [("box", (0.04, 0.17, 1.61), (0.08, 0.03, 0.025), (0, 0.25, 0)),
-                      ("box", (-0.04, 0.17, 1.61), (0.08, 0.03, 0.025), (0, -0.25, 0)),
-                      ("box", (0.085, 0.165, 1.63), (0.025, 0.02, 0.04), (0, 0, 0)),
-                      ("box", (-0.085, 0.165, 1.63), (0.025, 0.02, 0.04), (0, 0, 0))],
-        "Thin": [("box", (0, 0.168, 1.605), (0.1, 0.02, 0.018), (0, 0, 0))],
+        "Walrus": [("box", (0, 0.172, 1.622), (0.17, 0.045, 0.055), (0, 0, 0))],
+        "Handlebar": [("box", (0.04, 0.172, 1.625), (0.08, 0.03, 0.026), (0, 0.25, 0)),
+                      ("box", (-0.04, 0.172, 1.625), (0.08, 0.03, 0.026), (0, -0.25, 0)),
+                      ("box", (0.088, 0.166, 1.645), (0.025, 0.02, 0.04), (0, 0, 0)),
+                      ("box", (-0.088, 0.166, 1.645), (0.025, 0.02, 0.04), (0, 0, 0))],
+        "Thin": [("box", (0, 0.17, 1.62), (0.1, 0.02, 0.018), (0, 0, 0))],
     }
     for name, prims in staches.items():
         p = Part("Mustache_" + name)
@@ -203,7 +244,7 @@ def _head(arm):
 
 
 def _hats(arm):
-    z = 1.85
+    z = 1.835  # sits a little lower on the rounded skull
     hats = {
         "Cowboy": [("lathe", "hat", [(0, z), (0.3, z), (0.31, z + 0.03), (0.17, z + 0.03), (0.16, z + 0.16), (0.12, z + 0.17), (0, z + 0.15)], 8),
                    ("lathe", "leather", [(0.165, z + 0.03), (0.163, z + 0.06)], 8)],
@@ -226,7 +267,7 @@ def _hats(arm):
         p = Part("Hat_" + name)
         for pr in prims:
             if pr[0] == "lathe":
-                p.add("lathe", pr[1], profile=pr[2], seg=pr[3])
+                p.add("lathe", pr[1], profile=pr[2], seg=max(10, pr[3]))
             elif pr[0] == "cyl":
                 p.add("cyl", pr[1], pr[2], pr[3], rot=pr[4], seg=8)
             else:
@@ -240,13 +281,13 @@ def _accessories(arm):
         for kind, m, loc, size, *rest in prims:
             p.add(kind, m, loc, size, rot=rest[0] if rest else (0, 0, 0), seg=6, bevel=-1)
         _skin(p, arm, bone)
-    part("Star", "chest", [("cyl", "gold", (0.1, 0.17, 1.33), (0.08, 0.08, 0.015), (math.pi / 2, 0, 0)),
-                           ("box", "gold", (0.1, 0.178, 1.33), (0.025, 0.01, 0.1))])
-    part("Glasses", "head", [("cyl", "brass", (0.065, 0.17, 1.7), (0.07, 0.07, 0.01), (math.pi / 2, 0, 0)),
-                             ("cyl", "brass", (-0.065, 0.17, 1.7), (0.07, 0.07, 0.01), (math.pi / 2, 0, 0)),
-                             ("box", "brass", (0, 0.17, 1.705), (0.05, 0.01, 0.01))])
-    part("Bowtie", "chest", [("box", "accent", (0.035, 0.13, 1.4), (0.06, 0.03, 0.05), (0, 0.3, 0)),
-                             ("box", "accent", (-0.035, 0.13, 1.4), (0.06, 0.03, 0.05), (0, -0.3, 0))])
+    part("Star", "chest", [("cyl", "gold", (0.1, 0.19, 1.33), (0.085, 0.085, 0.02), (math.pi / 2, 0, 0)),
+                           ("box", "gold", (0.1, 0.2, 1.33), (0.025, 0.01, 0.1))])
+    part("Glasses", "head", [("cyl", "brass", (0.07, 0.172, 1.715), (0.075, 0.075, 0.01), (math.pi / 2, 0, 0)),
+                             ("cyl", "brass", (-0.07, 0.172, 1.715), (0.075, 0.075, 0.01), (math.pi / 2, 0, 0)),
+                             ("box", "brass", (0, 0.174, 1.72), (0.05, 0.01, 0.01))])
+    part("Bowtie", "chest", [("box", "accent", (0.035, 0.145, 1.41), (0.06, 0.03, 0.05), (0, 0.3, 0)),
+                             ("box", "accent", (-0.035, 0.145, 1.41), (0.06, 0.03, 0.05), (0, -0.3, 0))])
     part("Scarf", "chest", [("box", "accent", (0, 0.04, 1.43), (0.3, 0.22, 0.07), (0, 0, 0)),
                             ("box", "accent", (0, 0.14, 1.36), (0.12, 0.03, 0.12), (0, 0, 0.78))])
     part("Satchel", "chest", [("box", "leather", (-0.2, 0.08, 1.0), (0.08, 0.26, 0.22), (0, 0, 0)),
