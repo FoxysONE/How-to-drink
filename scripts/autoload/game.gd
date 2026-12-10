@@ -11,6 +11,7 @@ signal notified(text: String)
 signal upgrades_changed
 signal train_arrived(slot: int)
 signal leveled_up(level: int)
+signal layout_changed
 
 const SAVE_VERSION := 2
 const SAVE_DIR := "user://saves/"
@@ -52,6 +53,10 @@ var loan := 0
 var brewing := {}     # drink id -> seconds left
 var orders: Array = [] # crates in transit: {id, qty, trains}
 var parcels: Array = [] # crates waiting at the station: {id, qty}
+const TUTORIAL := ["moved", "held", "open", "served", "map", "buy", "progress"] ## first-day guide: one contextual hint at a time
+var tutorial := TUTORIAL.size() ## step index; a new game starts at 0, old saves skip it
+var furniture := {}   # item id -> owned count
+var layout := {}      # slot id -> {item, turn}
 var xp := 0
 var minigame_best := {} # game id -> best score
 var skills := {}        # skill id -> level
@@ -94,6 +99,9 @@ func reset_new_game() -> void:
 	upgrades = {}
 	total_stats = {"customers": 0, "earned": 0, "served": 0, "peaceful": 0}
 	friendship = {}
+	furniture = {}
+	layout = {}
+	tutorial = 0
 	xp = 0
 	minigame_best = {}
 	skills = {}
@@ -128,6 +136,7 @@ func _begin_prep() -> void:
 func open_saloon() -> void:
 	if phase == Phase.PREP:
 		phase = Phase.OPEN
+		tutorial_event("open")
 		phase_changed.emit(phase)
 		notify(tr("NOTE_OPEN"))
 
@@ -343,12 +352,74 @@ func record_drink(id: String, perfect: bool) -> void:
 		add_xp("serve_perfect")
 
 
+func tutorial_event(name: String) -> void:
+	if tutorial < TUTORIAL.size() and TUTORIAL[tutorial] == name:
+		tutorial += 1
+		sfx("coin", null, -8.0)
+		if tutorial == TUTORIAL.size():
+			money += 30
+			money_changed.emit(money)
+			notify(tr("TUT_FINISHED"))
+
+
+# ------------------------------------------------------------------ furniture layout
+func buy_furniture(id: String) -> bool:
+	if not Furniture.ITEMS.has(id) or not _pay(deal(Furniture.ITEMS[id][2])):
+		return false
+	furniture[id] = int(furniture.get(id, 0)) + 1
+	return true
+
+
+func placed_count(id: String) -> int:
+	var n := 0
+	for s: String in layout:
+		if layout[s].item == id:
+			n += 1
+	return n
+
+
+## Items of the slot's kind that are owned and not placed yet (the slot's own item counts as free).
+func available_for(slot: String) -> Array:
+	var out: Array = [""]
+	for id: String in Furniture.ITEMS:
+		if Furniture.ITEMS[id][0] != Furniture.SLOTS[slot][0]:
+			continue
+		var own := int(furniture.get(id, 0)) - placed_count(id) + (1 if layout.has(slot) and layout[slot].item == id else 0)
+		if own > 0:
+			out.append(id)
+	return out
+
+
+func cycle_slot(slot: String) -> void:
+	var opts := available_for(slot)
+	var cur: String = layout[slot].item if layout.has(slot) else ""
+	var next: String = opts[(opts.find(cur) + 1) % opts.size()]
+	if next == "":
+		layout.erase(slot)
+	else:
+		layout[slot] = {"item": next, "turn": 0}
+	layout_changed.emit()
+
+
+func turn_slot(slot: String) -> void:
+	if layout.has(slot):
+		layout[slot].turn = (int(layout[slot].turn) + 1) % 4
+		layout_changed.emit()
+
+
+func comfort() -> int:
+	var c := 0
+	for s: String in layout:
+		c += int(Furniture.ITEMS[layout[s].item][3])
+	return mini(c, Furniture.COMFORT_CAP)
+
+
 func has_buff(name: String) -> bool:
 	return int(buffs.get(name, 0)) == day
 
 
 func tip_mult() -> float:
-	return (1.3 if has_buff("tonic") else 1.0) * skill_mult("style")
+	return (1.3 if has_buff("tonic") else 1.0) * skill_mult("style") * (1.0 + comfort() * Furniture.COMFORT_STEP)
 
 
 func buy_buff(name: String, price: int) -> bool:
@@ -395,6 +466,7 @@ func change_reputation(delta: float) -> void:
 
 func record_customer_served(satisfaction: float) -> void:
 	stats.served += 1
+	tutorial_event("served")
 	stats.satisfaction_sum += satisfaction
 	change_reputation(0.06 * (satisfaction - 0.45))
 
@@ -464,6 +536,7 @@ func deal(price: int) -> int:
 
 func _pay(price: int) -> bool:
 	if spend(price):
+		tutorial_event("buy")
 		return true
 	notify(tr("NOTE_NO_MONEY"))
 	return false
@@ -629,7 +702,7 @@ func to_dict() -> Dictionary:
 		"upgrades": upgrades, "total_stats": total_stats, "friendship": friendship,
 		"inventory": inventory, "pantry": pantry, "containers": containers, "licenses": licenses, "bank": bank, "loan": loan,
 		"brewing": brewing, "orders": orders, "parcels": parcels,
-		"xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "saved_at": Time.get_datetime_string_from_system()}
+		"furniture": furniture, "layout": layout, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "saved_at": Time.get_datetime_string_from_system()}
 
 
 func from_dict(d: Dictionary) -> bool:
@@ -675,6 +748,16 @@ func from_dict(d: Dictionary) -> bool:
 				licenses.append(str(k))
 	bank = maxi(0, int(d.get("bank", 0)))
 	loan = clampi(int(d.get("loan", 0)), 0, 10000)
+	furniture = _ids(d.get("furniture"), Furniture.ITEMS)
+	layout = {}
+	var lay = d.get("layout", {})
+	if lay is Dictionary:
+		for k: String in lay:
+			var e = lay[k]
+			if Furniture.SLOTS.has(k) and e is Dictionary and Furniture.ITEMS.has(str(e.get("item", ""))) \
+					and Furniture.ITEMS[str(e.item)][0] == Furniture.SLOTS[k][0] and placed_count(str(e.item)) < int(furniture.get(str(e.item), 0)):
+				layout[k] = {"item": str(e.item), "turn": clampi(int(e.get("turn", 0)), 0, 3)}
+	tutorial = clampi(int(d.get("tutorial", TUTORIAL.size())), 0, TUTORIAL.size())
 	xp = clampi(int(d.get("xp", 0)), 0, 10000000)
 	minigame_best = _ids(d.get("minigame_best"), {"darts": 1, "memory": 1})
 	skills = {}

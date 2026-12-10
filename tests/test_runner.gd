@@ -17,7 +17,7 @@ func check(cond: bool, msg: String) -> void:
 
 func _ready() -> void:
 	await get_tree().process_frame
-	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_upgrades, test_save_load, test_corrupt_save, test_localization,
+	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_tutorial, test_layout, test_upgrades, test_save_load, test_corrupt_save, test_localization,
 		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_customer_flow, test_incident, test_ui_panels]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -167,6 +167,42 @@ func test_minigames() -> void:
 	Game.save_game("test")
 	Game.reset_new_game()
 	check(Game.load_game("test") and Game.minigame_best.get("darts", 0) == 80, "best score survives save/load")
+
+
+func test_tutorial() -> void:
+	Game.reset_new_game()
+	check(Game.tutorial == 0, "new game starts the guide")
+	Game.tutorial_event("served")
+	check(Game.tutorial == 0, "events out of order are ignored")
+	for ev in Game.TUTORIAL:
+		Game.tutorial_event(ev)
+	check(Game.tutorial == Game.TUTORIAL.size(), "guide completes in order")
+	Game.save_game("test")
+	Game.reset_new_game()
+	Game.load_game("test")
+	check(Game.tutorial == Game.TUTORIAL.size(), "finished guide persists")
+	check(Game.from_dict({"version": 1, "money": 5}) and Game.tutorial == Game.TUTORIAL.size(), "old saves skip the guide")
+	for step in Game.TUTORIAL:
+		check(tr("TUT_" + step.to_upper()) != "TUT_" + step.to_upper(), "guide text exists: " + step)
+
+
+func test_layout() -> void:
+	Game.reset_new_game()
+	Game.money = 500
+	check(Game.available_for("f1") == [""], "nothing to place at first")
+	check(Game.buy_furniture("cactus") and Game.buy_furniture("mirror"), "furniture bought")
+	check(Game.available_for("f1").has("cactus") and not Game.available_for("f1").has("mirror"), "only items of the slot kind are offered")
+	Game.cycle_slot("f1")
+	check(Game.layout.f1.item == "cactus" and Game.comfort() == 2, "placing adds comfort")
+	check(not Game.available_for("f2").has("cactus"), "one cactus cannot fill two slots")
+	Game.turn_slot("f1")
+	check(Game.layout.f1.turn == 1, "slot turns")
+	var tip := Game.tip_mult()
+	check(tip > 1.0 or Game.skill_mult("style") > 1.0, "comfort raises tips")
+	Game.save_game("test")
+	Game.reset_new_game()
+	check(Game.load_game("test") and Game.layout.get("f1", {}).get("item", "") == "cactus" and Game.layout.f1.turn == 1, "layout survives save/load")
+	check(Game.from_dict({"version": 2, "furniture": {}, "layout": {"f1": {"item": "cactus", "turn": 0}, "zz": {"item": "rug"}}}) and Game.layout.is_empty(), "unowned or unknown layout entries are dropped")
 
 
 func test_upgrades() -> void:
@@ -426,7 +462,7 @@ func test_ui_panels() -> void:
 	check(ui.is_modal_open() and Game.ui_blocking, "ledger opens and blocks input")
 	ui.close_modal()
 	check(not ui.is_modal_open() and not Game.ui_blocking, "ledger closes")
-	for kind: String in ["general_store", "bank", "post", "station", "hotel", "sheriff", "church", "bar", "inventory", "barber", "undertaker", "stable", "progress"]:
+	for kind: String in ["general_store", "bank", "post", "station", "hotel", "sheriff", "church", "bar", "inventory", "barber", "undertaker", "stable", "progress", "layout"]:
 		Services.open(ui, kind)
 		check(ui.is_modal_open(), "services panel opens: " + kind)
 		ui.close_modal()

@@ -8,6 +8,7 @@ var _hud: Control
 var _money: Label
 var _stars: StarBar
 var _day: Label
+var _guide: Label
 var _phase: Label
 var _phase_icon: TextureRect
 var _goals: VBoxContainer
@@ -40,7 +41,18 @@ func _ready() -> void:
 	_capture(true)
 
 
+func _guide_text() -> String:
+	if Game.tutorial >= Game.TUTORIAL.size():
+		return ""
+	var step: String = Game.TUTORIAL[Game.tutorial]
+	var text := tr("TUT_" + step.to_upper())
+	if step == "map" or step == "progress":
+		text = text % Settings.key_label(step)
+	return "> " + text
+
+
 func _process(_delta: float) -> void:
+	_guide.text = _guide_text()
 	_day.text = "%s  ·  %s  ·  %s" % [tr("HUD_DAY") % Game.day, Game.clock_text(), tr("PROG_LEVEL") % Game.level()]
 	for i in _goals.get_child_count() - 1:
 		var g: Dictionary = Game.day_goals()[i]
@@ -74,6 +86,10 @@ func _build_hud() -> void:
 	_goals.add_child(UITheme.label(tr("HUD_GOALS"), 16, UITheme.GOLD))
 	for i in 3:
 		_goals.add_child(UITheme.label("", 15))
+	_guide = UITheme.label("", 15, Color("f2d27a"))
+	_guide.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_guide.custom_minimum_size.x = 340
+	tv.add_child(_guide)
 
 	var cross := ColorRect.new()
 	cross.color = Color(1, 1, 1, 0.8)
@@ -194,13 +210,19 @@ func open_map() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("map") or event.is_action_pressed("inventory") or event.is_action_pressed("progress"):
+	if event.is_action_pressed("map") or event.is_action_pressed("inventory") or event.is_action_pressed("progress") or event.is_action_pressed("layout"):
 		if _modal == null and Game.phase != Game.Phase.SUMMARY:
 			get_viewport().set_input_as_handled()
 			if event.is_action_pressed("map"):
 				open_map()
 			elif event.is_action_pressed("progress"):
 				Services.open(self, "progress")
+			elif event.is_action_pressed("layout"):
+				var p := world.player.global_position
+				if p.z < 3.0 and absf(p.x) < 9.5:
+					Services.open(self, "layout")
+				else:
+					Game.notify(tr("LAYOUT_OUTSIDE"))
 			else:
 				Services.open(self, "inventory")
 		elif _modal_kind in ["map", "services"]:

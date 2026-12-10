@@ -28,6 +28,7 @@ var _trouble_sent := false
 var _sign_label: Label3D
 var _saloon_label: Label3D
 var _piano: Node3D
+var _layout_root: Node3D
 var _music: AudioStreamPlayer3D
 var _crowd: AudioStreamPlayer
 var _bonus_lights: Array[Node3D] = []
@@ -612,17 +613,16 @@ func _build_decor() -> void:
 	_inst("coat_hooks", Vector3(-2.0, 1.85, -0.16), 0.0)
 	var menu := _inst("menu_board", Vector3(2.6, 0, -1.3), PI + 0.35)
 	var text := "MENU\n"
-	for id: String in Game.DRINKS:
+	for id: String in TAPS: # the house taps; the rest is on the bar menu (key at the bar)
 		text += "%s  $%d\n" % [tr(Game.DRINKS[id].name), Game.DRINKS[id].price]
 	var l := _label(text, 40, Color("efe3c8"), menu, Vector3(0, 1.0, -0.03), PI)
 	l.pixel_size = 0.0028
 	l.outline_size = 0
 	_wall_picture("ui/decor/landscape.png", Vector3(4.0, 2.6, -15.84), PI, Vector2(1.2, 0.84))
 	_wall_picture("ui/decor/poker.png", Vector3(-4.8, 2.4, -15.84), PI, Vector2(0.8, 0.8))
-	_wall_picture("ui/decor/darts.png", Vector3(-2.2, 2.4, -15.84), PI, Vector2(0.8, 0.8))
-	for g: Array in [["memory", -4.8, "PROMPT_MEMORY"], ["darts", -2.2, "PROMPT_DARTS"]]:
-		var it := Interactable.make(Vector3(1.0, 0.9, 0.5), Vector3.ZERO)
-		it.position = Vector3(g[1], 2.4, -15.35)
+	for g: Array in [["memory", Vector3(-4.8, 2.4, -15.35), "PROMPT_MEMORY"], ["darts", Vector3(5.45, 1.75, -12.3), "PROMPT_DARTS"]]: # the 3D dartboard is on the right wall
+		var it := Interactable.make(Vector3(0.9, 0.9, 1.0) if g[0] == "darts" else Vector3(1.0, 0.9, 0.5), Vector3.ZERO)
+		it.position = g[1]
 		it.collision_layer = 8
 		level.add_child(it)
 		it.prompt_key = g[2]
@@ -826,7 +826,23 @@ func _build_audio() -> void:
 
 
 # ------------------------------------------------------------ upgrades & quality
+## Places the bought furniture on its slots (visual only: slots stay clear of the walking paths).
+func _refresh_layout() -> void:
+	if _layout_root:
+		_layout_root.queue_free()
+	_layout_root = Node3D.new()
+	_layout_root.name = "Layout"
+	add_child(_layout_root)
+	for slot: String in Game.layout:
+		var item: Array = Furniture.ITEMS[Game.layout[slot].item]
+		var s: Array = Furniture.SLOTS[slot]
+		_inst(item[1], s[1], s[2] + Game.layout[slot].turn * PI / 2.0, _layout_root)
+
+
 func _apply_upgrades(rebake: bool) -> void:
+	if _layout_root == null:
+		Game.layout_changed.connect(_refresh_layout)
+	_refresh_layout()
 	var changed := false
 	var want := mini(3 + Game.upgrade_level("extra_table"), TABLE_SLOTS.size())
 	while tables.size() < want:

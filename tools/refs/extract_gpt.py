@@ -78,6 +78,9 @@ USED = {  # destination (under assets/) : (zip name, path inside zip)
        for su in ("clubs", "spades", "hearts", "diamonds") for r in ("a", "2", "3", "4", "5", "6", "7", "8", "9", "10", "j", "q", "k")},
     "ui/cards/back.png": ("How_to_Drink_V8", "cards_extra/back.png"),
     "ui/cards/dartboard.png": ("How_to_Drink_V8", "minigames/dartboard.png"),
+    # furniture icons (scripts/data/furniture.gd)
+    **{"ui/furniture/%s.png" % n: ("How_to_Drink_Assets_V2", "decor/%s.png" % n) for n in ("cactus", "barrel", "lantern", "cowboy_hat", "crate", "rope", "wagon_wheel")},
+    "ui/furniture/mirror.png": ("How_to_Drink_V3_Complete", "How_to_Drink_V3_Complete/A/decor/mirror.png"),
     "ui/map/world_map.png": ("How_to_Drink_V11", "How_to_Drink_V11/maps/world_map.png"),
 }
 

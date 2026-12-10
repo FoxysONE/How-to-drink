@@ -484,3 +484,35 @@ MG_DARTS_LEFT,Darts left: %d,Fléchettes restantes : %d
 MG_MOVES,Moves: %d,Coups : %d
 MG_RESULT,Score %d (best %d),Score %d (record %d)
 NOTE_MINIGAME,Score %d: the house gives $%d.,Score %d : la maison offre %d $.
+TUT_MOVED,Look around with the mouse and walk to the bar (WASD).,Regardez avec la souris et marchez jusqu'au bar (ZQSD/WASD).
+TUT_HELD,Press E on a house keg behind the bar to take a drink.,Appuyez sur E devant un fût derrière le bar pour prendre une boisson.
+TUT_OPEN,Flip the sign by the door to open the saloon.,Retournez la pancarte près de la porte pour ouvrir le saloon.
+TUT_SERVED,Bring the drink a customer asked for (see the bubble) and press E.,Apportez la boisson demandée par un client (voir la bulle) et appuyez sur E.
+TUT_MAP,Press %s to open the town map.,Appuyez sur %s pour ouvrir la carte de la ville.
+TUT_BUY,Visit the general store and buy ingredients to mix new drinks.,Passez au magasin général et achetez des ingrédients pour préparer de nouvelles boissons.
+TUT_PROGRESS,Press %s to spend your skill points.,Appuyez sur %s pour dépenser vos points de compétence.
+TUT_FINISHED,Guide complete: +$30. The town is yours.,Guide terminé : +30 $. La ville est à vous.
+ACT_LAYOUT,Saloon layout,Aménagement du saloon
+LAYOUT_TITLE,Saloon layout,Aménagement du saloon
+LAYOUT_COMFORT,Comfort %d / %d (patience and tips up to +15%%),Confort %d / %d (patience et pourboires jusqu'à +15 %%)
+LAYOUT_HINT,Place the furniture you bought on the free spots. Spots keep the customers' paths clear.,Placez le mobilier acheté sur les emplacements libres. Les emplacements laissent les passages dégagés.
+LAYOUT_FLOOR,Floor spot,Emplacement au sol
+LAYOUT_WALL,Wall spot,Emplacement mural
+LAYOUT_EMPTY,empty,vide
+LAYOUT_CHANGE,Change,Changer
+LAYOUT_TURN,Turn,Pivoter
+LAYOUT_OUTSIDE,Step into your saloon to rearrange it.,Entrez dans votre saloon pour l'aménager.
+SHOP_TAB_FURNITURE,Furniture,Mobilier
+FUR_KIND_FLOOR,floor,au sol
+FUR_KIND_WALL,wall,mural
+FUR_COMFORT,comfort +%d,confort +%d
+FUR_CACTUS,Potted cactus,Cactus en pot
+FUR_BARREL,Small barrel,Petit tonneau
+FUR_CANDLES,Candle stand,Chandelier à bougies
+FUR_HATRACK,Hat rack,Porte-chapeaux
+FUR_BOOKCASE,Bookcase,Bibliothèque
+FUR_RUG,Woven rug,Tapis tissé
+FUR_CLOCK,Wall clock,Horloge murale
+FUR_MIRROR,Gilded mirror,Miroir doré
+FUR_LONGHORN,Longhorn mount,Trophée de longhorn
+FUR_FRAME,Picture frame,Cadre

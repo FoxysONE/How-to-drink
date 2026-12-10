@@ -20,6 +20,7 @@ var _parcel_icon: TextureRect
 
 
 static func open(ui: GameUI) -> void:
+	Game.tutorial_event("map")
 	var w: SaloonWorld = ui.get_tree().get_first_node_in_group("world")
 	var box := ui._open_modal("map")
 	box.get_parent().custom_minimum_size.x = 760

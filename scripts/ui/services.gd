@@ -2,7 +2,7 @@ class_name Services
 ## Counter UIs of the town trades (general store, bank, post office, station, hotel, sheriff, chapel)
 ## and the bar menu. Every action goes through the `Game` autoload; the UI only lists and calls.
 
-const ARCH_TABS := ["ing", "drinks", "glass", "decor"]
+const ARCH_TABS := ["ing", "drinks", "glass", "furniture", "decor"]
 
 
 static func open(ui: GameUI, kind: String, tab := "") -> void:
@@ -21,7 +21,10 @@ static func open(ui: GameUI, kind: String, tab := "") -> void:
 		"church": _church(ui, box, again)
 		"bar": _bar(ui, box, again)
 		"inventory": _inventory(ui, box)
-		"progress": _progress(ui, box, again)
+		"layout": _layout(ui, box, again)
+		"progress":
+			Game.tutorial_event("progress")
+			_progress(ui, box, again)
 		"barber": _trade(ui, box, again, "BARBER", [["SHAVE", Game.SHAVE_PRICE, "groom"], ["TONIC", Game.TONIC_PRICE, "tonic"]])
 		"undertaker": _trade(ui, box, again, "UNDERTAKER", [["INSURANCE", Game.INSURANCE_PRICE, "insured"]])
 		"stable": _trade(ui, box, again, "STABLE", [["COURIER", Game.COURIER_PRICE, "courier"]])
@@ -144,6 +147,15 @@ static func _store(ui: GameUI, box: VBoxContainer, tab: String, again: Callable)
 						Game.buy_container(id)
 						Game.sfx("coin")
 						again.call())
+		"furniture":
+			for id: String in Furniture.ITEMS:
+				var f: Array = Furniture.ITEMS[id]
+				var price := Game.deal(f[2])
+				_row(list, Furniture.icon(id), _t(f[5]), _t("FUR_KIND_" + String(f[0]).to_upper()) + "   " + _t("FUR_COMFORT") % f[3] + "   " + _t("SHOP_HAVE") % int(Game.furniture.get(id, 0)),
+					_t("SHOP_BUY") % price, Game.money >= price, func() -> void:
+						Game.buy_furniture(id)
+						Game.sfx("coin")
+						again.call())
 		"decor":
 			for id: String in Game.UPGRADES:
 				var u: Dictionary = Game.UPGRADES[id]
@@ -227,6 +239,27 @@ static func _trade(ui: GameUI, box: VBoxContainer, again: Callable, trade: Strin
 					_: Game.buy_buff(key, o[1])
 				Game.sfx("coin")
 				again.call())
+
+
+# ------------------------------------------------------------------ saloon layout
+static func _layout(ui: GameUI, box: VBoxContainer, again: Callable) -> void:
+	box.add_child(UITheme.title(_t("LAYOUT_TITLE"), 32))
+	box.add_child(UITheme.label(_t("LAYOUT_COMFORT") % [Game.comfort(), Furniture.COMFORT_CAP], 18, UITheme.GOLD))
+	var hint := UITheme.label(_t("LAYOUT_HINT"), 15, Color(UITheme.CREAM, 0.75))
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD
+	box.add_child(hint)
+	var list := _scroll(box, 340)
+	for slot: String in Furniture.SLOTS:
+		var cur: String = Game.layout[slot].item if Game.layout.has(slot) else ""
+		var kind: String = Furniture.SLOTS[slot][0]
+		var title := _t("LAYOUT_" + kind.to_upper()) + " " + slot.substr(1) + ": " + (_t(Furniture.ITEMS[cur][5]) if cur != "" else _t("LAYOUT_EMPTY"))
+		_row(list, Furniture.icon(cur) if cur != "" else "", title, "", _t("LAYOUT_CHANGE"), Game.available_for(slot).size() > 1, func() -> void:
+			Game.cycle_slot(slot)
+			Game.sfx("thud", null, -6.0)
+			again.call(),
+			[_t("LAYOUT_TURN"), cur != "", func() -> void:
+				Game.turn_slot(slot)
+				again.call()])
 
 
 # ------------------------------------------------------------------ progression

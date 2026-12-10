@@ -30,6 +30,7 @@ var _held_visual: Node3D
 var _pitch := 0.0
 var _bob := 0.0
 var _step_dist := 0.0
+var _walked := 0.0
 var _kick := 0.0      # hand punch on interaction
 var _pop := 0.0       # held item rising into the hand
 var _sway := Vector2.ZERO # hand lag behind the mouse
@@ -106,6 +107,10 @@ func _physics_process(delta: float) -> void:
 	# camera height, bob and footsteps
 	var flat_speed := Vector2(velocity.x, velocity.z).length()
 	var moving := is_on_floor() and flat_speed > 0.5
+	if moving and Game.tutorial == 0:
+		_walked += flat_speed * delta
+		if _walked > 4.0:
+			Game.tutorial_event("moved")
 	_bob += delta * flat_speed * 2.2 if moving else 0.0
 	var eye := CROUCH_EYE if crouching else EYE
 	var m := Settings.motion
@@ -155,6 +160,8 @@ func _refresh_prompt(force := false) -> void:
 func set_held(item: String) -> void:
 	held = item
 	_pop = 1.0 if item != "" else 0.0
+	if item != "":
+		Game.tutorial_event("held")
 	if _held_visual:
 		_held_visual.queue_free()
 		_held_visual = null

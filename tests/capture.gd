@@ -154,6 +154,24 @@ func _services() -> void:
 		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + shot[0] + ".png"))
 		print("SHOT ", shot[0])
 		world.ui.close_modal()
+	Game.furniture = {}
+	for id in Furniture.ITEMS:
+		Game.furniture[id] = 1
+	for slot in Furniture.SLOTS:
+		Game.cycle_slot(slot)
+	world.player.global_position = Vector3(0, 0.05, -6)
+	world.player.rotation.y = 0.0
+	world.player.camera.rotation.x = -0.15
+	await _wait(0.5)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "32_layout_back.png"))
+	world.player.global_position = Vector3(-1, 0.05, -7)
+	world.player.rotation.y = -PI / 2
+	await _wait(0.5)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "33_layout_right.png"))
+	world.player.rotation.y = 0
+	world.player.global_position = Vector3(0, 0.05, 5)
 	Minigames.open(world.ui, "memory")
 	await _wait(0.4)
 	await RenderingServer.frame_post_draw
