@@ -8,7 +8,7 @@ Three furniture models from Forge commit `71211c0` are active in the separate `a
 
 # HANDOFF — read this first in a new session
 
-**Comic characters (2026-12-10):** townsfolk restyled as cartoon western caricatures (big head, googly eyes, short legs, clown boots) in `tools/forge/families/characters.py`; constants `HIP`, `SEAT`, `HZ`, `HEAD`, `HEAD_DROP` at the top. Bench: `tools/capture_cast.ps1 <tag>` (now with a pose row). Awaiting owner approval of the look; not yet seen in a human play session.
+**Characters restyled (2026-12-10):** deadpan absurd look (thumb head, bulging pin-pupil eyes, teeth grimace, adult body, mottled facets) in `tools/forge/families/characters.py` (`_head_sections`, `_head`, `_mottle`). The owner rejected the chibi version as childish: keep adult proportions. Bench: `tools/capture_cast.ps1 <tag>` (pose row included). Awaiting owner approval.
 
 **V0.8 gameplay & immersion (2026-12-10):** report and human checklist in [docs/V08_REPORT.md](docs/V08_REPORT.md).
 - Staff: `scripts/npc/staff.gd` and `Game.STAFF` / `hire` / `wages`.

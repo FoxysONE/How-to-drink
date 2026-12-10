@@ -12,7 +12,7 @@
 - #18 open: LookAt-style head gaze needs a human eye on all body types (checked on a cowboy only).
 # BUGS / KNOWN ISSUES
 
-- Comic characters: seated legs are shorter than the seat, feet hang slightly (intended). UI portraits were not regenerated and still show the old proportions.
+- Characters restyle: UI portraits were not regenerated and still show the old faces.
 
 V0.7 entries:
 - #17 FIXED (V0.7): wall pieces are refused over windows and the door (`BuildMode.hits_opening`); pieces placed in older saves are not moved.

@@ -1915,12 +1915,12 @@
  },
  "townsfolk": {
   "family": "characters",
-  "tris": 6184,
+  "tris": 6162,
   "budget": 12000,
   "size_m": [
-   1.08,
-   2.07,
-   1.08
+   0.72,
+   2.201,
+   0.685
   ],
   "materials": [
    "accent",
@@ -1950,12 +1950,12 @@
  },
  "townsfolk_face_b": {
   "family": "characters",
-  "tris": 6184,
+  "tris": 6322,
   "budget": 12000,
   "size_m": [
-   1.08,
-   2.07,
-   1.08
+   0.72,
+   2.201,
+   0.685
   ],
   "materials": [
    "accent",
@@ -1985,12 +1985,12 @@
  },
  "townsfolk_face_c": {
   "family": "characters",
-  "tris": 5944,
+  "tris": 6162,
   "budget": 12000,
   "size_m": [
-   1.08,
-   2.07,
-   1.08
+   0.72,
+   2.201,
+   0.685
   ],
   "materials": [
    "accent",

@@ -289,7 +289,8 @@ def export(name, family="legacy", budget=2500, animations=False):
     kw = dict(filepath=os.path.join(OUT, name + ".glb"), export_format='GLB', use_selection=True,
               export_apply=not animations, export_yup=True)
     if animations:
-        kw.update(export_animations=True, export_animation_mode='ACTIONS', export_skins=True)
+        kw.update(export_animations=True, export_animation_mode='ACTIONS', export_skins=True,
+                  export_vertex_color='ACTIVE')  # characters carry a mottled colour attribute
     bpy.ops.export_scene.gltf(**kw)
     for o in list(bpy.context.scene.objects):
         bpy.data.objects.remove(o, do_unlink=True)

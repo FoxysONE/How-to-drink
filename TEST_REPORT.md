@@ -24,8 +24,8 @@
 - NOT tested by a human: feel of build mode, gamepad (no pad was connected: bindings are only checked in the InputMap), subjective quality of grading, domino pacing, audio mix.
 # TEST REPORT
 
-## 2026-12-10 - Comic characters
-- `tools/run_tests.ps1`: **416 passed, 0 failed**. Visual check only through `tools/capture_cast.ps1 v09` (standing, close, back, poses with a saloon chair). Not tested in a human play session.
+## 2026-12-10 - Deadpan characters
+- `tools/run_tests.ps1`: **416 passed, 0 failed**. Visual check through `tools/capture_cast.ps1 v10` (standing, close, back, poses with a saloon chair). Not tested in a human play session.
 
 ## 2026-12-10 - V0.7.5
 - `tools/run_tests.ps1`: **340 passed, 0 failed** (new: furniture catalogue + footprints, animal joints, V2 species in town, conversation lines/greeting, pad hints, footstep surface). The watchdog aborts in 2 s on a parse error (checked with a deliberate error).

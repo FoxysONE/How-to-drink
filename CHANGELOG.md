@@ -9,9 +9,10 @@
 
 # CHANGELOG
 
-## 2026-12-10 - Comic western characters
-- Townsfolk rebuilt in a cartoon caricature style (`tools/forge/families/characters.py`): big egg head with googly eyes and heavy brows, bean body, short legs, mitten hands, clown boots, oversized noses, hats and moustaches. Same skeleton names, part names, material slots and animations; seat hip height unchanged (0.48 m). 6184 tris (was ~budget 12000).
-- `tests/cast_bench.gd` adds a pose row (sit on a saloon chair, drink, cheer, angry, walk, talk, laugh): `docs/compare/models/cast_v09_*.png`.
+## 2026-12-10 - Deadpan absurd characters (owner rejected the chibi pass)
+- Townsfolk restyled after the owner's How to Fish reference (style only, original western cast): adult body kept, long 'thumb' head flowing into a thick neck, huge bulging eyes with pin pupils, clenched-teeth grimace, thin worried brows, small ears, hands with four fingers and a thumb, per-face mottled colour attribute (faceted dirty finish). Same skeleton, part names, material slots and animations. 6162 tris.
+- Forge: animated exports carry the active colour attribute (`export_vertex_color='ACTIVE'`).
+- `tests/cast_bench.gd` pose row (saloon chair, drink, cheer, angry, walk, talk, laugh): `docs/compare/models/cast_v10_*.png`. The rejected chibi pass stays in git (72b9b05, cast_v09_*).
 
 ## 0.8 — Gameplay & immersion update, report: docs/V08_REPORT.md
 - Stutter fix: customer spawn hitch behind the 36-NPC saloon stutter (17.2 -> 7.0 ms per spawn); per-frame trace tool.
