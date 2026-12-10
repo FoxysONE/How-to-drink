@@ -516,3 +516,27 @@ FUR_CLOCK,Wall clock,Horloge murale
 FUR_MIRROR,Gilded mirror,Miroir doré
 FUR_LONGHORN,Longhorn mount,Trophée de longhorn
 FUR_FRAME,Picture frame,Cadre
+DLG_AMOS_F,"You run an honest house, friend. I sleep better for it.","Vous tenez une maison honnête, l'ami. J'en dors mieux."
+DLG_EZRA_F,"Between us, your books are the only ones in town I enjoy reading.","Entre nous, vos comptes sont les seuls de la ville que je lis avec plaisir."
+DLG_SILAS_F,"Sit down, this trim is on the house. Don't tell the sheriff.","Asseyez-vous, la coupe est offerte. Ne le dites pas au shérif."
+DLG_HATTIE_F,I set aside the good limes for you. Don't tell Nora.,Je vous garde les bons citrons verts. Ne le dites pas à Nora.
+DLG_WENDELL_F,A letter came for you once. I read it. Kidding! Mostly.,Une lettre est arrivée pour vous. Je l'ai lue. Je plaisante ! Presque.
+DLG_CORNELIUS_F,You're the only person who laughs at my jokes. It's unsettling. Thank you.,Vous êtes le seul à rire de mes blagues. C'est troublant. Merci.
+DLG_MABEL_F,Room four is yours anytime. I never say that. Never.,La chambre quatre est à vous quand vous voulez. Je ne dis jamais ça. Jamais.
+DLG_JASPER_F,I'd hold the train for you. Thirty seconds. Maybe.,Je retiendrais le train pour vous. Trente secondes. Peut-être.
+DLG_TOBIAS_F,My best horse likes you. That is a rare thing.,Mon meilleur cheval vous aime bien. C'est rare.
+DLG_AMBROSE_F,I preach on neighbourliness Sunday. May I use you as an example?,Dimanche je prêche sur le voisinage. Puis-je vous citer en exemple ?
+DLG_LUCAS_F,"If this town ever gets a second saloon, I'm investing in yours.","Si la ville a un jour un second saloon, j'investis dans le vôtre."
+DLG_ROSALIE_F,I wrote a tune about your piano. It's mostly about the stool.,J'ai écrit un air sur votre piano. Il parle surtout du tabouret.
+DLG_GUS_F,Found a nugget once. Lost it in a card game. Best day of my life.,J'ai trouvé une pépite une fois. Perdue aux cartes. Le plus beau jour de ma vie.
+DLG_CLEM_F,The corn did well this year. Must be your cactus fizz in the soil.,Le maïs a bien poussé. Sûrement votre cactus fizz dans la terre.
+DLG_BILLY_F,"Ride with me some day. I'll even let you win the race. Eh, no.","Venez chevaucher un jour. Je vous laisserai gagner la course. Euh, non."
+DLG_NORA_F,I know three secrets about you. They're all flattering. Mostly.,"Je connais trois secrets sur vous. Tous flatteurs. Enfin, presque."
+DLG_PIP_F,"I'm staying. Everyone's nice here. Even the sheriff, kind of.","Je reste. Tout le monde est gentil ici. Même le shérif, presque."
+CTX_LEVEL_1,Word is you're getting good at this.,Il paraît que vous devenez doué.
+CTX_LEVEL_2,"A proper saloonkeeper now, aren't you?","Un vrai tenancier de saloon, maintenant."
+CTX_RICH_1,Business must be booming. The whole street talks about it.,Les affaires doivent bien marcher. Toute la rue en parle.
+CTX_RICH_2,"Careful, a full purse attracts attention.","Prudence, une bourse pleine attire l'attention."
+CTX_NIGHT_1,Nice quiet night. Suspiciously quiet.,Belle nuit tranquille. Suspectement tranquille.
+CTX_NIGHT_2,The lanterns make the town look kinder.,Les lanternes rendent la ville plus aimable.
+CTX_COZY_1,Your saloon feels homey lately. I may never leave.,Votre saloon est devenu bien accueillant. Je ne partirai peut-être jamais.

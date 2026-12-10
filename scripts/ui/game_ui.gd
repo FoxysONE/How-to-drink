@@ -300,16 +300,17 @@ func open_dialogue(r: Resident, on_close: Callable) -> void:
 	if d.get("visitor", false):
 		say.call(tr("CHAT_%d" % (1 + hash(str(d.seed)) % 14)))
 	else:
-		say.call(tr("DLG_%s_1" % String(d.id).to_upper()))
 		if Game.befriend(d.id):
 			Game.notify(tr("DLG_FRIEND") % d.name)
+		say.call(tr(Dialogue.greeting(d)))
 	box.add_child(HSeparator.new())
 	box.add_child(UITheme.button(tr("DLG_CHAT"), func() -> void:
-		idx[0] = (idx[0] + 1) % 3
 		if d.get("visitor", false):
 			say.call(tr("CHAT_%d" % (1 + randi() % 14)))
 		else:
-			say.call(tr("DLG_%s_%d" % [String(d.id).to_upper(), 1 + idx[0]]))))
+			var keys := Dialogue.chat_keys(d)
+			idx[0] = (idx[0] + 1) % keys.size()
+			say.call(tr(keys[idx[0]]))))
 	box.add_child(UITheme.button(tr("DLG_ASK"), func() -> void:
 		say.call(tr("HINT_" + (String(d.job).to_upper() if d.job != "" else "NONE")))))
 	box.add_child(UITheme.button(tr("DLG_BYE"), close_modal))

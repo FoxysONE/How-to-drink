@@ -17,8 +17,8 @@ func check(cond: bool, msg: String) -> void:
 
 func _ready() -> void:
 	await get_tree().process_frame
-	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_tutorial, test_layout, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_customer_flow, test_incident, test_ui_panels]
+	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_tutorial, test_layout, test_dialogue, test_upgrades, test_save_load, test_corrupt_save, test_localization,
+		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_customer_flow, test_incident, test_full_day, test_ui_panels]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -203,6 +203,28 @@ func test_layout() -> void:
 	Game.reset_new_game()
 	check(Game.load_game("test") and Game.layout.get("f1", {}).get("item", "") == "cactus" and Game.layout.f1.turn == 1, "layout survives save/load")
 	check(Game.from_dict({"version": 2, "furniture": {}, "layout": {"f1": {"item": "cactus", "turn": 0}, "zz": {"item": "rug"}}}) and Game.layout.is_empty(), "unowned or unknown layout entries are dropped")
+
+
+func test_dialogue() -> void:
+	Game.reset_new_game()
+	var missing := 0
+	for d: Dictionary in Residents.ROSTER:
+		for k in Dialogue.chat_keys(d) + ["DLG_%s_F" % String(d.id).to_upper()]:
+			if tr(k) == k:
+				missing += 1
+	check(missing == 0, "every resident has all personal lines (%d missing)" % missing)
+	var d: Dictionary = Residents.ROSTER[0]
+	check(Dialogue.chat_keys(d).size() == 3, "friend line locked at first")
+	Game.friendship[d.id] = 0.6
+	check(Dialogue.chat_keys(d).size() == 4, "friend line unlocks with friendship")
+	Game.xp = 400
+	var seen := {}
+	for day in range(1, 8):
+		Game.day = day
+		seen[Dialogue.greeting(d)] = true
+	check(seen.size() >= 2, "greeting varies with the day and context")
+	for k in seen:
+		check(tr(k) != k, "greeting text exists: " + k)
 
 
 func test_upgrades() -> void:
@@ -454,6 +476,46 @@ func test_incident() -> void:
 	c.resolve_incident("escort")
 	check(c.state == Customer.State.LEAVING, "escorted out")
 	Engine.time_scale = 1.0
+
+
+## Scenario: one whole open day played by a scripted player (serves every order at once; troublemakers are
+## removed), then last call, the day report and a save/load round trip. It checks the loop, not the fun.
+func test_full_day() -> void:
+	Game.reset_new_game()
+	Game.forced_hour = -1.0
+	for c in world.customers.get_children():
+		c.queue_free()
+	await _frames(3)
+	Game.money = 100
+	Game.open_saloon()
+	check(Game.phase == Game.Phase.OPEN, "saloon opens")
+	Engine.time_scale = 10.0
+	var served_before: int = Game.stats.served
+	var step := func() -> bool:
+		for c in world.customers.get_children():
+			if c.state == Customer.State.ORDERING:
+				world.player.set_held(c.order)
+				c.serve(world.player)
+			elif c.state == Customer.State.ROWDY:
+				c.queue_free()
+		return Game.phase == Game.Phase.LAST_CALL or Game.phase == Game.Phase.SUMMARY
+	check(await _until(step, 6000), "the open day ends in last call")
+	var served: int = Game.stats.served - served_before
+	check(served >= 6, "a day serves several customers (%d)" % served)
+	check(await _until(func() -> bool:
+		step.call()
+		return Game.phase == Game.Phase.SUMMARY or world.customers.get_child_count() == 0, 6000), "everybody leaves after last call")
+	var money := Game.money
+	var report := Game.finish_day() if Game.phase == Game.Phase.LAST_CALL else {"served": served}
+	check(not report.is_empty(), "day report produced")
+	check(Game.money >= money and Game.xp > 0, "day pays out and gives XP (xp %d)" % Game.xp)
+	Game.save_game("test")
+	var snapshot := [Game.money, Game.day, Game.xp]
+	Game.reset_new_game()
+	check(Game.load_game("test") and [Game.money, Game.day, Game.xp] == snapshot, "the played day survives a save/load")
+	Engine.time_scale = 1.0
+	world.player.set_held("")
+	Game.forced_hour = -1.0
 
 
 func test_ui_panels() -> void:
