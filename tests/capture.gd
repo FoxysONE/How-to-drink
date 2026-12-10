@@ -46,6 +46,7 @@ func _ready() -> void:
 		await _shot("in_%s" % kind, b.to_global(b.at(0.0, b.depth() - 0.5)), b.to_global(b.at(0.0, 0.2, 1.1)))
 		await _shot("door_%s" % kind, out + dir * 4.0 + Vector3(0, -out.y, 0), b.to_global(Vector3(b.door_x, 1.6, b.door_z)))
 	await _cast()
+	await _life()
 	var c: Customer = world.customers.get_child(0) if world.customers.get_child_count() > 0 else null
 	if c:
 		var f := c.global_position + c.global_transform.basis.z * -1.6
@@ -86,6 +87,51 @@ func _perf(name: String) -> void:
 		Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
 		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+
+
+## Town life: the same viewpoints through the day, the train, residents, benches, dialogue.
+func _life() -> void:
+	Game.forced_hour = 7.0
+	for pair: Array in [["11_dawn", 6.8], ["12_noon", 12.3], ["13_sunset", 17.9], ["14_dusk", 19.7], ["15_night", 21.8]]:
+		Game.forced_hour = pair[1]
+		world.day_night.update_now()
+		await _shot(pair[0], Vector3(-15, 0, 6), Vector3(8, 2, 12))
+		await _shot(pair[0] + "_saloon", Vector3(4, 0, 10.5), Vector3(0, 3.0, 0))
+	Game.forced_hour = 21.8
+	await _shot("15_night_bar", Vector3(-0.5, 0, -2.5), Vector3(-4.5, 1.2, -6.5))
+	Game.forced_hour = 12.4
+	await _shot("16_train", Vector3(-30, 0, 33.5), Vector3(0, 2.5, 37))
+	Game.forced_hour = 10.0
+	Engine.time_scale = 6.0
+	await _wait(14.0)
+	Engine.time_scale = 1.0
+	await _shot("17_town_morning", Vector3(-20, 0, 6), Vector3(8, 1.5, 9))
+	await _shot("17_town_morning_b", Vector3(20, 0, 6.5), Vector3(-6, 1.5, 9))
+	Game.forced_hour = 12.4
+	Engine.time_scale = 6.0
+	await _wait(8.0)
+	Engine.time_scale = 1.0
+	for r: Resident in world.sim.residents:
+		if not r.at_home and r.seat.is_empty() == false:
+			await _shot("18_bench", r.global_position + Vector3(2.0, 0, 3.0), r.global_position + Vector3(0, 1.0, 0))
+			break
+	var talker: Resident = null
+	for r: Resident in world.sim.residents:
+		if r.data.id == "amos":
+			talker = r
+	world.player.global_position = Vector3(0, 0.05, 5)
+	world.ui.open_dialogue(talker, func() -> void: pass)
+	await _wait(0.5)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "19_dialogue_sheriff.png"))
+	world.ui.close_modal()
+	var p2 := world.sim.residents[6]
+	world.ui.open_dialogue(p2, func() -> void: pass)
+	await _wait(0.5)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "19_dialogue_hotelier.png"))
+	world.ui.close_modal()
+	Game.forced_hour = -1.0
 
 
 ## Character sheets: every archetype in a row (3 variants each), then every pose.

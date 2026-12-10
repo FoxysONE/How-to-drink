@@ -1,0 +1,426 @@
+class_name TownSim
+extends Node
+## Centralised simulation of the townsfolk. One object plans for everybody: residents follow a
+## routine by the hour of the town clock (commute, work in their building, lunch on a bench, chat,
+## errands, evening in the saloon, home). Only one resident "thinks" per frame (round robin), idle
+## residents run no per-frame code, residents are created when they first appear and are hidden
+## (no processing) while at home. Travelers arrive with the train and are not persistent.
+
+const GATES := {"west": Vector3(-26, 0, 7), "east": Vector3(26, 0, 7)}
+const STROLL_AREA := Rect2(-24, 4.6, 48, 6.6) ## street rectangle (x, z)
+const LUNCH := Vector2(12.0, 13.0)
+const FAR_ANIM := 45.0 ## beyond this distance (m) from the player animations are paused
+
+var world: SaloonWorld
+var residents: Array[Resident] = []
+var seats: Array[Dictionary] = [] ## {pos, approach, yaw, occupant}
+var rng := RandomNumberGenerator.new()
+
+func _init() -> void:
+	rng.seed = 4242
+
+
+var _i := 0
+var _door_t := 0.0
+var _signs := {}     ## kind -> Label3D
+var _blockers := {}  ## kind -> CollisionShape3D
+var _visitors := 0
+var _chat_lines := 14
+var lock_doors := true ## closed shops block their doorway (tests switch this off)
+
+
+func setup(w: SaloonWorld) -> void:
+	world = w
+	for d: Dictionary in Residents.ROSTER:
+		var r := Resident.new()
+		r.setup(d, self)
+		r.name = "R_" + d.id
+		residents.append(r)
+	for kind: String in world.buildings:
+		_add_door_fixtures(kind, world.buildings[kind])
+	Game.phase_changed.connect(_on_phase)
+	_refresh_doors()
+
+
+# ---------------------------------------------------------------- doors and hours
+func _add_door_fixtures(kind: String, b: Building) -> void:
+	var l := Label3D.new()
+	l.font = load("res://assets/fonts/Rye-Regular.ttf")
+	l.font_size = 40
+	l.pixel_size = 0.004
+	l.outline_size = 10
+	l.outline_modulate = Color("2b2724")
+	l.position = Vector3(b.door_x + 1.35, 1.55, b.door_z - 0.12)
+	l.rotation.y = PI
+	b.add_child(l)
+	_signs[kind] = l
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	var w: float = b.info.door.x1 - b.info.door.x0
+	box.size = Vector3(w, 2.4, 0.3)
+	cs.shape = box
+	cs.position = Vector3(b.door_x, b.interior.position.y + 1.2, b.door_z + 0.4)
+	body.add_child(cs)
+	b.add_child(body)
+	_blockers[kind] = cs
+
+
+func _refresh_doors() -> void:
+	var h := Game.hour()
+	for kind: String in _signs:
+		var b: Building = world.buildings[kind]
+		var open := b.is_open(h)
+		var l: Label3D = _signs[kind]
+		l.text = tr("SIGN_OPEN") if open else tr("SIGN_CLOSED")
+		l.modulate = Color("8fa37e") if open else Color("e8735a")
+		(_blockers[kind] as CollisionShape3D).set_deferred("disabled", open or not lock_doors)
+
+
+func set_doors_locked(on: bool) -> void:
+	lock_doors = on
+	_refresh_doors()
+
+
+func is_open(kind: String) -> bool:
+	return world.buildings.has(kind) and world.buildings[kind].is_open(Game.hour())
+
+
+func hours_text(kind: String) -> String:
+	var b: Building = world.buildings[kind]
+	return "%02d:00 - %02d:00" % [b.hours.x, b.hours.y % 24]
+
+
+func _on_phase(phase: int) -> void:
+	if phase == Game.Phase.PREP: # new morning: everybody starts at home
+		for r in residents:
+			_send_home_now(r)
+		_refresh_doors()
+
+
+func _send_home_now(r: Resident) -> void:
+	_release_seat(r)
+	r.stop()
+	r.block = -1
+	r.set_hidden_at_home(true)
+	r.set_meta("in_saloon", false)
+
+
+# ---------------------------------------------------------------- main loop
+func _process(delta: float) -> void:
+	_door_t -= delta
+	if _door_t <= 0.0:
+		_door_t = 0.5
+		_refresh_doors()
+	if residents.is_empty():
+		return
+	_i = (_i + 1) % residents.size()
+	_think(residents[_i], residents.size())
+	_lod()
+
+
+var _lod_i := 0
+
+func _lod() -> void: # one resident per frame: pause far animations
+	_lod_i = (_lod_i + 1) % residents.size()
+	var r := residents[_lod_i]
+	if r.at_home or r.visual == null or r.visual.anim == null or world.player == null:
+		return
+	r.visual.anim.active = r.global_position.distance_to(world.player.global_position) < FAR_ANIM
+
+
+func _think(r: Resident, n: int) -> void:
+	if r.get_meta("in_saloon", false) or r.activity == "chat":
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	if now < float(r.get_meta("start", 0.0)):
+		return
+	var dt := now - float(r.get_meta("t", now))
+	r.set_meta("t", now)
+	r.dwell -= dt
+	var h := Game.hour()
+	var blk := int(h)
+	if blk != r.block:
+		r.block = blk
+		_plan(r, h)
+	elif r.dwell <= 0.0 and not r.at_home and not r._moving:
+		_next_local(r, h)
+	elif r.activity == "stroll" and not r.at_home and r.data.sociable > 0.4 and r.get_meta("chat_cd", 0.0) < now:
+		_try_chat(r, now)
+
+
+# ---------------------------------------------------------------- planning
+func _plan(r: Resident, h: float) -> void:
+	var d := r.data
+	var act := "stroll"
+	var job: String = d.job
+	var sociable: float = d.sociable
+	if job != "":
+		var s: float = d.shift[0]
+		var e: float = d.shift[1]
+		if h >= s - 2.0 and h < e:
+			act = "lunch" if (h >= LUNCH.x and h < LUNCH.y and sociable > 0.55 and job != "hotel") else "work"
+		elif h >= e and h < 22.5:
+			act = "saloon" if d.drinker and h >= 17.5 else "stroll"
+		else:
+			act = "home"
+	else:
+		var pick := int(d.seed + int(h) * 7) % 3
+		if h < 6.5 or h >= 22.5: act = "home"
+		elif h < 9.0: act = "stroll"
+		elif h < 12.0: act = "visit" if pick != 0 else "stroll"
+		elif h < 14.0: act = "lunch" if pick != 2 else "stroll"
+		elif h < 17.0: act = "visit" if pick == 1 else "stroll"
+		else: act = "saloon" if d.drinker else ("stroll" if pick else "visit")
+	if d.get("visitor", false):
+		act = _visitor_plan(r, h)
+	if act == r.activity and act in ["work", "home"]:
+		return # same long activity: stay put
+	_release_seat(r)
+	r.stop()
+	r.activity = act
+	r.dwell = 0.0
+	if r.at_home:
+		if act == "home":
+			return
+		_appear(r)
+	_next_local(r, h)
+
+
+func _visitor_plan(r: Resident, h: float) -> String:
+	if h >= float(r.data.leave_at) or h >= 22.5:
+		return "leave"
+	if h >= 17.0 and r.data.drinker:
+		return "saloon"
+	return ["visit", "stroll", "lunch", "visit"][int(h * 3 + r.data.seed) % 4]
+
+
+func _appear(r: Resident) -> void:
+	if r.get_parent() == null:
+		world.add_child(r)
+	var home: String = r.data.home
+	if r.visitor:
+		var st: Building = world.buildings["station"]
+		r.appear_at(st.entrance(true))
+	elif home == "hotel":
+		r.appear_at(world.buildings["hotel"].entrance(true))
+	elif GATES.has(home):
+		r.appear_at(GATES[home] + Vector3(rng.randf_range(-1, 1), 0.05, rng.randf_range(-1, 1)))
+	r.visual.pose = CharacterVisual.Pose.STAND
+	r.set_meta("t", Time.get_ticks_msec() / 1000.0)
+
+
+## One step of the current activity (called again whenever the previous local action ends).
+func _next_local(r: Resident, h: float) -> void:
+	_release_seat(r)
+	match r.activity:
+		"home": _go_home(r)
+		"work": _go_work(r)
+		"lunch": _go_sit(r)
+		"stroll": _go_stroll(r)
+		"visit": _go_visit(r, h)
+		"saloon": _go_saloon(r)
+		"leave": _go_leave(r)
+
+
+func _fail(r: Resident) -> void: # unreachable destination: wait and try something else soon
+	r.dwell = 3.0
+	if r.activity != "stroll" and r.activity != "home":
+		r.activity = "stroll"
+
+
+func _go_home(r: Resident) -> void:
+	var home: String = r.data.home
+	if home == "hotel" or r.visitor:
+		var b: Building = world.buildings["station" if r.visitor else "hotel"]
+		if not r.go_to(b.entrance(false), func() -> void: r.go_to(b.entrance(true), func() -> void: _vanish(r))):
+			_vanish(r)
+		return
+	if not r.go_to(GATES[home], func() -> void: _vanish(r), 1.0):
+		_vanish(r)
+
+
+func _vanish(r: Resident) -> void:
+	_release_seat(r)
+	r.stop()
+	if r.visitor:
+		residents.erase(r)
+		r.queue_free()
+		return
+	r.activity = "home"
+	r.set_hidden_at_home(true)
+
+
+func _go_leave(r: Resident) -> void:
+	r.activity = "home"
+	_go_home(r)
+
+
+func _go_work(r: Resident) -> void:
+	var b: Building = world.buildings.get(r.data.job)
+	if b == null:
+		_go_stroll(r)
+		return
+	var door_out := b.entrance(false)
+	var spot := b.to_global(b.work_spot)
+	var ok := r.go_to(door_out, func() -> void:
+		r.go_to(spot, func() -> void:
+			r.rotation.y = b.rotation.y + b.work_yaw
+			r.visual.pose = CharacterVisual.Pose.WORK if rng.randf() < 0.5 else CharacterVisual.Pose.STAND
+			r.dwell = rng.randf_range(6.0, 14.0), 0.3))
+	if not ok:
+		_fail(r)
+
+
+func _go_stroll(r: Resident) -> void:
+	for i in 6:
+		var p := Vector3(rng.randf_range(STROLL_AREA.position.x, STROLL_AREA.end.x), 0, rng.randf_range(STROLL_AREA.position.y, STROLL_AREA.end.y))
+		if r.go_to(p, func() -> void:
+			r.visual.pose = CharacterVisual.Pose.STAND
+			r.dwell = rng.randf_range(3.0, 9.0)):
+			return
+	_fail(r)
+
+
+func _go_visit(r: Resident, h: float) -> void:
+	var kinds: Array = ["general_store", "post_office", "church", "barber", "bank", "hotel"]
+	var kind: String = kinds[rng.randi() % kinds.size()]
+	var b: Building = world.buildings.get(kind)
+	if b == null or not b.is_open(h) or b.spots.is_empty():
+		_go_stroll(r)
+		return
+	var spot := b.to_global(b.spots[rng.randi() % b.spots.size()])
+	var ok := r.go_to(b.entrance(false), func() -> void:
+		r.go_to(spot, func() -> void:
+			r.visual.pose = CharacterVisual.Pose.STAND
+			r.dwell = rng.randf_range(8.0, 16.0)
+			r.set_meta("inside", kind), 0.3))
+	if not ok:
+		_fail(r)
+
+
+func _go_sit(r: Resident) -> void:
+	var free := seats.filter(func(s: Dictionary) -> bool: return s.occupant == null)
+	if free.is_empty():
+		_go_stroll(r)
+		return
+	var s: Dictionary = free[rng.randi() % free.size()]
+	s.occupant = r
+	r.seat = s
+	if not r.go_to(s.approach, func() -> void: _sit_down(r), 0.4):
+		s.occupant = null
+		r.seat = {}
+		_go_stroll(r)
+
+
+func _sit_down(r: Resident) -> void:
+	r.global_position = r.seat.pos
+	r.rotation.y = r.seat.yaw
+	r.visual.pose = CharacterVisual.Pose.SIT
+	r.dwell = rng.randf_range(10.0, 22.0)
+
+
+func _release_seat(r: Resident) -> void:
+	if not r.seat.is_empty():
+		r.seat.occupant = null
+		r.seat = {}
+		r.global_position = r.global_position + r.global_transform.basis * Vector3(0, 0, -0.8)
+
+
+func _go_saloon(r: Resident) -> void:
+	if Game.phase == Game.Phase.OPEN and world.can_admit_resident():
+		var door := world.entry_point()
+		if r.go_to(Vector3(0, 0, 3.0), func() -> void: world.admit_resident(r)):
+			return
+	# saloon closed or full: wait on the street near the porch
+	if not r.go_to(Vector3(rng.randf_range(-4, 4), 0, rng.randf_range(4.8, 6.0)), func() -> void:
+			r.visual.pose = CharacterVisual.Pose.STAND
+			r.dwell = rng.randf_range(4.0, 8.0)):
+		_fail(r)
+
+
+# ---------------------------------------------------------------- chatting
+func _try_chat(r: Resident, now: float) -> void:
+	for o in residents:
+		if o == r or o.at_home or o.get_meta("in_saloon", false) or o.activity != "stroll" or o.get_meta("chat_cd", 0.0) > now:
+			continue
+		if o.global_position.distance_to(r.global_position) < 3.2:
+			_chat(r, o, now)
+			return
+
+
+func _chat(a: Resident, b: Resident, now: float) -> void:
+	for r: Resident in [a, b]:
+		r.stop()
+		r.activity = "chat"
+		r.set_meta("chat_cd", now + 40.0)
+	a.face_toward(b.global_position)
+	b.face_toward(a.global_position)
+	var lines := 3 + rng.randi() % 2
+	for i in lines:
+		var speaker: Resident = a if i % 2 == 0 else b
+		var listener: Resident = b if i % 2 == 0 else a
+		get_tree().create_timer(i * 3.2).timeout.connect(func() -> void:
+			if not is_instance_valid(speaker) or speaker.activity != "chat":
+				return
+			speaker.visual.pose = CharacterVisual.Pose.TALK
+			listener.visual.pose = CharacterVisual.Pose.STAND
+			speaker.say(tr("CHAT_%d" % (1 + rng.randi() % _chat_lines)), 3.0))
+	get_tree().create_timer(lines * 3.2 + 0.5).timeout.connect(func() -> void:
+		for r: Resident in [a, b]:
+			if is_instance_valid(r) and r.activity == "chat":
+				r.activity = "stroll"
+				r.visual.pose = CharacterVisual.Pose.STAND
+				r.dwell = 0.0)
+
+
+# ---------------------------------------------------------------- seats and benches
+func add_bench(pos: Vector3, yaw: float) -> void:
+	var body := StaticBody3D.new()
+	body.position = pos
+	body.rotation.y = yaw
+	var m: Node3D = load("res://assets/models/bench.glb").instantiate()
+	body.add_child(m)
+	Visuals.texture(m)
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.8, 0.5, 0.5)
+	cs.shape = box
+	cs.position.y = 0.25
+	body.add_child(cs)
+	world.level.add_child(body)
+	var basis := Basis(Vector3.UP, yaw)
+	var fwd := basis * Vector3(0, 0, -1) # sitters face the bench front (-Z)
+	for dx: float in [-0.45, 0.45]:
+		var seat_pos := pos + basis * Vector3(dx, 0, 0.0)
+		seats.append({"pos": seat_pos, "approach": seat_pos + fwd * 1.0, "yaw": yaw, "occupant": null})
+
+
+# ---------------------------------------------------------------- travelers (called by the train)
+func spawn_visitors(count: int, depart_hour: float) -> void:
+	var arches := ["traveler", "cowboy", "merchant", "miner", "commoner", "traveler"]
+	for i in count:
+		_visitors += 1
+		var d := {"id": "visitor_%d" % _visitors, "name": tr("VISITOR_NAME"), "arch": arches[rng.randi() % arches.size()], "job": "",
+			"shift": [0.0, 0.0], "home": "train", "sociable": rng.randf(), "drinker": rng.randf() < 0.6,
+			"prefs": ["cactus_fizz"], "seed": 900 + _visitors, "visitor": true, "leave_at": depart_hour}
+		var r := Resident.new()
+		r.setup(d, self)
+		r.name = "V_%d" % _visitors
+		residents.append(r)
+		r.set_meta("start", Time.get_ticks_msec() / 1000.0 + i * 2.5)
+
+
+# ---------------------------------------------------------------- dialogue
+func talk_to(r: Resident) -> void:
+	if world.ui:
+		var prev := r.activity
+		r.stop()
+		r.activity = "chat"
+		r.face_toward(world.player.global_position)
+		r.visual.pose = CharacterVisual.Pose.TALK
+		world.ui.open_dialogue(r, func() -> void:
+			if is_instance_valid(r):
+				r.activity = "stroll" if prev == "chat" else prev
+				r.visual.pose = CharacterVisual.Pose.STAND
+				r.dwell = 0.0)

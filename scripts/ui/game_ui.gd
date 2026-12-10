@@ -16,6 +16,7 @@ var _held: Label
 var _notes: VBoxContainer
 var _modal: Control
 var _modal_kind := ""
+var _on_close := Callable()
 
 
 func _ready() -> void:
@@ -176,6 +177,10 @@ func close_modal() -> void:
 		_modal = null
 	if _modal_kind == "pause":
 		get_tree().paused = false
+	if _on_close.is_valid():
+		var cb := _on_close
+		_on_close = Callable()
+		cb.call()
 	_modal_kind = ""
 	_capture(true)
 
@@ -225,6 +230,50 @@ func open_ledger() -> void:
 		box.add_child(row)
 	box.add_child(HSeparator.new())
 	box.add_child(UITheme.button(tr("LEDGER_CLOSE"), close_modal))
+
+
+## Conversation with a resident: painted V6 portrait when the archetype has one, else a live 3D bust.
+func open_dialogue(r: Resident, on_close: Callable) -> void:
+	var box := _open_modal("dialogue")
+	_on_close = on_close
+	var d := r.data
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 20)
+	box.add_child(row)
+	var pic := TextureRect.new()
+	pic.texture = Portrait.texture_for(self, d)
+	pic.custom_minimum_size = Vector2(170, 170)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(pic)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(col)
+	col.add_child(UITheme.title(d.name, 26))
+	var job_key: String = "JOB_" + (String(d.job).to_upper() if d.job != "" else "NONE")
+	col.add_child(UITheme.label(tr(job_key) if not d.get("visitor", false) else tr("VISITOR_NAME"), 16, Color(UITheme.CREAM, 0.7)))
+	var line := UITheme.label("", 20)
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD
+	line.custom_minimum_size = Vector2(300, 90)
+	col.add_child(line)
+	var idx := [0]
+	var say := func(text: String) -> void: line.text = "\"" + text + "\""
+	if d.get("visitor", false):
+		say.call(tr("CHAT_%d" % (1 + hash(str(d.seed)) % 14)))
+	else:
+		say.call(tr("DLG_%s_1" % String(d.id).to_upper()))
+		if Game.befriend(d.id):
+			Game.notify(tr("DLG_FRIEND") % d.name)
+	box.add_child(HSeparator.new())
+	box.add_child(UITheme.button(tr("DLG_CHAT"), func() -> void:
+		idx[0] = (idx[0] + 1) % 3
+		if d.get("visitor", false):
+			say.call(tr("CHAT_%d" % (1 + randi() % 14)))
+		else:
+			say.call(tr("DLG_%s_%d" % [String(d.id).to_upper(), 1 + idx[0]]))))
+	box.add_child(UITheme.button(tr("DLG_ASK"), func() -> void:
+		say.call(tr("HINT_" + (String(d.job).to_upper() if d.job != "" else "NONE")))))
+	box.add_child(UITheme.button(tr("DLG_BYE"), close_modal))
 
 
 func open_incident(c: Customer) -> void:

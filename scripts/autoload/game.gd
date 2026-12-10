@@ -9,10 +9,15 @@ signal phase_changed(phase: int)
 signal day_ended(report: Dictionary)
 signal notified(text: String)
 signal upgrades_changed
+signal train_arrived(slot: int)
 
 const SAVE_VERSION := 1
 const SAVE_DIR := "user://saves/"
-const DAY_LENGTH := 240.0
+const DAY_LENGTH := 240.0 ## real seconds of the open saloon (16:00 -> 24:00)
+const PREP_LENGTH := 150.0 ## real seconds of the morning (06:00 -> 16:00)
+const TRAINS := [8.5, 12.0, 15.5, 18.0, 21.5] ## arrival hours (the train stops 1.5 h)
+const DAY_START := 6.0
+const OPEN_HOUR := 16.0
 const START_MONEY := 60
 const GOAL_BONUS := 25
 
@@ -36,7 +41,11 @@ var day := 1
 var upgrades := {}
 var phase := Phase.PREP
 var day_time := 0.0
+var prep_time := 0.0
+var forced_hour := -1.0 ## debug / capture: freezes the town clock when >= 0
 var stats := {}
+var friendship := {}  # resident id -> 0..1, grows with daily conversations
+var _talked_day := {}
 var total_stats := {"customers": 0, "earned": 0}
 var ui_blocking := false # a menu owns the mouse: player input is ignored
 
@@ -48,7 +57,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if phase == Phase.OPEN:
+	if phase == Phase.PREP:
+		prep_time = minf(prep_time + delta, PREP_LENGTH)
+	elif phase == Phase.OPEN:
 		day_time += delta
 		if day_time >= DAY_LENGTH:
 			last_call()
@@ -61,6 +72,7 @@ func reset_new_game() -> void:
 	day = 1
 	upgrades = {}
 	total_stats = {"customers": 0, "earned": 0}
+	friendship = {}
 	_begin_prep()
 	upgrades_changed.emit()
 
@@ -68,6 +80,7 @@ func reset_new_game() -> void:
 func _begin_prep() -> void:
 	phase = Phase.PREP
 	day_time = 0.0
+	prep_time = 0.0
 	stats = {"customers": 0, "served": 0, "unhappy": 0, "revenue": 0, "tips": 0, "expenses": 0,
 		"incidents": 0, "peaceful": 0, "satisfaction_sum": 0.0, "rep_start": reputation}
 	phase_changed.emit(phase)
@@ -133,14 +146,44 @@ func day_goals() -> Array:
 	]
 
 
-## Town clock: the saloon day runs 16:00 -> 24:00 while open (fixed at 16:00 during prep).
+## Town clock: the morning runs 06:00 -> 16:00 while the saloon is closed, the open saloon
+## 16:00 -> 24:00; the night is skipped (the next day starts at sunrise).
 func hour() -> float:
-	return lerpf(16.0, 24.0, clampf(day_time / DAY_LENGTH, 0.0, 1.0))
+	if forced_hour >= 0.0:
+		return forced_hour
+	match phase:
+		Phase.PREP: return lerpf(DAY_START, OPEN_HOUR, prep_time / PREP_LENGTH)
+		Phase.SUMMARY: return 24.0
+		_: return lerpf(OPEN_HOUR, 24.0, clampf(day_time / DAY_LENGTH, 0.0, 1.0))
 
 
 func clock_text() -> String:
 	var minutes := int(hour() * 60.0)
 	return "%02d:%02d" % [(minutes / 60) % 24, minutes % 60]
+
+
+## Hour of the next arrival after `h` (the first one of the day when none is left).
+static func next_train(h: float) -> float:
+	for t: float in TRAINS:
+		if t > h:
+			return t
+	return TRAINS[0]
+
+
+static func hour_text(h: float) -> String:
+	return "%02d:%02d" % [int(h) % 24, int((h - floor(h)) * 60.0)]
+
+
+## Named part of the day, used by lighting, ambience and NPC routines.
+static func period_of(h: float) -> String:
+	if h < 5.5: return "night"
+	if h < 8.0: return "sunrise"
+	if h < 11.0: return "morning"
+	if h < 14.0: return "noon"
+	if h < 17.0: return "afternoon"
+	if h < 19.0: return "sunset"
+	if h < 20.5: return "dusk"
+	return "night"
 
 
 # ------------------------------------------------------------------ economy
@@ -175,6 +218,15 @@ func groom() -> bool:
 		return false
 	stats.groomed = true
 	change_reputation(0.05)
+	return true
+
+
+## First conversation of the day with a resident: raises friendship. True if it changed.
+func befriend(id: String) -> bool:
+	if _talked_day.get(id, 0) == day:
+		return false
+	_talked_day[id] = day
+	friendship[id] = minf(1.0, float(friendship.get(id, 0.0)) + 0.1)
 	return true
 
 
@@ -241,7 +293,7 @@ func notify(text: String) -> void:
 # ------------------------------------------------------------------ save/load
 func to_dict() -> Dictionary:
 	return {"version": SAVE_VERSION, "money": money, "reputation": reputation, "day": day,
-		"upgrades": upgrades, "total_stats": total_stats, "saved_at": Time.get_datetime_string_from_system()}
+		"upgrades": upgrades, "total_stats": total_stats, "friendship": friendship, "saved_at": Time.get_datetime_string_from_system()}
 
 
 func from_dict(d: Dictionary) -> bool:
@@ -260,6 +312,11 @@ func from_dict(d: Dictionary) -> bool:
 	var t = d.get("total_stats", {})
 	if t is Dictionary:
 		total_stats = {"customers": int(t.get("customers", 0)), "earned": int(t.get("earned", 0))}
+	friendship = {}
+	var f = d.get("friendship", {})
+	if f is Dictionary:
+		for k: String in f:
+			friendship[k] = clampf(float(f[k]), 0.0, 1.0)
 	_begin_prep()
 	upgrades_changed.emit()
 	return true

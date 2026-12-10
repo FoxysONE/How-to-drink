@@ -1792,6 +1792,21 @@
   ],
   "within_budget": true
  },
+ "street_lamp": {
+  "family": "props",
+  "tris": 192,
+  "budget": 1500,
+  "size_m": [
+   0.8,
+   3.19,
+   0.36
+  ],
+  "materials": [
+   "iron",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
  "suitcase": {
   "family": "building_kit",
   "tris": 132,
@@ -1888,7 +1903,7 @@
  },
  "townsfolk": {
   "family": "characters",
-  "tris": 4138,
+  "tris": 4430,
   "budget": 12000,
   "size_m": [
    0.701,
@@ -1908,6 +1923,7 @@
    "hat",
    "hay",
    "jacket",
+   "lamp_glow",
    "leather",
    "lips",
    "pants",
@@ -1916,6 +1932,66 @@
    "sleeve",
    "vest",
    "white",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "train_car": {
+  "family": "vehicles",
+  "tris": 2608,
+  "budget": 4500,
+  "size_m": [
+   2.6,
+   3.38,
+   8.3
+  ],
+  "materials": [
+   "brass",
+   "iron",
+   "metal",
+   "window_light",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "train_goods": {
+  "family": "vehicles",
+  "tris": 2528,
+  "budget": 4500,
+  "size_m": [
+   2.6,
+   3.38,
+   8.3
+  ],
+  "materials": [
+   "brass",
+   "brick",
+   "iron",
+   "metal",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "train_loco": {
+  "family": "vehicles",
+  "tris": 3844,
+  "budget": 4500,
+  "size_m": [
+   2.7,
+   3.35,
+   12.134
+  ],
+  "materials": [
+   "brass",
+   "charcoal",
+   "felt",
+   "iron",
+   "lamp_glow",
+   "metal",
+   "window_light",
+   "wood",
    "wood_dark"
   ],
   "within_budget": true

@@ -207,7 +207,7 @@ ASSETS = {}  # name -> (builder, family, triangle budget)
 MANIFEST = os.path.join(OUT, "MANIFEST.json")
 BUDGETS = {"legacy": 2500, "furniture": 1500, "glassware": 400, "bottles": 500, "barrels": 1200,
            "crates": 800, "decor": 1500, "equipment": 1500, "saloon": 3000, "animals": 2500,
-           "vegetation": 800, "characters": 9000, "building_kit": 3000}
+           "vegetation": 800, "characters": 9000, "building_kit": 3000, "vehicles": 4500, "props": 1500}
 
 
 def asset(fn=None, family="legacy", budget=None):

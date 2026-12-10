@@ -173,3 +173,99 @@ ARCH_COMMONER,Townsperson,Habitant
 ARCH_MINER,Miner,Mineur
 ARCH_OUTLAW,Outlaw,Hors-la-loi
 ARCH_STRANGER,Stranger,Étranger
+PROMPT_TALK,Talk to %s,Parler à %s
+VISITOR_NAME,Traveler,Voyageur
+DLG_CHAT,Chat,Discuter
+DLG_ASK,Ask about the town,Demander des nouvelles
+DLG_BYE,Goodbye,Au revoir
+DLG_FRIEND,%s likes you a little more.,%s vous apprécie un peu plus.
+CHAT_1,Hot enough to fry an egg on a hat.,Il fait assez chaud pour cuire un oeuf sur un chapeau.
+CHAT_2,Heard the train is on time today. Miracle.,Il paraît que le train est à l'heure. Un miracle.
+CHAT_3,That saloon pours a fair drink these days.,Ce saloon sert de bonnes boissons ces temps-ci.
+CHAT_4,My boots are older than this town.,Mes bottes sont plus vieilles que cette ville.
+CHAT_5,"Dust, dust and more dust.","De la poussière, de la poussière et encore de la poussière."
+CHAT_6,Saw a coyote by the water tower last night.,J'ai vu un coyote près du château d'eau cette nuit.
+CHAT_7,Prices are up again at the store.,Les prix ont encore augmenté au magasin.
+CHAT_8,Fine evening for a sarsaparilla.,Belle soirée pour une salsepareille.
+CHAT_9,They say there is gold in them hills.,On dit qu'il y a de l'or dans ces collines.
+CHAT_10,"Mind the sheriff, he is in a mood.","Méfie-toi du shérif, il est d'humeur."
+CHAT_11,Have you tried the Cactus Fizz?,Tu as goûté le Cactus Fizz ?
+CHAT_12,My horse has better manners than my cousin.,Mon cheval a meilleures manières que mon cousin.
+CHAT_13,Rain is a rumour out here.,La pluie n'est qu'une rumeur par ici.
+CHAT_14,Sunset is the best part of the day.,Le coucher de soleil est le meilleur moment de la journée.
+JOB_SHERIFF,Sheriff,Shérif
+HINT_SHERIFF,My door is always open. Troublemakers end up in the cell.,Ma porte est toujours ouverte. Les fauteurs de troubles finissent en cellule.
+JOB_BANK,Banker,Banquier
+HINT_BANK,"Deposits, loans, upgrades. Ask me at the counter, 9 to 18.","Dépôts, prêts, améliorations. Au comptoir, de 9 h à 18 h."
+JOB_BARBER,Barber,Barbier
+HINT_BARBER,"A fresh shave and a new look, right here in the chair.","Un rasage et un nouveau look, dans mon fauteuil."
+JOB_GENERAL_STORE,Shopkeeper,Commerçante
+HINT_GENERAL_STORE,"Bottles, ingredients, furniture. Order and I deliver by train.","Bouteilles, ingrédients, meubles. Commandez, je livre par le train."
+JOB_POST_OFFICE,Postal clerk,Employé de poste
+HINT_POST_OFFICE,"Letters, orders and contracts pass through my window.","Lettres, commandes et contrats passent par mon guichet."
+JOB_UNDERTAKER,Undertaker,Croque-mort
+HINT_UNDERTAKER,Business is slow. People here are surprisingly stubborn.,Les affaires sont calmes. Les gens d'ici sont obstinés.
+JOB_HOTEL,Hotelier,Hôtelière
+HINT_HOTEL,Rooms are clean. Travelers who rest here end up in your saloon.,Les chambres sont propres. Les voyageurs qui y dorment finissent dans votre saloon.
+JOB_STATION,Station clerk,Employé de gare
+HINT_STATION,"Trains at 8:30, 12:00, 15:30, 18:00 and 21:30. Check the board.","Trains à 8 h 30, 12 h, 15 h 30, 18 h et 21 h 30. Voyez le tableau."
+JOB_STABLE,Stable keeper,Palefrenier
+HINT_STABLE,Horses eat more than the whole town drinks.,Les chevaux mangent plus que toute la ville ne boit.
+JOB_CHURCH,Reverend,Révérend
+HINT_CHURCH,"Come as you are. The pews are free, the sermons are not short.","Venez comme vous êtes. Les bancs sont libres, les sermons pas courts."
+JOB_OFFICES,Lawyer,Avocat
+HINT_OFFICES,Contracts and disputes. Everything has a price in writing.,"Contrats et litiges. Tout a un prix, par écrit."
+JOB_NONE,Resident,Habitant
+HINT_NONE,"I get around town. Ask the shops, they know more than me.","Je traîne en ville. Demandez aux commerçants, ils en savent plus que moi."
+DLG_AMOS_1,Keep it peaceful in that saloon of yours and we'll get along.,Gardez votre saloon paisible et nous nous entendrons.
+DLG_AMOS_2,I wrote the town rules myself. Two pages.,J'ai écrit moi-même le règlement. Deux pages.
+DLG_AMOS_3,Ever shot a tin can off a fence? Me neither. Don't tell anyone.,Déjà tiré sur une boîte de conserve ? Moi non plus. Chut.
+DLG_EZRA_1,Interest is the only honest income.,L'intérêt est le seul revenu honnête.
+DLG_EZRA_2,A loan today builds a tavern tomorrow.,Un prêt aujourd'hui construit une taverne demain.
+DLG_EZRA_3,I do not drink. I merely audit the bottles.,Je ne bois pas. J'audite simplement les bouteilles.
+DLG_SILAS_1,You have the face of a man who needs a trim.,Vous avez la tête de quelqu'un qui a besoin d'une coupe.
+DLG_SILAS_2,I hear every secret in this town. Hot towels loosen tongues.,J'entends tous les secrets de la ville. Les serviettes chaudes délient les langues.
+DLG_SILAS_3,Mustache wax. Never leave town without it.,De la cire à moustache. Ne quittez jamais la ville sans.
+DLG_HATTIE_1,"Whatever you need, I have it or I can order it.","Ce qu'il vous faut, je l'ai ou je le commande."
+DLG_HATTIE_2,The new bottles came in. Pretty as a picture.,Les nouvelles bouteilles sont arrivées. Jolies comme tout.
+DLG_HATTIE_3,Pay on the nose and I'll throw in a lollipop.,Payez comptant et j'ajoute une sucette.
+DLG_WENDELL_1,Every letter in this town passes my hands. I read none. Mostly.,Chaque lettre de la ville passe entre mes mains. Je n'en lis aucune. Presque.
+DLG_WENDELL_2,Your order will come on the next train.,Votre commande arrivera par le prochain train.
+DLG_WENDELL_3,A contract signed is a contract kept.,"Contrat signé, contrat tenu."
+DLG_CORNELIUS_1,"Cheerful business, mine. Always a customer in the end.",Un métier joyeux. Il y a toujours un client à la fin.
+DLG_CORNELIUS_2,Keep brawls out of your saloon. I hate extra work.,Pas de bagarres dans votre saloon. Je déteste le travail en plus.
+DLG_CORNELIUS_3,"A nice golden dust, if you please.","Un beau Golden Dust, je vous prie."
+DLG_MABEL_1,"Travelers sleep here, then wander into your saloon. Good for both of us.","Les voyageurs dorment ici, puis vont dans votre saloon. Bon pour nous deux."
+DLG_MABEL_2,Fresh sheets every morning.,Des draps frais chaque matin.
+DLG_MABEL_3,Rosalie plays the piano if you ask nicely.,Rosalie joue du piano si on le lui demande poliment.
+DLG_JASPER_1,"The 21:30 is always late. The others, never.","Le train de 21 h 30 est toujours en retard. Les autres, jamais."
+DLG_JASPER_2,Crates arrive on the goods car. Orders ride with them.,"Les caisses arrivent dans le wagon de marchandises, avec les commandes."
+DLG_JASPER_3,Mind the platform edge.,Attention au bord du quai.
+DLG_TOBIAS_1,Horses know who is kind. Be kind.,Les chevaux savent qui est gentil. Soyez gentil.
+DLG_TOBIAS_2,"Hay prices, I tell you.","Les prix du foin, je vous jure."
+DLG_TOBIAS_3,A cold sarsaparilla after the evening feed. Heaven.,Une salsepareille fraîche après le repas du soir. Le paradis.
+DLG_AMBROSE_1,All are welcome. Even saloon keepers.,Tous sont les bienvenus. Même les patrons de saloon.
+DLG_AMBROSE_2,I pray for rain and for fewer brawls.,Je prie pour la pluie et pour moins de bagarres.
+DLG_AMBROSE_3,A Cactus Fizz is not a sin. Two perhaps.,"Un Cactus Fizz n'est pas un péché. Deux, peut-être."
+DLG_LUCAS_1,"Contracts are won in the saloon, not the office.","Les contrats se gagnent au saloon, pas au bureau."
+DLG_LUCAS_2,I represent half the town and sue the other half.,Je représente la moitié de la ville et je poursuis l'autre.
+DLG_LUCAS_3,"Golden Dust, on the house. Billing me later.","Un Golden Dust, offert. Facturez-moi plus tard."
+DLG_ROSALIE_1,I play for tips and for the sheer joy of it.,Je joue pour les pourboires et pour le plaisir.
+DLG_ROSALIE_2,Your piano is out of tune. I love it anyway.,Votre piano est désaccordé. Je l'adore quand même.
+DLG_ROSALIE_3,A little music and the whole room drinks more.,Un peu de musique et toute la salle boit plus.
+DLG_GUS_1,Forty years in the mine and not one nugget. Not one.,Quarante ans à la mine et pas une pépite. Pas une.
+DLG_GUS_2,The hills sing at night. Don't laugh.,Les collines chantent la nuit. Ne riez pas.
+DLG_GUS_3,Sarsaparilla keeps the dust out of my chest.,La salsepareille garde la poussière hors de ma poitrine.
+DLG_CLEM_1,Crops are thirsty. So am I.,Les cultures ont soif. Moi aussi.
+DLG_CLEM_2,Nice saloon you've got. Smells of progress.,Joli saloon. Ça sent le progrès.
+DLG_CLEM_3,My cow is smarter than my brother.,Ma vache est plus maligne que mon frère.
+DLG_BILLY_1,"I ride, I drink, I ride again.","Je chevauche, je bois, je rechevauche."
+DLG_BILLY_2,Cactus Fizz tastes like victory.,Le Cactus Fizz a un goût de victoire.
+DLG_BILLY_3,Bet you can't hit the dartboard from the bar.,Je parie que vous ne touchez pas la cible depuis le bar.
+DLG_NORA_1,I know everybody's business. Ask me anything.,Je connais les affaires de tout le monde. Demandez-moi.
+DLG_NORA_2,"The barber talks too much, but his towels are lovely.","Le barbier parle trop, mais ses serviettes sont délicieuses."
+DLG_NORA_3,"Lemonade, if you have it. I do not drink the strong stuff.",De la limonade si vous en avez. Je ne bois pas de fort.
+DLG_PIP_1,I'm not lost. I'm exploring.,Je ne suis pas perdu. J'explore.
+DLG_PIP_2,Is it true the train carries gold?,Il paraît que le train transporte de l'or ?
+DLG_PIP_3,I want to be a sheriff. Or a baker.,Je veux être shérif. Ou boulanger.
+NOTE_TRAIN,The train brings travelers (%d).,Le train amène des voyageurs (%d).

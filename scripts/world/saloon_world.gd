@@ -32,6 +32,10 @@ var _music: AudioStreamPlayer3D
 var _crowd: AudioStreamPlayer
 var _bonus_lights: Array[Node3D] = []
 var _title_font: Font
+var sim: TownSim
+var _train: Train
+var day_night: DayNight
+var _street_lamps: Array[OmniLight3D] = []
 var buildings := {} ## kind -> Building (enterable town buildings)
 const INTERIOR_VIEW := 16.0 ## interiors further than this from the player are hidden
 var _cull_t := 0.0
@@ -59,13 +63,28 @@ func _ready() -> void:
 	_build_decor()
 	_build_exterior()
 	_apply_upgrades(false)
+	if not menu_mode:
+		sim = TownSim.new()
+		sim.name = "TownSim"
+		sim.world = self
+		add_child(sim)
+		for b: Array in [[Vector3(-15, 0, 4.4), PI], [Vector3(15, 0, 4.4), PI], [Vector3(-12, 0, 12.0), 0.0], [Vector3(12, 0, 12.0), 0.0]]:
+			sim.add_bench(b[0], b[1])
+	_street_lamps = DayNight.build_lamps(self)
 	level.bake_navigation_mesh(false)
+	if sim:
+		sim.setup(self)
+		_train.sim = sim
 	customers = Node3D.new()
 	customers.name = "Customers"
 	add_child(customers)
 	_build_audio()
 	Settings.changed.connect(_apply_quality)
 	_apply_quality()
+	day_night = DayNight.new()
+	day_night.name = "DayNight"
+	add_child(day_night)
+	day_night.setup(self, _street_lamps)
 	Game.upgrades_changed.connect(_apply_upgrades.bind(true))
 	Game.phase_changed.connect(_on_phase)
 	_on_phase(Game.phase)
@@ -74,6 +93,8 @@ func _ready() -> void:
 		player.name = "Player"
 		add_child(player)
 		player.global_position = Vector3(0, 0.05, -2.8)
+		for an: Animal in $Animals.get_children():
+			an.player = player
 		ui = GameUI.new()
 		ui.world = self
 		add_child(ui)
@@ -124,6 +145,30 @@ func _spawn_interval() -> float:
 	if Game.upgrade_level("gold_sign") > 0:
 		base *= 0.8
 	return base * rng.randf_range(0.7, 1.3)
+
+
+func can_admit_resident() -> bool:
+	return Game.phase == Game.Phase.OPEN and customers.get_child_count() < seat_count() + 1
+
+
+## A resident enters the saloon as a customer with their own look, name and favourite drink.
+func admit_resident(r: Resident) -> void:
+	var prefs: Array = r.data.prefs
+	var c := Customer.new()
+	c.arch_override = r.data.arch
+	c.display_name = r.data.name
+	c.resident = r
+	c.setup(self, "regular", r.data.seed)
+	c.data.drink = prefs[0]
+	c.position = r.global_position
+	r.set_meta("in_saloon", true)
+	r.set_hidden_at_home(true)
+	customers.add_child(c)
+	Game.record_arrival()
+	c.tree_exiting.connect(func() -> void:
+		if is_instance_valid(r):
+			r.set_meta("in_saloon", false)
+			r.activity = "home")
 
 
 func seat_count() -> int:
@@ -636,8 +681,6 @@ func _build_exterior() -> void:
 	_building("town_wagon", Vector3(-20.5, 0, 3.0), 0.08)
 	_building("town_tent", Vector3(28, 0, 15.5), -0.3)
 	_prop("town_campfire", Vector3(30.5, 0, 11.5), 0.0, Vector3.ZERO)
-	for p: Vector3 in [Vector3(29.6, 0, 12.3), Vector3(31.0, 0, 12.6), Vector3(-25.0, 0, -8.2), Vector3(-26.1, 0, -7.4)]:
-		_inst("town_chicken", p, randf() * TAU)
 	for p: Vector3 in [Vector3(5.2, 0, 4.4), Vector3(-6.5, 0, 4.4)]:
 		_prop("trough", p, 0.0, Vector3(1.6, 0.6, 0.6))
 	_prop("barrel", Vector3(-6.6, 0, 1.0), 0.3, Vector3(0.65, 0.95, 0.65))
@@ -654,6 +697,26 @@ func _build_exterior() -> void:
 	_shape(bounds, Vector3(size.x, 6, 1), Vector3(mid.x, 3, PLAY_MIN.y - 0.5))
 	_shape(bounds, Vector3(size.x, 6, 1), Vector3(mid.x, 3, PLAY_MAX.y + 0.5))
 	_build_landscape()
+	_build_animals()
+	_train = Train.new()
+	_train.name = "Train"
+	add_child(_train)
+
+
+func _build_animals() -> void:
+	var fauna := Node3D.new()
+	fauna.name = "Animals"
+	add_child(fauna)
+	var yard := Rect2(28.0, 10.0, 5.0, 4.0)
+	var coop := Rect2(-27.5, -9.5, 3.5, 3.0)
+	var spec := [["chicken", Vector3(29.6, 0, 12.3), yard], ["chicken", Vector3(31.0, 0, 12.6), yard], ["chicken", Vector3(-25.0, 0, -8.2), coop],
+		["chicken", Vector3(-26.1, 0, -7.4), coop], ["dog", Vector3(-8, 0, 6), Rect2(-20, 4.8, 40, 6)], ["dog", Vector3(14, 0, 8), Rect2(-20, 4.8, 40, 6)],
+		["cat", Vector3(3.5, 0, 3.2), Rect2(-8, 3.4, 16, 3)], ["cat", Vector3(-30, 0, 3), Rect2(-31, -3, 6, 8)],
+		["cow", Vector3(-30, 0, -4), Rect2(-31, -6, 5, 6)]]
+	for i in spec.size():
+		var a := Animal.make(spec[i][0], spec[i][1], spec[i][2], 77 + i)
+		a.player = player
+		fauna.add_child(a)
 
 
 func _build_landscape() -> void:
@@ -758,8 +821,11 @@ func _apply_upgrades(rebake: bool) -> void:
 	if Game.upgrade_level("lanterns") > 0 and _bonus_lights.is_empty():
 		for p: Vector3 in [Vector3(3.8, 3.0, -3.0), Vector3(-1.2, 3.0, -8.6)]:
 			_bonus_lights.append(_hanging_lantern(p))
-		for l in lights:
-			l.light_energy *= 1.2
+		if day_night:
+			day_night.scale_base(1.2)
+		else:
+			for l in lights:
+				l.light_energy *= 1.2
 		_apply_quality()
 	if _saloon_label:
 		var gold := Game.upgrade_level("gold_sign") > 0

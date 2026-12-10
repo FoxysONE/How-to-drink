@@ -5,6 +5,14 @@
 - `tools/forge/`: shared core (palette, `Part` with lathe/prism/chamfer, families, triangle budgets, `assets/models/MANIFEST.json`), 55 new parametric models, control-render sheets in `docs/forge/` (`tools/forge_previews.ps1`). See docs/FORGE.md (including the study of the external Blender repositories: nothing installed).
 - Every box is chamfered automatically: the 75 first-generation models lose their raw-cube look.
 - Interiors are hidden beyond 16 m and skip the sun shadow pass: street draw calls -51 %. Captures measure the mean frame time over 60 frames (docs/PERFORMANCE.md).
+### Lot C (part 2) + Lot D — living town, day/night
+- Full-day clock: morning 06:00-16:00 (150 s) then the open saloon 16:00-24:00; `Game.hour()`, `Game.period_of()`, `Game.forced_hour` (debug/capture).
+- `TownSim`: 17 persistent residents (Residents.ROSTER) with job, shift, home gate, personality; staggered round-robin thinking (one resident per frame), routines (commute, work at the counter, lunch on a bench, errands in open shops, chats, evening in the saloon where they become real customers with their own name and drink), unreachable-destination fallback, stuck handling, seats (8 bench seats), animations paused beyond 45 m. Closed shops show a sign and block their doorway.
+- Travelers arrive with the animated low-poly steam train (timetable 8:30, 12:00, 15:30, 18:00, 21:30; whistle, chug, smoke) and leave with the next one.
+- Animated animals (dogs, cats, chickens, cow) with procedural leg/head/tail animation.
+- Dialogues with residents: V6 GPT portrait when the archetype has one, otherwise a live 3D bust; friendship grows with a daily chat and is saved.
+- `DayNight`: sun, moon, sky/fog/ambient keyframes (sunrise, morning, noon, afternoon, sunset, dusk, night), stars, 8 street lanterns with lights, lit windows, saloon lamps, birds / crickets / night wind, church bells, blowing dust, tumbleweed.
+- 20 new procedural sounds (tools/audio/generate_ambience.py).
 ### Lot C (part 1) — modular characters
 - `townsfolk.glb` (forge family `characters`): one 18-bone skeleton, 59 skinned parts (3 morphologies, 3 noses, 4 hairs, 3 beards, 3 moustaches, 8 hats, vest/jacket/apron/overalls/skirt, 9 accessories) and 14 shared animations (idle, walk, run, sit, sit_drink, talk, serve, pickup, drink, laugh, angry, cheer, drunk, work). Loops are real leg/arm cycles; walk speed scales the cycle.
 - `Archetypes` (scripts/data/archetypes.gd): 17 archetypes (sheriff, banker, barber, shopkeeper, merchant, postal clerk, farmer, traveler, cowboy, undertaker, hotelier, station clerk, musician, townsperson, miner, outlaw, stranger); a seed gives a repeatable look. V6 portraits copied to assets/ui/portraits for dialogues.

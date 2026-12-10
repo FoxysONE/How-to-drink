@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_world_and_nav, test_buildings, test_interaction, test_characters, test_customer_flow, test_incident, test_ui_panels]
+		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_customer_flow, test_incident, test_ui_panels]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -167,6 +167,8 @@ func test_buildings() -> void:
 	var kinds := ["bank", "sheriff", "offices", "post_office", "general_store", "barber", "undertaker",
 		"hotel", "stable", "church", "station"]
 	check(world.buildings.size() == kinds.size(), "%d enterable buildings" % world.buildings.size())
+	world.sim.set_doors_locked(false) # closed shops block their doorway; the layout test needs it clear
+	await _frames(3)
 	for kind: String in kinds:
 		var b: Building = world.buildings.get(kind)
 		if b == null:
@@ -192,6 +194,48 @@ func test_buildings() -> void:
 		var up := hotel.to_global(hotel.at(-hotel.half_width() + 2.2, 2.0, 3.3)) # corridor
 		var path := NavigationServer3D.map_get_path(map, world.SPAWNS[0], up, true)
 		check(path.size() > 1 and path[path.size() - 1].distance_to(up) < 0.8, "hotel upper floor reachable by the stairs")
+
+
+func test_town_sim() -> void:
+	var sim: TownSim = world.sim
+	check(sim.residents.size() == Residents.ROSTER.size(), "all residents registered")
+	check(sim.seats.size() == 8, "street bench seats")
+	Game.reset_new_game()
+	sim.set_doors_locked(true)
+	Game.prep_time = 0.0
+	await _frames(3)
+	check(not sim.is_open("bank") and sim.is_open("hotel"), "bank closed at 06:00, hotel open")
+	Engine.time_scale = 4.0
+	Game.prep_time = 60.0 # 10:00
+	var amos: Resident = sim.residents[0]
+	var bank_keeper: Resident = sim.residents[1]
+	var spot: Vector3 = world.buildings.bank.to_global(world.buildings.bank.work_spot)
+	var ok := await _until(func() -> bool:
+		Game.prep_time = minf(Game.prep_time, 100.0) # hold the morning
+		return bank_keeper.global_position.distance_to(spot) < 1.5 and not bank_keeper.at_home, 4000)
+	check(ok, "the banker walks to the bank counter (%s)" % bank_keeper.global_position)
+	check(bank_keeper.visible and bank_keeper.activity == "work", "banker is working")
+	var present := sim.residents.filter(func(r: Resident) -> bool: return not r.at_home).size()
+	check(present >= 8, "most residents are out at 10:00 (%d)" % present)
+	var in_town := sim.residents.filter(func(r: Resident) -> bool:
+		return not r.at_home and world.get_world_3d() != null and r.global_position.y > -1.0)
+	check(in_town.size() == present, "nobody fell through the world")
+	Engine.time_scale = 1.0
+	# saloon: a resident becomes a customer with their own name
+	Game.open_saloon()
+	var r: Resident = sim.residents[2]
+	r.appear_at(Vector3(0, 0.05, 3.0))
+	world.admit_resident(r)
+	check(r.at_home and r.get_meta("in_saloon"), "resident hidden while in the saloon")
+	var c: Customer = world.customers.get_child(world.customers.get_child_count() - 1)
+	check(c.display_name == r.data.name and c.data.drink == r.data.prefs[0], "customer keeps resident identity and drink")
+	c.queue_free()
+	await _frames(2)
+	check(not r.get_meta("in_saloon"), "resident released when the customer leaves")
+	Game.last_call()
+	for cu: Node in world.customers.get_children():
+		cu.queue_free()
+	Game.reset_new_game()
 
 
 func test_interaction() -> void:

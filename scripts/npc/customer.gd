@@ -41,13 +41,16 @@ var _stuck_t := 0.0
 var _stuck_n := 0
 var _last_pos := Vector3.ZERO
 var _resume_state := State.ORDERING
+var arch_override := ""        # residents keep their own look
+var resident: Resident
+var display_name := ""
 var _tipsy := false # happy customers sometimes stagger out
 
 
 func setup(w: Node, id: String, seed_value: int) -> void:
 	world = w
 	type_id = id
-	data = CustomerTypes.TYPES[id]
+	data = CustomerTypes.TYPES[id].duplicate()
 	rng.seed = seed_value
 
 
@@ -69,7 +72,7 @@ func _ready() -> void:
 	add_child(agent)
 	visual = CharacterVisual.new()
 	add_child(visual)
-	visual.apply_look(Archetypes.roll(data.arch, rng))
+	visual.apply_look(Archetypes.roll(arch_override if arch_override != "" else data.arch, rng))
 	bubble = Label3D.new()
 	bubble.position.y = 2.45
 	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -291,7 +294,7 @@ func leave(happy: bool, penalize := true) -> void:
 
 # ---------------------------------------------------------------- interaction
 func get_prompt(player: Player) -> String:
-	var who := tr(data.name)
+	var who := display_name if display_name != "" else tr(data.name)
 	match state:
 		State.ORDERING:
 			if player.held in Game.DRINKS:

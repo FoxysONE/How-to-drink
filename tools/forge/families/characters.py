@@ -121,10 +121,14 @@ def _torsos(arm):
             p.add("box", "vest", (sx * w * 0.27, f * 0.6 + 0.012, 1.22), (w * 0.46, d * 0.55, 0.4), bevel=0.02)
         p.add("box", "vest", (0, -d * 0.25, 1.24), (w + 0.02, d * 0.55, 0.42), bevel=0.03)
         p.add("cyl", "brass", (w * 0.06, f + 0.02, 1.16), (0.025, 0.025, 0.012), rot=(math.pi / 2, 0, 0), seg=6)
+        if belly:
+            p.add("sphere", "vest", (0, d * 0.3, 1.14), (w * 0.85 + 0.03, d + belly * 1.6 + 0.04, 0.37), sub=1)
         _skin(p, arm, "chest")
         p = Part("Jacket_" + m)
         p.add("box", "jacket", (0, 0, 1.24), (w + 0.05, d + 0.05, 0.44), bevel=0.04)
         p.add("box", "jacket", (0, -0.01, 0.9), (w + 0.07, d + 0.06, 0.32), bevel=0.03)  # coat tails
+        if belly:
+            p.add("sphere", "jacket", (0, d * 0.3, 1.14), (w * 0.85 + 0.06, d + belly * 1.6 + 0.07, 0.4), sub=1)
         for sx in (-1, 1):
             p.add("box", "jacket", (sx * w * 0.22, f + 0.035, 1.36), (0.08, 0.02, 0.16), rot=(0, sx * 0.4, 0))  # lapels
         _skin(p, arm, "chest")
