@@ -82,6 +82,38 @@ static func tint(root: Node, colors: Dictionary) -> void:
 				mi.set_surface_override_material(i, material(colors[m.resource_name]))
 
 
+## One draw per surface for many copies of a single-mesh model (bottles, crates, cacti).
+## `colors` (optional, one per transform) tints the surfaces whose material is named `tint_key`.
+static func multimesh(model: String, transforms: Array, colors: Array = [], tint_key := "") -> MultiMeshInstance3D:
+	var scene: Node3D = load("res://assets/models/%s.glb" % model).instantiate()
+	var src: MeshInstance3D = scene.find_children("*", "MeshInstance3D", true, false)[0]
+	var mesh: Mesh = src.mesh.duplicate()
+	for i in mesh.get_surface_count():
+		var m := mesh.surface_get_material(i) as BaseMaterial3D
+		if m == null:
+			continue
+		if TEXTURES.has(m.resource_name):
+			mesh.surface_set_material(i, textured(TEXTURES[m.resource_name], m.albedo_color))
+		elif m.resource_name == tint_key and not colors.is_empty():
+			var t := m.duplicate() as BaseMaterial3D
+			t.albedo_color = Color.WHITE
+			t.vertex_color_use_as_albedo = true # MultiMesh instance colour
+			mesh.surface_set_material(i, t)
+	scene.free()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = not colors.is_empty()
+	mm.mesh = mesh
+	mm.instance_count = transforms.size()
+	for i in transforms.size():
+		mm.set_instance_transform(i, transforms[i])
+		if mm.use_colors:
+			mm.set_instance_color(i, colors[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	return mmi
+
+
 static func set_shadows(root: Node, on: bool) -> void:
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

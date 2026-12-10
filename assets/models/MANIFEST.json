@@ -1526,17 +1526,19 @@
   "within_budget": true
  },
  "saloon_facade": {
-  "family": "legacy",
-  "tris": 804,
-  "budget": 2500,
+  "family": "saloon",
+  "tris": 3200,
+  "budget": 4000,
   "size_m": [
-   12.6,
-   7.81,
-   2.875
+   12.8,
+   8.555,
+   4.035
   ],
   "materials": [
    "brick",
    "gold",
+   "sage",
+   "window_light",
    "wood",
    "wood_dark",
    "wood_light"

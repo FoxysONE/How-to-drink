@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 0.4.0 — in progress — Living town, Asset Forge, gameplay expansion
+### Lot A — audit, optimisation, Asset Forge
+- `tools/forge/`: shared core (palette, `Part` with lathe/prism/chamfer, families, triangle budgets, `assets/models/MANIFEST.json`), 55 new parametric models, control-render sheets in `docs/forge/` (`tools/forge_previews.ps1`). See docs/FORGE.md (including the study of the external Blender repositories: nothing installed).
+- Every box is chamfered automatically: the 75 first-generation models lose their raw-cube look.
+- Interiors are hidden beyond 16 m and skip the sun shadow pass: street draw calls -51 %. Captures measure the mean frame time over 60 frames (docs/PERFORMANCE.md).
+### Lot B — saloon rebuilt
+- New shell: thick plank walls, dark wainscot, muted green striped wallpaper (GPT V10), darker plank floor, beamed ceiling, sash windows with glass, door frame.
+- New bar: two raised-panel counters with a brass foot rail, mirrored back bars with shelf towers and 70 tinted bottles (MultiMesh), cash register, beer tower, bar stools, spittoons, zinc sink (washing), glass rack, ice box, keg rack and crates.
+- Wagon-wheel chandeliers and oil wall lamps (less orange light), round pedestal tables with spindle chairs, longhorn trophy, regulator clock, dartboard, chalk menu board listing the drinks, framed GPT paintings and wanted posters.
+- New facade: balcony with railing, bracketed cornice, dark sign board with a gold rim, shuttered upper windows, hitching rails.
+- `SaloonWorld.DECOR_SLOTS`: six free spots for furniture bought later.
+
 ## 0.3.0 — 2026-12-10 — Open town (P0/P1)
 ### Changed
 - **Every town building can be entered**: bank, general store, barber (second store), sheriff, hotel, post office, undertaker, offices, stables, church and station. Each has a real opening, a springy door, a walkable floor, walls, ceiling, lanterns and furniture that fits its trade. There is no loading screen and no teleport.

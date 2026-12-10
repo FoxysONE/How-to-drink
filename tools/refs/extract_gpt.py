@@ -35,6 +35,8 @@ USED = {  # destination (under assets/) : (zip name, path inside zip)
     "textures/red_bricks.png": ("How_to_Drink_V10", T + "walls/red_bricks.png"),
     "textures/stone_bricks.png": ("How_to_Drink_V10", T + "walls/stone_bricks.png"),
     "textures/gravel.png": ("How_to_Drink_V10", T + "ground/gravel.png"),
+    # saloon v2: wallpaper stripes (tinted muted green in game)
+    "textures/striped_fabric.png": ("How_to_Drink_V10", T + "fabric/red_striped_fabric.png"),
     # wanted posters: blank templates, names/rewards printed in game (customisable)
     **{"ui/posters/wanted_%d.png" % i: ("How_to_Drink_V3_Complete", "How_to_Drink_V3_Complete/B/wanted/wanted_0%d.png" % i) for i in (1, 2, 3, 4, 5, 6)},
     # shop plaques and wall decor (framed on 3D boards)
@@ -44,6 +46,9 @@ USED = {  # destination (under assets/) : (zip name, path inside zip)
        for n in ("landscape", "bull_skull", "horseshoe", "darts", "sheriff_star", "poker")},
     "ui/map/world_map.png": ("How_to_Drink_V11", "How_to_Drink_V11/maps/world_map.png"),
 }
+
+
+ROTATE = {"textures/striped_fabric.png"}
 
 
 def extract() -> None:
@@ -56,7 +61,10 @@ def extract() -> None:
             # grey detail map averaging ~0.85: Godot multiplies it by the palette colour (Visuals.textured)
             g = ImageOps.grayscale(Image.open(io.BytesIO(data)))
             mean = sum(i * n for i, n in enumerate(g.histogram())) / (g.width * g.height)
-            g.point(lambda v: min(255, int(255 * 0.85 * (0.6 + 0.4 * v / mean)))).save(out)
+            g = g.point(lambda v: min(255, int(255 * 0.85 * (0.6 + 0.4 * v / mean))))
+            if dest in ROTATE:  # stripes must run vertically on walls (triplanar keeps image axes)
+                g = g.rotate(90, expand=True)
+            g.save(out)
         else:
             with open(out, "wb") as f:
                 f.write(data)

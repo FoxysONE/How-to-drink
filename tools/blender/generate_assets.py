@@ -355,28 +355,54 @@ def floor_tile():
     p.build()
 
 
-@asset
+@asset(family="saloon", budget=4000)
 def saloon_facade():
-    """False front + porch roof for a 12 m wide saloon whose front wall is at y=0."""
+    """False front, balcony and porch for a 12 m wide saloon whose front wall is at y=0 (front +Y).
+    Sign board centre at (0, 0.2, 5.35): Godot writes SALOON on it."""
     p = Part("saloon_facade")
-    # stepped false front
-    p.add("box", "wood", (0, 0.05, 5.2), (12.4, 0.25, 2.4))
-    p.add("box", "wood", (0, 0.05, 6.8), (7.0, 0.25, 1.0))
-    p.add("box", "wood_light", (0, 0.05, 7.4), (4.0, 0.25, 0.6))
-    p.add("box", "wood_dark", (0, 0.2, 7.75), (4.3, 0.35, 0.12))
-    p.add("box", "wood_dark", (0, 0.2, 7.35), (7.3, 0.35, 0.1))
-    p.add("box", "wood_dark", (0, 0.2, 6.35), (12.6, 0.35, 0.12))
-    p.add("box", "brick", (0, 0.19, 5.35), (8.0, 0.05, 1.4))
-    p.add("box", "gold", (0, 0.2, 5.35), (8.2, 0.04, 1.55))
-    # porch roof on posts
-    p.add("box", "wood_dark", (0, 1.3, 3.05), (12.6, 2.7, 0.08), rot=(-0.12, 0, 0))
-    p.add("box", "wood", (0, 2.55, 2.85), (12.6, 0.12, 0.25))
+    # stepped false front with pilasters and a bracketed cornice
+    p.add("box", "wood", (0, 0.05, 5.6), (12.4, 0.25, 3.2))
+    p.add("box", "wood", (0, 0.05, 7.6), (7.0, 0.25, 0.8))
+    p.add("prism", "wood_light", (0, 0.05, 8.0), (1, 0.25, 1), profile=[(-2.2, 0), (2.2, 0), (0.6, 0.55), (-0.6, 0.55)])
+    for x in (-6.05, -3.2, 3.2, 6.05):
+        p.add("box", "wood_dark", (x, 0.2, 5.6), (0.3, 0.12, 3.2))
+    p.add("box", "wood_dark", (0, 0.3, 7.25), (12.8, 0.5, 0.16))
+    for i in range(14):
+        p.add("box", "wood_dark", (-6.1 + i * 0.94, 0.25, 7.08), (0.1, 0.3, 0.18), rot=(0.5, 0, 0))
+    p.add("box", "wood_dark", (0, 0.25, 8.0), (7.3, 0.35, 0.12))
+    # sign board: dark plank with a gold rim
+    p.add("box", "gold", (0, 0.2, 5.35), (8.2, 0.05, 1.55))
+    p.add("box", "wood_dark", (0, 0.24, 5.35), (7.9, 0.05, 1.3))
+    for x in (-4.4, 4.4):
+        p.add("cyl", "gold", (x, 0.24, 5.35), (0.45, 0.45, 0.06), rot=(math.pi / 2, 0, 0), seg=8)
+        p.add("cyl", "brick", (x, 0.27, 5.35), (0.3, 0.3, 0.04), rot=(math.pi / 2, 0, 0), seg=8)
+    # upper windows with shutters (between the sign and the cornice)
+    for x in (-4.8, 4.8):
+        p.add("box", "window_light", (x, 0.18, 6.55), (0.8, 0.05, 0.75))
+        p.add("box", "wood_light", (x, 0.2, 6.55), (0.94, 0.06, 0.88))
+        for s in (-1, 1):
+            p.add("box", "sage", (x + s * 0.62, 0.22, 6.55), (0.34, 0.05, 0.9))
+    # porch roof on posts with corner brackets; balcony with a railing on top
+    p.add("box", "wood_dark", (0, 1.4, 3.15), (12.6, 2.9, 0.1))
+    p.add("box", "wood", (0, 2.75, 3.0), (12.6, 0.14, 0.3))
     for x in (-5.9, -2.0, 2.0, 5.9):
-        p.add("box", "wood_light", (x, 2.5, 1.45), (0.18, 0.18, 2.9))
-    # porch deck
-    p.add("box", "wood_light", (0, 1.4, 0.04), (12.4, 2.8, 0.08))
+        p.add("box", "wood_light", (x, 2.7, 1.5), (0.2, 0.2, 3.0))
+        for s in (-1, 1):
+            p.add("box", "wood_light", (x + s * 0.28, 2.7, 2.75), (0.5, 0.12, 0.12), rot=(0, s * 0.75, 0))
+    p.add("box", "wood_light", (0, 2.8, 3.75), (12.6, 0.1, 0.1))
+    p.add("box", "wood_light", (0, 2.8, 3.3), (12.6, 0.08, 0.08))
+    for i in range(43):
+        p.add("box", "wood_light", (-6.25 + i * 0.3, 2.8, 3.52), (0.05, 0.05, 0.42), bevel=-1)
+    # porch deck with plank seams, step at the front edge
+    p.add("box", "wood_light", (0, 1.45, 0.04), (12.4, 2.9, 0.08))
     for i in range(12):
-        p.add("box", "wood_dark", (-5.6 + i * 1.02, 1.4, 0.085), (0.02, 2.8, 0.01))
+        p.add("box", "wood_dark", (-5.6 + i * 1.02, 1.45, 0.085), (0.02, 2.9, 0.01), bevel=-1)
+    p.add("box", "wood_dark", (0, 2.95, 0.02), (12.4, 0.12, 0.05))
+    # hitching rail in front of the porch
+    for x in (-4.5, -1.8, 1.8, 4.5):
+        p.add("box", "wood_dark", (x, 3.9, 0.45), (0.12, 0.12, 0.9))
+    for x in (-3.15, 3.15):
+        p.add("cyl", "wood", (x, 3.9, 0.82), (0.09, 0.09, 2.8), rot=(0, math.pi / 2, 0), seg=6)
     p.build()
 
 

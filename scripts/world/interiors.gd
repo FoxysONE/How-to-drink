@@ -117,7 +117,7 @@ static func _lining(b: Building, st: Dictionary) -> void:
 ## One wall from s0 to s1 along X (along_x) or Z, at the fixed other coordinate, with rectangular
 ## openings (Rect2: x = start along the wall, y = bottom; size = width, height).
 static func _wall(body: StaticBody3D, mat: Material, along_x: bool, fixed: float, s0: float, s1: float,
-		y0: float, y1: float, holes: Array) -> void:
+		y0: float, y1: float, holes: Array, thick := LINING, collide := true) -> void:
 	holes.sort_custom(func(p: Rect2, q: Rect2) -> bool: return p.position.x < q.position.x)
 	var pieces := [] # [s0, s1, y0, y1]
 	var s := s0
@@ -138,7 +138,7 @@ static func _wall(body: StaticBody3D, mat: Material, along_x: bool, fixed: float
 		var h: float = pc[3] - pc[2]
 		if len < 0.01 or h < 0.01:
 			continue
-		var size := Vector3(len, h, LINING) if along_x else Vector3(LINING, h, len)
+		var size := Vector3(len, h, thick) if along_x else Vector3(thick, h, len)
 		var mid: float = (pc[0] + pc[1]) / 2
 		var pos := Vector3(mid, (pc[2] + pc[3]) / 2, fixed) if along_x else Vector3(fixed, (pc[2] + pc[3]) / 2, mid)
 		var m := MeshInstance3D.new()
@@ -148,6 +148,8 @@ static func _wall(body: StaticBody3D, mat: Material, along_x: bool, fixed: float
 		m.material_override = mat
 		m.position = pos
 		body.add_child(m)
+		if not collide:
+			continue
 		var cs := CollisionShape3D.new()
 		var box := BoxShape3D.new()
 		box.size = size

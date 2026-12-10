@@ -21,7 +21,7 @@ func set_dirty(value: bool) -> void:
 		_mugs = Node3D.new()
 		for i in 2:
 			var m: Node3D = load("res://assets/models/mug.glb").instantiate()
-			m.position = Vector3(randf_range(-0.3, 0.3), 0.79, randf_range(-0.3, 0.3))
+			m.position = Vector3(randf_range(-0.3, 0.3), 0.775, randf_range(-0.3, 0.3))
 			m.rotation.y = randf() * TAU
 			_mugs.add_child(m)
 		add_child(_mugs)

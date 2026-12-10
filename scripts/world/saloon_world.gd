@@ -9,7 +9,7 @@ const TABLE_SLOTS := [Vector3(1.6, 0, -4.2), Vector3(3.4, 0, -7.6), Vector3(0.8,
 	Vector3(3.4, 0, -11.2), Vector3(-1.8, 0, -12.8)]
 const SPAWNS := [Vector3(-26, 0, 7), Vector3(26, 0, 7)]
 const TAPS := {"cactus_fizz": -3.6, "sarsaparilla": -5.6, "golden_dust": -7.6}
-const WARM := Color("ffb866")
+const WARM := Color("ffcf94")
 
 var menu_mode := false
 var level: NavigationRegion3D
@@ -285,50 +285,88 @@ func _build_environment() -> void:
 	add_child(sun)
 
 
+## Saloon shell: thick plank walls (weathered outside), dark wainscot and muted green striped
+## wallpaper inside, plank floor, beamed ceiling, sash windows. Openings: SALOON_WINDOWS.
+const SALOON_WINDOWS := { # wall -> centres along the wall (x for front/back, z for sides)
+	"front": [-4.0, 4.0], "back": [-3.4], "left": [-1.8, -13.6], "right": [-2.2, -6.6, -13.6]}
+const WIN_SIZE := Vector2(1.4, 1.6)
+const WIN_Y := 1.75
+## Free spots for bought furniture and decorations (Lot E store): [position, yaw].
+const DECOR_SLOTS := {
+	"corner_front_right": [Vector3(5.2, 0, -1.0), PI], "wall_right_mid": [Vector3(5.6, 0, -9.4), -PI / 2],
+	"corner_back_left": [Vector3(-2.4, 0, -12.2), 0.0], "front_left": [Vector3(-2.6, 0, -1.0), PI],
+	"wall_back_mid": [Vector3(0.4, 0, -15.4), 0.0], "stage_side": [Vector3(1.6, 0, -14.6), 0.0]}
+
+
 func _build_saloon() -> void:
-	for x: float in [-4.0, 0.0, 4.0]:
-		for z: float in [-2.0, -6.0, -10.0, -14.0]:
-			_inst("floor_tile", Vector3(x, 0, z))
 	var floor_body := StaticBody3D.new()
 	level.add_child(floor_body)
 	_shape(floor_body, Vector3(12.4, 0.2, 16.4), Vector3(0, -0.1, -8))
-	var walls := [
-		["wall_window", Vector3(-4, 0, 0), 0.0], ["wall_door", Vector3(0, 0, 0), 0.0], ["wall_window", Vector3(4, 0, 0), 0.0],
-		["wall_plain", Vector3(-4, 0, -16), 0.0], ["wall_window", Vector3(0, 0, -16), 0.0], ["wall_plain", Vector3(4, 0, -16), 0.0],
-		["wall_window", Vector3(-6, 0, -2), PI / 2], ["wall_plain", Vector3(-6, 0, -6), PI / 2],
-		["wall_plain", Vector3(-6, 0, -10), PI / 2], ["wall_window", Vector3(-6, 0, -14), PI / 2],
-		["wall_window", Vector3(6, 0, -2), PI / 2], ["wall_window", Vector3(6, 0, -6), PI / 2],
-		["wall_plain", Vector3(6, 0, -10), PI / 2], ["wall_window", Vector3(6, 0, -14), PI / 2],
-	]
-	for w: Array in walls:
-		var body := StaticBody3D.new()
-		body.position = w[1]
-		body.rotation.y = w[2]
-		level.add_child(body)
-		_inst(w[0], Vector3.ZERO, 0.0, body)
-		if w[0] == "wall_door":
-			_shape(body, Vector3(1, 4, 0.25), Vector3(-1.5, 2, 0))
-			_shape(body, Vector3(1, 4, 0.25), Vector3(1.5, 2, 0))
-			_shape(body, Vector3(2, 1.2, 0.25), Vector3(0, 3.4, 0))
-		else:
-			_shape(body, Vector3(4, 4, 0.25), Vector3(0, 2, 0))
-	var ceiling := MeshInstance3D.new()
-	var cm := BoxMesh.new()
-	cm.size = Vector3(12.5, 0.2, 16.5)
-	ceiling.mesh = cm
-	ceiling.material_override = _mat("4a2c1a")
-	ceiling.position = Vector3(0, 4.1, -8)
-	add_child(ceiling)
-	for z: float in [-2.0, -6.0, -10.0, -14.0]: # ceiling beams
-		var beam := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(12.2, 0.25, 0.25)
-		beam.mesh = bm
-		beam.material_override = _mat("6b4226")
-		beam.position = Vector3(0, 3.88, z)
-		add_child(beam)
+	var planks := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(12.0, 16.0)
+	planks.mesh = pm
+	planks.material_override = Visuals.textured("wood_medium", Color("74583f"), 0.5)
+	planks.position = Vector3(0, 0.005, -8)
+	add_child(planks)
+	var outside := Visuals.textured("wood_weathered", Color("a98a68"), 0.45)
+	var wains := Visuals.textured("vertical_wood", Color("5a3c28"), 0.8)
+	var paper := Visuals.textured("striped_fabric", Color("6f7a5e"), 0.9)
+	var body := StaticBody3D.new()
+	body.name = "SaloonWalls"
+	level.add_child(body)
+	var w := WIN_SIZE
+	var hole := func(c: float) -> Rect2: return Rect2(c - w.x / 2, WIN_Y - w.y / 2, w.x, w.y)
+	var front: Array = SALOON_WINDOWS.front.map(hole) + [Rect2(-1.0, -0.1, 2.0, 2.9)]
+	var walls := [ # [along_x, fixed (outer centre), inner sign, holes]
+		[true, 0.0, -1.0, front], [true, -16.0, 1.0, SALOON_WINDOWS.back.map(hole)],
+		[false, -6.0, 1.0, SALOON_WINDOWS.left.map(hole)], [false, 6.0, -1.0, SALOON_WINDOWS.right.map(hole)]]
+	for wl: Array in walls:
+		var ax: bool = wl[0]
+		var s0 := -6.1 if ax else -16.1
+		var s1 := 6.1 if ax else 0.1
+		Interiors._wall(body, outside, ax, wl[1], s0, s1, 0.0, 4.1, wl[3].duplicate(), 0.24)
+		var inner: float = wl[1] + wl[2] * 0.14
+		var i0 := -5.88 if ax else -15.88
+		var i1 := 5.88 if ax else -0.12
+		Interiors._wall(body, wains, ax, inner, i0, i1, 0.0, 1.1, wl[3].duplicate(), 0.04, false)
+		Interiors._wall(body, paper, ax, inner, i0, i1, 1.1, 4.0, wl[3].duplicate(), 0.03, false)
+		for y: float in [1.1, 3.95]: # chair rail and crown moulding
+			Interiors._wall(body, Visuals.textured("wood_dark", Color("4a3020"), 0.5), ax, inner + wl[2] * 0.03, i0, i1,
+				y - 0.05, y + 0.05, wl[3].duplicate(), 0.05, false)
+		for c in wl[3]: # sash frames inside and out (not on the door)
+			var r: Rect2 = c
+			if r.size.x > 1.9:
+				continue
+			var mid := r.position.x + r.size.x / 2
+			for side: float in [wl[2], -wl[2]]:
+				var p := Vector3(mid, WIN_Y, wl[1] + side * 0.13) if ax else Vector3(wl[1] + side * 0.13, WIN_Y, mid)
+				var yaw := (0.0 if side < 0 else PI) if ax else (-PI / 2 if side > 0 else PI / 2)
+				_inst("saloon_window", p, yaw, body)
+			var g := MeshInstance3D.new()
+			var q := QuadMesh.new()
+			q.size = w
+			g.mesh = q
+			g.material_override = Visuals.glass()
+			g.position = Vector3(mid, WIN_Y, wl[1]) if ax else Vector3(wl[1], WIN_Y, mid)
+			g.rotation.y = 0.0 if ax else PI / 2
+			body.add_child(g)
+	# door frame trim
+	for x: float in [-1.06, 1.06]:
+		_box(Vector3(0.12, 2.9, 0.34), Vector3(x, 1.45, 0), Visuals.textured("wood_dark", Color("4a3020"), 0.5))
+	_box(Vector3(2.24, 0.16, 0.34), Vector3(0, 2.88, 0), Visuals.textured("wood_dark", Color("4a3020"), 0.5))
+	# ceiling and beams
+	_box(Vector3(12.4, 0.2, 16.4), Vector3(0, 4.15, -8), Visuals.textured("wood_dark", Color("5c4130"), 0.45))
+	for z: float in [-2.0, -6.0, -10.0, -14.0]:
+		_box(Vector3(12.0, 0.26, 0.3), Vector3(0, 3.92, z), Visuals.textured("wood_dark", Color("4a3020"), 0.5))
+	for x: float in [-3.0, 3.0]:
+		_box(Vector3(0.24, 0.2, 16.0), Vector3(x, 3.95, -8), Visuals.textured("wood_dark", Color("4a3020"), 0.5))
 	var facade := _inst("saloon_facade", Vector3.ZERO, PI)
-	_saloon_label = _label("SALOON", 220, Color("efe3c8"), facade, Vector3(0, 5.35, -0.25), PI)
+	_saloon_label = _label("SALOON", 220, Color("efe3c8"), facade, Vector3(0, 5.35, -0.3), PI)
+	var rails := StaticBody3D.new() # hitching rails in front of the porch (facade model)
+	level.add_child(rails)
+	for x: float in [-3.15, 3.15]:
+		_shape(rails, Vector3(2.9, 0.9, 0.2), Vector3(x, 0.45, 3.9))
 	var door := SwingDoor.new()
 	level.add_child(door)
 	for x: float in [-5.9, -2.0, 2.0, 5.9]: # porch posts
@@ -359,41 +397,68 @@ func _build_saloon() -> void:
 		elif Game.phase == Game.Phase.OPEN:
 			Game.last_call()
 		Game.sfx("whoosh", sign.global_position))
-	# lights
-	for p: Vector3 in [Vector3(-5.88, 2.4, -1.5), Vector3(-5.88, 2.4, -11.5)]:
-		_inst("wall_lantern", p, -PI / 2)
-		_light(p + Vector3(0.25, 0, 0))
-	for p: Vector3 in [Vector3(5.88, 2.4, -4.0), Vector3(5.88, 2.4, -11.0)]:
-		_inst("wall_lantern", p, PI / 2)
-		_light(p - Vector3(0.25, 0, 0))
-	for p: Vector3 in [Vector3(1.5, 3.0, -6.0), Vector3(1.5, 3.0, -12.0), Vector3(-3.0, 3.0, -6.0)]:
-		_hanging_lantern(p)
+	# lights: oil lamps on the walls, wagon-wheel chandeliers over the room
+	for p: Vector3 in [Vector3(-5.86, 2.3, -10.6), Vector3(-5.86, 2.3, -15.0)]:
+		_inst("wall_lamp", p, -PI / 2)
+		_light(p + Vector3(0.3, 0.1, 0), 1.2, 6.0)
+	for p: Vector3 in [Vector3(5.86, 2.3, -4.4), Vector3(5.86, 2.3, -11.0)]:
+		_inst("wall_lamp", p, PI / 2)
+		_light(p - Vector3(0.3, -0.1, 0), 1.2, 6.0)
+	for p: Vector3 in [Vector3(1.8, 4.05, -5.6), Vector3(1.0, 4.05, -11.4)]:
+		_chandelier(p)
 
 
+func _box(size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	m.mesh = bm
+	m.material_override = mat
+	m.position = pos
+	add_child(m)
+	return m
+
+
+func _chandelier(p: Vector3) -> Node3D:
+	var n := _inst("chandelier", p)
+	_light(p - Vector3(0, 0.75, 0), 1.7, 8.5)
+	return n
+
+
+## Hanging oil lantern (lanterns upgrade), chain up to the ceiling.
 func _hanging_lantern(p: Vector3) -> Node3D:
 	var n := _inst("lantern", p)
 	var chain := MeshInstance3D.new()
 	var cm := BoxMesh.new()
-	cm.size = Vector3(0.02, 4.0 - p.y - 0.42, 0.02)
+	cm.size = Vector3(0.02, 4.05 - p.y - 0.42, 0.02)
 	chain.mesh = cm
 	chain.material_override = _mat("55504a")
 	chain.position.y = 0.42 + cm.size.y / 2
 	n.add_child(chain)
-	_light(p + Vector3(0, 0.1, 0), 1.8, 8.0)
+	_light(p + Vector3(0, 0.1, 0), 1.4, 7.0)
 	return n
 
 
 # ------------------------------------------------------------ build: bar & furniture
 func _build_bar() -> void:
 	for z: float in [-4.5, -7.5]:
-		_inst("counter", Vector3(-4, 0, z), -PI / 2)
+		_inst("bar_counter", Vector3(-4, 0, z), -PI / 2)
+		_inst("back_bar", Vector3(-5.86, 0, z), -PI / 2)
+	_inst("bar_counter_end", Vector3(-4, 0, -9.4), -PI / 2)
 	var cbody := StaticBody3D.new()
 	level.add_child(cbody)
-	_shape(cbody, Vector3(0.86, 1.07, 6.0), Vector3(-4, 0.535, -6))
-	_prop("back_shelf", Vector3(-5.75, 0, -6), -PI / 2, Vector3(3.0, 2.5, 0.4))
+	_shape(cbody, Vector3(0.82, 1.1, 6.8), Vector3(-4, 0.55, -6.4))
+	_shape(cbody, Vector3(0.58, 3.1, 6.0), Vector3(-5.6, 1.55, -6))
+	_back_bar_bottles()
+	_inst("cash_register", Vector3(-4.15, 1.1, -8.8), PI / 2 + PI)
+	_inst("beer_tower", Vector3(-4.2, 1.1, -6.6), -PI / 2)
+	for z: float in [-2.9, -9.3]:
+		_inst("spittoon", Vector3(-3.35, 0, z))
+	for z: float in [-4.6, -6.6, -8.6]:
+		_prop("stool_bar", Vector3(-3.15, 0, z), randf() * TAU, Vector3(0.36, 0.8, 0.36))
 	for id: String in TAPS:
 		var tap := Interactable.make(Vector3(0.4, 0.5, 0.4), Vector3(0, 0.25, 0))
-		tap.position = Vector3(-3.85, 1.07, TAPS[id])
+		tap.position = Vector3(-3.85, 1.1, TAPS[id])
 		tap.collision_layer = 8
 		level.add_child(tap)
 		var keg := _inst("keg_tap", Vector3.ZERO, -PI / 2, tap)
@@ -409,10 +474,11 @@ func _build_bar() -> void:
 			if p.held != "dirty_mugs":
 				p.set_held(id)
 				Game.sfx("serve", tap.global_position, -8.0))
-	var tub := Interactable.make(Vector3(0.85, 0.75, 0.85), Vector3(0, 0.37, 0))
-	tub.position = Vector3(-3.3, 0, -9.8)
+	var tub := Interactable.make(Vector3(0.62, 0.95, 0.92), Vector3(0, 0.47, 0))
+	tub.position = Vector3(-3.3, 0, -9.9)
+	tub.rotation.y = -PI / 2
 	level.add_child(tub)
-	_inst("washtub", Vector3.ZERO, 0.0, tub)
+	_inst("bar_sink", Vector3.ZERO, 0.0, tub)
 	tub.prompt_fn = func(p: Player) -> String: return tr("PROMPT_WASH") if p.held == "dirty_mugs" else ""
 	tub.interacted.connect(func(p: Player) -> void:
 		if p.held == "dirty_mugs":
@@ -420,6 +486,7 @@ func _build_bar() -> void:
 			Game.change_reputation(0.02)
 			Game.notify(tr("NOTE_CLEANED"))
 			Game.sfx("serve", tub.global_position))
+	_inst("glass_rack", Vector3(-5.86, 2.35, -12.2), -PI / 2)
 	# office: ledger desk
 	var desk := Interactable.make(Vector3(1.5, 0.85, 0.75), Vector3(0, 0.42, 0))
 	desk.position = Vector3(-4.6, 0, -15.0)
@@ -430,21 +497,49 @@ func _build_bar() -> void:
 	desk.interacted.connect(func(_p: Player) -> void:
 		if ui:
 			ui.open_ledger())
-	_prop("chair", Vector3(-4.4, 0, -15.6), 0.0, Vector3(0.46, 0.5, 0.46))
+	_prop("chair_saloon", Vector3(-4.4, 0, -15.6), 0.0, Vector3(0.46, 0.5, 0.46))
 	# stage + piano (piano visible with its upgrade)
 	_prop("stage", Vector3(4, 0, -14.75), PI, Vector3(4, 0.3, 2.5))
 	_piano = _prop("piano", Vector3(4.0, 0.3, -15.45), PI, Vector3(1.5, 1.45, 0.6))
+	_inst("piano_stool", Vector3(4.0, 0.3, -14.6), 0.0, _piano)
+
+
+## Bottles on the two back bars: one MultiMesh per bottle style, tinted with the drink colours.
+func _back_bar_bottles() -> void:
+	var styles := ["bottle_whiskey", "bottle_spirit", "bottle_wine", "bottle_round", "bottle_jug", "bottle_beer"]
+	var tints := [Color("b8732e"), Color("8fa37e"), Color("5e8c5a"), Color("a4452c"), Color("cfe0d8"), Color("6b4226"), Color("e0b54a")]
+	var xf := {}
+	var col := {}
+	var r := RandomNumberGenerator.new()
+	r.seed = 77
+	for z0: float in [-4.5, -7.5]:
+		for tower: float in [-1.2, 1.2]:
+			for y: float in [1.535, 1.985, 2.435]:
+				for k in 4:
+					var s: String = styles[r.randi() % styles.size()]
+					var p := Vector3(-5.86 + 0.17, y, z0 - tower + (k - 1.5) * 0.14)
+					xf.get_or_add(s, []).append(Transform3D(Basis(Vector3.UP, r.randf() * TAU), p))
+					col.get_or_add(s, []).append(tints[r.randi() % tints.size()])
+		for k in 9: # bottles on the back counter
+			var s: String = styles[r.randi() % 4]
+			var p := Vector3(-5.86 + 0.3 + r.randf() * 0.12, 0.96, z0 - 1.0 + k * 0.25)
+			xf.get_or_add(s, []).append(Transform3D(Basis(Vector3.UP, r.randf() * TAU), p))
+			col.get_or_add(s, []).append(tints[r.randi() % tints.size()])
+	for s: String in xf:
+		var mm := Visuals.multimesh(s, xf[s], col[s], "glass_amber" if s == "bottle_whiskey" else "ceramic" if s == "bottle_jug" else "glass_clear" if s in ["bottle_spirit", "bottle_round"] else "glass")
+		mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mm)
 
 
 func _add_table(pos: Vector3) -> SaloonTable:
 	var t := SaloonTable.new()
 	t.position = pos
-	_shape(t, Vector3(1.1, 0.8, 1.1), Vector3(0, 0.4, 0))
+	_shape(t, Vector3(1.0, 0.78, 1.0), Vector3(0, 0.39, 0))
 	level.add_child(t)
-	_inst("table", Vector3.ZERO, 0.0, t)
+	_inst("table_round", Vector3.ZERO, 0.0, t)
 	for side: float in [-1.0, 1.0]:
 		var yaw := side * PI / 2
-		_prop("chair", Vector3(side * 0.85, 0, 0), yaw, Vector3(0.46, 0.5, 0.46), t)
+		_prop("chair_saloon", Vector3(side * 0.85, 0, 0), yaw, Vector3(0.46, 0.5, 0.46), t)
 		t.seats.append({"pos": pos + Vector3(side * 0.85, 0, 0), "approach": pos + Vector3(side * 1.65, 0, 0),
 			"facing": yaw, "occupant": null})
 	tables.append(t)
@@ -452,20 +547,46 @@ func _add_table(pos: Vector3) -> SaloonTable:
 
 
 func _build_decor() -> void:
-	_inst("rug", Vector3(1.6, 0.002, -6.9))
-	for p: Vector3 in [Vector3(-5.4, 0, -10.6), Vector3(-5.4, 0, -11.4), Vector3(5.4, 0, -1.0)]:
-		_prop("barrel", p, randf() * TAU, Vector3(0.65, 0.95, 0.65))
-	_prop("crate", Vector3(-2.6, 0, -15.4), 0.2, Vector3(0.6, 0.6, 0.6))
-	_prop("crate", Vector3(-1.9, 0, -15.5), -0.1, Vector3(0.6, 0.6, 0.6))
-	_inst("crate", Vector3(-2.3, 0.6, -15.45), 0.5)
-	_inst("wagon_wheel", Vector3(0, 2.5, -15.85))
-	for z: float in [-6.5, -8.0]:
-		var poster := _inst("wanted_poster", Vector3(5.88, 1.9, z), PI / 2)
-		_label("WANTED", 40, Color("2b2724"), poster, Vector3(0, 0.25, -0.012), PI).outline_size = 0
-	var bottles := [Vector3(1.75, 0.79, -4.0), Vector3(3.2, 0.79, -7.7), Vector3(0.6, 0.79, -9.6)]
-	for p: Vector3 in bottles:
-		var b := _inst("bottle", p)
-		Visuals.tint(b, {"glass": Color("b8732e")})
+	_inst("rug", Vector3(1.6, 0.008, -6.9))
+	_prop("keg_rack", Vector3(-1.4, 0, -15.55), 0.0, Vector3(1.8, 0.7, 0.6))
+	_prop("crate_v2", Vector3(-2.95, 0, -15.5), 0.15, Vector3(0.7, 0.7, 0.7))
+	_inst("crate_bottles", Vector3(-2.95, 0.7, -15.5), -0.2)
+	_prop("barrel_v2", Vector3(5.4, 0, -1.0), 0.4, Vector3(0.65, 0.95, 0.65))
+	_prop("ice_box", Vector3(-5.5, 0, -11.6), -PI / 2, Vector3(0.8, 0.95, 0.6))
+	_inst("longhorn_mount", Vector3(1.2, 3.05, -15.84), PI)
+	_inst("wall_clock", Vector3(5.84, 2.0, -10.0), PI / 2)
+	_inst("dartboard", Vector3(5.84, 1.75, -12.3), PI / 2)
+	_inst("coat_hooks", Vector3(-2.0, 1.85, -0.16), 0.0)
+	var menu := _inst("menu_board", Vector3(2.6, 0, -1.3), PI + 0.35)
+	var text := "MENU\n"
+	for id: String in Game.DRINKS:
+		text += "%s  $%d\n" % [tr(Game.DRINKS[id].name), Game.DRINKS[id].price]
+	var l := _label(text, 40, Color("efe3c8"), menu, Vector3(0, 1.0, -0.03), PI)
+	l.pixel_size = 0.0028
+	l.outline_size = 0
+	_wall_picture("ui/decor/landscape.png", Vector3(4.0, 2.6, -15.84), PI, Vector2(1.2, 0.84))
+	_wall_picture("ui/decor/poker.png", Vector3(-4.8, 2.4, -15.84), PI, Vector2(0.8, 0.8))
+	for i in 2:
+		_wall_picture("ui/posters/wanted_%d.png" % (i + 2), Vector3(5.84, 1.85, -7.7 - i * 0.9), PI / 2, Vector2(0.6, 0.82), false)
+
+
+## GPT painting in a gilt frame (or a bare poster) on a wall; `rot` turns the picture's front (-Z).
+func _wall_picture(tex: String, p: Vector3, rot: float, size: Vector2, framed := true) -> void:
+	var root := Node3D.new()
+	root.position = p
+	root.rotation.y = rot + PI
+	add_child(root)
+	if framed:
+		var f := _inst("picture_frame", Vector3.ZERO, PI, root)
+		f.scale = Vector3(size.x, size.y / 0.7, 1.0)
+	var q := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = size * (0.9 if framed else 1.0)
+	q.mesh = qm
+	q.material_override = Visuals.image(tex)
+	q.position.z = 0.026
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(q)
 
 
 # ------------------------------------------------------------ build: exterior
@@ -635,7 +756,7 @@ func _apply_upgrades(rebake: bool) -> void:
 	if _music and has_piano != _music.playing:
 		_music.playing = has_piano
 	if Game.upgrade_level("lanterns") > 0 and _bonus_lights.is_empty():
-		for p: Vector3 in [Vector3(3.8, 3.0, -3.0), Vector3(-1.0, 3.0, -11.5)]:
+		for p: Vector3 in [Vector3(3.8, 3.0, -3.0), Vector3(-1.2, 3.0, -8.6)]:
 			_bonus_lights.append(_hanging_lantern(p))
 		for l in lights:
 			l.light_energy *= 1.2

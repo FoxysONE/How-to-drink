@@ -33,7 +33,7 @@ PALETTE = {
     # forge v2 slots (Godot tints them per item)
     "glass_clear": "CFE0D8", "liquid": "C8892E", "foam": "F6EEDC", "label": "EFE3C8", "label_ink": "A4452C",
     "cap": "4A2C1A", "brass": "C9A24A", "iron": "3E3A36", "leather": "7A4A2A", "cloth_red": "A4452C",
-    "cloth_green": "5F7A4E", "mirror": "B9C9C4", "ceramic": "D8CDB4", "jacket": "5A4636", "beard": "4A3426",
+    "cloth_green": "5F7A4E", "mirror": "7E8E8A", "ceramic": "D8CDB4", "jacket": "5A4636", "beard": "4A3426",
     "accent": "C8892E", "lips": "B56B5A", "fur": "8A6A4A", "fur_dark": "3A2E26", "beak": "D9A23A", "comb": "B8452C",
     "leaf": "6E8F4E", "dry": "B89A5E",
 }
@@ -64,7 +64,9 @@ def mat(name):
             out = next((n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'), None) or nt.nodes.new("ShaderNodeOutputMaterial")
             nt.links.new(b.outputs[0], out.inputs[0])
         b.inputs["Base Color"].default_value = col
-        b.inputs["Roughness"].default_value = 0.35 if name.startswith(("glass", "mirror", "liquid")) else 0.9
+        b.inputs["Roughness"].default_value = 0.35 if name.startswith(("glass", "liquid")) else 0.08 if name == "mirror" else 0.9
+        if name == "mirror":
+            b.inputs["Metallic"].default_value = 0.9
         if name in ("brass", "gold", "metal", "iron"):
             b.inputs["Metallic"].default_value = 0.6
             b.inputs["Roughness"].default_value = 0.45
