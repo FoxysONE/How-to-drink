@@ -51,6 +51,13 @@ func _ready() -> void:
 		var out := b.entrance(false)
 		var dir := (out - b.to_global(Vector3(b.door_x, 0, b.door_z))).normalized()
 		await _shot("in_%s" % kind, b.to_global(b.at(0.0, b.depth() - 0.5)), b.to_global(b.at(0.0, 0.2, 1.1)))
+		for f: Node in b.interior_root.find_children("*", "MeshInstance3D", true, false):
+			if f.has_meta("wanted_face"): # wanted board with its printed portraits
+				var fp: Vector3 = (f as Node3D).global_position
+				var stand := fp + (f as Node3D).global_transform.basis.z * 1.3
+				stand.y = fp.y - 1.55 # player feet on the floor in front of the board
+				await _shot("in_%s_wanted" % kind, stand, fp + Vector3(0, -0.1, 0))
+				break
 		await _shot("door_%s" % kind, out + dir * 4.0 + Vector3(0, -out.y, 0), b.to_global(Vector3(b.door_x, 1.6, b.door_z)))
 	await _cast()
 	await _life()

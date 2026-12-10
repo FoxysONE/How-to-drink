@@ -448,6 +448,11 @@ func test_buildings() -> void:
 			var r := world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
 				b.to_global(Vector3(b.door_x, fl + y, b.door_z - 0.6)), b.to_global(Vector3(b.door_x, fl + y, b.interior.position.z + 0.6)), 1))
 			check(r.is_empty(), "%s doorway clear at +%.1f m (hit %s)" % [kind, y, b.to_local(r.position) if not r.is_empty() else ""])
+	var sheriff: Building = world.buildings.get("sheriff")
+	if sheriff:
+		var faces := sheriff.interior_root.find_children("*", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return n.has_meta("wanted_face"))
+		check(faces.size() == 3 and faces.all(func(f: MeshInstance3D) -> bool:
+			return (f.material_override as StandardMaterial3D).albedo_texture != null), "wanted board shows 3 printed portraits (%d)" % faces.size())
 	var hotel: Building = world.buildings.get("hotel")
 	if hotel:
 		var up := hotel.to_global(hotel.at(-hotel.half_width() + 2.2, 2.0, 3.3)) # corridor

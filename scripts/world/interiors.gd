@@ -7,6 +7,7 @@ class_name Interiors
 const M := "res://assets/models/"
 const LAMP_COLOR := Color("ffb866")
 ## Fictional outlaws for the sheriff's posters (rewards are score flavour, not money).
+const WANTED_FACES := ["outlaw", "cowboy", "miner", "gentleman", "merchant"]
 const OUTLAWS := ["Dusty Pete", "Two-Spoon Sally", "Cactus Jack", "Nell 'Nine Lives'", "The Mumbling Kid",
 	"Sarsaparilla Sam", "Big Hank Hollow", "Lefty Larue", "Doc Thistlewood", "Ma Barlow"]
 
@@ -256,6 +257,21 @@ static func picture(b: Building, tex: String, p: Vector3, rot: float, size: Vect
 	return root
 
 
+## Unframed image flat on a wall (poster print). `tint` multiplies the texture (own material, freed with the room).
+static func decal(b: Building, tex: String, p: Vector3, rot: float, size: Vector2, tint := Color.WHITE) -> MeshInstance3D:
+	var q := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = size
+	q.mesh = qm
+	var m: StandardMaterial3D = Visuals.image(tex).duplicate()
+	m.albedo_color = tint
+	q.material_override = m
+	q.position = p
+	q.rotation.y = rot + PI
+	b.interior_root.add_child(q)
+	return q
+
+
 static func label(b: Building, text: String, p: Vector3, rot: float, size := 64, color := Color("2b2724")) -> Label3D:
 	if _font == null:
 		_font = load("res://assets/fonts/Rye-Regular.ttf")
@@ -340,10 +356,14 @@ static func _sheriff(b: Building) -> void:
 		var p := side_wall(b, true, v, 1.55)
 		picture(b, "ui/posters/wanted_%d.png" % (1 + (Game.day + i) % 6), p, RIGHT_WALL, Vector2(0.55, 0.78))
 		var who: String = names.pop_at(r.randi() % names.size())
-		var l := label(b, who, p + Vector3(-0.07, -0.05, 0), RIGHT_WALL, 22)
-		l.width = 120.0
+		# GPT bust printed in the template's blank frame, sepia-tinted like an engraving
+		var face: String = WANTED_FACES[r.randi() % WANTED_FACES.size()]
+		var q := decal(b, "ui/portraits/%s.png" % face, p + Vector3(-0.075, 0.0, 0), RIGHT_WALL, Vector2(0.24, 0.24), Color("b08a62"))
+		q.set_meta("wanted_face", true)
+		var l := label(b, who, p + Vector3(-0.07, -0.16, 0), RIGHT_WALL, 15)
+		l.width = 170.0
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD
-		var reward := label(b, "$%d" % (50 * (2 + r.randi() % 9)), p + Vector3(-0.07, -0.27, 0), RIGHT_WALL, 26, Color("a4452c"))
+		var reward := label(b, "$%d" % (50 * (2 + r.randi() % 9)), p + Vector3(-0.07, -0.225, 0), RIGHT_WALL, 19, Color("a4452c"))
 		reward.name = "Reward"
 	usable(b, side_wall(b, true, 1.85, 0.9) - Vector3(0.3, 0, 0), Vector3(0.6, 1.4, 2.6), "PROMPT_WANTED", service(b, "sheriff"))
 	owner_at(b, hw - 1.3, 1.6)
