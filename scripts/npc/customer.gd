@@ -330,6 +330,7 @@ func serve(player: Player) -> void:
 	Game.record_customer_served(satisfaction)
 	Game.notify(tr("NOTE_SERVED") % [price + tip, tr(Game.DRINKS[order].name)])
 	Game.sfx("coin", global_position)
+	Game.sfx("glass_clink", global_position, -6.0)
 	if type_id == "mysterious":
 		Game.notify(tr("NOTE_MYSTERY"))
 	state = State.CONSUMING

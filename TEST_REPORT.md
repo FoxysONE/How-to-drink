@@ -1,5 +1,8 @@
 # TEST REPORT
 
+## 2026-12-10 — Lot F partial + export
+**Automated: 209 passed, 0 failed** (town map and inventory open). Captures 20-28 reviewed (store, bar menu, bank, post, map). Exe smoke run: starts, Vulkan device found, exit 0. **Not done:** full-day automated playthrough, gameplay video, human playtest, FPS on other hardware.
+
 ## 2026-12-10 — Lots C2, D, E
 **Automated: 207 passed, 0 failed.** New: `test_town_sim` (residents, benches, doors, banker commute), `test_catalog` (43 drinks have icon/glass/name/recipe, mixing, stock, orders by train, parcels, bank, loan, licenses, save v2, v1 compatibility, sanitising) and all 8 counter UIs open.
 **Visual**: 30 more captures (dawn/noon/sunset/dusk/night, train, benches, dialogues, store, bar menu, bank, post, station, sheriff) reviewed.

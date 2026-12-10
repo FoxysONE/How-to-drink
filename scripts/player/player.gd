@@ -105,7 +105,8 @@ func _physics_process(delta: float) -> void:
 		_step_dist += flat_speed * delta
 		if _step_dist > 1.6:
 			_step_dist = 0.0
-			Game.sfx("step_%d" % randi_range(1, 3), global_position, -10.0)
+			var indoors := global_position.z < 3.0 and absf(global_position.x) < 9.5 # the saloon floor is wood
+			Game.sfx(("step_wood_%d" if indoors else "step_sand_%d") % randi_range(1, 3), global_position, -10.0)
 
 	_update_target()
 	if _held_visual:

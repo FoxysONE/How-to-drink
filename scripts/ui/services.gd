@@ -8,6 +8,8 @@ const ARCH_TABS := ["ing", "drinks", "glass", "decor"]
 static func open(ui: GameUI, kind: String, tab := "") -> void:
 	var box := ui._open_modal("services")
 	box.get_parent().custom_minimum_size.x = 700
+	if kind != "inventory" and kind != "bar":
+		Game.sfx("shop_bell")
 	var again := func(t := tab) -> void: open(ui, kind, t)
 	match kind:
 		"general_store": _store(ui, box, tab if tab != "" else "ing", again)

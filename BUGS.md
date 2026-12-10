@@ -13,6 +13,8 @@
 | 9 | Info | "Parse JSON failed" in test logs: came from `JSON.parse_string` on the deliberately corrupt save of `test_corrupt_save`. | Fixed (JSON.parse by code) |
 | 10 | Low | Ref-model booleans are imperfect on non-watertight meshes: Godot lines every interior with its own walls and ceiling to hide gaps. Some window openings show thin frame edges. | Accepted |
 | 11 | Low | The hotel stairs are 42 deg steep (run shortened to fit the 5.5 m deep lobby). | Accepted |
-| 12 | Info | Offices map (`open_map()`) is still not implemented; the station board now opens the station counter. | Open (Lot F) |
+| 12 | Info | Offices map now opens the town map. | Fixed |
+| 13 | Low | `draw_texture_rect` showed the V11 sprites as white boxes; the map uses TextureRect nodes instead. Cause not investigated. | Worked around |
+| 14 | Low | Train wheels do not rotate; barber, undertaker and stable have no counter UI; customers do not reserve stock. | Open |
 
 Fixed in 0.1.0: the factory-startup cube leaked into table.glb (tables rendered as solid boxes); the tap labels overlapped; the nav test was flaky (async region sync).

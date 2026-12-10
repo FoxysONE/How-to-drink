@@ -115,7 +115,7 @@ How_to_Drink_Assets_V2,ingredients/cinnamon.png,icon/UI,"drink, ingredient, pane
 How_to_Drink_Assets_V2,ingredients/coffee.png,icon/UI,"drink, ingredient, panel, management icon",unused,ok,"management UI, shop, inventory",to_integrate
 How_to_Drink_Assets_V2,ingredients/hops.png,icon/UI,"drink, ingredient, panel, management icon",unused,ok,"management UI, shop, inventory",to_integrate
 How_to_Drink_Assets_V2,ingredients/lime.png,icon/UI,"drink, ingredient, panel, management icon",unused,ok,"management UI, shop, inventory",to_integrate
-How_to_Drink_Assets_V2,ingredients/mint.png,icon/UI,"drink, ingredient, panel, management icon",unused,ok,"management UI, shop, inventory",to_integrate
+How_to_Drink_Assets_V2,ingredients/mint.png,icon/UI,"drink, ingredient, panel, management icon",assets/ui/ingredients/mint.png,ok,"management UI, shop, inventory",integrated
 How_to_Drink_Assets_V2,ingredients/orange.png,icon/UI,"drink, ingredient, panel, management icon",unused,ok,"management UI, shop, inventory",to_integrate
 How_to_Drink_Assets_V2,ingredients/sugar.png,icon/UI,"drink, ingredient, panel, management icon",unused,ok,"management UI, shop, inventory",to_integrate
 How_to_Drink_Assets_V2,ingredients/vanilla.png,icon/UI,"drink, ingredient, panel, management icon",unused,ok,"management UI, shop, inventory",to_integrate
@@ -218,7 +218,7 @@ How_to_Drink_V10,How_to_Drink_V10/tileable/decor/vertical_wood.png,tileable text
 How_to_Drink_V10,How_to_Drink_V10/tileable/fabric/blue_striped_fabric.png,tileable texture,material detail map,unused,ok (tint by palette),interior/exterior surfaces (Visuals.textured),to_integrate
 How_to_Drink_V10,How_to_Drink_V10/tileable/fabric/burlap.png,tileable texture,material detail map,unused,ok (tint by palette),interior/exterior surfaces (Visuals.textured),to_integrate
 How_to_Drink_V10,How_to_Drink_V10/tileable/fabric/cowhide.png,tileable texture,material detail map,unused,ok (tint by palette),interior/exterior surfaces (Visuals.textured),to_integrate
-How_to_Drink_V10,How_to_Drink_V10/tileable/fabric/red_striped_fabric.png,tileable texture,material detail map,unused,ok (tint by palette),interior/exterior surfaces (Visuals.textured),to_integrate
+How_to_Drink_V10,How_to_Drink_V10/tileable/fabric/red_striped_fabric.png,tileable texture,material detail map,assets/textures/striped_fabric.png,ok (tint by palette),interior/exterior surfaces (Visuals.textured),integrated
 How_to_Drink_V10,How_to_Drink_V10/tileable/fabric/rope.png,tileable texture,material detail map,unused,ok (tint by palette),interior/exterior surfaces (Visuals.textured),to_integrate
 How_to_Drink_V10,How_to_Drink_V10/tileable/fabric/wood_shingles.png,tileable texture,material detail map,unused,ok (tint by palette),interior/exterior surfaces (Visuals.textured),to_integrate
 How_to_Drink_V10,How_to_Drink_V10/tileable/ground/cracked_earth.png,tileable texture,material detail map,assets/textures/street.png,ok (tint by palette),interior/exterior surfaces (Visuals.textured),integrated
@@ -258,38 +258,38 @@ How_to_Drink_V11,How_to_Drink_V11/flags/green.png,icon,map marker,unused,ok,town
 How_to_Drink_V11,How_to_Drink_V11/flags/red.png,icon,map marker,unused,ok,town map and minimap markers,to_integrate
 How_to_Drink_V11,How_to_Drink_V11/locations/cactus.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
 How_to_Drink_V11,How_to_Drink_V11/locations/campsite.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
-How_to_Drink_V11,How_to_Drink_V11/locations/church.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
+How_to_Drink_V11,How_to_Drink_V11/locations/church.png,icon/illustration,map location / map art,assets/ui/map/loc_church.png,ok,town map,integrated
 How_to_Drink_V11,How_to_Drink_V11/locations/distillery.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
 How_to_Drink_V11,How_to_Drink_V11/locations/mine.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
 How_to_Drink_V11,How_to_Drink_V11/locations/ore_deposit.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
 How_to_Drink_V11,How_to_Drink_V11/locations/saloon.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
-How_to_Drink_V11,How_to_Drink_V11/locations/supplies.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
+How_to_Drink_V11,How_to_Drink_V11/locations/supplies.png,icon/illustration,map location / map art,assets/ui/map/loc_supplies.png,ok,town map,integrated
 How_to_Drink_V11,How_to_Drink_V11/locations/town.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
-How_to_Drink_V11,How_to_Drink_V11/locations/wagon.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
+How_to_Drink_V11,How_to_Drink_V11/locations/wagon.png,icon/illustration,map location / map art,assets/ui/map/loc_wagon.png,ok,town map,integrated
 How_to_Drink_V11,How_to_Drink_V11/locations/water_tower.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
 How_to_Drink_V11,How_to_Drink_V11/locations/windmill.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
 How_to_Drink_V11,How_to_Drink_V11/manifest.json,metadata,pack readme / manifest,unused,n/a,none,reference
 How_to_Drink_V11,How_to_Drink_V11/maps/world_map.png,icon/illustration,map location / map art,assets/ui/map/world_map.png,ok,town map,integrated
-How_to_Drink_V11,How_to_Drink_V11/markers/combat.png,icon,map marker,unused,ok,town map and minimap markers,to_integrate
-How_to_Drink_V11,How_to_Drink_V11/markers/help.png,icon,map marker,unused,ok,town map and minimap markers,to_integrate
+How_to_Drink_V11,How_to_Drink_V11/markers/combat.png,icon,map marker,assets/ui/map/combat.png,ok,town map and minimap markers,integrated
+How_to_Drink_V11,How_to_Drink_V11/markers/help.png,icon,map marker,assets/ui/map/help.png,ok,town map and minimap markers,integrated
 How_to_Drink_V11,How_to_Drink_V11/markers/mining.png,icon,map marker,unused,ok,town map and minimap markers,to_integrate
-How_to_Drink_V11,How_to_Drink_V11/markers/money.png,icon,map marker,unused,ok,town map and minimap markers,to_integrate
-How_to_Drink_V11,How_to_Drink_V11/markers/pin.png,icon,map marker,unused,ok,town map and minimap markers,to_integrate
-How_to_Drink_V11,How_to_Drink_V11/markers/quest.png,icon,map marker,unused,ok,town map and minimap markers,to_integrate
-How_to_Drink_V11,How_to_Drink_V11/markers/saloon.png,icon,map marker,unused,ok,town map and minimap markers,to_integrate
-How_to_Drink_V11,How_to_Drink_V11/markers/settings.png,icon,map marker,unused,ok,town map and minimap markers,to_integrate
-How_to_Drink_V11,How_to_Drink_V11/markers/star.png,icon,map marker,unused,ok,town map and minimap markers,to_integrate
+How_to_Drink_V11,How_to_Drink_V11/markers/money.png,icon,map marker,assets/ui/map/money.png,ok,town map and minimap markers,integrated
+How_to_Drink_V11,How_to_Drink_V11/markers/pin.png,icon,map marker,assets/ui/map/pin.png,ok,town map and minimap markers,integrated
+How_to_Drink_V11,How_to_Drink_V11/markers/quest.png,icon,map marker,assets/ui/map/quest.png,ok,town map and minimap markers,integrated
+How_to_Drink_V11,How_to_Drink_V11/markers/saloon.png,icon,map marker,assets/ui/map/saloon.png,ok,town map and minimap markers,integrated
+How_to_Drink_V11,How_to_Drink_V11/markers/settings.png,icon,map marker,assets/ui/map/settings.png,ok,town map and minimap markers,integrated
+How_to_Drink_V11,How_to_Drink_V11/markers/star.png,icon,map marker,assets/ui/map/star.png,ok,town map and minimap markers,integrated
 How_to_Drink_V11,How_to_Drink_V11/minimap/bridge.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
 How_to_Drink_V11,How_to_Drink_V11/minimap/campfire.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
 How_to_Drink_V11,How_to_Drink_V11/minimap/crosshair.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
 How_to_Drink_V11,How_to_Drink_V11/minimap/crystals.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
 How_to_Drink_V11,How_to_Drink_V11/minimap/fence.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
-How_to_Drink_V11,How_to_Drink_V11/minimap/focus.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
+How_to_Drink_V11,How_to_Drink_V11/minimap/focus.png,icon/illustration,map location / map art,assets/ui/map/focus.png,ok,town map,integrated
 How_to_Drink_V11,How_to_Drink_V11/minimap/grass.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
 How_to_Drink_V11,How_to_Drink_V11/minimap/mountains.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
 How_to_Drink_V11,How_to_Drink_V11/minimap/rocks.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
 How_to_Drink_V11,How_to_Drink_V11/minimap/selection.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
-How_to_Drink_V11,How_to_Drink_V11/minimap/tracks.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
+How_to_Drink_V11,How_to_Drink_V11/minimap/tracks.png,icon/illustration,map location / map art,assets/ui/map/tracks.png,ok,town map,integrated
 How_to_Drink_V11,How_to_Drink_V11/minimap/trees.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
 How_to_Drink_V11,How_to_Drink_V11/minimap/water.png,icon/illustration,map location / map art,unused,ok,town map,to_integrate
 How_to_Drink_V11,How_to_Drink_V11/preview.jpg,contact sheet,pack preview / source sheet,unused,n/a,none (sheet of the other files),reference
@@ -306,38 +306,38 @@ How_to_Drink_V12,How_to_Drink_V12/saloon_party.png,illustration,key art 1080p,un
 How_to_Drink_V12,How_to_Drink_V12/victory_blank_banner.png,illustration,key art 1080p,unused,ok,"loading screen, menus, Steam",to_integrate
 How_to_Drink_V12,How_to_Drink_V12/western_town_sunset.png,illustration,key art 1080p,unused,ok,"loading screen, menus, Steam",to_integrate
 How_to_Drink_V13,README.txt,metadata,pack readme / manifest,unused,n/a,none,reference
-How_to_Drink_V13,beer/amber.png,icon,real-spirit style drink art,unused,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",to_integrate
-How_to_Drink_V13,beer/classic.png,icon,real-spirit style drink art,unused,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",to_integrate
-How_to_Drink_V13,beer/clover.png,icon,real-spirit style drink art,unused,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",to_integrate
-How_to_Drink_V13,beer/dark.png,icon,real-spirit style drink art,unused,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",to_integrate
-How_to_Drink_V13,beer/frost.png,icon,real-spirit style drink art,unused,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",to_integrate
-How_to_Drink_V13,beer/longhorn.png,icon,real-spirit style drink art,unused,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",to_integrate
-How_to_Drink_V13,beer/sheriff.png,icon,real-spirit style drink art,unused,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",to_integrate
-How_to_Drink_V13,beer/wheat.png,icon,real-spirit style drink art,unused,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",to_integrate
+How_to_Drink_V13,beer/amber.png,icon,real-spirit style drink art,assets/ui/drinks/beer_amber.png,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",integrated
+How_to_Drink_V13,beer/classic.png,icon,real-spirit style drink art,assets/ui/drinks/beer_classic.png,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",integrated
+How_to_Drink_V13,beer/clover.png,icon,real-spirit style drink art,assets/ui/drinks/beer_clover.png,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",integrated
+How_to_Drink_V13,beer/dark.png,icon,real-spirit style drink art,assets/ui/drinks/beer_dark.png,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",integrated
+How_to_Drink_V13,beer/frost.png,icon,real-spirit style drink art,assets/ui/drinks/beer_frost.png,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",integrated
+How_to_Drink_V13,beer/longhorn.png,icon,real-spirit style drink art,assets/ui/drinks/beer_longhorn.png,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",integrated
+How_to_Drink_V13,beer/sheriff.png,icon,real-spirit style drink art,assets/ui/drinks/beer_sheriff.png,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",integrated
+How_to_Drink_V13,beer/wheat.png,icon,real-spirit style drink art,assets/ui/drinks/beer_wheat.png,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",integrated
 How_to_Drink_V13,cocktails/blue_tropical.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
-How_to_Drink_V13,cocktails/cherry.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
+How_to_Drink_V13,cocktails/cherry.png,icon,drink / glassware icon,assets/ui/drinks/cocktail_cherry.png,ok (fictional names),"drink menu, collection book",integrated
 How_to_Drink_V13,cocktails/copper_lime.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
-How_to_Drink_V13,cocktails/margarita.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
-How_to_Drink_V13,cocktails/mint.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
-How_to_Drink_V13,cocktails/orange.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
+How_to_Drink_V13,cocktails/margarita.png,icon,drink / glassware icon,assets/ui/drinks/cocktail_margarita.png,ok (fictional names),"drink menu, collection book",integrated
+How_to_Drink_V13,cocktails/mint.png,icon,drink / glassware icon,assets/ui/drinks/cocktail_mint.png,ok (fictional names),"drink menu, collection book",integrated
+How_to_Drink_V13,cocktails/orange.png,icon,drink / glassware icon,assets/ui/drinks/cocktail_orange.png,ok (fictional names),"drink menu, collection book",integrated
 How_to_Drink_V13,cocktails/red_martini.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
-How_to_Drink_V13,cocktails/sunrise.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
-How_to_Drink_V13,craft_spirits/agave.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
-How_to_Drink_V13,craft_spirits/cherry.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
-How_to_Drink_V13,craft_spirits/chili.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
-How_to_Drink_V13,craft_spirits/herbal.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
+How_to_Drink_V13,cocktails/sunrise.png,icon,drink / glassware icon,assets/ui/drinks/cocktail_sunrise.png,ok (fictional names),"drink menu, collection book",integrated
+How_to_Drink_V13,craft_spirits/agave.png,icon,drink / glassware icon,assets/ui/drinks/craft_agave.png,ok (fictional names),"drink menu, collection book",integrated
+How_to_Drink_V13,craft_spirits/cherry.png,icon,drink / glassware icon,assets/ui/drinks/craft_cherry.png,ok (fictional names),"drink menu, collection book",integrated
+How_to_Drink_V13,craft_spirits/chili.png,icon,drink / glassware icon,assets/ui/drinks/craft_chili.png,ok (fictional names),"drink menu, collection book",integrated
+How_to_Drink_V13,craft_spirits/herbal.png,icon,drink / glassware icon,assets/ui/drinks/craft_herbal.png,ok (fictional names),"drink menu, collection book",integrated
 How_to_Drink_V13,craft_spirits/honey.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
-How_to_Drink_V13,craft_spirits/lavender.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
-How_to_Drink_V13,craft_spirits/moonshine.png,icon,real-spirit style drink art,unused,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",to_integrate
-How_to_Drink_V13,craft_spirits/vanilla.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
-How_to_Drink_V13,glassware/coupe.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
-How_to_Drink_V13,glassware/flask.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
-How_to_Drink_V13,glassware/pint.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
-How_to_Drink_V13,glassware/rocks.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
-How_to_Drink_V13,glassware/shot.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
-How_to_Drink_V13,glassware/snifter.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
-How_to_Drink_V13,glassware/tankard.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
-How_to_Drink_V13,glassware/wine.png,icon,real-spirit style drink art,unused,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",to_integrate
+How_to_Drink_V13,craft_spirits/lavender.png,icon,drink / glassware icon,assets/ui/drinks/craft_lavender.png,ok (fictional names),"drink menu, collection book",integrated
+How_to_Drink_V13,craft_spirits/moonshine.png,icon,real-spirit style drink art,assets/ui/drinks/craft_moonshine.png,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",integrated
+How_to_Drink_V13,craft_spirits/vanilla.png,icon,drink / glassware icon,assets/ui/drinks/craft_vanilla.png,ok (fictional names),"drink menu, collection book",integrated
+How_to_Drink_V13,glassware/coupe.png,icon,drink / glassware icon,assets/ui/glass/coupe.png,ok (fictional names),"drink menu, collection book",integrated
+How_to_Drink_V13,glassware/flask.png,icon,drink / glassware icon,assets/ui/glass/flask.png,ok (fictional names),"drink menu, collection book",integrated
+How_to_Drink_V13,glassware/pint.png,icon,drink / glassware icon,assets/ui/glass/pint.png,ok (fictional names),"drink menu, collection book",integrated
+How_to_Drink_V13,glassware/rocks.png,icon,drink / glassware icon,assets/ui/glass/rocks.png,ok (fictional names),"drink menu, collection book",integrated
+How_to_Drink_V13,glassware/shot.png,icon,drink / glassware icon,assets/ui/glass/shot.png,ok (fictional names),"drink menu, collection book",integrated
+How_to_Drink_V13,glassware/snifter.png,icon,drink / glassware icon,assets/ui/glass/snifter.png,ok (fictional names),"drink menu, collection book",integrated
+How_to_Drink_V13,glassware/tankard.png,icon,drink / glassware icon,assets/ui/glass/tankard.png,ok (fictional names),"drink menu, collection book",integrated
+How_to_Drink_V13,glassware/wine.png,icon,real-spirit style drink art,assets/ui/glass/wine.png,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",integrated
 How_to_Drink_V13,legendary/amethyst.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
 How_to_Drink_V13,legendary/cosmic.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
 How_to_Drink_V13,legendary/fire.png,icon,drink / glassware icon,unused,ok (fictional names),"drink menu, collection book",to_integrate
@@ -349,14 +349,14 @@ How_to_Drink_V13,legendary/vortex.png,icon,drink / glassware icon,unused,ok (fic
 How_to_Drink_V13,manifest.json,metadata,pack readme / manifest,unused,n/a,none,reference
 How_to_Drink_V13,preview.jpg,contact sheet,pack preview / source sheet,unused,n/a,none (sheet of the other files),reference
 How_to_Drink_V13,source.png,contact sheet,pack preview / source sheet,unused,n/a,none (sheet of the other files),reference
-How_to_Drink_V13,whiskey/barrel.png,icon,real-spirit style drink art,unused,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",to_integrate
-How_to_Drink_V13,whiskey/cactus.png,icon,real-spirit style drink art,unused,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",to_integrate
-How_to_Drink_V13,whiskey/cowboy.png,icon,real-spirit style drink art,unused,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",to_integrate
-How_to_Drink_V13,whiskey/gold_star.png,icon,real-spirit style drink art,unused,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",to_integrate
-How_to_Drink_V13,whiskey/longhorn.png,icon,real-spirit style drink art,unused,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",to_integrate
-How_to_Drink_V13,whiskey/mountain.png,icon,real-spirit style drink art,unused,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",to_integrate
-How_to_Drink_V13,whiskey/outlaw.png,icon,real-spirit style drink art,unused,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",to_integrate
-How_to_Drink_V13,whiskey/stallion.png,icon,real-spirit style drink art,unused,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",to_integrate
+How_to_Drink_V13,whiskey/barrel.png,icon,real-spirit style drink art,assets/ui/drinks/whiskey_barrel.png,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",integrated
+How_to_Drink_V13,whiskey/cactus.png,icon,real-spirit style drink art,assets/ui/drinks/whiskey_cactus.png,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",integrated
+How_to_Drink_V13,whiskey/cowboy.png,icon,real-spirit style drink art,assets/ui/drinks/whiskey_cowboy.png,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",integrated
+How_to_Drink_V13,whiskey/gold_star.png,icon,real-spirit style drink art,assets/ui/drinks/whiskey_gold_star.png,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",integrated
+How_to_Drink_V13,whiskey/longhorn.png,icon,real-spirit style drink art,assets/ui/drinks/whiskey_longhorn.png,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",integrated
+How_to_Drink_V13,whiskey/mountain.png,icon,real-spirit style drink art,assets/ui/drinks/whiskey_mountain.png,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",integrated
+How_to_Drink_V13,whiskey/outlaw.png,icon,real-spirit style drink art,assets/ui/drinks/whiskey_outlaw.png,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",integrated
+How_to_Drink_V13,whiskey/stallion.png,icon,real-spirit style drink art,assets/ui/drinks/whiskey_stallion.png,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",integrated
 How_to_Drink_V3_Complete,How_to_Drink_V3_Complete/A/badges/barrel.png,label,bottle label / badge,unused,ok,"bottle labels, reputation badges",to_integrate
 How_to_Drink_V3_Complete,How_to_Drink_V3_Complete/A/badges/cactus.png,label,bottle label / badge,unused,ok,"bottle labels, reputation badges",to_integrate
 How_to_Drink_V3_Complete,How_to_Drink_V3_Complete/A/badges/poker_chip.png,label,bottle label / badge,unused,ok,"bottle labels, reputation badges",to_integrate
@@ -368,7 +368,7 @@ How_to_Drink_V3_Complete,How_to_Drink_V3_Complete/A/decor/darts.png,decor sprite
 How_to_Drink_V3_Complete,How_to_Drink_V3_Complete/A/decor/horseshoe.png,decor sprite,wall decor / UI ornament,assets/ui/decor/horseshoe.png,ok,"interior wall decor, UI dividers",integrated
 How_to_Drink_V3_Complete,How_to_Drink_V3_Complete/A/decor/landscape.png,decor sprite,wall decor / UI ornament,assets/ui/decor/landscape.png,ok,"interior wall decor, UI dividers",integrated
 How_to_Drink_V3_Complete,How_to_Drink_V3_Complete/A/decor/mirror.png,decor sprite,wall decor / UI ornament,unused,ok,"interior wall decor, UI dividers",to_integrate
-How_to_Drink_V3_Complete,How_to_Drink_V3_Complete/A/decor/poker.png,decor sprite,wall decor / UI ornament,unused,ok,"interior wall decor, UI dividers",to_integrate
+How_to_Drink_V3_Complete,How_to_Drink_V3_Complete/A/decor/poker.png,decor sprite,wall decor / UI ornament,assets/ui/decor/poker.png,ok,"interior wall decor, UI dividers",integrated
 How_to_Drink_V3_Complete,How_to_Drink_V3_Complete/A/decor/revolvers.png,icon,weapon/explosive,unused,conflicts with non-lethal tone,none (non-lethal game),rejected
 How_to_Drink_V3_Complete,How_to_Drink_V3_Complete/A/decor/sheriff_star.png,decor sprite,wall decor / UI ornament,assets/ui/decor/sheriff_star.png,ok,"interior wall decor, UI dividers",integrated
 How_to_Drink_V3_Complete,How_to_Drink_V3_Complete/A/labels/blue_agave.png,icon,real-spirit style drink art,unused,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",to_integrate
@@ -501,24 +501,24 @@ How_to_Drink_V5,How_to_Drink_V5/drinks/outlaw_spirit.png,icon,item icon,unused,o
 How_to_Drink_V5,How_to_Drink_V5/drinks/whiskey_glass.png,icon,real-spirit style drink art,unused,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",to_integrate
 How_to_Drink_V5,How_to_Drink_V5/drinks/wine_glass.png,icon,real-spirit style drink art,unused,ok (rename as fictional drink),"future fictional drinks (menu, cellar)",to_integrate
 How_to_Drink_V5,How_to_Drink_V5/food/bread.png,icon,item icon,unused,ok,"shop catalogue, inventory, cellar",to_integrate
-How_to_Drink_V5,How_to_Drink_V5/food/cacao.png,icon,item icon,unused,ok,"shop catalogue, inventory, cellar",to_integrate
+How_to_Drink_V5,How_to_Drink_V5/food/cacao.png,icon,item icon,assets/ui/ingredients/cacao.png,ok,"shop catalogue, inventory, cellar",integrated
 How_to_Drink_V5,How_to_Drink_V5/food/cheese.png,icon,item icon,unused,ok,"shop catalogue, inventory, cellar",to_integrate
-How_to_Drink_V5,How_to_Drink_V5/food/chili.png,icon,item icon,unused,ok,"shop catalogue, inventory, cellar",to_integrate
-How_to_Drink_V5,How_to_Drink_V5/food/coffee.png,icon,item icon,unused,ok,"shop catalogue, inventory, cellar",to_integrate
+How_to_Drink_V5,How_to_Drink_V5/food/chili.png,icon,item icon,assets/ui/ingredients/chili.png,ok,"shop catalogue, inventory, cellar",integrated
+How_to_Drink_V5,How_to_Drink_V5/food/coffee.png,icon,item icon,assets/ui/ingredients/coffee.png,ok,"shop catalogue, inventory, cellar",integrated
 How_to_Drink_V5,How_to_Drink_V5/food/flour.png,icon,item icon,unused,ok,"shop catalogue, inventory, cellar",to_integrate
 How_to_Drink_V5,How_to_Drink_V5/food/ham.png,icon,item icon,unused,ok,"shop catalogue, inventory, cellar",to_integrate
 How_to_Drink_V5,How_to_Drink_V5/food/sausage.png,icon,item icon,unused,ok,"shop catalogue, inventory, cellar",to_integrate
 How_to_Drink_V5,How_to_Drink_V5/food/steak.png,icon,item icon,unused,ok,"shop catalogue, inventory, cellar",to_integrate
-How_to_Drink_V5,How_to_Drink_V5/ingredients/blueberries.png,icon,item icon,unused,ok,"shop catalogue, inventory, cellar",to_integrate
-How_to_Drink_V5,How_to_Drink_V5/ingredients/cherries.png,icon,item icon,unused,ok,"shop catalogue, inventory, cellar",to_integrate
-How_to_Drink_V5,How_to_Drink_V5/ingredients/cinnamon.png,icon,item icon,unused,ok,"shop catalogue, inventory, cellar",to_integrate
-How_to_Drink_V5,How_to_Drink_V5/ingredients/grapes.png,icon,item icon,unused,ok,"shop catalogue, inventory, cellar",to_integrate
-How_to_Drink_V5,How_to_Drink_V5/ingredients/hops.png,icon,item icon,unused,ok,"shop catalogue, inventory, cellar",to_integrate
-How_to_Drink_V5,How_to_Drink_V5/ingredients/lime.png,icon,item icon,unused,ok,"shop catalogue, inventory, cellar",to_integrate
-How_to_Drink_V5,How_to_Drink_V5/ingredients/orange.png,icon,item icon,unused,ok,"shop catalogue, inventory, cellar",to_integrate
-How_to_Drink_V5,How_to_Drink_V5/ingredients/sugar.png,icon,item icon,unused,ok,"shop catalogue, inventory, cellar",to_integrate
-How_to_Drink_V5,How_to_Drink_V5/ingredients/vanilla.png,icon,item icon,unused,ok,"shop catalogue, inventory, cellar",to_integrate
-How_to_Drink_V5,How_to_Drink_V5/ingredients/wheat.png,icon,item icon,unused,ok,"shop catalogue, inventory, cellar",to_integrate
+How_to_Drink_V5,How_to_Drink_V5/ingredients/blueberries.png,icon,item icon,assets/ui/ingredients/blueberries.png,ok,"shop catalogue, inventory, cellar",integrated
+How_to_Drink_V5,How_to_Drink_V5/ingredients/cherries.png,icon,item icon,assets/ui/ingredients/cherries.png,ok,"shop catalogue, inventory, cellar",integrated
+How_to_Drink_V5,How_to_Drink_V5/ingredients/cinnamon.png,icon,item icon,assets/ui/ingredients/cinnamon.png,ok,"shop catalogue, inventory, cellar",integrated
+How_to_Drink_V5,How_to_Drink_V5/ingredients/grapes.png,icon,item icon,assets/ui/ingredients/grapes.png,ok,"shop catalogue, inventory, cellar",integrated
+How_to_Drink_V5,How_to_Drink_V5/ingredients/hops.png,icon,item icon,assets/ui/ingredients/hops.png,ok,"shop catalogue, inventory, cellar",integrated
+How_to_Drink_V5,How_to_Drink_V5/ingredients/lime.png,icon,item icon,assets/ui/ingredients/lime.png,ok,"shop catalogue, inventory, cellar",integrated
+How_to_Drink_V5,How_to_Drink_V5/ingredients/orange.png,icon,item icon,assets/ui/ingredients/orange.png,ok,"shop catalogue, inventory, cellar",integrated
+How_to_Drink_V5,How_to_Drink_V5/ingredients/sugar.png,icon,item icon,assets/ui/ingredients/sugar.png,ok,"shop catalogue, inventory, cellar",integrated
+How_to_Drink_V5,How_to_Drink_V5/ingredients/vanilla.png,icon,item icon,assets/ui/ingredients/vanilla.png,ok,"shop catalogue, inventory, cellar",integrated
+How_to_Drink_V5,How_to_Drink_V5/ingredients/wheat.png,icon,item icon,assets/ui/ingredients/wheat.png,ok,"shop catalogue, inventory, cellar",integrated
 How_to_Drink_V5,How_to_Drink_V5/manifest.json,metadata,pack readme / manifest,unused,n/a,none,reference
 How_to_Drink_V5,How_to_Drink_V5/materials/coal.png,icon,item icon,unused,ok,"shop catalogue, inventory, cellar",to_integrate
 How_to_Drink_V5,How_to_Drink_V5/materials/gold_nuggets.png,icon,item icon,unused,ok,"shop catalogue, inventory, cellar",to_integrate
@@ -581,16 +581,16 @@ How_to_Drink_V6,manifest.json,metadata,pack readme / manifest,unused,n/a,none,re
 How_to_Drink_V6,mannequins/large.png,concept art,character turnaround / body types,unused,ok (style target),character remodel reference,reference
 How_to_Drink_V6,mannequins/medium.png,concept art,character turnaround / body types,unused,ok (style target),character remodel reference,reference
 How_to_Drink_V6,mannequins/slim.png,concept art,character turnaround / body types,unused,ok (style target),character remodel reference,reference
-How_to_Drink_V6,portraits/bartender.png,portrait,character portrait,unused,ok,dialogue portraits,to_integrate
-How_to_Drink_V6,portraits/cowboy.png,portrait,character portrait,unused,ok,dialogue portraits,to_integrate
+How_to_Drink_V6,portraits/bartender.png,portrait,character portrait,assets/ui/portraits/bartender.png,ok,dialogue portraits,integrated
+How_to_Drink_V6,portraits/cowboy.png,portrait,character portrait,assets/ui/portraits/cowboy.png,ok,dialogue portraits,integrated
 How_to_Drink_V6,portraits/frontier_traveler.png,portrait,character portrait,unused,ok,dialogue portraits,to_integrate
-How_to_Drink_V6,portraits/gentleman.png,portrait,character portrait,unused,ok,dialogue portraits,to_integrate
-How_to_Drink_V6,portraits/merchant.png,portrait,character portrait,unused,ok,dialogue portraits,to_integrate
-How_to_Drink_V6,portraits/miner.png,portrait,character portrait,unused,ok,dialogue portraits,to_integrate
-How_to_Drink_V6,portraits/outlaw.png,portrait,character portrait,unused,ok,dialogue portraits,to_integrate
-How_to_Drink_V6,portraits/saloon_hostess.png,portrait,character portrait,unused,ok,dialogue portraits,to_integrate
-How_to_Drink_V6,portraits/server.png,portrait,character portrait,unused,ok,dialogue portraits,to_integrate
-How_to_Drink_V6,portraits/sheriff.png,portrait,character portrait,unused,ok,dialogue portraits,to_integrate
+How_to_Drink_V6,portraits/gentleman.png,portrait,character portrait,assets/ui/portraits/gentleman.png,ok,dialogue portraits,integrated
+How_to_Drink_V6,portraits/merchant.png,portrait,character portrait,assets/ui/portraits/merchant.png,ok,dialogue portraits,integrated
+How_to_Drink_V6,portraits/miner.png,portrait,character portrait,assets/ui/portraits/miner.png,ok,dialogue portraits,integrated
+How_to_Drink_V6,portraits/outlaw.png,portrait,character portrait,assets/ui/portraits/outlaw.png,ok,dialogue portraits,integrated
+How_to_Drink_V6,portraits/saloon_hostess.png,portrait,character portrait,assets/ui/portraits/saloon_hostess.png,ok,dialogue portraits,integrated
+How_to_Drink_V6,portraits/server.png,portrait,character portrait,assets/ui/portraits/server.png,ok,dialogue portraits,integrated
+How_to_Drink_V6,portraits/sheriff.png,portrait,character portrait,assets/ui/portraits/sheriff.png,ok,dialogue portraits,integrated
 How_to_Drink_V6,preview.jpg,contact sheet,pack preview / source sheet,unused,n/a,none (sheet of the other files),reference
 How_to_Drink_V6,source.png,contact sheet,pack preview / source sheet,unused,n/a,none (sheet of the other files),reference
 How_to_Drink_V6,turnaround/back.png,concept art,character turnaround / body types,unused,ok (style target),character remodel reference,reference

@@ -70,7 +70,12 @@ func _process(delta: float) -> void:
 			_pick_target()
 
 
+const VOICE := {"dog": "dog_bark", "cat": "cat_meow", "chicken": "chicken_cluck", "cow": "cow_moo"}
+
+
 func _pick_target() -> void:
+	if player and rng.randf() < 0.12 and global_position.distance_to(player.global_position) < 25.0:
+		Game.sfx(VOICE.get(kind, "dog_bark"), global_position, -8.0)
 	var map := get_world_3d().navigation_map
 	for i in 6:
 		var p := Vector3(rng.randf_range(area.position.x, area.end.x), 0.0, rng.randf_range(area.position.y, area.end.y))

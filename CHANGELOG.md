@@ -5,6 +5,11 @@
 - `tools/forge/`: shared core (palette, `Part` with lathe/prism/chamfer, families, triangle budgets, `assets/models/MANIFEST.json`), 55 new parametric models, control-render sheets in `docs/forge/` (`tools/forge_previews.ps1`). See docs/FORGE.md (including the study of the external Blender repositories: nothing installed).
 - Every box is chamfered automatically: the 75 first-generation models lose their raw-cube look.
 - Interiors are hidden beyond 16 m and skip the sun shadow pass: street draw calls -51 %. Captures measure the mean frame time over 60 frames (docs/PERFORMANCE.md).
+### Lot F (partial) + build
+- Town map (key M, `TownMap`): real building footprints, open/closed dots, V11 markers, train, parcels, player arrow. Inventory panel (key I). Both rebindable.
+- Sounds wired: wood/sand footsteps, animal voices, shop bell, pour, glass clink.
+- `docs/ASSET_INVENTORY.csv` regenerated (793 files: 107 integrated, 506 to integrate, 124 reference).
+- Windows build rebuilt (`builds/windows/HowToDrink.exe`, 126 MB); it starts and initialises Vulkan (smoke run, exit 0).
 ### Lot E — catalogue, shops, economy
 - `Catalog` (scripts/data/catalog.gd): 43 drinks (3 house taps + 40 from the V13 pack) with family, glass, colour, icon, buy/sell price, recipe, prep time, rarity, unlock rule (day / reputation / license) and customer favourites; 14 ingredients (V5/V2 icons), 8 glasses with real 3D models.
 - `Game` economy: shelf stock, pantry, owned glasses, licenses, bank deposit (+3 %/day) and loan (+10 %/day), mixing batches in real time, post-office crates that travel by train and wait at the station as parcels, hotel nap, chapel offering. Save version 2 (v1 saves still load, bad data is sanitised).

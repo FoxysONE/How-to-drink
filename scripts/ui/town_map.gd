@@ -15,6 +15,8 @@ var _rects := {}      # kind -> Rect2 in world xz
 var _hover := ""
 var _tip: Label
 var _scale := 7.0
+var _train_icon: TextureRect
+var _parcel_icon: TextureRect
 
 
 static func open(ui: GameUI) -> void:
@@ -41,6 +43,23 @@ func _ready() -> void:
 		if rect.size.x > 0.0:
 			_rects[kind] = rect
 	_rects["saloon"] = SALOON
+	for kind: String in _rects: # TextureRects: draw_texture_rect rendered these sprites as white boxes
+		_icon(MARKER.get(kind, "pin"), _w2m(_rects[kind].get_center()), 46.0)
+	_train_icon = _icon("focus", Vector2.ZERO, 36.0)
+	_parcel_icon = _icon("quest", Vector2.ZERO, 24.0)
+	_parcel_icon.position = _w2m(_rects.station.get_center()) + Vector2(-12, -44) if _rects.has("station") else Vector2.ZERO
+
+
+func _icon(name: String, center: Vector2, size: float) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = load("res://assets/ui/map/%s.png" % name)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.size = Vector2(size, size)
+	t.position = center - t.size / 2.0
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(t)
+	return t
 
 
 static func _footprint(b: Building) -> Rect2:
@@ -100,17 +119,11 @@ func _draw() -> void:
 		draw_rect(Rect2(_w2m(r.position), r.size * _scale), col.lightened(0.15 if kind == _hover else 0.0))
 		draw_rect(Rect2(_w2m(r.position), r.size * _scale), Color("3a2418"), false, 2.0)
 		var c := _w2m(r.get_center())
-		var tex_name: String = MARKER.get(kind, "pin")
-		var tex: Texture2D = load("res://assets/ui/map/%s.png" % tex_name)
-		draw_texture_rect(tex, Rect2(c - Vector2(15, 15), Vector2(30, 30)), false)
 		draw_circle(c + Vector2(13, -13), 5.0, Color("6aa84f") if open else Color("c0392b"))
-	# timetable: the train when it is in the station
 	var trn := Train.state_at(Game.hour())
-	if trn.state != "away":
-		var tx := clampf(trn.x, PLAY_MIN.x, PLAY_MAX.x)
-		draw_texture_rect(load("res://assets/ui/map/focus.png"), Rect2(_w2m(Vector2(tx, 37)) - Vector2(18, 18), Vector2(36, 36)), false)
-	if Game.parcels.size() > 0 and _rects.has("station"):
-		draw_texture_rect(load("res://assets/ui/map/quest.png"), Rect2(_w2m(_rects.station.get_center()) + Vector2(-12, -44), Vector2(24, 24)), false)
+	_train_icon.visible = trn.state != "away"
+	_train_icon.position = _w2m(Vector2(clampf(trn.x, PLAY_MIN.x, PLAY_MAX.x), 37)) - _train_icon.size / 2.0
+	_parcel_icon.visible = Game.parcels.size() > 0
 	# the player: arrow pointing where they look
 	var p := world.player
 	var pp := _w2m(Vector2(p.global_position.x, p.global_position.z))
