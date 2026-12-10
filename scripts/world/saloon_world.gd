@@ -332,6 +332,9 @@ func _build_environment() -> void:
 	env.ambient_light_color = Color("ffe2bd")
 	env.ambient_light_energy = 0.45
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.adjustment_enabled = true # slightly less saturated and a touch more contrast: keeps the palette from turning all orange
+	env.adjustment_saturation = 0.97
+	env.adjustment_contrast = 1.05
 	env.glow_intensity = 0.5
 	env.glow_bloom = 0.05
 	env.fog_enabled = true
