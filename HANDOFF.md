@@ -8,6 +8,8 @@ Three furniture models from Forge commit `71211c0` are active in the separate `a
 
 # HANDOFF — read this first in a new session
 
+**Comic characters (2026-12-10):** townsfolk restyled as cartoon western caricatures (big head, googly eyes, short legs, clown boots) in `tools/forge/families/characters.py`; constants `HIP`, `SEAT`, `HZ`, `HEAD`, `HEAD_DROP` at the top. Bench: `tools/capture_cast.ps1 <tag>` (now with a pose row). Awaiting owner approval of the look; not yet seen in a human play session.
+
 **V0.8 gameplay & immersion (2026-12-10):** report and human checklist in [docs/V08_REPORT.md](docs/V08_REPORT.md).
 - Staff: `scripts/npc/staff.gd` and `Game.STAFF` / `hire` / `wages`.
 - Events: `Game.EVENTS` / `roll_event` / `event_mult`. Rushes: `Game.RUSHES` / `is_rush`.

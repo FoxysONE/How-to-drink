@@ -9,6 +9,10 @@
 
 # CHANGELOG
 
+## 2026-12-10 - Comic western characters
+- Townsfolk rebuilt in a cartoon caricature style (`tools/forge/families/characters.py`): big egg head with googly eyes and heavy brows, bean body, short legs, mitten hands, clown boots, oversized noses, hats and moustaches. Same skeleton names, part names, material slots and animations; seat hip height unchanged (0.48 m). 6184 tris (was ~budget 12000).
+- `tests/cast_bench.gd` adds a pose row (sit on a saloon chair, drink, cheer, angry, walk, talk, laugh): `docs/compare/models/cast_v09_*.png`.
+
 ## 0.8 — Gameplay & immersion update, report: docs/V08_REPORT.md
 - Stutter fix: customer spawn hitch behind the 36-NPC saloon stutter (17.2 -> 7.0 ms per spawn); per-frame trace tool.
 - Codex asset-integration/v4 merged after review: 74-piece catalogue, ceiling placement (chandelier), Forge scenery.

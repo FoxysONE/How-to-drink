@@ -15,6 +15,7 @@
 # TASKS
 
 ## Next (priority order)
+- [ ] Owner review of the comic character style (docs/compare/models/cast_v09_*.png); then check seated customers at every table type and portraits (`assets/ui/portraits/` still show the old proportions).
 - [x] V0.8 lots A, B, C, D, E (cleaner/waiter/musician), G, H, K, L (automated). Partial: F (checks only, no expansion), I (banner, gates), J (a few sounds). Open: stock manager + host, construction expansion (needs a decision), indoor/outdoor audio, subtitles, human playtest of feel/balance/events, low-end PC test. See docs/V08_REPORT.md.
 - [x] V0.7.5 convergence: lots A, B (furniture + 3 species), C (catalogue), D (buildings compared, not adopted), E (conversations, train reaction), G (bray/crow, footsteps), H (lighting board), I (inventory re-run), J (device hints, software only), K (perf re-run), L (exe autoplay), M (mp4). Open: owner face choice, physical pad test, mix by ear, saloon 1 % low at 36 NPC (BUGS #26), V2 wall pieces one by one + stairs test, low/high/ultra perf, lot F polish, licence confirmation. See docs/V075_REPORT.md.
 - [x] Repair settings layering and scrolling, and balance and verify audio routing.
