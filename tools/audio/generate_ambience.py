@@ -200,6 +200,21 @@ def meow():
     return glide(520, 880, 0.5, vib=14, harm=(1, 0.5, 0.2)) 
 
 
+def bray():
+    """Donkey hee-haw: alternating high inhale / low exhale, buzzy harmonics."""
+    out = []
+    for k in range(3):
+        out += glide(820, 760, 0.22, vib=18, harm=(1, 0.9, 0.7, 0.5, 0.3))
+        out += glide(260, 220, 0.34, vib=10, harm=(1, 0.9, 0.8, 0.6, 0.4))
+    return out
+
+
+def crow():
+    """Rooster: short pickup, long rising-falling call."""
+    return glide(600, 700, 0.12, harm=(1, 0.6, 0.3)) + [0.0] * int(SR * 0.04) + glide(720, 900, 0.25, vib=20, harm=(1, 0.6, 0.3)) \
+        + glide(900, 560, 0.55, vib=25, harm=(1, 0.6, 0.3))
+
+
 def wind_night():
     return loopify(lowpass(noise(int(SR * 8)), 0.012))
 
@@ -228,5 +243,7 @@ write("dog_bark", bark(), 0.6)
 write("chicken_cluck", cluck(), 0.5)
 write("cow_moo", moo(), 0.6)
 write("cat_meow", meow(), 0.4)
+write("donkey_bray", bray(), 0.5)
+write("rooster_crow", crow(), 0.45)
 write("night_wind_loop", wind_night(), 0.5)
 write("wind_gust", gust(), 0.6)

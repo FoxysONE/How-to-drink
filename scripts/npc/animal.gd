@@ -74,12 +74,12 @@ func _process(delta: float) -> void:
 			_pick_target()
 
 
-const VOICE := {"dog": "dog_bark", "cat": "cat_meow", "chicken": "chicken_cluck", "cow": "cow_moo", "rooster": "chicken_cluck"}
+const VOICE := {"dog": "dog_bark", "cat": "cat_meow", "chicken": "chicken_cluck", "cow": "cow_moo", "rooster": "rooster_crow", "donkey": "donkey_bray"}
 
 
 func _pick_target() -> void:
 	if player and rng.randf() < 0.12 and global_position.distance_to(player.global_position) < 25.0:
-		if VOICE.has(kind): # donkey and rabbit stay silent (no generated voice yet)
+		if VOICE.has(kind): # the rabbit stays silent
 			Game.sfx(VOICE[kind], global_position, -8.0)
 	var map := get_world_3d().navigation_map
 	for i in 6:
