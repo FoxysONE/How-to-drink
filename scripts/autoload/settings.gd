@@ -3,6 +3,7 @@ extends Node
 ## WASD automatically becomes ZQSD on an AZERTY keyboard.
 
 signal changed
+signal device_changed(pad: bool) ## the player switched between keyboard/mouse and a gamepad
 
 const PATH := "user://settings.cfg"
 const DEFAULT_KEYS := {
@@ -44,6 +45,7 @@ var ui_scale := 1.0   ## 0.8..1.5, scales every control
 var look_speed := 1.0 ## gamepad right-stick sensitivity
 var deadzone := 0.2   ## gamepad stick dead zone, 0.05..0.5
 var quality := 1 # 0 low, 1 medium, 2 high, 3 ultra
+var pad_active := false ## last input came from a gamepad: key hints show pad buttons
 const BUSES := ["Music", "SFX", "Ambience"]
 ## Gamepad layout: action -> list of JOY_BUTTON_* (axes are handled in setup_inputs and Player).
 const PAD_BUTTONS := {"jump": [JOY_BUTTON_A], "drop": [JOY_BUTTON_B], "interact": [JOY_BUTTON_X], "map": [JOY_BUTTON_Y],
@@ -108,8 +110,32 @@ func primary_key(action: String) -> int:
 	return int(bindings.get(action, DEFAULT_KEYS[action][0]))
 
 
-## Label of the key as printed on the user's own keyboard layout.
+## Pad button names (plain ASCII, Xbox layout) for the key hints when a gamepad is in use.
+const PAD_NAMES := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
+	JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB", JOY_BUTTON_LEFT_STICK: "LS", JOY_BUTTON_RIGHT_STICK: "RS",
+	JOY_BUTTON_START: "Start", JOY_BUTTON_BACK: "Back", JOY_BUTTON_DPAD_UP: "D-Up", JOY_BUTTON_DPAD_DOWN: "D-Down",
+	JOY_BUTTON_DPAD_LEFT: "D-Left", JOY_BUTTON_DPAD_RIGHT: "D-Right"}
+
+
+## Active device detection: any pad button or stick past the dead zone -> pad; a key or a click -> keyboard.
+func _input(event: InputEvent) -> void:
+	var pad := pad_active
+	if event is InputEventJoypadButton and event.pressed:
+		pad = true
+	elif event is InputEventJoypadMotion and absf(event.axis_value) > maxf(deadzone, 0.3):
+		pad = true
+	elif (event is InputEventKey and event.pressed) or (event is InputEventMouseButton and event.pressed):
+		pad = false
+	if pad != pad_active:
+		pad_active = pad
+		device_changed.emit(pad)
+
+
+## Label of the action's control on the active device: the pad button, or the key as printed on the user's
+## own keyboard layout.
 func key_label(action: String) -> String:
+	if pad_active and PAD_BUTTONS.has(action):
+		return PAD_NAMES.get(PAD_BUTTONS[action][0], "?")
 	var physical := primary_key(action) as Key
 	if DisplayServer.get_name() == "headless":
 		return OS.get_keycode_string(physical)

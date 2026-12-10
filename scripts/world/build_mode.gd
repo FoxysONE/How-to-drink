@@ -106,9 +106,25 @@ func _build_hud() -> void:
 	_keys.add_theme_constant_override("h_separation", UITheme.SP_L)
 	_keys.add_theme_constant_override("v_separation", UITheme.SP_XS)
 	v.add_child(_keys)
+	_fill_keys()
+	if not Settings.device_changed.is_connected(_on_device):
+		Settings.device_changed.connect(_on_device)
+
+
+func _on_device(_pad: bool) -> void:
+	if _keys and is_instance_valid(_keys):
+		_fill_keys()
+
+
+## Key hints from the active bindings of the device in use (actions without a pad button are hidden on pad).
+func _fill_keys() -> void:
+	for c: Node in _keys.get_children():
+		c.queue_free()
 	for pair: Array in [["interact", "BUILD_K_PLACE"], ["build_rotate", "ACT_BUILD_ROTATE"], ["build_snap", "ACT_BUILD_SNAP"],
 			["build_variant", "ACT_BUILD_VARIANT"], ["build_next", "ACT_BUILD_NEXT"], ["build_grab", "ACT_BUILD_GRAB"],
 			["build_store", "ACT_BUILD_STORE"], ["build_undo", "ACT_BUILD_UNDO"], ["build_redo", "ACT_BUILD_REDO"], ["layout", "BUILD_K_EXIT"]]:
+		if Settings.pad_active and not Settings.PAD_BUTTONS.has(pair[0]):
+			continue
 		var action := tr(pair[1])
 		if action.contains(":"):
 			action = action.get_slice(":", 1).strip_edges() # "Construction : pivoter" -> "pivoter"
