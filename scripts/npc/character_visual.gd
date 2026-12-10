@@ -20,6 +20,10 @@ var anim: AnimationPlayer
 var pose := Pose.STAND: set = _set_pose
 var walk_speed := 0.0: set = _set_walk_speed
 var _model: Node3D
+var _gaze: HeadLook
+var _gaze_t := randf() * 0.3
+const GAZE_RANGE := 5.5
+const NO_GAZE := [Pose.WALK, Pose.RUN, Pose.DRUNK]
 
 
 ## Builds the person: instantiates the model, frees the parts that are not in the look, tints it.
@@ -37,6 +41,10 @@ func apply_look(l: Dictionary) -> void:
 	Visuals.tint(_model, l.colors)
 	_merge()
 	_model.scale = Vector3.ONE * l.scale
+	var skel: Skeleton3D = _model.find_children("*", "Skeleton3D", true, false)[0]
+	_gaze = HeadLook.new() # the head follows the player when they are close
+	_gaze.active = false
+	skel.add_child(_gaze)
 	anim = _model.find_children("*", "AnimationPlayer", true, false)[0]
 	anim.animation_finished.connect(_on_anim_finished)
 	_play()
@@ -91,6 +99,23 @@ static func make(arch: String, seed_value: int) -> CharacterVisual:
 	var v := CharacterVisual.new()
 	v.apply_look(Archetypes.roll(arch, rng))
 	return v
+
+
+func _process(delta: float) -> void:
+	_gaze_t -= delta
+	if _gaze_t > 0.0 or _gaze == null:
+		return
+	_gaze_t = 0.25
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	var want := false
+	if player and is_visible_in_tree() and not (pose in NO_GAZE) and global_position.distance_squared_to(player.global_position) < GAZE_RANGE * GAZE_RANGE:
+		var cam: Node3D = player.get("camera")
+		want = cam != null
+		if want:
+			_gaze.target = cam
+	_gaze.active = true # the modifier fades its own weight; target=null releases the head
+	if not want:
+		_gaze.target = null
 
 
 func _set_pose(p: Pose) -> void:

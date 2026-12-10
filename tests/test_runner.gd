@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_tutorial, test_layout, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_full_day, test_ui_panels]
+		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_full_day, test_ui_panels]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -492,6 +492,27 @@ func test_characters() -> void:
 		check(v.anim.has_animation(CharacterVisual.ANIM[pose]), "animation exists: " + CharacterVisual.ANIM[pose])
 	var skel: Skeleton3D = v.find_children("*", "Skeleton3D", true, false)[0]
 	check(skel.find_children("*", "MeshInstance3D", false, false).size() == 1, "parts merged into one mesh")
+	v.queue_free()
+
+
+func test_head_gaze() -> void:
+	var v := CharacterVisual.make("cowboy", 3)
+	world.add_child(v)
+	world.player.global_position = Vector3(0, 0.05, 8)
+	v.global_position = Vector3(1.5, 0, 8)
+	v.rotation.y = 0.0 # body faces -z, the player is to the west
+	v.pose = CharacterVisual.Pose.STAND
+	await _frames(40)
+	check(v._gaze != null and v._gaze.target != null, "a character near the player looks at them")
+	# bone getters return the un-modified pose, so check the modifier state; docs/screenshots/35_gaze.png shows the result
+	check(absf(v._gaze._yaw) > 0.3 and v._gaze._weight > 0.9, "the head yaws toward the player (yaw %.2f)" % v._gaze._yaw)
+	v.global_position = Vector3(30, 0, 8)
+	await _frames(40)
+	check(v._gaze.target == null, "far characters do not track")
+	v.global_position = Vector3(1.5, 0, 8)
+	v.pose = CharacterVisual.Pose.WALK
+	await _frames(40)
+	check(v._gaze.target == null, "walking characters keep their head forward")
 	v.queue_free()
 
 

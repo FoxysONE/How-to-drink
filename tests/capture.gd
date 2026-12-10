@@ -158,6 +158,12 @@ func _services() -> void:
 		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + shot[0] + ".png"))
 		print("SHOT ", shot[0])
 		world.ui.close_modal()
+	var gz := CharacterVisual.make("cowboy", 11)
+	world.add_child(gz)
+	gz.global_position = Vector3(-8, 0, 8)
+	gz.rotation.y = -PI / 2 # body faces +x, the player stands to the south
+	await _shot("35_gaze", Vector3(-8, 0, 10.6), Vector3(-8, 1.6, 8))
+	gz.queue_free()
 	Game.furniture = {}
 	for id in Furniture.ITEMS:
 		Game.furniture[id] = 1

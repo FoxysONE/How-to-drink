@@ -50,6 +50,7 @@ func _ready() -> void:
 	_col.shape = _shape
 	_col.position.y = STAND_HEIGHT / 2
 	add_child(_col)
+	add_to_group("player")
 	camera = Camera3D.new()
 	camera.position.y = EYE
 	camera.fov = 75
