@@ -8,16 +8,23 @@ var _hud: Control
 var _money: Label
 var _stars: StarBar
 var _day: Label
+var _level: Label
 var _guide: Label
+var _guide_card: Control
 var _phase: Label
-var _phase_icon: TextureRect
+var _phase_chip: PanelContainer
 var _goals: VBoxContainer
-var _prompt: Label
+var _prompt: HBoxContainer
+var _prompt_key: Label
+var _prompt_text: Label
 var _held: Label
+var _held_chip: Control
 var _notes: VBoxContainer
 var _modal: Control
 var _modal_kind := ""
 var _on_close := Callable()
+var _last_goals := []
+var _hud_tw: Tween
 
 
 func _ready() -> void:
@@ -28,14 +35,17 @@ func _ready() -> void:
 	_hud.theme = UITheme.get_theme()
 	add_child(_hud)
 	_build_hud()
-	Game.money_changed.connect(func(_v: int) -> void: _refresh())
+	Game.money_changed.connect(func(_v: int) -> void: _refresh(true))
 	Game.reputation_changed.connect(func(_v: float) -> void: _refresh())
 	Game.phase_changed.connect(func(_p: int) -> void: _refresh())
 	Game.notified.connect(_note)
 	Game.day_ended.connect(_open_summary)
 	world.player.target_changed.connect(func(p: String) -> void:
-		_prompt.text = "" if p == "" else "[%s]  %s" % [Settings.key_label("interact"), p])
+		_prompt.visible = p != ""
+		_prompt_key.text = Settings.key_label("interact")
+		_prompt_text.text = p)
 	world.player.held_changed.connect(func(_i: String) -> void:
+		_held_chip.visible = world.player.held != ""
 		_held.text = "" if world.player.held == "" else tr("HUD_HOLDING") % world.player.held_name())
 	_refresh()
 	_capture(true)
@@ -48,126 +58,209 @@ func _guide_text() -> String:
 	var text := tr("TUT_" + step.to_upper())
 	if step == "map" or step == "progress":
 		text = text % Settings.key_label(step)
-	return "> " + text
+	return text
 
 
 func _process(_delta: float) -> void:
-	_guide.text = _guide_text()
-	_day.text = "%s  ·  %s  ·  %s" % [tr("HUD_DAY") % Game.day, Game.clock_text(), tr("PROG_LEVEL") % Game.level()]
-	for i in _goals.get_child_count() - 1:
-		var g: Dictionary = Game.day_goals()[i]
-		var l: Label = _goals.get_child(i + 1)
+	var g_text := _guide_text()
+	_guide_card.visible = g_text != ""
+	_guide.text = g_text
+	_day.text = "%s  -  %s" % [tr("HUD_DAY") % Game.day, Game.clock_text()]
+	_level.text = tr("PROG_LEVEL") % Game.level()
+	var goals := Game.day_goals()
+	for i in mini(goals.size(), _goals.get_child_count() - 1):
+		var g: Dictionary = goals[i]
+		var row: HBoxContainer = _goals.get_child(i + 1)
 		var done: bool = g.value >= g.target
-		l.text = ("[x] " if done else "[  ] ") + g.text + ("" if g.target <= 1 else "  (%d/%d)" % [mini(g.value, g.target), g.target])
-		l.modulate = Color("8fa37e") if done else Color.WHITE
+		var box: Panel = row.get_child(0)
+		(box.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = UITheme.SAGE if done else Color.TRANSPARENT
+		(box.get_theme_stylebox("panel") as StyleBoxFlat).border_color = UITheme.SAGE if done else UITheme.MUTED
+		var txt: Label = row.get_child(1)
+		txt.text = g.text
+		txt.modulate = Color(1, 1, 1, 0.55) if done else Color.WHITE
+		var cnt: Label = row.get_child(2)
+		cnt.text = "" if g.target <= 1 else "%d/%d" % [mini(g.value, g.target), g.target]
+		if _last_goals.size() > i and not _last_goals[i] and done:
+			_pulse(row) # a goal was just completed
+	_last_goals = goals.map(func(g: Dictionary) -> bool: return g.value >= g.target)
 
 
 # ---------------------------------------------------------------- HUD
+## Layout: status card top-left, goals under it, guide bottom-left, prompt under the crosshair,
+## held item bottom-centre, toasts top-right on their own layer (above modals).
 func _build_hud() -> void:
-	var top := PanelContainer.new()
-	top.position = Vector2(20, 20)
-	_hud.add_child(top)
-	var tv := VBoxContainer.new()
-	top.add_child(tv)
-	_money = UITheme.label("", 30, UITheme.GOLD)
-	_money.add_theme_font_override("font", UITheme.title_font())
-	_icon_row(tv, "money", _money, 40)
+	var left := VBoxContainer.new()
+	left.position = Vector2(UITheme.SP_XL, UITheme.SP_XL)
+	left.add_theme_constant_override("separation", UITheme.SP_M)
+	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.add_child(left)
+	var status := PanelContainer.new()
+	status.theme_type_variation = &"HudPanel"
+	left.add_child(status)
+	var sv := VBoxContainer.new()
+	sv.add_theme_constant_override("separation", UITheme.SP_XS)
+	status.add_child(sv)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", UITheme.SP_M)
+	sv.add_child(top)
+	top.add_child(UITheme.icon("res://assets/ui/icons/money.png", 30))
+	_money = UITheme.heading("", UITheme.FS_H2, UITheme.GOLD)
+	_money.custom_minimum_size.x = 110
+	top.add_child(_money)
 	_stars = StarBar.new()
-	_icon_row(tv, "reputation", _stars, 32)
-	_day = UITheme.label("", 18)
-	_icon_row(tv, "clock", _day, 28)
-	_phase = UITheme.label("", 16)
-	_phase.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_phase.custom_minimum_size.x = 270
-	_phase_icon = _icon_row(tv, "closed", _phase, 28)
-	tv.add_child(HSeparator.new())
-	_goals = VBoxContainer.new()
-	tv.add_child(_goals)
-	_goals.add_child(UITheme.label(tr("HUD_GOALS"), 16, UITheme.GOLD))
-	for i in 3:
-		var gl := UITheme.label("", 15)
-		gl.autowrap_mode = TextServer.AUTOWRAP_WORD
-		gl.custom_minimum_size.x = 340
-		_goals.add_child(gl)
-	_guide = UITheme.label("", 15, Color("f2d27a"))
-	_guide.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_guide.custom_minimum_size.x = 340
-	tv.add_child(_guide)
+	_stars.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(_stars)
+	var info := HBoxContainer.new()
+	info.add_theme_constant_override("separation", UITheme.SP_S)
+	sv.add_child(info)
+	_day = UITheme.label("", UITheme.FS_SMALL, UITheme.MUTED)
+	_day.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	info.add_child(_day)
+	var lvl_chip := UITheme.chip("", UITheme.GOLD)
+	_level = lvl_chip.get_child(0)
+	info.add_child(lvl_chip)
+	_phase_chip = UITheme.chip("", UITheme.SAGE)
+	_phase = _phase_chip.get_child(0)
+	info.add_child(_phase_chip)
 
-	var cross := ColorRect.new()
-	cross.color = Color(1, 1, 1, 0.8)
+	var goals_card := PanelContainer.new()
+	goals_card.theme_type_variation = &"HudPanel"
+	goals_card.custom_minimum_size.x = 330
+	left.add_child(goals_card)
+	_goals = VBoxContainer.new()
+	_goals.add_theme_constant_override("separation", 6)
+	goals_card.add_child(_goals)
+	_goals.add_child(UITheme.overline(tr("HUD_GOALS"), UITheme.GOLD))
+	for i in 3:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", UITheme.SP_S)
+		var box := Panel.new()
+		box.custom_minimum_size = Vector2(14, 14)
+		box.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		box.add_theme_stylebox_override("panel", UITheme._box(Color.TRANSPARENT, UITheme.MUTED, 3, 0.0, 2))
+		row.add_child(box)
+		var gl := UITheme.label("", UITheme.FS_SMALL)
+		gl.autowrap_mode = TextServer.AUTOWRAP_WORD
+		gl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		gl.custom_minimum_size.x = 230
+		row.add_child(gl)
+		var cnt := UITheme.label("", UITheme.FS_SMALL, UITheme.MUTED)
+		cnt.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		row.add_child(cnt)
+		_goals.add_child(row)
+
+	_guide_card = PanelContainer.new()
+	_guide_card.theme_type_variation = &"Toast"
+	_guide_card.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_guide_card.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_guide_card.position = Vector2(UITheme.SP_XL, -UITheme.SP_XL)
+	_guide_card.custom_minimum_size.x = 420
+	_hud.add_child(_guide_card)
+	var gv := VBoxContainer.new()
+	gv.add_theme_constant_override("separation", 2)
+	_guide_card.add_child(gv)
+	gv.add_child(UITheme.overline(tr("HUD_GUIDE"), UITheme.GOLD))
+	_guide = UITheme.label("", UITheme.FS_BODY)
+	_guide.autowrap_mode = TextServer.AUTOWRAP_WORD
+	gv.add_child(_guide)
+
+	var cross := Panel.new() # small round dot with a dark rim, readable on any background
+	cross.add_theme_stylebox_override("panel", UITheme._box(Color(1, 1, 1, 0.9), Color(0, 0, 0, 0.5), 4, 0.0, 1))
 	cross.size = Vector2(6, 6)
 	cross.set_anchors_preset(Control.PRESET_CENTER)
 	cross.position -= Vector2(3, 3)
 	cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud.add_child(cross)
-	_prompt = UITheme.label("", 22)
-	_prompt.set_anchors_preset(Control.PRESET_CENTER)
-	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt = HBoxContainer.new()
+	_prompt.add_theme_constant_override("separation", UITheme.SP_S)
+	_prompt.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_prompt.anchor_top = 0.5
+	_prompt.anchor_bottom = 0.5
 	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_prompt.position.y += 30
-	_prompt.add_theme_constant_override("outline_size", 6)
-	_prompt.add_theme_color_override("font_outline_color", UITheme.CHARCOAL)
+	_prompt.offset_top = 34
+	_prompt.alignment = BoxContainer.ALIGNMENT_CENTER
+	_prompt.visible = false
 	_hud.add_child(_prompt)
-	_held = UITheme.label("", 22, UITheme.GOLD)
-	_held.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_held.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_held.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_held.position += Vector2(-30, -30)
-	_held.add_theme_constant_override("outline_size", 6)
-	_held.add_theme_color_override("font_outline_color", UITheme.CHARCOAL)
-	_hud.add_child(_held)
+	var cap := UITheme.keycap("E")
+	_prompt_key = cap.get_child(0)
+	_prompt.add_child(cap)
+	_prompt_text = UITheme.label("", UITheme.FS_LEAD)
+	_prompt_text.add_theme_font_override("font", UITheme.body_font(600))
+	_prompt_text.add_theme_constant_override("outline_size", 8)
+	_prompt_text.add_theme_color_override("font_outline_color", Color(UITheme.INK, 0.85))
+	_prompt.add_child(_prompt_text)
+
+	_held_chip = PanelContainer.new()
+	_held_chip.theme_type_variation = &"HudPanel"
+	_held_chip.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_held_chip.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_held_chip.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_held_chip.offset_top = -UITheme.SP_XL
+	_held_chip.offset_bottom = -UITheme.SP_XL
+	_held_chip.visible = false
+	_hud.add_child(_held_chip)
+	_held = UITheme.label("", UITheme.FS_BODY, UITheme.GOLD)
+	_held.add_theme_font_override("font", UITheme.body_font(600))
+	_held_chip.add_child(_held)
+
+	var toasts := CanvasLayer.new() # above modals so feedback is never hidden behind a panel
+	toasts.layer = layer + 2
+	add_child(toasts)
+	var troot := Control.new()
+	troot.set_anchors_preset(Control.PRESET_FULL_RECT)
+	troot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	troot.theme = UITheme.get_theme()
+	toasts.add_child(troot)
 	_notes = VBoxContainer.new()
 	_notes.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_notes.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_notes.position += Vector2(-20, 20)
-	_notes.alignment = BoxContainer.ALIGNMENT_END
-	_hud.add_child(_notes)
+	_notes.position += Vector2(-UITheme.SP_XL, UITheme.SP_XL)
+	_notes.add_theme_constant_override("separation", UITheme.SP_S)
+	_notes.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	troot.add_child(_notes)
 
 
-## Adds `control` to `parent` behind a painted HUD icon (assets/ui/icons); returns the icon.
-func _icon_row(parent: Control, icon: String, control: Control, px: int) -> TextureRect:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	parent.add_child(row)
-	var t := TextureRect.new()
-	t.texture = load("res://assets/ui/icons/%s.png" % icon)
-	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	t.custom_minimum_size = Vector2(px, px)
-	row.add_child(t)
-	control.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(control)
-	return t
+func _pulse(c: Control) -> void:
+	c.pivot_offset = c.size / 2.0
+	var tw := c.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(c, "scale", Vector2.ONE * 1.06, UITheme.T_FAST)
+	tw.tween_property(c, "scale", Vector2.ONE, UITheme.T_BASE)
 
 
-func _refresh() -> void:
+func _refresh(money_moved := false) -> void:
+	if money_moved and _money.text != "":
+		_pulse(_money)
 	_money.text = "$ %d" % Game.money
 	_stars.value = Game.reputation
-	_phase_icon.texture = load("res://assets/ui/icons/%s.png" % ("open" if Game.phase in [Game.Phase.OPEN, Game.Phase.LAST_CALL] else "closed"))
 	match Game.phase:
 		Game.Phase.PREP: _phase.text = tr("HUD_CLOSED")
 		Game.Phase.OPEN: _phase.text = tr("HUD_OPEN")
 		Game.Phase.LAST_CALL: _phase.text = tr("HUD_LAST_CALL")
 		_: _phase.text = ""
-	_phase.modulate = Color("8fa37e") if Game.phase == Game.Phase.OPEN else Color("e8b38a")
+	_phase_chip.visible = _phase.text != ""
+	var col := UITheme.SAGE if Game.phase == Game.Phase.OPEN else UITheme.AMBER
+	_phase.add_theme_color_override("font_color", col)
+	(_phase_chip.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = Color(col, 0.16)
 
 
+## Toast: slides in from the right, stays 3.5 s, max 4 on screen.
 func _note(text: String) -> void:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", UITheme._box(Color(UITheme.CHARCOAL, 0.85), Color.TRANSPARENT, 6, 10.0))
-	var l := UITheme.label(text, 18)
+	p.theme_type_variation = &"Toast"
+	var l := UITheme.label(text, UITheme.FS_BODY)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD
-	l.custom_minimum_size.x = 380
+	l.custom_minimum_size.x = 320
 	p.add_child(l)
 	_notes.add_child(p)
+	while _notes.get_child_count() > 4:
+		var old := _notes.get_child(0)
+		_notes.remove_child(old)
+		old.queue_free()
 	p.modulate.a = 0.0
-	create_tween().tween_property(p, "modulate:a", 1.0, 0.15)
-	if _notes.get_child_count() > 5:
-		_notes.get_child(0).queue_free()
 	var tw := p.create_tween()
-	tw.tween_interval(4.0)
-	tw.tween_property(p, "modulate:a", 0.0, 0.8)
+	tw.tween_property(p, "modulate:a", 1.0, UITheme.T_FAST)
+	tw.tween_interval(3.5)
+	tw.tween_property(p, "modulate:a", 0.0, UITheme.T_SLOW)
 	tw.tween_callback(p.queue_free)
 
 
@@ -175,36 +268,49 @@ func _note(text: String) -> void:
 func _capture(on: bool) -> void:
 	Game.ui_blocking = not on
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if on else Input.MOUSE_MODE_VISIBLE
+	if _hud: # the HUD steps back while a panel is open (toasts stay, on their own layer)
+		if _hud_tw:
+			_hud_tw.kill()
+		_hud_tw = _hud.create_tween()
+		_hud_tw.tween_property(_hud, "modulate:a", 1.0 if on else 0.0, UITheme.T_FAST)
 
 
-func _open_modal(kind: String) -> VBoxContainer:
+func _open_modal(kind: String, animate := true) -> VBoxContainer:
+	if _modal and not animate:
+		_modal.queue_free() # same screen refreshed in place: no close/open flicker
+		_modal = null
 	close_modal()
 	_modal_kind = kind
 	_modal = Control.new()
 	_modal.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_modal.theme = UITheme.get_theme()
 	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.35)
+	shade.color = Color(UITheme.INK, 0.55)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_modal.add_child(shade)
 	add_child(_modal)
 	_capture(false)
 	var box := UITheme.centered_panel(_modal, 560)
-	UITheme.pop_in(_modal, shade)
+	if animate:
+		UITheme.pop_in(_modal, shade)
 	_focus_first.call_deferred(_modal)
 	return box
 
 
 ## Gamepad / keyboard navigation: the first enabled button gets the focus.
-func _focus_first(node: Node) -> bool:
+## Tabs and ghost buttons are skipped on the first pass so the focus lands on content, not chrome.
+func _focus_first(node: Node, strict := true) -> bool:
 	if not is_instance_valid(node):
 		return false
-	if node is Button and not (node as Button).disabled and (node as Button).is_visible_in_tree():
+	if node is Button and not (node as Button).disabled and (node as Button).is_visible_in_tree() \
+			and (not strict or (node as Button).theme_type_variation not in [&"TabButton", &"GhostButton"]):
 		(node as Button).grab_focus()
 		return true
 	for c in node.get_children():
-		if _focus_first(c):
+		if _focus_first(c, strict):
 			return true
+	if strict and node == _modal: # nothing but chrome: fall back to any button
+		return _focus_first(node, false)
 	return false
 
 
@@ -265,11 +371,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func open_ledger() -> void:
 	var box := _open_modal("ledger")
-	box.add_child(UITheme.title(tr("LEDGER_TITLE"), 34))
-	box.add_child(UITheme.label(tr("LEDGER_MONEY") % Game.money, 22, UITheme.GOLD))
-	box.add_child(UITheme.label(tr("LEDGER_REP") % Game.reputation, 18))
-	box.add_child(HSeparator.new())
-	box.add_child(UITheme.label(tr("LEDGER_UPGRADES"), 22, UITheme.GOLD))
+	var head := UITheme.header(box, tr("LEDGER_TITLE"), tr("LEDGER_REP") % Game.reputation)
+	head.add_child(UITheme.chip(tr("LEDGER_MONEY") % Game.money, UITheme.GOLD))
+	box.add_child(UITheme.overline(tr("LEDGER_UPGRADES"), UITheme.GOLD))
 	for id: String in Game.UPGRADES:
 		var u: Dictionary = Game.UPGRADES[id]
 		var row := HBoxContainer.new()
@@ -278,8 +382,8 @@ func open_ledger() -> void:
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var lvl := Game.upgrade_level(id)
 		var name_text := tr(u.name) + ("" if u.costs.size() == 1 else "  (%d/%d)" % [lvl, u.costs.size()])
-		text.add_child(UITheme.label(name_text, 20))
-		text.add_child(UITheme.label(tr(u.desc), 15, Color(UITheme.CREAM, 0.7)))
+		text.add_child(UITheme.heading(name_text, UITheme.FS_BODY))
+		text.add_child(UITheme.muted(tr(u.desc)))
 		row.add_child(text)
 		var cost := Game.next_upgrade_cost(id)
 		var b := UITheme.button(tr("LEDGER_MAXED") if cost < 0 else tr("LEDGER_BUY") % cost, func() -> void:
@@ -291,7 +395,7 @@ func open_ledger() -> void:
 		row.add_child(b)
 		box.add_child(row)
 	box.add_child(HSeparator.new())
-	box.add_child(UITheme.button(tr("LEDGER_CLOSE"), close_modal))
+	box.add_child(UITheme.button(tr("LEDGER_CLOSE"), close_modal, "ghost"))
 
 
 ## Conversation with a resident: painted V6 portrait when the archetype has one, else a live 3D bust.
@@ -304,22 +408,29 @@ func open_dialogue(r: Resident, on_close: Callable) -> void:
 	box.add_child(row)
 	var pic := TextureRect.new()
 	pic.texture = Portrait.texture_for(self, d)
-	pic.custom_minimum_size = Vector2(170, 170)
+	pic.custom_minimum_size = Vector2(180, 180)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	row.add_child(pic)
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(col)
-	col.add_child(UITheme.title(d.name, 26))
+	col.add_theme_constant_override("separation", UITheme.SP_S)
+	var nm := UITheme.heading(d.name, UITheme.FS_H2, UITheme.GOLD)
+	col.add_child(nm)
 	var job_key: String = "JOB_" + (String(d.job).to_upper() if d.job != "" else "NONE")
-	col.add_child(UITheme.label(tr(job_key) if not d.get("visitor", false) else tr("VISITOR_NAME"), 16, Color(UITheme.CREAM, 0.7)))
-	var line := UITheme.label("", 20)
+	var who := UITheme.chip(tr(job_key) if not d.get("visitor", false) else tr("VISITOR_NAME"), UITheme.SKY)
+	who.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	col.add_child(who)
+	var line := UITheme.label("", UITheme.FS_LEAD)
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD
 	line.custom_minimum_size = Vector2(300, 90)
 	col.add_child(line)
 	var idx := [0]
-	var say := func(text: String) -> void: line.text = "\"" + text + "\""
+	var say := func(text: String) -> void:
+		line.text = "\"" + text + "\""
+		line.visible_ratio = 0.0 # typewriter reveal, short enough not to slow reading
+		line.create_tween().tween_property(line, "visible_ratio", 1.0, clampf(text.length() * 0.012, 0.15, 0.6))
 	if d.get("visitor", false):
 		say.call(tr("CHAT_%d" % (1 + hash(str(d.seed)) % 14)))
 	else:
@@ -336,13 +447,14 @@ func open_dialogue(r: Resident, on_close: Callable) -> void:
 			say.call(tr(keys[idx[0]]))))
 	box.add_child(UITheme.button(tr("DLG_ASK"), func() -> void:
 		say.call(tr("HINT_" + (String(d.job).to_upper() if d.job != "" else "NONE")))))
-	box.add_child(UITheme.button(tr("DLG_BYE"), close_modal))
+	box.add_child(UITheme.button(tr("DLG_BYE"), close_modal, "ghost"))
 
 
 func open_incident(c: Customer) -> void:
 	var box := _open_modal("incident")
-	box.add_child(UITheme.title(tr(c.data.name), 30))
-	var line := UITheme.label(tr("INC_LINE_%d" % (c.rng.randi() % 3 + 1)), 20)
+	box.add_child(UITheme.overline(tr("INC_TITLE"), UITheme.BRICK))
+	box.add_child(UITheme.title(tr(c.data.name), UITheme.FS_H2))
+	var line := UITheme.label(tr("INC_LINE_%d" % (c.rng.randi() % 3 + 1)), UITheme.FS_LEAD)
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(line)
@@ -369,10 +481,18 @@ func _open_summary(r: Dictionary) -> void:
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_modal.add_child(art)
 	_modal.move_child(art, 0)
-	box.add_child(UITheme.title(tr("SUM_TITLE") % r.day, 36))
+	box.add_child(UITheme.title(tr("SUM_TITLE") % r.day, UITheme.FS_H1))
+	var profit_big := UITheme.heading("$ %d" % r.profit, UITheme.FS_DISPLAY, UITheme.GOLD if r.profit >= 0 else UITheme.BRICK)
+	profit_big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(profit_big)
+	var pl := UITheme.overline(tr("SUM_PROFIT"))
+	pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(pl)
+	box.add_child(HSeparator.new())
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 40)
+	grid.add_theme_constant_override("v_separation", 4)
 	box.add_child(grid)
 	var rows := [
 		["SUM_CUSTOMERS", str(r.customers)], ["SUM_SERVED", str(r.served)],
@@ -382,26 +502,35 @@ func _open_summary(r: Dictionary) -> void:
 		["SUM_REPUTATION", "%.1f  >  %.1f" % [r.rep_start, r.reputation]], ["SUM_INCIDENTS", str(r.incidents)],
 	]
 	for row: Array in rows:
-		grid.add_child(UITheme.label(tr(row[0]), 20))
-		var v := UITheme.label(row[1], 20, UITheme.GOLD if row[0] == "SUM_PROFIT" else UITheme.CREAM)
+		grid.add_child(UITheme.label(tr(row[0]), UITheme.FS_BODY, UITheme.MUTED))
+		var neg: bool = String(row[1]).begins_with("-")
+		var v := UITheme.label(row[1], UITheme.FS_BODY, UITheme.GOLD if row[0] == "SUM_PROFIT" else (UITheme.AMBER if neg else UITheme.CREAM))
+		v.add_theme_font_override("font", UITheme.body_font(600))
 		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(v)
 	box.add_child(HSeparator.new())
 	for g: Dictionary in r.goals:
 		var done: bool = g.value >= g.target
-		box.add_child(UITheme.label(("[x] " if done else "[  ] ") + g.text, 18, UITheme.SAGE if done else Color("e8b38a")))
+		var gr := HBoxContainer.new()
+		gr.add_theme_constant_override("separation", UITheme.SP_S)
+		gr.add_child(UITheme.chip("OK" if done else "--", UITheme.SAGE if done else UITheme.AMBER))
+		gr.add_child(UITheme.label(g.text, UITheme.FS_BODY, UITheme.CREAM if done else UITheme.MUTED))
+		box.add_child(gr)
 	box.add_child(UITheme.button(tr("SUM_NEXT"), func() -> void:
 		_modal_kind = ""
 		close_modal()
-		Game.next_day()))
+		Game.next_day(), "primary"))
 
 
 func open_pause() -> void:
 	var box := _open_modal("pause")
 	get_tree().paused = true
-	box.add_child(UITheme.title(tr("MENU_PAUSED"), 40))
-	box.add_child(UITheme.button(tr("MENU_RESUME"), close_modal))
+	box.add_child(UITheme.title(tr("MENU_PAUSED"), UITheme.FS_H1))
+	box.add_child(UITheme.label(tr("HUD_DAY") % Game.day + "  -  " + Game.clock_text() + "  -  $ %d" % Game.money, UITheme.FS_SMALL, UITheme.MUTED))
+	box.get_child(-1).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(HSeparator.new())
+	box.add_child(UITheme.button(tr("MENU_RESUME"), close_modal, "primary"))
 	box.add_child(UITheme.button(tr("MENU_SAVE"), func() -> void:
 		Game.notify(tr("NOTE_SAVED") if Game.save_game() else tr("NOTE_SAVE_FAILED"))))
 	box.add_child(UITheme.button(tr("MENU_SETTINGS"), func() -> void:
@@ -409,9 +538,9 @@ func open_pause() -> void:
 		_modal.add_child(s)
 		box.get_parent().visible = false
 		s.closed.connect(func() -> void: box.get_parent().visible = true)))
-	box.add_child(UITheme.button(tr("MENU_MAIN_MENU"), func() -> void:
+	box.add_child(UITheme.confirm_button(tr("MENU_MAIN_MENU"), func() -> void:
 		get_tree().paused = false
 		Game.ui_blocking = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		get_tree().change_scene_to_file("res://scenes/main_menu.tscn")))
-	box.add_child(UITheme.button(tr("MENU_QUIT"), func() -> void: get_tree().quit()))
+		get_tree().change_scene_to_file("res://scenes/main_menu.tscn"), "secondary"))
+	box.add_child(UITheme.confirm_button(tr("MENU_QUIT"), func() -> void: get_tree().quit()))

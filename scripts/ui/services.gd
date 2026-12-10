@@ -5,10 +5,20 @@ class_name Services
 const ARCH_TABS := ["ing", "drinks", "glass", "furniture", "decor"]
 
 
+static var _last := "" ## kind/tab shown last: refreshing the same screen keeps its scroll and skips the entrance
+static var _scroll_v := 0
+
+
 static func open(ui: GameUI, kind: String, tab := "") -> void:
-	var box := ui._open_modal("services")
-	box.get_parent().custom_minimum_size.x = 700
-	if kind != "inventory" and kind != "bar":
+	var key := kind + "/" + tab
+	var refresh := ui._modal_kind == "services" and _last == key
+	if refresh:
+		var sc := ui._modal.find_children("*", "ScrollContainer", true, false)
+		_scroll_v = (sc[0] as ScrollContainer).scroll_vertical if not sc.is_empty() else 0
+	_last = key
+	var box := ui._open_modal("services", not refresh)
+	box.get_parent().custom_minimum_size.x = 760
+	if kind != "inventory" and kind != "bar" and not refresh:
 		Game.sfx("shop_bell")
 	var again := func(t := tab) -> void: open(ui, kind, t)
 	match kind:
@@ -27,8 +37,24 @@ static func open(ui: GameUI, kind: String, tab := "") -> void:
 		"barber": _trade(ui, box, again, "BARBER", [["SHAVE", Game.SHAVE_PRICE, "groom"], ["TONIC", Game.TONIC_PRICE, "tonic"]])
 		"undertaker": _trade(ui, box, again, "UNDERTAKER", [["INSURANCE", Game.INSURANCE_PRICE, "insured"]])
 		"stable": _trade(ui, box, again, "STABLE", [["COURIER", Game.COURIER_PRICE, "courier"]])
+	_footer(box, ui)
+	if refresh:
+		for sc: ScrollContainer in box.find_children("*", "ScrollContainer", true, false):
+			sc.set_deferred("scroll_vertical", _scroll_v)
+
+
+## Footer: key hint on the left, close button on the right (reachable with keyboard / pad focus).
+static func _footer(box: VBoxContainer, ui: GameUI) -> void:
 	box.add_child(HSeparator.new())
-	box.add_child(UITheme.button(tr_close(), ui.close_modal))
+	var row := HBoxContainer.new()
+	row.add_child(UITheme.hint(Settings.key_label("pause"), tr_close()))
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(sp)
+	var b := UITheme.button(tr_close(), ui.close_modal)
+	b.custom_minimum_size = Vector2(180, 42)
+	row.add_child(b)
+	box.add_child(row)
 
 
 static func tr_close() -> String:
@@ -39,38 +65,61 @@ static func _t(k: String) -> String:
 	return TranslationServer.translate(k)
 
 
-## One line of a list: icon, title, subtitle, action button.
+## One line of a list (a quiet card): icon, title, subtitle, action button.
+## A button label without an action (`cb` invalid) is shown as a count chip instead ("x3").
 static func _row(list: VBoxContainer, icon: String, title: String, sub: String, btn: String, enabled: bool, cb: Callable, extra: Array = []) -> void:
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"Row"
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+	row.add_theme_constant_override("separation", UITheme.SP_M)
+	card.add_child(row)
 	if Icons.tex(icon):
 		var pic := TextureRect.new()
 		pic.texture = Icons.tex(icon)
-		pic.custom_minimum_size = Vector2(52, 52)
+		pic.custom_minimum_size = Vector2(48, 48)
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(pic)
 	var text := VBoxContainer.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text.add_child(UITheme.label(title, 19))
+	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	text.add_theme_constant_override("separation", 0)
+	var t := UITheme.label(title, UITheme.FS_BODY)
+	t.add_theme_font_override("font", UITheme.body_font(600))
+	text.add_child(t)
 	if sub != "":
-		var s := UITheme.label(sub, 14, Color(UITheme.CREAM, 0.7))
-		s.autowrap_mode = TextServer.AUTOWRAP_WORD
-		text.add_child(s)
+		text.add_child(UITheme.muted(sub, UITheme.FS_SMALL - 1))
 	row.add_child(text)
-	if btn != "":
+	if btn != "" and not cb.is_valid():
+		var c := UITheme.chip(btn, UITheme.GOLD)
+		c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(c)
+	elif btn != "":
 		var col := VBoxContainer.new()
+		col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var b := UITheme.button(btn, cb)
-		b.custom_minimum_size = Vector2(190, 44)
+		b.custom_minimum_size = Vector2(160, 40)
 		b.disabled = not enabled
 		col.add_child(b)
 		if not extra.is_empty(): # [text, enabled, callable]
-			var b2 := UITheme.button(extra[0], extra[2])
-			b2.custom_minimum_size = Vector2(190, 36)
+			var b2 := UITheme.button(extra[0], extra[2], "ghost")
+			b2.custom_minimum_size = Vector2(160, 32)
 			b2.disabled = not extra[1]
 			col.add_child(b2)
 		row.add_child(col)
-	list.add_child(row)
+	if not enabled and btn != "" and cb.is_valid():
+		text.modulate.a = 0.7
+	list.add_child(card)
+
+
+static func _section(list: Control, text: String) -> void:
+	var l := UITheme.overline(text, UITheme.GOLD)
+	if list.get_child_count() > 0:
+		var gap := Control.new()
+		gap.custom_minimum_size.y = UITheme.SP_S
+		list.add_child(gap)
+	list.add_child(l)
 
 
 static func _scroll(box: VBoxContainer, height := 380) -> VBoxContainer:
@@ -80,14 +129,18 @@ static func _scroll(box: VBoxContainer, height := 380) -> VBoxContainer:
 	box.add_child(sc)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 8)
+	list.add_theme_constant_override("separation", 6)
 	sc.add_child(list)
 	return list
 
 
-static func _header(box: VBoxContainer, title_key: String) -> void:
-	box.add_child(UITheme.title(_t(title_key), 32))
-	box.add_child(UITheme.label(_t("BANK_CASH") % Game.money, 20, UITheme.GOLD))
+## Title on the left, the player's cash as a chip on the right.
+static func _header(box: VBoxContainer, title_key: String, show_cash := true) -> void:
+	var row := UITheme.header(box, _t(title_key))
+	if show_cash:
+		var c := UITheme.chip(_t("BANK_CASH") % Game.money, UITheme.GOLD)
+		c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(c)
 
 
 static func _recipe_text(d: Dictionary) -> String:
@@ -107,14 +160,8 @@ static func _drink_sub(id: String) -> String:
 # ------------------------------------------------------------------ general store
 static func _store(ui: GameUI, box: VBoxContainer, tab: String, again: Callable) -> void:
 	_header(box, "SHOP_TITLE")
-	var tabs := HBoxContainer.new()
-	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
-	for t: String in ARCH_TABS:
-		var b := UITheme.button(_t("SHOP_TAB_" + t.to_upper()), func() -> void: again.call(t))
-		b.custom_minimum_size = Vector2(150, 40)
-		b.disabled = t == tab
-		tabs.add_child(b)
-	box.add_child(tabs)
+	var names := ARCH_TABS.map(func(t: String) -> String: return _t("SHOP_TAB_" + t.to_upper()))
+	box.add_child(UITheme.tabs(ARCH_TABS, names, tab, func(t: String) -> void: again.call(t)))
 	var list := _scroll(box)
 	match tab:
 		"ing":
@@ -168,10 +215,8 @@ static func _store(ui: GameUI, box: VBoxContainer, tab: String, again: Callable)
 
 # ------------------------------------------------------------------ bar menu
 static func _bar(ui: GameUI, box: VBoxContainer, again: Callable) -> void:
-	box.add_child(UITheme.title(_t("BAR_TITLE"), 32))
-	var hint := UITheme.label(_t("BAR_HINT"), 15, Color(UITheme.CREAM, 0.7))
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD
-	box.add_child(hint)
+	_header(box, "BAR_TITLE", false)
+	box.add_child(UITheme.muted(_t("BAR_HINT")))
 	var list := _scroll(box, 400)
 	var shown := 0
 	for id: String in Catalog.all_ids():
@@ -202,7 +247,7 @@ static func _bar(ui: GameUI, box: VBoxContainer, again: Callable) -> void:
 				Game.start_mix(id)
 				again.call()] if have > 0 else [])
 	if shown == 0:
-		list.add_child(UITheme.label(_t("BAR_EMPTY"), 18))
+		list.add_child(UITheme.empty_state(_t("BAR_EMPTY")))
 
 
 static func _player(ui: GameUI) -> Player:
@@ -254,8 +299,14 @@ static func _progress(ui: GameUI, box: VBoxContainer, again: Callable) -> void:
 	head.add_child(pic)
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_child(UITheme.title(_t(rank[1]), 30))
-	col.add_child(UITheme.label(_t("PROG_LEVEL") % lvl + "   " + _t("PROG_POINTS") % Game.skill_points(), 19, UITheme.GOLD))
+	var rank_title := UITheme.title(_t(rank[1]), UITheme.FS_H2)
+	rank_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	col.add_child(rank_title)
+	var chips := HBoxContainer.new()
+	chips.add_theme_constant_override("separation", UITheme.SP_S)
+	chips.add_child(UITheme.chip(_t("PROG_LEVEL") % lvl, UITheme.GOLD))
+	chips.add_child(UITheme.chip(_t("PROG_POINTS") % Game.skill_points(), UITheme.SAGE if Game.skill_points() > 0 else UITheme.MUTED))
+	col.add_child(chips)
 	var pr := Progression.progress_in_level(Game.xp)
 	var bar := ProgressBar.new()
 	bar.max_value = pr[1]
@@ -263,11 +314,11 @@ static func _progress(ui: GameUI, box: VBoxContainer, again: Callable) -> void:
 	bar.custom_minimum_size = Vector2(0, 18)
 	bar.show_percentage = false
 	col.add_child(bar)
-	col.add_child(UITheme.label("%d / %d XP" % pr, 14, Color(UITheme.CREAM, 0.7)))
+	col.add_child(UITheme.label("%d / %d XP" % pr, UITheme.FS_CAPTION, UITheme.MUTED))
 	head.add_child(col)
 	box.add_child(head)
 	var list := _scroll(box, 330)
-	list.add_child(UITheme.label(_t("PROG_SKILLS"), 20, UITheme.GOLD))
+	_section(list, _t("PROG_SKILLS"))
 	for id: String in Progression.SKILLS:
 		var sk: Array = Progression.SKILLS[id]
 		var have := Game.skill(id)
@@ -276,13 +327,15 @@ static func _progress(ui: GameUI, box: VBoxContainer, again: Callable) -> void:
 				Game.spend_skill_point(id)
 				Game.sfx("coin")
 				again.call())
-	list.add_child(UITheme.label(_t("PROG_ACHIEVEMENTS"), 20, UITheme.GOLD))
+	_section(list, _t("PROG_ACHIEVEMENTS"))
 	for id: String in Progression.ACHIEVEMENTS:
 		var a: Array = Progression.ACHIEVEMENTS[id]
 		var done := Game.achievements.has(id)
 		var v := mini(Game.stat_value(a[2]), int(a[3]))
-		_row(list, "res://assets/ui/progress/ach_%s.png" % a[4], _t(a[0]) + ("  [OK]" if done else ""), _t(a[1]) + "  (%d/%d)" % [v, a[3]], "", false, Callable())
-	list.add_child(UITheme.label(_t("PROG_COLLECTION") % [Game.collection.size(), Catalog.all_ids().size()], 20, UITheme.GOLD))
+		_row(list, "res://assets/ui/progress/ach_%s.png" % a[4], _t(a[0]), _t(a[1]), "OK" if done else "%d/%d" % [v, a[3]], done, Callable())
+		if not done:
+			list.get_child(-1).modulate.a = 0.75
+	_section(list, _t("PROG_COLLECTION") % [Game.collection.size(), Catalog.all_ids().size()])
 	var grid := GridContainer.new()
 	grid.columns = 12
 	for id: String in Catalog.all_ids():
@@ -299,9 +352,9 @@ static func _progress(ui: GameUI, box: VBoxContainer, again: Callable) -> void:
 
 # ------------------------------------------------------------------ inventory
 static func _inventory(ui: GameUI, box: VBoxContainer) -> void:
-	_header(box, "INV_TITLE")
+	_header(box, "INV_TITLE", false)
 	var list := _scroll(box, 420)
-	list.add_child(UITheme.label(_t("INV_DRINKS"), 20, UITheme.GOLD))
+	_section(list, _t("INV_DRINKS"))
 	var any := false
 	for id: String in Game.inventory:
 		var d := Catalog.get_drink(id)
@@ -310,18 +363,20 @@ static func _inventory(ui: GameUI, box: VBoxContainer) -> void:
 	for p: Dictionary in Game.parcels:
 		_row(list, Catalog.get_drink(p.id).icon, _t(Catalog.get_drink(p.id).name), _t("STATION_PARCELS") % p.qty, "", false, Callable())
 	if not any:
-		list.add_child(UITheme.label(_t("INV_NONE"), 16, Color(UITheme.CREAM, 0.6)))
-	list.add_child(UITheme.label(_t("INV_PANTRY"), 20, UITheme.GOLD))
+		list.add_child(UITheme.empty_state(_t("INV_NONE")))
+	_section(list, _t("INV_PANTRY"))
 	for id: String in Game.pantry:
 		_row(list, Catalog.ING_ICON % id, _t("ING_" + id.to_upper()), "", "x%d" % Game.pantry[id], false, Callable())
-	list.add_child(UITheme.label(_t("INV_GLASS"), 20, UITheme.GOLD))
+	if Game.pantry.is_empty():
+		list.add_child(UITheme.empty_state(_t("INV_NONE")))
+	_section(list, _t("INV_GLASS"))
 	for id: String in Game.containers:
 		_row(list, Catalog.CONT_ICON % id, _t("CONT_" + id.to_upper()), "", "", false, Callable())
-	list.add_child(UITheme.label(_t("INV_LICENSES"), 20, UITheme.GOLD))
+	_section(list, _t("INV_LICENSES"))
 	for id: String in Game.licenses:
-		list.add_child(UITheme.label(_t("LICENSE_" + id.to_upper()), 17))
+		_row(list, "", _t("LICENSE_" + id.to_upper()), "", "", false, Callable())
 	if Game.licenses.is_empty():
-		list.add_child(UITheme.label(_t("INV_NONE"), 16, Color(UITheme.CREAM, 0.6)))
+		list.add_child(UITheme.empty_state(_t("INV_NONE")))
 
 
 # ------------------------------------------------------------------ bank
@@ -329,7 +384,7 @@ static func _bank(ui: GameUI, box: VBoxContainer, again: Callable) -> void:
 	_header(box, "BANK_TITLE")
 	var list := _scroll(box, 300)
 	list.add_child(UITheme.label(_t("BANK_SAVED") % Game.bank, 20))
-	list.add_child(UITheme.label(_t("BANK_LOAN") % Game.loan, 20, Color("e07a5a") if Game.loan > 0 else UITheme.CREAM))
+	list.add_child(UITheme.label(_t("BANK_LOAN") % Game.loan, 20, UITheme.BRICK if Game.loan > 0 else UITheme.CREAM))
 	_row(list, "res://assets/ui/icons/money.png", _t("BANK_DEPOSIT"), "", "50 $", Game.money >= 50, func() -> void:
 		Game.deposit(50)
 		Game.sfx("coin")
@@ -349,9 +404,7 @@ static func _bank(ui: GameUI, box: VBoxContainer, again: Callable) -> void:
 # ------------------------------------------------------------------ post office
 static func _post(ui: GameUI, box: VBoxContainer, again: Callable) -> void:
 	_header(box, "POST_TITLE")
-	var hint := UITheme.label(_t("POST_HINT") % Game.CRATE, 15, Color(UITheme.CREAM, 0.7))
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD
-	box.add_child(hint)
+	box.add_child(UITheme.muted(_t("POST_HINT") % Game.CRATE))
 	box.add_child(UITheme.label(_t("POST_INTRANSIT") % Game.orders.size(), 17, UITheme.GOLD))
 	var list := _scroll(box, 340)
 	for id: String in Catalog.all_ids():

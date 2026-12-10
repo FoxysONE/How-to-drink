@@ -77,9 +77,10 @@ func _ready() -> void:
 	bubble = Label3D.new()
 	bubble.position.y = 2.45
 	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	bubble.font_size = 56
-	bubble.outline_size = 16
-	bubble.pixel_size = 0.0035
+	bubble.font_size = 40
+	bubble.outline_size = 12
+	bubble.fixed_size = true # constant screen size: near customers do not shout, far ones stay readable
+	bubble.pixel_size = 0.0006
 	bubble.outline_modulate = Color("2b2724")
 	add_child(bubble)
 	_emote = Sprite3D.new()

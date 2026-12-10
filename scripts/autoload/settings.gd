@@ -23,11 +23,14 @@ const DEFAULT_KEYS := {
 	"build_grab": [KEY_Q], "build_store": [KEY_X], "build_undo": [KEY_Z], "build_redo": [KEY_Y],
 	"pause": [KEY_ESCAPE],
 }
-const REBINDABLE := ["move_forward", "move_back", "move_left", "move_right", "jump", "sprint", "crouch", "interact", "drop", "map", "inventory", "progress", "layout"]
+const REBINDABLE := ["move_forward", "move_back", "move_left", "move_right", "jump", "sprint", "crouch", "interact", "drop", "map", "inventory", "progress", "layout",
+	"build_rotate", "build_snap", "build_variant", "build_next", "build_grab", "build_store", "build_undo", "build_redo"]
 const ACTION_LABELS := {
 	"move_forward": "ACT_MOVE_FORWARD", "move_back": "ACT_MOVE_BACK", "move_left": "ACT_MOVE_LEFT",
 	"move_right": "ACT_MOVE_RIGHT", "jump": "ACT_JUMP", "sprint": "ACT_SPRINT", "crouch": "ACT_CROUCH",
 	"interact": "ACT_INTERACT", "drop": "ACT_DROP", "map": "ACT_MAP", "inventory": "ACT_INVENTORY", "progress": "ACT_PROGRESS", "layout": "ACT_LAYOUT",
+	"build_rotate": "ACT_BUILD_ROTATE", "build_snap": "ACT_BUILD_SNAP", "build_variant": "ACT_BUILD_VARIANT", "build_next": "ACT_BUILD_NEXT",
+	"build_grab": "ACT_BUILD_GRAB", "build_store": "ACT_BUILD_STORE", "build_undo": "ACT_BUILD_UNDO", "build_redo": "ACT_BUILD_REDO",
 }
 
 var mouse_sensitivity := 0.25
@@ -39,6 +42,7 @@ var sfx_volume := 1.0
 var ambience_volume := 0.8
 var ui_scale := 1.0   ## 0.8..1.5, scales every control
 var look_speed := 1.0 ## gamepad right-stick sensitivity
+var deadzone := 0.2   ## gamepad stick dead zone, 0.05..0.5
 var quality := 1 # 0 low, 1 medium, 2 high, 3 ultra
 const BUSES := ["Music", "SFX", "Ambience"]
 ## Gamepad layout: action -> list of JOY_BUTTON_* (axes are handled in setup_inputs and Player).
@@ -93,6 +97,8 @@ func setup_inputs() -> void:
 		jl.axis = a[1] as JoyAxis
 		jl.axis_value = a[2]
 		InputMap.action_add_event(a[0], jl)
+	for a: String in ["move_left", "move_right", "move_forward", "move_back", "look_left", "look_right", "look_up", "look_down"]:
+		InputMap.action_set_deadzone(a, deadzone)
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	InputMap.action_add_event("interact", click)
@@ -155,6 +161,7 @@ func save() -> void:
 	c.set_value("audio", "ambience_volume", ambience_volume)
 	c.set_value("video", "ui_scale", ui_scale)
 	c.set_value("controls", "look_speed", look_speed)
+	c.set_value("controls", "deadzone", deadzone)
 	c.set_value("video", "quality", quality)
 	c.set_value("video", "fullscreen", fullscreen)
 	c.set_value("general", "locale", locale)
@@ -176,6 +183,7 @@ func _load() -> void:
 	ambience_volume = clampf(float(c.get_value("audio", "ambience_volume", ambience_volume)), 0.0, 1.0)
 	ui_scale = clampf(float(c.get_value("video", "ui_scale", ui_scale)), 0.8, 1.5)
 	look_speed = clampf(float(c.get_value("controls", "look_speed", look_speed)), 0.3, 2.0)
+	deadzone = clampf(float(c.get_value("controls", "deadzone", deadzone)), 0.05, 0.5)
 	quality = clampi(int(c.get_value("video", "quality", quality)), 0, 3)
 	fullscreen = bool(c.get_value("video", "fullscreen", fullscreen))
 	locale = str(c.get_value("general", "locale", locale))

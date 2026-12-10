@@ -694,9 +694,22 @@ func _test_main_menu_settings() -> void:
 	_find_button(menu._menu, tr("MENU_SETTINGS")).pressed.emit()
 	var panel: SettingsPanel = menu._ui.get_children().back()
 	check(panel is SettingsPanel and not menu._menu.visible, "main menu is hidden during settings")
+	for tab: String in SettingsPanel.TABS:
+		panel._tab = tab
+		panel._rebuild()
+		check(panel.find_children("*", "Button", true, false).size() > 0, "settings tab builds: " + tab)
+	panel._tab = "controls"
+	panel._rebuild()
+	check(panel._key_buttons.has("build_rotate") and panel._key_buttons.has("build_undo"), "build actions are rebindable in settings")
+	Settings.rebind("build_rotate", KEY_T)
+	var has_t := InputMap.action_get_events("build_rotate").any(func(e: InputEvent) -> bool: return e is InputEventKey and e.physical_keycode == KEY_T)
+	check(has_t, "rebinding a build action updates the input map")
+	Settings.reset_bindings()
+	panel._tab = "audio"
+	panel._rebuild()
 	var old_music := Settings.music_volume
 	var sliders := panel.find_children("*", "HSlider", true, false)
-	var music: HSlider = sliders[4]
+	var music: HSlider = sliders[1]
 	music.value = 0.01
 	music.value = 0.0
 	var bus := AudioServer.get_bus_index("Music")

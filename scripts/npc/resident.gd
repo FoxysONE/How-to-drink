@@ -59,9 +59,10 @@ func _ready() -> void:
 	bubble = Label3D.new()
 	bubble.position.y = 2.35
 	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	bubble.font_size = 44
-	bubble.outline_size = 14
-	bubble.pixel_size = 0.0035
+	bubble.font_size = 40
+	bubble.outline_size = 12
+	bubble.fixed_size = true
+	bubble.pixel_size = 0.0006
 	bubble.outline_modulate = Color("2b2724")
 	bubble.no_depth_test = false
 	bubble.visible = false

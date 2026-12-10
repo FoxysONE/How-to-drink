@@ -48,40 +48,73 @@ func _build() -> void:
 	for c in _menu.get_children():
 		_menu.remove_child(c)
 		c.queue_free()
-	var shade := ColorRect.new()
-	shade.color = Color(0.1, 0.07, 0.05, 0.72)
+	# soft ink gradient instead of a hard block: the saloon stays visible behind the menu
+	var grad := Gradient.new()
+	grad.set_color(0, Color(UITheme.INK, 0.92))
+	grad.set_color(1, Color(UITheme.INK, 0.0))
+	grad.add_point(0.55, Color(UITheme.INK, 0.78))
+	var gt := GradientTexture2D.new()
+	gt.gradient = grad
+	gt.width = 256
+	gt.height = 4
+	var shade := TextureRect.new()
+	shade.texture = gt
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
 	shade.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	shade.custom_minimum_size.x = 560
+	shade.custom_minimum_size.x = 820
 	_menu.add_child(shade)
 	var box := VBoxContainer.new()
-	box.position = Vector2(80, 30)
-	box.add_theme_constant_override("separation", 12)
+	box.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	box.offset_left = 96
+	box.offset_right = 96 + 360
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", UITheme.SP_M)
 	_menu.add_child(box)
 	var logo := TextureRect.new()
 	logo.texture = load("res://assets/logo/logo.png")
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.custom_minimum_size = Vector2(340, 340)
+	logo.custom_minimum_size = Vector2(360, 300)
 	logo.tooltip_text = tr("GAME_TITLE")
 	box.add_child(logo)
-	box.add_child(UITheme.label(tr("MENU_TAGLINE"), 20, UITheme.CREAM))
+	var tag := UITheme.label(tr("MENU_TAGLINE"), UITheme.FS_LEAD, UITheme.MUTED)
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tag.autowrap_mode = TextServer.AUTOWRAP_WORD
+	box.add_child(tag)
 	var spacer := Control.new()
-	spacer.custom_minimum_size.y = 6
+	spacer.custom_minimum_size.y = UITheme.SP_XL
 	box.add_child(spacer)
-	box.add_child(UITheme.button(tr("MENU_NEW_GAME"), func() -> void:
-		Game.reset_new_game()
-		get_tree().change_scene_to_file("res://scenes/game.tscn")))
+	var has_save := Game.has_save()
 	var cont := UITheme.button(tr("MENU_CONTINUE"), func() -> void:
 		if Game.load_game():
-			get_tree().change_scene_to_file("res://scenes/game.tscn"))
-	cont.disabled = not Game.has_save()
+			get_tree().change_scene_to_file("res://scenes/game.tscn"), "primary")
+	cont.visible = has_save # no dead button: Continue only exists when there is a save
 	box.add_child(cont)
+	box.add_child(UITheme.button(tr("MENU_NEW_GAME"), func() -> void:
+		Game.reset_new_game()
+		get_tree().change_scene_to_file("res://scenes/game.tscn"), "secondary" if has_save else "primary"))
 	box.add_child(UITheme.button(tr("MENU_SETTINGS"), _open_settings))
-	box.add_child(UITheme.button(tr("MENU_QUIT"), func() -> void: get_tree().quit()))
-	var ver := UITheme.label("v%s" % ProjectSettings.get_setting("application/config/version"), 14, Color(UITheme.CREAM, 0.5))
-	ver.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	ver.position += Vector2(20, -30)
-	_menu.add_child(ver)
+	box.add_child(UITheme.button(tr("MENU_QUIT"), func() -> void: get_tree().quit(), "ghost"))
+	var foot := HBoxContainer.new()
+	foot.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	foot.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	foot.position += Vector2(UITheme.SP_XL, -UITheme.SP_XL - 20)
+	foot.add_theme_constant_override("separation", UITheme.SP_L)
+	foot.add_child(UITheme.label("v%s" % ProjectSettings.get_setting("application/config/version"), UITheme.FS_CAPTION, UITheme.FAINT))
+	_menu.add_child(foot)
+	_intro(box)
+
+
+## Staggered entrance: logo then buttons fade and rise a few pixels (0.5 s total).
+func _intro(box: Control) -> void:
+	var i := 0
+	for c: Control in box.get_children():
+		c.modulate.a = 0.0
+		var tw := c.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_interval(0.05 * i)
+		tw.tween_property(c, "modulate:a", 1.0, UITheme.T_SLOW)
+		i += 1
 
 
 func _open_settings() -> void:

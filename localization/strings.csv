@@ -41,6 +41,7 @@ HUD_OPEN,OPEN,OUVERT
 HUD_LAST_CALL,LAST CALL — finish serving,DERNIÈRE TOURNÉE — servez les derniers clients
 HUD_HOLDING,Holding: %s,En main : %s
 HUD_GOALS,Today's goals,Objectifs du jour
+HUD_GUIDE,Next step,Prochaine étape
 GOAL_SERVE,Serve %d customers,Servir %d clients
 GOAL_EARN,Earn $%d,Gagner %d $
 GOAL_PEACE,Calm a troublemaker peacefully,Calmer un fauteur de troubles pacifiquement
@@ -575,3 +576,21 @@ MG_DOM_YOURS,Your move,A vous
 MG_DOM_END_0,You win!,Vous gagnez !
 MG_DOM_END_1,The house wins.,La maison gagne.
 MG_DOM_END_2,Draw.,Egalite.
+INC_TITLE,Trouble at the bar,Grabuge au comptoir
+UI_CONFIRM_AGAIN,Sure? Press again,Sûr ? Appuyez encore
+ACT_BUILD_ROTATE,Build: rotate,Construction : pivoter
+ACT_BUILD_SNAP,Build: snap,Construction : aimanter
+ACT_BUILD_VARIANT,Build: finish,Construction : finition
+ACT_BUILD_NEXT,Build: next item,Construction : objet suivant
+ACT_BUILD_GRAB,Build: pick up,Construction : déplacer
+ACT_BUILD_STORE,Build: store,Construction : ranger
+ACT_BUILD_UNDO,Build: undo,Construction : annuler
+ACT_BUILD_REDO,Build: redo,Construction : rétablir
+SET_DEADZONE,Stick dead zone,Zone morte des sticks
+SET_TAB_GAME,Game,Jeu
+SET_TAB_CONTROLS,Controls,Commandes
+SET_TAB_AUDIO,Audio,Audio
+SET_TAB_DISPLAY,Display,Affichage
+SET_GROUP_MOVE,On foot,À pied
+SET_GROUP_BUILD,Build mode,Mode construction
+SET_PAD_NOTE,"Gamepad: left stick moves, right stick looks. Buttons follow the standard layout.","Manette : stick gauche pour marcher, stick droit pour regarder. Boutons selon la disposition standard."
