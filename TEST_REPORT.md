@@ -1,3 +1,9 @@
+## 2026-12-10 - V0.8
+- `tools/run_tests.ps1`: **416 passed, 0 failed** (new: same look gives same mesh, closed-door prompt, level banner, rush windows, day insights, staff hire/serve/clean/wages/save, events rules + event goal, relations lines, event talk, every wall piece vs openings). Log ends with "2 resources still in use at exit" (#22 family).
+- Exe re-exported: `smoke_exe` exit 0, `autoplay_exe` 0 failures.
+- perf_lab low profile before/after the sun shadow (docs/PERFORMANCE.md). Not run on a low-end PC.
+- Not tested by a human: game feel, balance, events, staff, mix.
+
 ## Asset Integration V3
 
 - `tools/run_tests.ps1` completed with 341 passed and 0 failed. Direct shutdown logged one resource still in use.

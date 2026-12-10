@@ -9,6 +9,16 @@
 
 # CHANGELOG
 
+## 0.8 — Gameplay & immersion update, report: docs/V08_REPORT.md
+- Stutter fix: customer spawn hitch behind the 36-NPC saloon stutter (17.2 -> 7.0 ms per spawn); per-frame trace tool.
+- Codex asset-integration/v4 merged after review: 74-piece catalogue, ceiling placement (chandelier), Forge scenery.
+- Game feel: accel/decel, coyote time, jump buffer, lean, landing dip (Motion setting), customer reactions, floating rewards, placement pop, tap/sink feedback, closed-door hours, level-up banner.
+- Day loop: announced train rushes then a breather; the day summary explains its causes.
+- Staff: cleaner, waiter, musician (ledger, wages, real navigation).
+- Daily events (6), shown on the goals card; residents talk about them.
+- Resident friendships and rivalries with their own exchanges; rooster at dawn.
+- Low profile keeps a cheap sun shadow. Demo tour extended.
+
 ## 0.7.5 — Convergence update (Claude V0.7 + Codex Asset Forge V2), report: docs/V075_REPORT.md
 - Comparison benches in Godot (same light, camera and pose) and boards for characters, faces (proposals A/B/C/D, A stays in game), animals, buildings and lighting (docs/compare/v075/).
 - Build catalogue 15 -> 54 pieces (39 Asset Forge V2 vertex-colour GLBs in assets/models/forge2): categories, search, level unlocks, icons rendered from the meshes, footprints tested (cactus and rug colliders fixed).
