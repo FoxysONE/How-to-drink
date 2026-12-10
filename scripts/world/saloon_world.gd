@@ -641,7 +641,8 @@ func _build_decor() -> void:
 	l.outline_size = 0
 	_wall_picture("ui/decor/landscape.png", Vector3(4.0, 2.6, -15.84), PI, Vector2(1.2, 0.84))
 	_wall_picture("ui/decor/poker.png", Vector3(-4.8, 2.4, -15.84), PI, Vector2(0.8, 0.8))
-	for g: Array in [["memory", Vector3(-4.8, 2.4, -15.35), "PROMPT_MEMORY"], ["darts", Vector3(5.45, 1.75, -12.3), "PROMPT_DARTS"]]: # the 3D dartboard is on the right wall
+	_prop("nightstand", Vector3(5.4, 0, -3.4), PI / 2, Vector3(0.7, 0.8, 0.55)) # domino table
+	for g: Array in [["memory", Vector3(-4.8, 2.4, -15.35), "PROMPT_MEMORY"], ["darts", Vector3(5.45, 1.75, -12.3), "PROMPT_DARTS"], ["dominoes", Vector3(5.4, 0.9, -3.4), "PROMPT_DOMINOES"]]: # the 3D dartboard is on the right wall
 		var it := Interactable.make(Vector3(0.9, 0.9, 1.0) if g[0] == "darts" else Vector3(1.0, 0.9, 0.5), Vector3.ZERO)
 		it.position = g[1]
 		it.collision_layer = 8

@@ -201,6 +201,11 @@ func _services() -> void:
 	world.player.rotation.y = 0
 	world.player.camera.rotation.x = 0
 	world.player.global_position = Vector3(0, 0.05, 5)
+	Minigames.open(world.ui, "dominoes")
+	await _wait(0.8)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "36_dominoes.png"))
+	world.ui.close_modal()
 	Minigames.open(world.ui, "memory")
 	await _wait(0.4)
 	await RenderingServer.frame_post_draw

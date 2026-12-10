@@ -17,7 +17,7 @@ func check(cond: bool, msg: String) -> void:
 
 func _ready() -> void:
 	await get_tree().process_frame
-	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_tutorial, test_layout, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
+	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
 		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_full_day, test_ui_panels]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -153,6 +153,36 @@ func test_progression() -> void:
 	Game.reset_new_game()
 	check(Game.load_game("test") and Game.level() == lvl and Game.skill("earnings") == 1 and Game.collection.size() >= 10, "progression survives save/load")
 	check(Progression.rank_of(1)[2] == "novice" and Progression.rank_of(30)[2] == "legend", "ranks by level")
+
+
+func test_dominoes() -> void:
+	var finished := 0
+	for seed_value in range(1, 41): # house vs a naive player: every game must end legally
+		var d := Domino.new()
+		d.setup(seed_value)
+		var total: int = d.boneyard.size() + d.hands[0].size() + d.hands[1].size() + d.chain.size()
+		var moves := 0
+		while d.winner < 0 and moves < 400:
+			moves += 1
+			if d.turn == 1:
+				d.house_step()
+				continue
+			var played := false
+			for t: Vector2i in d.hands[0]:
+				var f := d.fits(t)
+				if not f.is_empty():
+					d.play(0, t, f[0])
+					played = true
+					break
+			if not played and not d.draw(0):
+				d.pass_turn(0)
+		if d.winner >= 0 and d.boneyard.size() + d.hands[0].size() + d.hands[1].size() + d.chain.size() == total and d.score() >= 20 and d.score() <= 100:
+			finished += 1
+	check(finished == 40, "all 40 seeded domino games end with a valid winner and conserved tiles (%d)" % finished)
+	var d2 := Domino.new()
+	d2.setup(5)
+	check(not d2.play(1, d2.hands[1][0], 0), "cannot play out of turn")
+	check(Domino.new().score() == 20, "a lost game scores 20")
 
 
 func test_minigames() -> void:
@@ -615,7 +645,7 @@ func test_ui_panels() -> void:
 		Services.open(ui, kind)
 		check(ui.is_modal_open(), "services panel opens: " + kind)
 		ui.close_modal()
-	for mg in ["darts", "memory"]:
+	for mg in ["darts", "memory", "dominoes"]:
 		Minigames.open(ui, mg)
 		check(ui.is_modal_open(), "mini-game opens: " + mg)
 		ui.close_modal()

@@ -565,3 +565,13 @@ DEMO_SALOON,"Run the bar: pour, mix, serve, clean","Tenez le bar : servir, melan
 DEMO_BUILD,"Build mode: place, rotate, store and undo, with safe paths for customers","Mode construction : poser, pivoter, ranger, annuler, sans bloquer les clients"
 DEMO_SUNSET,Sunset over the main street,Coucher de soleil sur la grand-rue
 DEMO_NIGHT,"Night: lanterns, stars and a slower piano","La nuit : lanternes, etoiles et un piano plus lent"
+MG_DOMINOES,Dominoes,Dominos
+MG_DOMINOES_HINT,"Empty your hand before the house does. Pick a tile, then the open end. No stakes.","Videz votre main avant la maison. Choisissez une tuile, puis le bout ouvert. Sans mise."
+PROMPT_DOMINOES,Play dominoes,Jouer aux dominos
+MG_DOM_DRAW,Draw a tile,Piocher
+MG_DOM_PASS,Pass,Passer
+MG_DOM_STATUS,"House: %d tiles, pile: %d","Maison : %d tuiles, pioche : %d"
+MG_DOM_YOURS,Your move,A vous
+MG_DOM_END_0,You win!,Vous gagnez !
+MG_DOM_END_1,The house wins.,La maison gagne.
+MG_DOM_END_2,Draw.,Egalite.

@@ -771,7 +771,7 @@ func from_dict(d: Dictionary) -> bool:
 				place_item(str(e.item), Furniture.LEGACY_SLOTS[k][1], float(Furniture.LEGACY_SLOTS[k][2]) + int(e.get("turn", 0)) * PI / 2.0, 0)
 	tutorial = clampi(int(d.get("tutorial", TUTORIAL.size())), 0, TUTORIAL.size())
 	xp = clampi(int(d.get("xp", 0)), 0, 10000000)
-	minigame_best = _ids(d.get("minigame_best"), {"darts": 1, "memory": 1})
+	minigame_best = _ids(d.get("minigame_best"), {"darts": 1, "memory": 1, "dominoes": 1})
 	skills = {}
 	var sk = d.get("skills", {})
 	if sk is Dictionary:

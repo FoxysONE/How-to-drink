@@ -8,8 +8,8 @@ const PRIZE_DIV := 10 ## house prize = score / 10 dollars
 
 static func open(ui: GameUI, kind: String) -> void:
 	var box := ui._open_modal("minigame")
-	box.get_parent().custom_minimum_size.x = 520
-	var game: Control = DartsGame.new() if kind == "darts" else MemoryGame.new()
+	box.get_parent().custom_minimum_size.x = 760 if kind == "dominoes" else 520
+	var game: Control = DartsGame.new() if kind == "darts" else (DominoGame.new() if kind == "dominoes" else MemoryGame.new())
 	game.ui = ui
 	box.add_child(UITheme.title(TranslationServer.translate("MG_" + kind.to_upper()), 32))
 	var hint := UITheme.label(TranslationServer.translate("MG_%s_HINT" % kind.to_upper()), 15, Color(UITheme.CREAM, 0.75))
@@ -21,6 +21,152 @@ static func open(ui: GameUI, kind: String) -> void:
 	box.add_child(game.status)
 	box.add_child(UITheme.button(TranslationServer.translate("SHOP_CLOSE"), ui.close_modal))
 	game.start()
+
+
+## One domino tile drawn with pips (no art needed): horizontal 64x32, `flip` swaps the halves.
+class TileView extends Control:
+	var tile := Vector2i.ZERO
+	var selected := false
+	var dim := false
+
+	func _init(t: Vector2i, w := 64.0) -> void:
+		tile = t
+		custom_minimum_size = Vector2(w, w / 2.0)
+		mouse_filter = Control.MOUSE_FILTER_PASS
+
+	func _draw() -> void:
+		var r := Rect2(Vector2.ZERO, size)
+		draw_rect(r, UITheme.GOLD if selected else Color("2b2724"), true)
+		draw_rect(r.grow(-2), Color("efe3c8").darkened(0.25 if dim else 0.0), true)
+		draw_line(Vector2(size.x / 2, 3), Vector2(size.x / 2, size.y - 3), Color("2b2724"), 2.0)
+		for half in 2:
+			var n := tile.x if half == 0 else tile.y
+			var c := Vector2(size.x * (0.25 + 0.5 * half), size.y / 2)
+			var d := size.y * 0.24
+			for pip: Vector2 in _pips(n):
+				draw_circle(c + pip * d, size.y * 0.07, Color("2b2724"))
+
+	static func _pips(n: int) -> Array[Vector2]:
+		var all := {0: [], 1: [Vector2(0, 0)], 2: [Vector2(-1, -1), Vector2(1, 1)], 3: [Vector2(-1, -1), Vector2(0, 0), Vector2(1, 1)],
+			4: [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)], 5: [Vector2(-1, -1), Vector2(1, -1), Vector2(0, 0), Vector2(-1, 1), Vector2(1, 1)],
+			6: [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 0), Vector2(1, 0), Vector2(-1, 1), Vector2(1, 1)]}
+		var out: Array[Vector2] = []
+		out.assign(all[n])
+		return out
+
+
+## Dominoes against the house: pick a tile from your hand, then the open end (or it goes straight in when only one fits).
+class DominoGame extends VBoxContainer:
+	var ui: GameUI
+	var status: Label
+	var _d := Domino.new()
+	var _board: HFlowContainer
+	var _hand: HFlowContainer
+	var _selected := Vector2i(-1, -1)
+	var _draw_btn: Button
+	var _pass_btn: Button
+	var _left: Button
+	var _right: Button
+	var _busy := false
+
+	func start() -> void:
+		add_theme_constant_override("separation", 10)
+		_d.setup()
+		_board = HFlowContainer.new()
+		_board.custom_minimum_size = Vector2(700, 64)
+		_board.alignment = FlowContainer.ALIGNMENT_CENTER
+		add_child(_board)
+		var ends := HBoxContainer.new()
+		ends.alignment = BoxContainer.ALIGNMENT_CENTER
+		add_child(ends)
+		_left = UITheme.button("<", func() -> void: _put(0))
+		_left.custom_minimum_size = Vector2(120, 40)
+		_right = UITheme.button(">", func() -> void: _put(1))
+		_right.custom_minimum_size = Vector2(120, 40)
+		ends.add_child(_left)
+		ends.add_child(_right)
+		_hand = HFlowContainer.new()
+		_hand.alignment = FlowContainer.ALIGNMENT_CENTER
+		add_child(_hand)
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		add_child(row)
+		_draw_btn = UITheme.button(TranslationServer.translate("MG_DOM_DRAW"), _on_draw)
+		_draw_btn.custom_minimum_size = Vector2(160, 40)
+		_pass_btn = UITheme.button(TranslationServer.translate("MG_DOM_PASS"), _on_pass)
+		_pass_btn.custom_minimum_size = Vector2(160, 40)
+		row.add_child(_draw_btn)
+		row.add_child(_pass_btn)
+		_refresh()
+
+	func _refresh() -> void:
+		for c in _board.get_children():
+			c.queue_free()
+		for t: Vector2i in _d.chain:
+			_board.add_child(TileView.new(t, 52.0))
+		for c in _hand.get_children():
+			c.queue_free()
+		for t: Vector2i in _d.hands[0]:
+			var v := TileView.new(t)
+			v.selected = t == _selected
+			v.dim = _d.fits(t).is_empty() and _d.turn == 0
+			v.gui_input.connect(_on_tile.bind(t))
+			_hand.add_child(v)
+		var fit: Array = _d.fits(_selected) if _selected.x >= 0 else []
+		_left.disabled = not fit.has(0)
+		_right.disabled = not fit.has(1)
+		_draw_btn.disabled = _d.turn != 0 or _d.winner >= 0 or _d.can_play(0) or _d.boneyard.is_empty()
+		_pass_btn.disabled = _d.turn != 0 or _d.winner >= 0 or _d.can_play(0) or not _d.boneyard.is_empty()
+		var tr := TranslationServer.translate
+		if _d.winner >= 0:
+			var score := _d.score()
+			Game.finish_minigame("dominoes", score)
+			status.text = tr("MG_DOM_END_%d" % _d.winner) + "  " + tr("MG_RESULT") % [score, Game.minigame_best.get("dominoes", 0)]
+			for b: Button in [_left, _right, _draw_btn, _pass_btn]:
+				b.disabled = true
+		else:
+			status.text = tr("MG_DOM_STATUS") % [_d.hands[1].size(), _d.boneyard.size()] + ("  " + tr("MG_DOM_YOURS") if _d.turn == 0 else "")
+
+	func _on_tile(event: InputEvent, t: Vector2i) -> void:
+		if _busy or _d.turn != 0 or _d.winner >= 0 or not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+			return
+		var fit := _d.fits(t)
+		if fit.is_empty():
+			Game.sfx("grumble", null, -14.0)
+			return
+		_selected = t
+		if fit.size() == 1:
+			_put(fit[0])
+		else:
+			_refresh()
+
+	func _put(end: int) -> void:
+		if _d.play(0, _selected, end):
+			Game.sfx("thud", null, -10.0)
+			_selected = Vector2i(-1, -1)
+			_refresh()
+			_house()
+
+	func _on_draw() -> void:
+		_d.draw(0)
+		Game.sfx("paper", null, -8.0)
+		_refresh()
+
+	func _on_pass() -> void:
+		_d.pass_turn(0)
+		_refresh()
+		_house()
+
+	func _house() -> void:
+		_busy = true
+		while _d.turn == 1 and _d.winner < 0 and is_inside_tree():
+			await get_tree().create_timer(0.6).timeout
+			if not is_inside_tree():
+				return
+			_d.house_step()
+			Game.sfx("thud", null, -14.0)
+			_refresh()
+		_busy = false
 
 
 class DartsGame extends Control:
