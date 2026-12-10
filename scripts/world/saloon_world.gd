@@ -756,7 +756,8 @@ func _build_animals() -> void:
 	var spec := [["chicken", Vector3(29.6, 0, 12.3), yard], ["chicken", Vector3(31.0, 0, 12.6), yard], ["chicken", Vector3(-25.0, 0, -8.2), coop],
 		["chicken", Vector3(-26.1, 0, -7.4), coop], ["dog", Vector3(-8, 0, 6), Rect2(-20, 4.8, 40, 6)], ["dog", Vector3(14, 0, 8), Rect2(-20, 4.8, 40, 6)],
 		["cat", Vector3(3.5, 0, 3.2), Rect2(-8, 3.4, 16, 3)], ["cat", Vector3(-30, 0, 3), Rect2(-31, -3, 6, 8)],
-		["cow", Vector3(-30, 0, -4), Rect2(-31, -6, 5, 6)]]
+		["cow", Vector3(-30, 0, -4), Rect2(-31, -6, 5, 6)], ["rooster", Vector3(30.2, 0, 11.2), yard],
+		["donkey", Vector3(-28.5, 0, -2.0), Rect2(-31, -6, 5, 6)], ["rabbit", Vector3(-28, 0, 1.5), Rect2(-31, -3, 6, 8)]]
 	for i in spec.size():
 		var a := Animal.make(spec[i][0], spec[i][1], spec[i][2], 77 + i)
 		a.player = player

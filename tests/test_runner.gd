@@ -17,7 +17,7 @@ func check(cond: bool, msg: String) -> void:
 
 func _ready() -> void:
 	await get_tree().process_frame
-	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
+	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
 		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_full_day, test_ui_panels]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -232,6 +232,16 @@ func test_layout() -> void:
 	check(Game.remove_placed(Game.placed[0].id).item == "cactus" and Game.free_count("cactus") == 1, "stored piece returns to the inventory")
 	check(Game.from_dict({"version": 2, "furniture": {}, "placed": [{"item": "rug", "x": 0, "z": -3}, {"item": "nope"}]}) and Game.placed.is_empty(), "unowned or unknown pieces are dropped")
 	check(Game.from_dict({"version": 2, "furniture": {"cactus": 1}, "layout": {"f1": {"item": "cactus", "turn": 1}, "zz": {"item": "rug"}}}) and Game.placed.size() == 1, "V0.5 slot layouts migrate to free placements")
+
+
+## Every animal kind loads its model and finds the joints animal.gd animates (4 legs or 2 legs + wings, head).
+func test_animals() -> void:
+	for k: String in Animal.SPECS:
+		var a := Animal.make(k, Vector3(0, 0, 200), Rect2(-1, 199, 2, 2), 1)
+		add_child(a)
+		var legs: int = a._legs.size()
+		check(a._head != null and (legs == 4 or (legs == 2 and (a._wings.size() == 2 or Animal.SPECS[k].get("biped", false)))), "animal %s has its joints (%d legs)" % [k, legs])
+		a.free()
 
 
 ## Every catalogue item: model loads, mesh-rendered icon, translated name, declared footprint matches the mesh,
@@ -492,6 +502,8 @@ func test_buildings() -> void:
 
 func test_town_sim() -> void:
 	var sim: TownSim = world.sim
+	var kinds := world.get_node("Animals").get_children().map(func(n: Node) -> String: return n.kind)
+	check(kinds.has("rooster") and kinds.has("donkey") and kinds.has("rabbit"), "V2 species live in town")
 	check(sim.residents.size() == Residents.ROSTER.size(), "all residents registered")
 	check(sim.seats.size() == 8, "street bench seats")
 	Game.reset_new_game()
