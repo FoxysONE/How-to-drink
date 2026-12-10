@@ -538,6 +538,11 @@ func test_buildings() -> void:
 
 func test_town_sim() -> void:
 	var sim: TownSim = world.sim
+	var fh := Game.forced_hour
+	Game.forced_hour = 3.0
+	var knock_prompts: Array = world.buildings["bank"].find_children("*", "Interactable", true, false).map(func(n: Interactable) -> String: return n.get_prompt(world.player))
+	check(knock_prompts.any(func(t: String) -> bool: return t.contains(sim.hours_text("bank"))) or not sim.lock_doors, "a closed shop door tells its hours")
+	Game.forced_hour = fh
 	var pp := world.player.global_position
 	var bank: Building = world.buildings["bank"]
 	world.player.global_position = bank.global_transform * bank.interior.get_center()

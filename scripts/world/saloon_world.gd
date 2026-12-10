@@ -553,7 +553,9 @@ func _build_bar() -> void:
 			if p.held != "dirty_mugs" and Game.take_serving(id):
 				p.set_held(id)
 				Game.sfx("pour", tap.global_position, -4.0)
-				FX.burst(get_tree(), "foam", tap.global_position + Vector3(0, 0.2, 0)))
+				FX.burst(get_tree(), "foam", tap.global_position + Vector3(0, 0.2, 0))
+				keg.scale = Vector3(1.03, 0.94, 1.03) # the tap gives a little as it is pulled
+				keg.create_tween().tween_property(keg, "scale", Vector3.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
 	var menu := Interactable.make(Vector3(0.5, 0.5, 0.7), Vector3(0, 0.25, 0))
 	menu.position = Vector3(-3.85, 1.1, -2.2)
 	menu.collision_layer = 8
@@ -573,6 +575,7 @@ func _build_bar() -> void:
 			p.set_held("")
 			Game.change_reputation(0.02)
 			Game.notify(tr("NOTE_CLEANED"))
+			FX.burst(get_tree(), "splash", tub.global_position + Vector3(0, 0.9, 0))
 			Game.sfx("serve", tub.global_position))
 	_inst("glass_rack", Vector3(-5.86, 2.35, -12.2), -PI / 2)
 	# office: ledger desk

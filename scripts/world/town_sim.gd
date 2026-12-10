@@ -76,6 +76,15 @@ func _add_door_fixtures(kind: String, b: Building) -> void:
 	body.add_child(cs)
 	b.add_child(body)
 	_blockers[kind] = cs
+	var knock := Interactable.make(Vector3(w, 2.2, 0.5), Vector3(0, 1.1, 0)) # explains a locked door instead of a silent wall
+	knock.position = Vector3(b.door_x, b.interior.position.y, b.door_z + 0.75)
+	knock.collision_layer = 8
+	b.add_child(knock)
+	knock.prompt_fn = func(_p: Player) -> String:
+		return "" if is_open(kind) or not lock_doors else tr("PROMPT_DOOR_CLOSED") % hours_text(kind)
+	knock.interacted.connect(func(_p: Player) -> void:
+		if not is_open(kind):
+			Game.sfx("thud", knock.global_position, -4.0))
 
 
 func _refresh_doors() -> void:
