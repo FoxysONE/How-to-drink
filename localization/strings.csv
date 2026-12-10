@@ -775,3 +775,13 @@ INS_RUSH,%d customers served during the train rush.,%d clients servis pendant le
 INS_COMFORT,No comfortable furniture yet: chairs and decor make customers more patient.,Aucun meuble confortable : chaises et décoration rendent les clients plus patients.
 INS_GREAT,Excellent service: happy customers tip more and bring others.,Service excellent : les clients satisfaits laissent plus de pourboire et reviennent.
 INS_STEADY,A steady day.,Une journée tranquille.
+LEDGER_STAFF,STAFF,PERSONNEL
+STAFF_CLEANER,Cleaner,Agent d'entretien
+STAFF_CLEANER_DESC,Clears dirty tables and washes the mugs.,Débarrasse les tables sales et lave les chopes.
+STAFF_WAITER,Waiter,Serveur
+STAFF_WAITER_DESC,Pulls orders at the tap and carries them to customers. Tips are smaller than when you serve yourself.,Tire les commandes à la pompe et les apporte aux clients. Pourboires plus faibles que si vous servez vous-même.
+STAFF_MUSICIAN,Musician,Musicien
+STAFF_MUSICIAN_DESC,Plays the piano: customers are 15 % more patient.,Joue du piano : les clients sont 15 % plus patients.
+STAFF_WAGE,$%d / day,%d $ / jour
+STAFF_HIRE,Hire ($%d),Embaucher (%d $)
+STAFF_DISMISS,Let go,Congédier

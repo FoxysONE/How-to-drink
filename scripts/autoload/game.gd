@@ -12,6 +12,7 @@ signal upgrades_changed
 signal train_arrived(slot: int)
 signal leveled_up(level: int)
 signal layout_changed
+signal staff_changed
 
 const SAVE_VERSION := 2
 const SAVE_DIR := "user://saves/"
@@ -29,6 +30,13 @@ const UPGRADES := {
 	"lanterns": {"name": "UPG_LANTERNS", "desc": "UPG_LANTERNS_DESC", "costs": [90]},
 	"piano": {"name": "UPG_PIANO", "desc": "UPG_PIANO_DESC", "costs": [250]},
 	"gold_sign": {"name": "UPG_SIGN", "desc": "UPG_SIGN_DESC", "costs": [160]},
+}
+
+## Hireable staff (V0.8): daily wage (fictional $), saloon level needed, look, and what they take off your hands.
+const STAFF := {
+	"cleaner": {"name": "STAFF_CLEANER", "desc": "STAFF_CLEANER_DESC", "wage": 10, "level": 1, "arch": "commoner", "speed": 1.6},
+	"waiter": {"name": "STAFF_WAITER", "desc": "STAFF_WAITER_DESC", "wage": 18, "level": 2, "arch": "hotelier", "speed": 1.8, "tip_share": 0.7},
+	"musician": {"name": "STAFF_MUSICIAN", "desc": "STAFF_MUSICIAN_DESC", "wage": 14, "level": 3, "arch": "musician", "speed": 1.3},
 }
 
 enum Phase { PREP, OPEN, LAST_CALL, SUMMARY }
@@ -110,6 +118,7 @@ func reset_new_game() -> void:
 	total_stats = {"customers": 0, "earned": 0, "served": 0, "peaceful": 0}
 	friendship = {}
 	furniture = {}
+	staff = {}
 	placed = []
 	_next_pid = 1
 	tutorial = 0
@@ -169,10 +178,12 @@ func finish_day() -> Dictionary:
 		if g.value >= g.target:
 			bonus += GOAL_BONUS
 	var upkeep := 10 + 5 * upgrade_count()
-	money += bonus - upkeep
+	var pay := wages()
+	money += bonus - upkeep - pay
 	bank += int(bank * 0.03)
 	loan += ceili(loan * 0.1)
 	stats.expenses += upkeep
+	stats.expenses += pay
 	var income: int = stats.revenue + stats.tips + bonus
 	total_stats.customers += stats.customers
 	total_stats.served += stats.served
@@ -181,7 +192,7 @@ func finish_day() -> Dictionary:
 	total_stats.earned += income
 	var report := {
 		"day": day, "customers": stats.customers, "served": stats.served, "revenue": stats.revenue,
-		"tips": stats.tips, "bonus": bonus, "expenses": stats.expenses, "wages": 0,
+		"tips": stats.tips, "bonus": bonus, "expenses": stats.expenses - pay, "wages": pay,
 		"profit": income - stats.expenses,
 		"satisfaction": (stats.satisfaction_sum / stats.served) if stats.served > 0 else 0.0,
 		"rep_start": stats.rep_start, "reputation": reputation, "incidents": stats.incidents, "goals": goals,
@@ -486,6 +497,30 @@ func record_customer_served(satisfaction: float) -> void:
 	change_reputation(0.06 * (satisfaction - 0.45))
 
 
+var staff := {} ## role -> 1 while hired
+
+
+## Hiring pays the first day's wage at once; then wages are paid at each day's close.
+func hire(role: String) -> bool:
+	if not STAFF.has(role) or staff.has(role) or level() < int(STAFF[role].level) or not _pay(int(STAFF[role].wage)):
+		return false
+	staff[role] = 1
+	staff_changed.emit()
+	return true
+
+
+func dismiss(role: String) -> void:
+	if staff.erase(role):
+		staff_changed.emit()
+
+
+func wages() -> int:
+	var w := 0
+	for r: String in staff:
+		w += int(STAFF[r].wage)
+	return w
+
+
 func record_wrong_drink() -> void:
 	stats.wrong = int(stats.get("wrong", 0)) + 1
 
@@ -755,7 +790,7 @@ func to_dict() -> Dictionary:
 		"upgrades": upgrades, "total_stats": total_stats, "friendship": friendship,
 		"inventory": inventory, "pantry": pantry, "containers": containers, "licenses": licenses, "bank": bank, "loan": loan,
 		"brewing": brewing, "orders": orders, "parcels": parcels,
-		"furniture": furniture, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "saved_at": Time.get_datetime_string_from_system()}
+		"furniture": furniture, "staff": staff, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "saved_at": Time.get_datetime_string_from_system()}
 
 
 func from_dict(d: Dictionary) -> bool:
@@ -802,6 +837,7 @@ func from_dict(d: Dictionary) -> bool:
 	bank = maxi(0, int(d.get("bank", 0)))
 	loan = clampi(int(d.get("loan", 0)), 0, 10000)
 	furniture = _ids(d.get("furniture"), Furniture.ITEMS)
+	staff = _ids(d.get("staff"), STAFF)
 	placed = []
 	_next_pid = 1
 	var pl = d.get("placed", [])

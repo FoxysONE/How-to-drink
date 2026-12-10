@@ -103,7 +103,7 @@ func _ready() -> void:
 	_bar.visible = false
 	add_child(_bar)
 	speed = data.speed
-	patience_max = BASE_PATIENCE * data.patience * (1.25 if Game.upgrade_level("piano") > 0 else 1.0) * Game.skill_mult("serving") * (1.0 + Game.comfort() * Furniture.COMFORT_STEP)
+	patience_max = BASE_PATIENCE * data.patience * (1.25 if Game.upgrade_level("piano") > 0 else 1.0) * Game.skill_mult("serving") * (1.0 + Game.comfort() * Furniture.COMFORT_STEP) * (1.15 if Game.staff.has("musician") else 1.0)
 	patience = patience_max
 	if data.get("trouble", false):
 		trouble_at = rng.randf_range(5.0, 12.0)
@@ -341,10 +341,17 @@ func serve(player: Player) -> void:
 		react("emote_wrong", 1.4)
 		return
 	player.set_held("")
+	deliver(order, 1.0)
+
+
+## The ordered drink arrives (from the player, or a waiter with `tip_share` < 1: the owner's own touch tips best).
+func deliver(drink: String, tip_share := 1.0) -> void:
+	if state != State.ORDERING or drink != order:
+		return
 	_release()
 	satisfaction = clampf(0.35 + 0.65 * patience / patience_max + (0.1 if Game.upgrade_level("lanterns") > 0 else 0.0), 0.0, 1.0)
 	var price: int = roundi(Game.DRINKS[order].price * Game.skill_mult("earnings"))
-	var tip := roundi(price * 0.5 * satisfaction * data.tip * rng.randf_range(0.6, 1.2) * Game.tip_mult())
+	var tip := roundi(price * 0.5 * satisfaction * data.tip * rng.randf_range(0.6, 1.2) * Game.tip_mult() * tip_share)
 	Game.earn(price, tip)
 	Game.record_customer_served(satisfaction)
 	Game.record_drink(order, satisfaction > 0.8)

@@ -27,6 +27,7 @@ var sun: DirectionalLight3D
 var lights: Array[OmniLight3D] = []
 var rng := RandomNumberGenerator.new()
 
+var staff_root: Node3D
 var _spawn_timer := 3.0
 var _was_rush := false
 var _trouble_due := 60.0
@@ -102,6 +103,12 @@ func _ready() -> void:
 	customers = Node3D.new()
 	customers.name = "Customers"
 	add_child(customers)
+	staff_root = Node3D.new()
+	staff_root.name = "Staff"
+	add_child(staff_root)
+	if not menu_mode:
+		Game.staff_changed.connect(sync_staff)
+		sync_staff.call_deferred()
 	if not menu_mode:
 		_build_audio()
 	Settings.changed.connect(_apply_quality)
@@ -172,6 +179,20 @@ func spawn_customer(type_id := "") -> Customer:
 	customers.add_child(c)
 	Game.record_arrival()
 	return c
+
+
+## One Staff node per hired role (Game.staff); dismissed ones leave.
+func sync_staff() -> void:
+	for n: Node in staff_root.get_children():
+		if not Game.staff.has(String(n.get_meta("staff_role", ""))):
+			n.queue_free()
+	for role: String in Game.staff:
+		if staff_root.get_children().any(func(n: Node) -> bool: return n.get_meta("staff_role", "") == role and not n.is_queued_for_deletion()):
+			continue
+		var st := Staff.new()
+		st.setup(self, role)
+		st.position = Staff.REST[role]
+		staff_root.add_child(st)
 
 
 func _spawn_interval() -> float:

@@ -454,6 +454,29 @@ func open_ledger() -> void:
 		b.disabled = cost < 0 or cost > Game.money
 		row.add_child(b)
 		box.add_child(row)
+	box.add_child(UITheme.overline(tr("LEDGER_STAFF"), UITheme.GOLD))
+	for role: String in Game.STAFF:
+		var st: Dictionary = Game.STAFF[role]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 16)
+		var text := VBoxContainer.new()
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text.add_child(UITheme.heading(tr(st.name) + "  -  " + tr("STAFF_WAGE") % int(st.wage), UITheme.FS_BODY))
+		text.add_child(UITheme.muted(tr(st.desc)))
+		row.add_child(text)
+		var hired := Game.staff.has(role)
+		var locked := Game.level() < int(st.level)
+		var label := tr("STAFF_DISMISS") if hired else (tr("FUR_LOCKED") % int(st.level) if locked else tr("STAFF_HIRE") % int(st.wage))
+		var b := UITheme.button(label, func() -> void:
+			if Game.staff.has(role):
+				Game.dismiss(role)
+			elif Game.hire(role):
+				Game.sfx("coin")
+			open_ledger(), "secondary" if hired else "primary")
+		b.custom_minimum_size = Vector2(170, 44)
+		b.disabled = not hired and (locked or Game.money < int(st.wage))
+		row.add_child(b)
+		box.add_child(row)
 	box.add_child(HSeparator.new())
 	box.add_child(UITheme.button(tr("LEDGER_CLOSE"), close_modal, "ghost"))
 

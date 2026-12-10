@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_full_day, test_ui_panels]
+		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_ui_panels]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -314,6 +314,40 @@ func test_build_mode() -> void:
 	b.exit()
 	check(not Game.build_active, "build mode closes")
 	Game.remove_placed(Game.placed[0].id)
+
+
+## Staff use the real navmesh: a waiter serves an order on their own, a cleaner clears a table; wages are paid.
+func test_staff() -> void:
+	Game.reset_new_game()
+	Game.money = 1000
+	Game.xp = 400
+	world._trouble_sent = true
+	for c: Node in world.customers.get_children():
+		c.free()
+	check(Game.hire("waiter") and Game.hire("cleaner") and not Game.hire("waiter"), "hire once per role")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(world.staff_root.get_child_count() == 2, "hired staff appear in the saloon")
+	Game.open_saloon()
+	world._spawn_timer = INF
+	var c := world.spawn_customer("traveler")
+	Engine.time_scale = 4.0
+	await _until(func() -> bool: return c.state == Customer.State.ORDERING, 3000)
+	await _until(func() -> bool: return c.state != Customer.State.ORDERING, 3000)
+	check(c.state == Customer.State.CONSUMING, "the waiter brought the order (state %d)" % c.state)
+	world.tables[0].set_dirty(true)
+	await _until(func() -> bool: return not world.tables[0].dirty, 3000)
+	Engine.time_scale = 1.0
+	check(not world.tables[0].dirty, "the cleaner cleared the table")
+	check(Game.wages() == 28 and Game.to_dict().staff.has("waiter"), "wages and staff are saved")
+	Game.dismiss("waiter")
+	Game.dismiss("cleaner")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(world.staff_root.get_children().filter(func(n: Node) -> bool: return not n.is_queued_for_deletion()).is_empty(), "dismissed staff leave")
+	for n: Node in world.customers.get_children():
+		n.free()
+	Game.reset_new_game()
 
 
 func test_dialogue() -> void:
