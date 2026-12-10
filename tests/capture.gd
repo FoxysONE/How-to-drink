@@ -36,6 +36,8 @@ func _ready() -> void:
 	await _shot("03_stage", Vector3(-1.0, 0, -7.5), Vector3(4, 1.0, -15))
 	await _shot("04_exterior", Vector3(4, 0, 10.5), Vector3(0, 3.5, 0))
 	await _shot("05_street", Vector3(-15, 0, 6), Vector3(8, 2, 12))
+	await _shot("07_street_east", Vector3(-30, 0, 8), Vector3(10, 3, 9))
+	await _shot("08_north_row", Vector3(6, 0, 4), Vector3(-10, 3, 16))
 	var c: Customer = world.customers.get_child(0) if world.customers.get_child_count() > 0 else null
 	if c:
 		var f := c.global_position + c.global_transform.basis.z * -1.6

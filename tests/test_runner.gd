@@ -156,6 +156,10 @@ func test_world_and_nav() -> void:
 	check(path.size() > 1, "navmesh path exists")
 	if path.size() > 1:
 		check(path[path.size() - 1].distance_to(target) < 0.8, "path reaches the seat (end %s)" % path[path.size() - 1])
+	# town buildings get box colliders fitted to their mesh (store roof ~5 m high at x 1, z 16.6)
+	var hit := world.get_world_3d().direct_space_state.intersect_ray(
+		PhysicsRayQueryParameters3D.create(Vector3(1, 30, 16.6), Vector3(1, -1, 16.6), 1))
+	check(not hit.is_empty() and hit.position.y > 3.0, "north-row building has a fitted collider")
 	world._spawn_timer = 99999.0
 	world._trouble_sent = true
 

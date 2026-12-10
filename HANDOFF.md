@@ -1,6 +1,6 @@
 # HANDOFF — read this first in a new session
 
-**Last update:** 2026-12-10 · **Version:** 0.1.0 · **Phase:** 2 done (vertical slice); Phase 3 kit v1 done.
+**Last update:** 2026-12-10 · **Version:** 0.2.0 · **Phase:** 2 done (vertical slice); Phase 3 kit v1 done.
 
 ## State in one paragraph
 A playable Windows build exists (`builds/windows/HowToDrink.exe`, rebuild with `tools/export.ps1`).
@@ -29,6 +29,12 @@ Entry points: `scripts/world/saloon_world.gd` (level and gameplay), `scripts/aut
 
 ## 2026-12-10 update
 The game is renamed **How to Drink**, and the logos are integrated. The GPT Image prompts are in `docs/prompts_gpt_image/`. The reference models are catalogued in `assets/ref-models/REF_MODELS.md` (licences to confirm). Next up is the town remodel (TASKS #0).
+
+## 2026-12-10 — v0.2.0: town rebuilt
+- Town models: `tools/refs/convert_refs.py` (a declarative table, `ASSETS`) reads `assets/ref-models/*.zip` and writes `assets/models/town_*.glb`. To add a CITY building, give the name of one of its objects (cluster seed). Facing is checked with a Blender render from +Y.
+- GPT images: `tools/refs/extract_gpt.py` (table `USED`). The packs are indexed in `assets/gpt/GPT_ASSETS.md`.
+- Layout: `NORTH_ROW` and `SOUTH_ROW` in `saloon_world.gd`, play area x ±34 (`HALF_W`).
+- Blocker before release: confirm the Sketchfab licences (REF_MODELS.md).
 
 ## Next priority
 TASKS.md #1: owner playtest, then customer avoidance, then phase 4 (staff).

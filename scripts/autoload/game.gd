@@ -17,9 +17,9 @@ const START_MONEY := 60
 const GOAL_BONUS := 25
 
 const DRINKS := {
-	"cactus_fizz": {"name": "DRINK_CACTUS", "price": 6, "color": Color("8fa37e")},
-	"sarsaparilla": {"name": "DRINK_SARSA", "price": 5, "color": Color("8a5a35")},
-	"golden_dust": {"name": "DRINK_GOLDEN", "price": 9, "color": Color("e0b54a")},
+	"cactus_fizz": {"name": "DRINK_CACTUS", "price": 6, "color": Color("8fa37e"), "icon": "res://assets/ui/icons/drink_cactus_fizz.png"},
+	"sarsaparilla": {"name": "DRINK_SARSA", "price": 5, "color": Color("8a5a35"), "icon": "res://assets/ui/icons/drink_sarsaparilla.png"},
+	"golden_dust": {"name": "DRINK_GOLDEN", "price": 9, "color": Color("e0b54a"), "icon": "res://assets/ui/icons/drink_golden_dust.png"},
 }
 const UPGRADES := {
 	"extra_table": {"name": "UPG_TABLE", "desc": "UPG_TABLE_DESC", "costs": [120, 220]},

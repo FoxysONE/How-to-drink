@@ -30,6 +30,7 @@ var speed := 1.5
 var visual: CharacterVisual
 var agent: NavigationAgent3D
 var bubble: Label3D
+var _emote: Sprite3D # painted icon above the bubble: ordered drink or anger
 var _bar: MeshInstance3D
 var _bar_mat: StandardMaterial3D
 var _target := Vector3.ZERO
@@ -78,6 +79,12 @@ func _ready() -> void:
 	bubble.pixel_size = 0.0035
 	bubble.outline_modulate = Color("2b2724")
 	add_child(bubble)
+	_emote = Sprite3D.new()
+	_emote.position.y = 2.85
+	_emote.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_emote.pixel_size = 0.0016
+	_emote.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	add_child(_emote)
 	_bar = MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = Vector2(0.5, 0.05)
@@ -326,16 +333,19 @@ func serve(player: Player) -> void:
 
 
 func _update_bubble() -> void:
+	_emote.texture = null
 	match state:
 		State.ORDERING:
 			var r := clampf(patience / patience_max, 0.0, 1.0)
 			bubble.text = tr(Game.DRINKS[order].name)
+			_emote.texture = load(Game.DRINKS[order].icon)
 			bubble.modulate = Game.DRINKS[order].color.lightened(0.35)
 			_bar.visible = true
 			_bar.scale.x = maxf(r, 0.02)
 			_bar_mat.albedo_color = Color("a4452c").lerp(Color("8fa37e"), r)
 		State.ROWDY:
 			bubble.text = "!! %s !!" % tr("CUST_TROUBLE")
+			_emote.texture = load("res://assets/ui/icons/emote_anger.png")
 			bubble.modulate = Color("ff6a4a")
 			_bar.visible = false
 		State.WAITING_SEAT:

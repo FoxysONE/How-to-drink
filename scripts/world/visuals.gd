@@ -1,6 +1,11 @@
 class_name Visuals
 ## Recolors imported models by palette material name (see ART_DIRECTION.md).
 
+## Palette keys that get a painted GPT texture (assets/textures, see tools/refs/extract_gpt.py).
+const TEXTURES := {
+	"wood": "wood_medium", "wood_dark": "wood_dark", "wood_light": "wood_light", "wood_pale": "wood_weathered",
+}
+
 static var _cache := {}
 
 
@@ -16,6 +21,30 @@ static func material(color: Color, emissive := 0.0) -> StandardMaterial3D:
 			m.emission_energy_multiplier = emissive
 		_cache[key] = m
 	return _cache[key]
+
+
+## Tileable painted material, mapped per object (triplanar) so procedural meshes need no UVs.
+## The texture is a grey detail map (tools/refs/extract_gpt.py); `color` keeps the palette.
+static func textured(tex_name: String, color: Color, tiles_per_m := 0.35) -> StandardMaterial3D:
+	var key := "tex/%s/%s/%s" % [tex_name, color.to_html(), tiles_per_m]
+	if not _cache.has(key):
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = load("res://assets/textures/%s.png" % tex_name)
+		m.albedo_color = color * 1.15
+		m.uv1_triplanar = true
+		m.uv1_scale = Vector3.ONE * tiles_per_m
+		m.roughness = 0.9
+		_cache[key] = m
+	return _cache[key]
+
+
+## Gives every surface named like a TEXTURES key its painted wood texture.
+static func texture(root: Node) -> void:
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(i)
+			if m and TEXTURES.has(m.resource_name):
+				mi.set_surface_override_material(i, textured(TEXTURES[m.resource_name], (m as BaseMaterial3D).albedo_color))
 
 
 ## Overrides every surface whose material is named like a key of `colors`.

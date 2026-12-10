@@ -1,5 +1,9 @@
 # TEST REPORT
 
+## 2026-12-10 — v0.2.0
+**Automated: 60 passed, 0 failed.** New check: town buildings get colliders fitted to their mesh. The navmesh test (street spawn → seat) passes on the widened street (x ±34).
+Visual check of 9 captures in `docs/screenshots/`: menu, interior, bar, stage, saloon facade, street west, street east, north row, customer with drink icon. **Not checked:** the summary illustration is not covered by a capture; real-hardware FPS with the heavier town (≈90k extra triangles).
+
 ## 2026-12-10 — v0.1.0
 **Automated (`tools/run_tests.ps1`, headless Godot 4.7.2): 59 passed, 0 failed, run 3× consecutively (stable).**
 

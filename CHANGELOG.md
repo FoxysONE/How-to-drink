@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 0.2.0 — 2026-12-10
+### Changed
+- **The town is rebuilt from the reference models.** It has a 68 m main street and two rows of buildings: undertaker, bank, post office, store, sheriff, hotel, offices and a second store. In the distance: church, station, water tower, windmill, stables, wagon, tent and campfire, chickens, a ring of mesas, real cacti and rocks, and clouds.
+- **Painted textures from the GPT packs.** Every wood surface, the sand and the street get a painted grain. The grey detail maps are tinted with the palette, so the art direction keeps its colours.
+- **Interface.** GPT icons are added to the HUD (money, reputation, clock, open/closed). Customers show the icon of the drink they ordered, or anger when they turn rowdy, and the day summary has an illustrated backdrop.
+### Added
+- `tools/refs/convert_refs.py`: reproducible Blender conversion of the reference packs. It clusters the CITY objects by building, then flattens materials, drops each model on the ground, centres it, makes it face forward, scales it and exports a GLB.
+- `tools/refs/extract_gpt.py`: extracts and converts the GPT images actually used. Both scripts are wired into `tools/generate_assets.ps1`.
+- `assets/gpt/GPT_ASSETS.md`: index of the 13 GPT packs and their intended use.
+- Test: north-row buildings get a collider fitted to their mesh (60 checks).
+
 ## 0.1.1 — 2026-12-10
 ### Changed
 - The game is renamed **How to Drink** (project, menu, docs, exe `HowToDrink.exe`).

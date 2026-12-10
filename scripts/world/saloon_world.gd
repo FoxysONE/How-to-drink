@@ -7,7 +7,7 @@ extends Node3D
 const M := "res://assets/models/"
 const TABLE_SLOTS := [Vector3(1.6, 0, -4.2), Vector3(3.4, 0, -7.6), Vector3(0.8, 0, -9.8),
 	Vector3(3.4, 0, -11.2), Vector3(-1.8, 0, -12.8)]
-const SPAWNS := [Vector3(-21, 0, 7), Vector3(21, 0, 7)]
+const SPAWNS := [Vector3(-26, 0, 7), Vector3(26, 0, 7)]
 const TAPS := {"cactus_fizz": -3.6, "sarsaparilla": -5.6, "golden_dust": -7.6}
 const WARM := Color("ffb866")
 
@@ -47,7 +47,7 @@ func _ready() -> void:
 	nm.cell_height = 0.1
 	nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	nm.geometry_collision_mask = 1
-	nm.filter_baking_aabb = AABB(Vector3(-23, -1, -21), Vector3(46, 6, 44))
+	nm.filter_baking_aabb = AABB(Vector3(-HALF_W, -1, -21), Vector3(HALF_W * 2, 6, 44))
 	level.navigation_mesh = nm
 	add_child(level)
 	_build_saloon()
@@ -182,6 +182,7 @@ func _inst(model: String, pos := Vector3.ZERO, rot_y := 0.0, parent: Node = null
 	n.position = pos
 	n.rotation.y = rot_y
 	(parent if parent else level).add_child(n)
+	Visuals.texture(n)
 	return n
 
 
@@ -454,69 +455,105 @@ func _build_decor() -> void:
 
 
 # ------------------------------------------------------------ build: exterior
+## Main street runs along X at z = 8. North row faces the saloon; town_* models come from
+## tools/refs/convert_refs.py (front = -Z), procedural props from tools/blender.
+const HALF_W := 34.0 # play area: x -34..34, z -21..21
+const NORTH_ROW := [["town_undertaker", -27.0], ["town_bank", -18.0], ["town_post_office", -9.0],
+	["town_store", 1.0], ["town_sheriff", 11.0], ["town_hotel", 21.0]]
+const SOUTH_ROW := [["town_offices", -13.0], ["town_store", 13.5]]
+
+
 func _build_exterior() -> void:
 	var ground := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(260, 260)
+	pm.size = Vector2(320, 320)
 	ground.mesh = pm
-	ground.material_override = _mat("e2c79a")
+	ground.material_override = Visuals.textured("sand", Color("e2c79a"), 0.12)
 	ground.position.y = -0.02
 	add_child(ground)
 	var gbody := StaticBody3D.new()
 	level.add_child(gbody)
-	_shape(gbody, Vector3(80, 1, 80), Vector3(0, -0.5, 0))
+	_shape(gbody, Vector3(HALF_W * 2 + 12, 1, 80), Vector3(0, -0.5, 0))
 	var street := MeshInstance3D.new()
 	var sm := PlaneMesh.new()
-	sm.size = Vector2(70, 9)
+	sm.size = Vector2(HALF_W * 2 + 40, 9)
 	street.mesh = sm
-	street.material_override = _mat("c9a878")
+	street.material_override = Visuals.textured("street", Color("c9a878"), 0.3)
 	street.position = Vector3(0, -0.012, 8)
 	add_child(street)
-	var buildings := [
-		["storefront_a", Vector3(-11, 0, 13.5), 0.0, "BANK", Vector2(7, 3.6)],
-		["storefront_b", Vector3(0, 0, 14), 0.0, "GENERAL STORE", Vector2(8, 4.0)],
-		["storefront_c", Vector3(10, 0, 13.5), 0.0, "SHERIFF", Vector2(6, 3.4)],
-		["storefront_c", Vector3(-12.5, 0, -3), PI, "BARBER", Vector2(6, 3.4)],
-		["storefront_a", Vector3(12.5, 0, -3), PI, "HOTEL", Vector2(7, 3.6)],
-	]
-	for b: Array in buildings:
-		var body := StaticBody3D.new()
-		body.position = b[1]
-		body.rotation.y = b[2]
-		level.add_child(body)
-		_inst(b[0], Vector3.ZERO, 0.0, body)
-		var wh: Vector2 = b[4]
-		_shape(body, Vector3(wh.x, wh.y, 6), Vector3(0, wh.y / 2, 3))
-		_label(b[3], 110, Color("2b2724"), body, Vector3(0, wh.y + 0.8, -0.2), PI).outline_size = 0
+	for b: Array in NORTH_ROW:
+		_building(b[0], Vector3(b[1], 0, 16.6), 0.0)
+	for b: Array in SOUTH_ROW:
+		_building(b[0], Vector3(b[1], 0, -2.2), PI)
+	_building("town_water_tower", Vector3(25, 0, -4), 0.0)
+	_building("town_windmill", Vector3(-24, 0, -6), 0.4)
+	_building("town_stables", Vector3(-29, 0, -14), PI / 2)
+	_building("town_wagon", Vector3(-20.5, 0, 3.0), 0.08)
+	_building("town_tent", Vector3(28, 0, 15.5), -0.3)
+	_prop("town_campfire", Vector3(30.5, 0, 11.5), 0.0, Vector3.ZERO)
+	for p: Vector3 in [Vector3(29.6, 0, 12.3), Vector3(31.0, 0, 12.6), Vector3(-25.0, 0, -8.2), Vector3(-26.1, 0, -7.4)]:
+		_inst("town_chicken", p, randf() * TAU)
 	for p: Vector3 in [Vector3(5.2, 0, 4.4), Vector3(-6.5, 0, 4.4)]:
 		_prop("trough", p, 0.0, Vector3(1.6, 0.6, 0.6))
 	_prop("barrel", Vector3(-6.6, 0, 1.0), 0.3, Vector3(0.65, 0.95, 0.65))
 	_prop("barrel", Vector3(6.6, 0, 1.2), 1.1, Vector3(0.65, 0.95, 0.65))
-	for x: float in [-22.0, 22.0]:
-		for z: float in [3.0, 5.0, 7.0, 9.0, 11.0, 13.0]:
-			_inst("fence", Vector3(x, 0, z), PI / 2)
+	for x: float in [-HALF_W, HALF_W]: # broken fences mark the street ends
+		for z: float in [4.0, 6.8, 9.6, 12.4]:
+			_inst("town_fence_broken", Vector3(x, 0, z), PI / 2 + randf_range(-0.1, 0.1))
 	var bounds := StaticBody3D.new()
 	level.add_child(bounds)
-	_shape(bounds, Vector3(1, 6, 50), Vector3(-23.5, 3, 0))
-	_shape(bounds, Vector3(1, 6, 50), Vector3(23.5, 3, 0))
-	_shape(bounds, Vector3(48, 6, 1), Vector3(0, 3, -21.5))
-	_shape(bounds, Vector3(48, 6, 1), Vector3(0, 3, 21.5))
+	_shape(bounds, Vector3(1, 6, 50), Vector3(-HALF_W - 0.5, 3, 0))
+	_shape(bounds, Vector3(1, 6, 50), Vector3(HALF_W + 0.5, 3, 0))
+	_shape(bounds, Vector3(HALF_W * 2, 6, 1), Vector3(0, 3, -21.5))
+	_shape(bounds, Vector3(HALF_W * 2, 6, 1), Vector3(0, 3, 21.5))
+	_build_landscape()
+
+
+func _build_landscape() -> void:
 	var r := RandomNumberGenerator.new()
 	r.seed = 1234
-	for p: Vector3 in [Vector3(-17, 0, -8), Vector3(16, 0, -12), Vector3(-19, 0, 17), Vector3(18, 0, 18),
+	var cactus_tint := {"CactusMaterial": Color("6e8f4e"), "CactusMaterial.001": Color("6e8f4e"),
+		"CactusMaterial.003": Color("6e8f4e")}
+	for p: Vector3 in [Vector3(-17, 0, -8), Vector3(16, 0, -12), Vector3(-31, 0, 18), Vector3(31, 0, -18),
 			Vector3(-8, 0, -19), Vector3(9, 0, -18), Vector3(19, 0, 0)]:
-		var c := _prop("cactus", p, r.randf() * TAU, Vector3(0.5, 2.2, 0.5))
+		var c := _prop("town_cactus_%d" % [1, 2, 4][r.randi() % 3], p, r.randf() * TAU, Vector3(0.5, 2.2, 0.5))
 		c.scale = Vector3.ONE * r.randf_range(0.8, 1.3)
-	for i in 60: # outside the play area: decoration only
+		Visuals.tint(c, cactus_tint)
+	for i in 70: # outside the play area: decoration only
 		var a := r.randf() * TAU
-		var d := r.randf_range(28.0, 70.0)
-		var p := Vector3(cos(a) * d, 0, sin(a) * d)
-		var n := _inst("cactus" if r.randf() < 0.45 else "rock", p, r.randf() * TAU, self)
-		n.scale = Vector3.ONE * r.randf_range(0.7, 2.0)
-	for i in 9:
-		var a := i * TAU / 9 + r.randf_range(-0.2, 0.2)
-		var m := _inst("mountain", Vector3(cos(a), 0, sin(a)) * r.randf_range(95, 120), r.randf() * TAU, self)
-		m.scale = Vector3(1, r.randf_range(0.6, 1.2), 1) * r.randf_range(1.0, 2.2)
+		var p := Vector3(cos(a) * r.randf_range(42.0, 85.0), 0, sin(a) * r.randf_range(26.0, 85.0))
+		var cactus := r.randf() < 0.45
+		var model := "town_cactus_%d" % [1, 2, 4][r.randi() % 3] if cactus else "town_rock_%d" % (1 + r.randi() % 3)
+		var n := _inst(model, p, r.randf() * TAU, self)
+		n.scale = Vector3.ONE * r.randf_range(0.8, 2.2)
+		if cactus:
+			Visuals.tint(n, cactus_tint)
+	_inst("town_church", Vector3(46, 0, 8), PI / 2, self)
+	_inst("town_station", Vector3(-6, 0, 30), 0.0, self)
+	_inst("town_shed", Vector3(14, 0, 31), 0.0, self)
+	_inst("town_water_tower", Vector3(4, 0, 34), 0.0, self)
+	for i in 10:
+		var a := i * TAU / 10 + r.randf_range(-0.15, 0.15)
+		var m := _inst("town_mountain_%d" % (1 + i % 4), Vector3(cos(a), 0, sin(a)) * r.randf_range(130, 160), r.randf() * TAU, self)
+		m.scale = Vector3.ONE * r.randf_range(0.9, 1.5)
+	for i in 6:
+		var c := _inst("town_cloud", Vector3(r.randf_range(-120, 120), r.randf_range(45, 70), r.randf_range(-120, 120)), r.randf() * TAU, self)
+		Visuals.set_shadows(c, false)
+
+
+## Building or large prop with a box collider fitted to its mesh bounds.
+func _building(model: String, pos: Vector3, rot_y: float) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.position = pos
+	body.rotation.y = rot_y
+	level.add_child(body)
+	var n := _inst(model, Vector3.ZERO, 0.0, body)
+	var box := AABB()
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		var local := n.global_transform.affine_inverse() * mi.global_transform * mi.get_aabb()
+		box = local if box.size == Vector3.ZERO else box.merge(local)
+	_shape(body, box.size, box.get_center())
+	return body
 
 
 func _build_audio() -> void:

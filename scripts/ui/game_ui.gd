@@ -9,6 +9,7 @@ var _money: Label
 var _stars: StarBar
 var _day: Label
 var _phase: Label
+var _phase_icon: TextureRect
 var _goals: VBoxContainer
 var _prompt: Label
 var _held: Label
@@ -57,15 +58,15 @@ func _build_hud() -> void:
 	top.add_child(tv)
 	_money = UITheme.label("", 30, UITheme.GOLD)
 	_money.add_theme_font_override("font", UITheme.title_font())
-	tv.add_child(_money)
+	_icon_row(tv, "money", _money, 40)
 	_stars = StarBar.new()
-	tv.add_child(_stars)
+	_icon_row(tv, "reputation", _stars, 32)
 	_day = UITheme.label("", 18)
-	tv.add_child(_day)
+	_icon_row(tv, "clock", _day, 28)
 	_phase = UITheme.label("", 16)
 	_phase.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_phase.custom_minimum_size.x = 300
-	tv.add_child(_phase)
+	_phase.custom_minimum_size.x = 270
+	_phase_icon = _icon_row(tv, "closed", _phase, 28)
 	tv.add_child(HSeparator.new())
 	_goals = VBoxContainer.new()
 	tv.add_child(_goals)
@@ -104,9 +105,26 @@ func _build_hud() -> void:
 	_hud.add_child(_notes)
 
 
+## Adds `control` to `parent` behind a painted HUD icon (assets/ui/icons); returns the icon.
+func _icon_row(parent: Control, icon: String, control: Control, px: int) -> TextureRect:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	parent.add_child(row)
+	var t := TextureRect.new()
+	t.texture = load("res://assets/ui/icons/%s.png" % icon)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.custom_minimum_size = Vector2(px, px)
+	row.add_child(t)
+	control.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(control)
+	return t
+
+
 func _refresh() -> void:
 	_money.text = "$ %d" % Game.money
 	_stars.value = Game.reputation
+	_phase_icon.texture = load("res://assets/ui/icons/%s.png" % ("open" if Game.phase in [Game.Phase.OPEN, Game.Phase.LAST_CALL] else "closed"))
 	match Game.phase:
 		Game.Phase.PREP: _phase.text = tr("HUD_CLOSED")
 		Game.Phase.OPEN: _phase.text = tr("HUD_OPEN")
@@ -232,6 +250,13 @@ func open_incident(c: Customer) -> void:
 
 func _open_summary(r: Dictionary) -> void:
 	var box := _open_modal("summary")
+	var art := TextureRect.new() # painted backdrop behind the report
+	art.texture = load("res://assets/ui/illustrations/town_sunset.png")
+	art.set_anchors_preset(Control.PRESET_FULL_RECT)
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_modal.add_child(art)
+	_modal.move_child(art, 0)
 	box.add_child(UITheme.title(tr("SUM_TITLE") % r.day, 36))
 	var grid := GridContainer.new()
 	grid.columns = 2

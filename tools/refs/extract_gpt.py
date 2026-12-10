@@ -1,0 +1,45 @@
+"""Copies the GPT Image assets the game uses out of assets/gpt/*.zip (owner-provided packs).
+
+Usage: python tools/refs/extract_gpt.py   (from the project root; idempotent)
+Add a line to USED to bring in another image; the zips stay the source of truth.
+"""
+import io, os, zipfile
+from PIL import Image, ImageOps
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+T = "How_to_Drink_V10/tileable/"
+USED = {  # destination (under assets/) : (zip name, path inside zip)
+    "textures/wood_medium.png": ("How_to_Drink_V10", T + "wood/medium_planks.png"),
+    "textures/wood_dark.png": ("How_to_Drink_V10", T + "wood/dark_planks.png"),
+    "textures/wood_light.png": ("How_to_Drink_V10", T + "wood/light_planks.png"),
+    "textures/wood_weathered.png": ("How_to_Drink_V10", T + "wood/weathered_planks.png"),
+    "textures/sand.png": ("How_to_Drink_V10", T + "ground/sand_dunes.png"),
+    "textures/street.png": ("How_to_Drink_V10", T + "ground/cracked_earth.png"),
+    "ui/icons/money.png": ("How_to_Drink_Assets", "01_HUD/icons/money.png"),
+    "ui/icons/reputation.png": ("How_to_Drink_Assets", "01_HUD/icons/reputation.png"),
+    "ui/icons/clock.png": ("How_to_Drink_Assets", "01_HUD/icons/clock.png"),
+    "ui/icons/open.png": ("How_to_Drink_Assets", "01_HUD/icons/saloon_open.png"),
+    "ui/icons/closed.png": ("How_to_Drink_Assets", "01_HUD/icons/saloon_closed.png"),
+    "ui/icons/hands_full.png": ("How_to_Drink_Assets", "01_HUD/icons/hands_full.png"),
+    "ui/icons/objectives.png": ("How_to_Drink_Assets", "01_HUD/icons/objectives.png"),
+    "ui/icons/drink_cactus_fizz.png": ("How_to_Drink_Assets_V2", "drinks/cactus_spirit.png"),
+    "ui/icons/drink_sarsaparilla.png": ("How_to_Drink_Assets_V2", "drinks/wooden_mug.png"),
+    "ui/icons/drink_golden_dust.png": ("How_to_Drink_V13", "legendary/sun.png"),
+    "ui/icons/emote_anger.png": ("How_to_Drink_V7", "emotes/anger.png"),
+    "ui/illustrations/town_sunset.png": ("How_to_Drink_V12", "How_to_Drink_V12/game_1080p/western_town_sunset.png"),
+}
+
+for dest, (zname, inner) in USED.items():
+    out = os.path.join(ROOT, "assets", dest)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with zipfile.ZipFile(os.path.join(ROOT, "assets", "gpt", zname + ".zip")) as z:
+        data = z.read(inner)
+    if dest.startswith("textures/"):
+        # grey detail map averaging ~0.85: Godot multiplies it by the palette colour (Visuals.textured)
+        g = ImageOps.grayscale(Image.open(io.BytesIO(data)))
+        mean = sum(i * n for i, n in enumerate(g.histogram())) / (g.width * g.height)
+        g.point(lambda v: min(255, int(255 * 0.85 * (0.6 + 0.4 * v / mean)))).save(out)
+    else:
+        with open(out, "wb") as f:
+            f.write(data)
+print("extracted", len(USED))

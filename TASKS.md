@@ -1,7 +1,7 @@
 # TASKS
 
 ## Next (priority order)
-0. **Town remodel (in progress)**: (a) the owner generates the concepts (docs/prompts_gpt_image) and confirms the reference licences; (b) Claude writes `tools/refs/` conversion scripts (cut, decimate, recolor to palette, export GLB) for the water tower, mesas/cacti/rocks, CITY buildings, the saloon structure and the stable; (c) Claude rebuilds the street layout around them.
+0. **Town remodel: done (v0.2.0).** Still open: the owner must confirm the Sketchfab licences (REF_MODELS.md); the saloon interior and characters still use the procedural kit; GPT buttons and panels for a UI restyle (GPT_ASSETS.md).
 1. **Owner playtest** of the vertical slice (one full day), with feedback on pacing, difficulty and readability.
 2. Customer avoidance (NavigationAgent3D avoidance or a simple separation force) so queues don't overlap.
 3. Phase 4: staff system (data Resource, hiring board UI, waiter auto-serve and cleaner automation first).
