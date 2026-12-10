@@ -1,6 +1,8 @@
 # HANDOFF — read this first in a new session
 
 **Last update:** 2026-12-10 · **Roadmap:** V0.4.0 "Living Town, Asset Forge & Gameplay Expansion"
+**3D review:** All 165 GLBs rendered and checked. 27 models regenerated. See [the asset review](docs/asset-review/README.md). Godot imports all 165 models and the latest asset validation run reported 270 passing tests.
+
 **Done and committed:** Lots A (forge/perf), B (saloon), C (characters, town sim, animals, train, dialogues), D (day/night, ambience), E (catalogue, economy, shops, save v2). **Tests: 209 passed.**
 **Lot F partial, committed:** `scripts/ui/town_map.gd` (town plan, key M), inventory panel (`Services.open(ui, "inventory")`, key I), V11 marker PNGs in `assets/ui/map/`.
 Fixed: V11 markers were white boxes with `draw_texture_rect`; the map now uses TextureRect nodes. Exe rebuilt and smoke-tested (starts, exit 0).

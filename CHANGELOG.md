@@ -1,6 +1,10 @@
 # CHANGELOG
 
 ## 0.4.0 — in progress — Living town, Asset Forge, gameplay expansion
+### 3D asset review
+- Reviewed all 165 GLBs and regenerated 27 models. Repaired animal silhouettes, cactus joins, glass cavities, overlapping prop faces and zero-area triangles.
+- Recorded the complete model inventory, two views per model and selected in-game views in [the asset review](docs/asset-review/README.md).
+- The scripted full day now clears dirty tables and escorts rowdy customers through the normal interaction.
 ### Game feel & content expansion (post-Lot F)
 - Train wheels are separate `train_wheel` models spinning with the train speed. Central `Icons.tex` loader. Customers reserve stock (`Game.reserved`).
 - Barber / undertaker / stable services (shave, tonic, insurance, courier buffs). Economy simulator (`tests/econ_sim.tscn`, docs/ECONOMY.md); tap costs, legendary price rebalanced.

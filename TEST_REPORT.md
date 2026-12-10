@@ -1,5 +1,11 @@
 # TEST REPORT
 
+## 2026-12-10 — 3D asset review
+- Godot 4.7.2 loaded and instantiated all 165 GLBs with mesh surfaces.
+- Blender 5.0.1 rendered two views per GLB. The final mesh scan found no zero-area triangles. All 136 models with a declared triangle budget fit it.
+- `tools/capture.ps1` produced 60 captures. Eight representative in-game views and all isolated render pairs are included in [the asset review](docs/asset-review/README.md).
+- `tools/run_tests.ps1` reported 270 passed, 0 failed on the revised assets. Godot logged one resource still in use at shutdown.
+
 ## 2026-12-10 — Lot F partial + export
 **Automated: 209 passed, 0 failed** (town map and inventory open). Captures 20-28 reviewed (store, bar menu, bank, post, map). Exe smoke run: starts, Vulkan device found, exit 0. **Not done:** full-day automated playthrough, gameplay video, human playtest, FPS on other hardware.
 

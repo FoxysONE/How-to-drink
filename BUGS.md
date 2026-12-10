@@ -16,6 +16,7 @@
 | 12 | Info | Offices map now opens the town map. | Fixed |
 | 13 | Low | `draw_texture_rect` showed the V11 sprites as white boxes; the map uses TextureRect nodes instead. Cause not investigated. | Worked around |
 | 14 | Low | Train wheels do not rotate; barber, undertaker and stable have no counter UI; customers do not reserve stock. | Open |
+| 15 | Low | Some imported props and trim pieces contain coincident triangles with differing orientation, materials or UVs. | Recorded in the asset review |
 
 Fixed in 0.1.0: the factory-startup cube leaked into table.glb (tables rendered as solid boxes); the tap labels overlapped; the nav test was flaky (async region sync).
 - #15 open: gamepad unsupported; white-box cause of draw_texture_rect on the map not investigated.
