@@ -48,6 +48,7 @@ func run(menu: Node) -> void:
 		p.global_position = store.global_transform * store.interior.get_center() + Vector3(0, 0.05, 0)
 		await _frames(60)
 		_ok(p.global_position.y > -0.5, "inside the general store, standing on its floor (y %.2f)" % p.global_position.y)
+		_ok(p.on_wood(), "footsteps on the store's wooden floor")
 	var r: Resident = null
 	for o: Resident in world.sim.residents:
 		if not o.at_home:

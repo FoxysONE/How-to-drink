@@ -512,6 +512,14 @@ func test_buildings() -> void:
 
 func test_town_sim() -> void:
 	var sim: TownSim = world.sim
+	var pp := world.player.global_position
+	var bank: Building = world.buildings["bank"]
+	world.player.global_position = bank.global_transform * bank.interior.get_center()
+	world.player.global_position.y = bank.global_position.y + 0.05
+	var wood_in := world.player.on_wood()
+	world.player.global_position = Vector3(-15, 0.05, 6)
+	check(wood_in and not world.player.on_wood(), "footsteps: wood inside a shop, sand in the street")
+	world.player.global_position = pp
 	var missing := []
 	for t: String in ["train", "trouble", "saloon_good", "saloon_mid", "saloon_new", "morning", "noon", "evening", "night"]:
 		for n in range(1, TownSim.CONVO_PAIRS + 1):
