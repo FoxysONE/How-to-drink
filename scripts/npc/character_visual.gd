@@ -33,13 +33,13 @@ func apply_look(l: Dictionary) -> void:
 	look = l
 	if _model:
 		_model.queue_free()
+	# Pruned and merged before entering the tree: in the tree, the ~90 parts would each create a render
+	# instance for nothing (BUGS #26).
 	_model = load(model_path).instantiate()
-	add_child(_model)
 	var keep: Array = l.parts
 	for mi: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
 		if not keep.has(mi.name):
-			mi.get_parent().remove_child(mi)
-			mi.queue_free()
+			mi.free() # out of the tree: freed at once
 	Visuals.tint(_model, l.colors)
 	_merge()
 	_model.scale = Vector3.ONE * l.scale
@@ -49,6 +49,7 @@ func apply_look(l: Dictionary) -> void:
 	skel.add_child(_gaze)
 	anim = _model.find_children("*", "AnimationPlayer", true, false)[0]
 	anim.animation_finished.connect(_on_anim_finished)
+	add_child(_model)
 	_play()
 
 
@@ -64,15 +65,18 @@ func _merge() -> void:
 		skin = mi.skin
 		for i in mi.mesh.get_surface_count():
 			var mat := mi.get_active_material(i)
-			var a := mi.mesh.surface_get_arrays(i)
+			var a := _arrays(mi, i)
 			var bm := mat as BaseMaterial3D
 			if bm and not bm.emission_enabled and bm.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and bm.albedo_texture == null:
 				var n: int = a[Mesh.ARRAY_VERTEX].size()
 				var cols := PackedColorArray()
 				cols.resize(n)
 				var src: Variant = a[Mesh.ARRAY_COLOR]
-				for j in n:
-					cols[j] = bm.albedo_color * (src[j] if src != null else Color.WHITE)
+				if src == null:
+					cols.fill(bm.albedo_color) # native: the per-vertex loop cost ~2 ms per character (BUGS #26)
+				else:
+					for j in n:
+						cols[j] = bm.albedo_color * src[j]
 				a[Mesh.ARRAY_COLOR] = cols
 				mat = BODY_MAT
 			if not groups.has(mat):
@@ -104,6 +108,18 @@ func _merge() -> void:
 	out.skeleton = NodePath("..")
 	out.skin = skin
 	out.custom_aabb = AABB(Vector3(-1, 0, -1), Vector3(2, 2.2, 2)) # skinned bounds: keep it from culling mid-pose
+
+
+## Surface arrays of a part, read from the RenderingServer once per model and part (BUGS #26: reading 93
+## surfaces back took ~20 ms per character, a hitch at every customer spawn). Plain arrays, no engine resource.
+static var _arrays_cache := {}
+
+
+static func _arrays(mi: MeshInstance3D, i: int) -> Array:
+	var key := "%s|%s|%d" % [model_path, mi.name, i]
+	if not _arrays_cache.has(key):
+		_arrays_cache[key] = mi.mesh.surface_get_arrays(i)
+	return (_arrays_cache[key] as Array).duplicate() # the caller replaces the colour array
 
 
 ## Convenience: a random person of an archetype.

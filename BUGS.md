@@ -9,7 +9,7 @@ V0.7 entries:
 - #23 open (tone): V12 key art (loading screen) shows a card table with poker chips; the POKER wall plaque uses tally marks only. Owner to confirm.
 - #24 FIXED (V0.7.5): `tools/run_tests.ps1` polls the log and stops at the first parse/load error (exit 2) or after 15 min (exit 124).
 - #25 FIXED (V0.7.5): `tools/demo_mp4.ps1` converts it to a 33 MB mp4 with the portable FFmpeg (both files gitignored).
-- #26 open (perf): saloon view at 36 NPC has a reproducible 1 % low of ~42 fps with the physics monitor ~3x the other cells; not measured before V0.7.5, cause not investigated.
+- #26 FIXED (V0.8): saloon stutter at 36 NPC = customer spawn hitch (`CharacterVisual.apply_look` read 93 surfaces back from the GPU). Part arrays cached, model pruned out of the tree: 17.2 -> 7.0 ms per spawn, worst frame 26 -> 7-17 ms (docs/PERFORMANCE.md).
 - #27 open (info): "1 RID allocations of type GodotBody3D leaked at exit" after a play-through (engine and exe); exit code 0, no heap corruption. Same family as #22.
 
 | # | Severity | Issue | Status |

@@ -587,6 +587,15 @@ func test_interaction() -> void:
 
 
 func test_characters() -> void:
+	var body_of := func(v: CharacterVisual) -> Mesh: return (v.find_children("Body", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	var v1 := CharacterVisual.make("miner", 31)
+	var v2 := CharacterVisual.make("miner", 31) # second build reads the cached part arrays (BUGS #26)
+	var m1: Mesh = body_of.call(v1)
+	var m2: Mesh = body_of.call(v2)
+	check(m1.get_surface_count() == m2.get_surface_count() and m1.surface_get_array_len(0) == m2.surface_get_array_len(0)
+		and m1.surface_get_arrays(0)[Mesh.ARRAY_COLOR] == m2.surface_get_arrays(0)[Mesh.ARRAY_COLOR], "cached part arrays rebuild the same character")
+	v1.free()
+	v2.free()
 	var rng := RandomNumberGenerator.new()
 	for id: String in Archetypes.TYPES:
 		rng.seed = 5

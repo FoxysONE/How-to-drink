@@ -24,6 +24,16 @@ func _ready() -> void:
 	world._trouble_sent = true
 	Game.forced_hour = 17.5
 	world.day_night.update_now()
+	if OS.get_environment("PERF_TRACE") != "": # tools/perf_trace.ps1: per-frame trace of one cell
+		var parts := OS.get_environment("PERF_TRACE").split(",") # "<npc>,<view>,<frames>"
+		Settings.quality = qualities[0]
+		Settings.apply()
+		world._apply_quality()
+		await _fill(int(parts[0]))
+		await get_tree().create_timer(4.0, true, false, true).timeout
+		await _trace(int(parts[0]), parts[1], int(parts[2]))
+		get_tree().quit()
+		return
 	var last := -1
 	for target: int in DENSITIES: # density outer, quality inner: visitors stay once spawned
 		await _fill(target)
@@ -100,3 +110,53 @@ func _measure(q: int, target: int, view: String) -> void:
 		q, target, _count(), view, avg, 1000.0 / avg, 1000.0 / low, cpu / FRAMES, gpu / FRAMES, phys / FRAMES * 1000.0, nav / FRAMES * 1000.0,
 		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+
+
+func _place(view: String) -> void:
+	var p := world.player
+	var pos: Vector3 = VIEWS[view][0]
+	var look: Vector3 = VIEWS[view][1]
+	p.global_position = pos + Vector3(0, 0.05, 0)
+	var d := look - (pos + Vector3(0, 1.6, 0))
+	p.rotation.y = atan2(-d.x, -d.z)
+	p.camera.rotation.x = atan2(d.y, Vector2(d.x, d.z).length())
+
+
+## One row per frame -> asset_review/perf_trace.csv; prints percentiles and the 12 worst frames with their breakdown.
+func _trace(target: int, view: String, frames: int) -> void:
+	_place(view)
+	for i in 30:
+		await RenderingServer.frame_post_draw
+	var vp := get_viewport().get_viewport_rid()
+	var rows: Array = []
+	var last := Time.get_ticks_usec()
+	var pf := Engine.get_physics_frames()
+	var objs := Performance.get_monitor(Performance.OBJECT_COUNT)
+	for i in frames:
+		await RenderingServer.frame_post_draw
+		var now := Time.get_ticks_usec()
+		var o := Performance.get_monitor(Performance.OBJECT_COUNT)
+		rows.append({"i": i, "ft": (now - last) / 1000.0, "proc": Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+			"phys": Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, "nav": Performance.get_monitor(Performance.TIME_NAVIGATION_PROCESS) * 1000.0,
+			"steps": Engine.get_physics_frames() - pf, "rcpu": RenderingServer.viewport_get_measured_render_time_cpu(vp),
+			"rgpu": RenderingServer.viewport_get_measured_render_time_gpu(vp), "dobj": o - objs, "mem": Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
+			"cust": world.customers.get_child_count(), "draws": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)})
+		last = now
+		pf = Engine.get_physics_frames()
+		objs = o
+	var path := ProjectSettings.globalize_path("res://asset_review/perf_trace_%d_%s.csv" % [target, view])
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	var keys: Array = rows[0].keys()
+	f.store_line(",".join(keys))
+	for r: Dictionary in rows:
+		f.store_line(",".join(keys.map(func(k: String) -> String: return str(snappedf(float(r[k]), 0.001)))))
+	f.close()
+	var ft: Array = rows.map(func(r: Dictionary) -> float: return r.ft)
+	ft.sort()
+	var pc := func(q: float) -> float: return ft[mini(ft.size() - 1, int(ft.size() * q))]
+	print("PERFTRACE npc %d (%d) %s frames %d  p50 %.2f  p95 %.2f  p99 %.2f  max %.2f ms  >16.7ms: %d" % [target, _count(), view, frames,
+		pc.call(0.5), pc.call(0.95), pc.call(0.99), ft[-1], ft.filter(func(x: float) -> bool: return x > 16.7).size()])
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.ft > b.ft)
+	for r: Dictionary in rows.slice(0, 12):
+		print("PERFTRACE spike #%d ft %.2f proc %.2f phys %.2f nav %.2f steps %d rcpu %.2f rgpu %.2f dobj %d cust %d draws %d" % [
+			r.i, r.ft, r.proc, r.phys, r.nav, r.steps, r.rcpu, r.rgpu, r.dobj, r.cust, r.draws])

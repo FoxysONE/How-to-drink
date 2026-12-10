@@ -103,3 +103,20 @@ vs the lot B table at 50 NPC: +58 street draws (+2.7 %, the three new animals), 
 Open: the saloon view at 36 NPC shows a reproducible 1 % low of ~42 fps with the physics monitor 3x higher
 than the other cells (not measured before V0.7.5, so not proven to be a regression); cause not investigated
 yet (candidate: customers spawning/sitting during that window). Low / high / ultra not re-run; one machine only.
+
+### V0.8 lot A — BUGS #26 (saloon stutter at 36 NPC), 2026-12-10
+Method: `tools/perf_trace.ps1 36 saloon 1200` (per-frame trace, CSV in asset_review/) and `tests/spawn_bench.tscn`
+(timed steps of a customer spawn). Godot's TIME_* monitors only refresh once per second, so they cannot
+attribute single frames; frame time, render CPU/GPU, physics steps and object-count deltas are recorded per frame.
+- Finding: the >16.7 ms frames were exactly the frames that created ~22 objects = one customer spawning.
+  Inside the spawn, `CharacterVisual.apply_look` cost a median 17.2 ms: `surface_get_arrays` read 93 part surfaces
+  back from the RenderingServer (~20 ms in isolation), and the full model (~90 parts) entered the scene tree
+  before the unused parts were removed.
+- Fix: part arrays cached per model+part (plain arrays, no engine resource), pruning/merging done out of the tree,
+  native colour fill. `apply_look` median 17.2 -> 7.0 ms (p90 20.0 -> 8.3), measured with and without the change.
+- Trace 36 NPC saloon, 1200 frames: before p50 1.55 / p95 4.41 / p99 6.20 / max 26.2 ms (2 frames > 16.7 ms);
+  after p50 1.52-1.62 / p95 4.5-4.8 / p99 5.8 / max 6.7-17.0 ms (0-1 frame; the 17 ms one spawned two customers at once).
+- Lab (medium): saloon 36 NPC 1 % low 41-43 -> 81.6 fps; street 50 NPC 4.10 ms / 2207 draws (unchanged).
+  A spawn still costs ~7 ms (merge loops + mesh upload), so a 240-frame cell that contains a spawn shows a lower 1 % low.
+- Not measured: audio and UI per frame (no hitch correlated with them in the trace), memory allocation counts
+  (the static memory monitor stayed flat).
