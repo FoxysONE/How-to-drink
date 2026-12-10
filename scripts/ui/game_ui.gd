@@ -189,7 +189,22 @@ func is_modal_open() -> bool:
 	return _modal != null
 
 
+func open_map() -> void:
+	TownMap.open(self)
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("map") or event.is_action_pressed("inventory"):
+		if _modal == null and Game.phase != Game.Phase.SUMMARY:
+			get_viewport().set_input_as_handled()
+			if event.is_action_pressed("map"):
+				open_map()
+			else:
+				Services.open(self, "inventory")
+		elif _modal_kind in ["map", "services"]:
+			get_viewport().set_input_as_handled()
+			close_modal()
+		return
 	if not event.is_action_pressed("pause"):
 		return
 	get_viewport().set_input_as_handled()

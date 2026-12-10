@@ -369,10 +369,13 @@ func test_ui_panels() -> void:
 	check(ui.is_modal_open() and Game.ui_blocking, "ledger opens and blocks input")
 	ui.close_modal()
 	check(not ui.is_modal_open() and not Game.ui_blocking, "ledger closes")
-	for kind: String in ["general_store", "bank", "post", "station", "hotel", "sheriff", "church", "bar"]:
+	for kind: String in ["general_store", "bank", "post", "station", "hotel", "sheriff", "church", "bar", "inventory"]:
 		Services.open(ui, kind)
 		check(ui.is_modal_open(), "services panel opens: " + kind)
 		ui.close_modal()
+	ui.open_map()
+	check(ui.is_modal_open(), "town map opens")
+	ui.close_modal()
 	Services.open(ui, "general_store", "drinks")
 	Services.open(ui, "general_store", "glass")
 	Services.open(ui, "general_store", "decor")

@@ -145,13 +145,19 @@ func _services() -> void:
 	Game.brewing = {"beer_frost": 6.0}
 	world.player.global_position = Vector3(0, 0.05, 5)
 	for shot: Array in [["20_store_ing", "general_store", "ing"], ["21_store_drinks", "general_store", "drinks"], ["22_bar_menu", "bar", ""],
-			["23_bank", "bank", ""], ["24_post", "post", ""], ["25_station", "station", ""], ["26_sheriff", "sheriff", ""]]:
+			["23_bank", "bank", ""], ["24_post", "post", ""], ["25_station", "station", ""], ["26_sheriff", "sheriff", ""], ["27_inventory", "inventory", ""]]:
 		Services.open(world.ui, shot[1], shot[2])
 		await _wait(0.4)
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + shot[0] + ".png"))
 		print("SHOT ", shot[0])
 		world.ui.close_modal()
+	world.ui.open_map()
+	await _wait(0.4)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "28_map.png"))
+	print("SHOT 28_map")
+	world.ui.close_modal()
 	Game.forced_hour = -1.0
 
 

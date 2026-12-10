@@ -18,6 +18,7 @@ static func open(ui: GameUI, kind: String, tab := "") -> void:
 		"sheriff": _sheriff(ui, box, again)
 		"church": _church(ui, box, again)
 		"bar": _bar(ui, box, again)
+		"inventory": _inventory(ui, box)
 	box.add_child(HSeparator.new())
 	box.add_child(UITheme.button(tr_close(), ui.close_modal))
 
@@ -202,6 +203,33 @@ static func _has_ingredients(d: Dictionary) -> bool:
 		if int(Game.pantry.get(ing, 0)) < int(d.recipe[ing]):
 			return false
 	return true
+
+
+# ------------------------------------------------------------------ inventory
+static func _inventory(ui: GameUI, box: VBoxContainer) -> void:
+	_header(box, "INV_TITLE")
+	var list := _scroll(box, 420)
+	list.add_child(UITheme.label(_t("INV_DRINKS"), 20, UITheme.GOLD))
+	var any := false
+	for id: String in Game.inventory:
+		var d := Catalog.get_drink(id)
+		_row(list, d.icon, _t(d.name), _drink_sub(id), "x%d" % Game.stock(id), false, Callable())
+		any = true
+	for p: Dictionary in Game.parcels:
+		_row(list, Catalog.get_drink(p.id).icon, _t(Catalog.get_drink(p.id).name), _t("STATION_PARCELS") % p.qty, "", false, Callable())
+	if not any:
+		list.add_child(UITheme.label(_t("INV_NONE"), 16, Color(UITheme.CREAM, 0.6)))
+	list.add_child(UITheme.label(_t("INV_PANTRY"), 20, UITheme.GOLD))
+	for id: String in Game.pantry:
+		_row(list, Catalog.ING_ICON % id, _t("ING_" + id.to_upper()), "", "x%d" % Game.pantry[id], false, Callable())
+	list.add_child(UITheme.label(_t("INV_GLASS"), 20, UITheme.GOLD))
+	for id: String in Game.containers:
+		_row(list, Catalog.CONT_ICON % id, _t("CONT_" + id.to_upper()), "", "", false, Callable())
+	list.add_child(UITheme.label(_t("INV_LICENSES"), 20, UITheme.GOLD))
+	for id: String in Game.licenses:
+		list.add_child(UITheme.label(_t("LICENSE_" + id.to_upper()), 17))
+	if Game.licenses.is_empty():
+		list.add_child(UITheme.label(_t("INV_NONE"), 16, Color(UITheme.CREAM, 0.6)))
 
 
 # ------------------------------------------------------------------ bank

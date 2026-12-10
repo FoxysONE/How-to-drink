@@ -63,6 +63,10 @@ USED = {  # destination (under assets/) : (zip name, path inside zip)
     "ui/ingredients/coffee.png": ("How_to_Drink_V5", "How_to_Drink_V5/food/coffee.png"),
     "ui/ingredients/cacao.png": ("How_to_Drink_V5", "How_to_Drink_V5/food/cacao.png"),
     "ui/ingredients/mint.png": ("How_to_Drink_Assets_V2", "ingredients/mint.png"),
+    **{"ui/map/%s.png" % n: ("How_to_Drink_V11", "How_to_Drink_V11/markers/%s.png" % n) for n in ("saloon", "money", "star", "help", "quest", "pin", "settings", "combat", "mining")},
+    **{"ui/map/loc_%s.png" % n: ("How_to_Drink_V11", "How_to_Drink_V11/locations/%s.png" % n) for n in ("supplies", "church", "wagon", "water_tower", "windmill")},
+    "ui/map/tracks.png": ("How_to_Drink_V11", "How_to_Drink_V11/minimap/tracks.png"),
+    "ui/map/focus.png": ("How_to_Drink_V11", "How_to_Drink_V11/minimap/focus.png"),
     "ui/map/world_map.png": ("How_to_Drink_V11", "How_to_Drink_V11/maps/world_map.png"),
 }
 

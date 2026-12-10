@@ -400,3 +400,27 @@ CHURCH_DONATE,Leave a $10 offering (reputation +),Faire une offrande de 10 $ (r�
 CHURCH_DONE,The preacher thanks you.,Le prédicateur vous remercie.
 PROMPT_SERVICES,Open the counter,Ouvrir le comptoir
 ARCH_PREACHER,Preacher,Prédicateur
+ACT_MAP,Map,Carte
+ACT_INVENTORY,Inventory,Inventaire
+MAP_TITLE,Town map,Plan de la ville
+MAP_HELP,Blue arrow: you. Green dot: open. Red dot: closed. Hover a building.,Flèche bleue : vous. Point vert : ouvert. Point rouge : fermé. Survolez un bâtiment.
+MAP_OPEN,open,ouvert
+MAP_CLOSED,closed,fermé
+BLD_SALOON,Your saloon,Votre saloon
+BLD_BANK,Bank,Banque
+BLD_SHERIFF,Sheriff's office,Bureau du shérif
+BLD_HOTEL,Hotel,Hôtel
+BLD_POST_OFFICE,Post office,Bureau de poste
+BLD_BARBER,Barber,Barbier
+BLD_UNDERTAKER,Undertaker,Croque-mort
+BLD_GENERAL_STORE,General store,Magasin général
+BLD_CHURCH,Chapel,Chapelle
+BLD_STATION,Train station,Gare
+BLD_STABLE,Stable,Écurie
+BLD_OFFICES,Offices,Bureaux
+INV_TITLE,Inventory,Inventaire
+INV_DRINKS,Drinks on the shelf,Boissons en stock
+INV_PANTRY,Pantry,Garde-manger
+INV_GLASS,Glassware,Verrerie
+INV_LICENSES,Licenses,Licences
+INV_NONE,Nothing yet,Rien pour l'instant

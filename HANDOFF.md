@@ -1,6 +1,27 @@
 # HANDOFF — read this first in a new session
 
-**Last update:** 2026-12-10 · **Version:** 0.2.0 · **Phase:** 2 done (vertical slice); Phase 3 kit v1 done.
+**Last update:** 2026-12-10 · **Roadmap:** V0.4.0 "Living Town, Asset Forge & Gameplay Expansion"
+**Done and committed:** Lots A (forge/perf), B (saloon), C (characters, town sim, animals, train, dialogues), D (day/night, ambience), E (catalogue, economy, shops, save v2). **Tests: 209 passed.**
+**In progress (Lot F, uncommitted when this was written):** `scripts/ui/town_map.gd` (town plan, key M), inventory panel (`Services.open(ui, "inventory")`, key I), V11 marker PNGs in `assets/ui/map/`.
+Open issue: in `tools/capture.ps1` shot `28_map` the V11 markers drew as white squares (textures load but show white; suspect import/`draw_texture_rect` of freshly imported PNGs — rerun `tools/import.ps1`, recapture, and if still white load them as `Image` -> `ImageTexture` or draw TextureRects instead).
+
+## Remaining roadmap (in order)
+- **Lot F:** finish and verify the map + inventory (captures 27_inventory, 28_map); centralised icon loader (one `Icons.get(path)` cache instead of scattered `load()`); use more GPT packs (V7 particles for pouring/serving, V8 mini-games, V9 ranks/skills/rarity/medals/saloon_levels for progression UI, V12 screens for menu/loading, V10 materials); generate missing 3D meshes from 2D refs (V4 furniture/buildings); extend `tools/refs/inventory_gpt.py` so `docs/ASSET_INVENTORY.csv` regenerates automatically (used / reference / unused) and run it.
+- **Audio wiring:** the sounds exist in `assets/audio` but are not all played: step_wood/step_sand (surface footsteps), dog_bark, chicken_cluck, cow_moo, cat_meow, shop_bell (door entry), glass_clink, pour, cork_pop, thud, paper.
+- **Gameplay polish:** barber/undertaker/stable have no counter UI yet (utility only); sheriff missions; progression persistence beyond the economy (ranks, achievements); customers should reserve stock; train wheels do not rotate; bar menu counter has no visible prop/sign.
+- **Lot G:** full-day automated playthrough test, per-building check, representative perf measurements into `docs/PERFORMANCE.md`, captures + gameplay video (Godot `--write-movie` if feasible), optimisation (merge static wall meshes, LOD, MultiMesh), `tools/export.ps1` to rebuild `builds/windows/HowToDrink.exe` and verify it starts, final report in French (playable features, perf, integrated assets, generated models, limitations).
+
+## Architecture quick map (new in 0.4.0)
+- `scripts/autoload/game.gd`: clock (`hour()`, `forced_hour`), economy (stock, pantry, bank, orders, parcels), save v2.
+- `scripts/data/catalog.gd`: 43 drinks, ingredients, glasses. `scripts/data/residents.gd` + `archetypes.gd`: townsfolk data.
+- `scripts/world/town_sim.gd`, `npc/resident.gd`, `npc/animal.gd`, `world/train.gd`, `world/day_night.gd`.
+- `scripts/ui/services.gd`: all counter UIs (store, bank, post, station, hotel, sheriff, church, bar, inventory). `ui/town_map.gd`: map.
+- Strings: `localization/strings.csv` (append with the idempotent `tools/data/strings_*.py` or directly; reimport after editing). Escape `%` as `%%` in format strings.
+- Capture: `tools/capture.ps1` -> `docs/screenshots/`; only lines starting with SHOT/PERF/ERROR are printed.
+
+---
+
+(Older notes from v0.2.0 follow.)
 
 ## State in one paragraph
 A playable Windows build exists (`builds/windows/HowToDrink.exe`, rebuild with `tools/export.ps1`).
