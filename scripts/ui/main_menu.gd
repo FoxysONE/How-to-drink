@@ -88,12 +88,12 @@ func _build() -> void:
 	var has_save := Game.has_save()
 	var cont := UITheme.button(tr("MENU_CONTINUE"), func() -> void:
 		if Game.load_game():
-			get_tree().change_scene_to_file("res://scenes/game.tscn"), "primary")
+			_start_game(), "primary")
 	cont.visible = has_save # no dead button: Continue only exists when there is a save
 	box.add_child(cont)
 	box.add_child(UITheme.button(tr("MENU_NEW_GAME"), func() -> void:
 		Game.reset_new_game()
-		get_tree().change_scene_to_file("res://scenes/game.tscn"), "secondary" if has_save else "primary"))
+		_start_game(), "secondary" if has_save else "primary"))
 	box.add_child(UITheme.button(tr("MENU_SETTINGS"), _open_settings))
 	box.add_child(UITheme.button(tr("MENU_QUIT"), func() -> void: get_tree().quit(), "ghost"))
 	var foot := HBoxContainer.new()
@@ -115,6 +115,15 @@ func _intro(box: Control) -> void:
 		tw.tween_interval(0.05 * i)
 		tw.tween_property(c, "modulate:a", 1.0, UITheme.T_SLOW)
 		i += 1
+
+
+## Shows the loading card for two drawn frames, then builds the town (synchronous).
+func _start_game() -> void:
+	_menu.hide()
+	UITheme.loading_screen(self)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	get_tree().change_scene_to_file("res://scenes/game.tscn")
 
 
 func _open_settings() -> void:

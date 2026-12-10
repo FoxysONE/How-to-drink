@@ -24,14 +24,14 @@ static func open(ui: GameUI) -> void:
 	var w: SaloonWorld = ui.get_tree().get_first_node_in_group("world")
 	var box := ui._open_modal("map")
 	box.get_parent().custom_minimum_size.x = 760
-	box.add_child(UITheme.title(TranslationServer.translate("MAP_TITLE"), 32))
+	UITheme.header(box, TranslationServer.translate("MAP_TITLE"))
 	var map := TownMap.new()
 	map.world = w
 	box.add_child(map)
 	map._tip = UITheme.label("", 18, UITheme.GOLD)
 	map._tip.custom_minimum_size.y = 28
 	box.add_child(map._tip)
-	box.add_child(UITheme.button(TranslationServer.translate("SHOP_CLOSE"), ui.close_modal))
+	Services._footer(box, ui)
 	map._tip.text = map._help_text()
 
 

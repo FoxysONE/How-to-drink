@@ -594,3 +594,21 @@ SET_TAB_DISPLAY,Display,Affichage
 SET_GROUP_MOVE,On foot,À pied
 SET_GROUP_BUILD,Build mode,Mode construction
 SET_PAD_NOTE,"Gamepad: left stick moves, right stick looks. Buttons follow the standard layout.","Manette : stick gauche pour marcher, stick droit pour regarder. Boutons selon la disposition standard."
+MG_NO_STAKES,For fun: no stakes,Pour le plaisir : sans mise
+BUILD_OK,Free spot,Emplacement libre
+BUILD_EMPTY_SHORT,Nothing in hand,Rien en main
+BUILD_WHY_AIM,Aim at the floor or a wall,Visez le sol ou un mur
+BUILD_WHY_WALL,Needs a wall,Se pose sur un mur
+BUILD_WHY_TAKEN,Spot already taken,Emplacement déjà pris
+BUILD_WHY_WINDOW,Covers a window or the door,Masque une fenêtre ou la porte
+BUILD_WHY_FLOOR,Needs free floor,Se pose au sol
+BUILD_WHY_ROOM,Outside the saloon,Hors du saloon
+BUILD_WHY_BLOCKED,Something is in the way,Un objet gêne
+BUILD_K_PLACE,place,poser
+BUILD_K_EXIT,exit,quitter
+LOAD_TITLE,Opening the saloon...,Ouverture du saloon...
+LOAD_TIP_1,Customers show what they want above their heads: bring the right drink and press interact.,Les clients montrent ce qu'ils veulent au-dessus de leur tête : apportez la bonne boisson et interagissez.
+LOAD_TIP_2,"The general store sells ingredients, glasses and furniture. Mix new drinks at the bar menu.","Le magasin général vend ingrédients, verrerie et mobilier. Préparez de nouvelles boissons au menu du bar."
+LOAD_TIP_3,Press B inside the saloon to rearrange the furniture. Seats must stay reachable.,Appuyez sur B dans le saloon pour réaménager. Les places doivent rester accessibles.
+LOAD_TIP_4,Trains bring parcels at fixed hours: collect them at the station.,Les trains livrent des colis à heures fixes : récupérez-les à la gare.
+LOAD_TIP_5,"Talk to the townsfolk: friends tip better and share hints.","Parlez aux habitants : les amis laissent de meilleurs pourboires et donnent des conseils."

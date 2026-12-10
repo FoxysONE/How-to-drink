@@ -28,6 +28,7 @@ USED = {  # destination (under assets/) : (zip name, path inside zip)
     "ui/icons/drink_golden_dust.png": ("How_to_Drink_V13", "legendary/sun.png"),
     "ui/icons/emote_anger.png": ("How_to_Drink_V7", "emotes/anger.png"),
     "ui/illustrations/town_sunset.png": ("How_to_Drink_V12", "How_to_Drink_V12/game_1080p/western_town_sunset.png"),
+    "ui/illustrations/saloon_night.png": ("How_to_Drink_V12", "How_to_Drink_V12/game_1080p/saloon_night.png"),  # loading screen
     # interiors (scripts/world/interiors.gd): floors, wainscot, walls as palette-tinted detail maps
     "textures/parquet.png": ("How_to_Drink_V10", T + "ground/parquet.png"),
     "textures/stone_tiles.png": ("How_to_Drink_V10", T + "ground/stone_tiles.png"),

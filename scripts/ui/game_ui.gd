@@ -49,6 +49,20 @@ func _ready() -> void:
 		_held.text = "" if world.player.held == "" else tr("HUD_HOLDING") % world.player.held_name())
 	_refresh()
 	_capture(true)
+	_fade_in()
+
+
+## The town appears from the loading card's ink instead of popping in.
+func _fade_in() -> void:
+	var veil := ColorRect.new()
+	veil.color = UITheme.INK
+	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(veil)
+	var tw := veil.create_tween()
+	tw.tween_interval(0.1)
+	tw.tween_property(veil, "modulate:a", 0.0, 0.45)
+	tw.tween_callback(veil.queue_free)
 
 
 func _guide_text() -> String:
@@ -63,7 +77,8 @@ func _guide_text() -> String:
 
 func _process(_delta: float) -> void:
 	var g_text := _guide_text()
-	_guide_card.visible = g_text != ""
+	_guide_card.visible = g_text != "" and not Game.build_active
+	_goals.get_parent().visible = not Game.build_active
 	_guide.text = g_text
 	_day.text = "%s  -  %s" % [tr("HUD_DAY") % Game.day, Game.clock_text()]
 	_level.text = tr("PROG_LEVEL") % Game.level()

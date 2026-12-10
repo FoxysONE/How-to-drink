@@ -2,12 +2,14 @@ extends Node
 ## Visual check: renders the game from fixed viewpoints and saves PNGs to
 ## docs/screenshots/. Run: tools/capture.ps1 (needs a GPU, opens a window).
 
-const OUT := "res://docs/screenshots/"
+var OUT := "res://docs/screenshots/"
 var world: SaloonWorld
 
 
 func _ready() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED) # uncapped fps for PERF lines
+	if OS.get_environment("CAPTURE_UI") != "":
+		OUT = "res://docs/screenshots/res_%s/" % OS.get_environment("CAPTURE_UI")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	var menu: Node = load("res://scenes/main_menu.tscn").instantiate()
 	add_child(menu)
@@ -32,6 +34,11 @@ func _ready() -> void:
 	Engine.time_scale = 6.0
 	await _wait(7.0)
 	Engine.time_scale = 1.0
+	if OS.get_environment("CAPTURE_UI") != "": # quick resolution pass: HUD + UI screens only, suffixed files
+		await _shot("01_interior", Vector3(4.5, 0, -1.2), Vector3(0, 1, -9))
+		await _services()
+		get_tree().quit()
+		return
 	await _shot("01_interior", Vector3(4.5, 0, -1.2), Vector3(0, 1, -9))
 	await _shot("02_bar", Vector3(-0.5, 0, -2.5), Vector3(-4.5, 1.2, -6.5))
 	await _shot("03_stage", Vector3(-1.0, 0, -7.5), Vector3(4, 1.0, -15))
@@ -222,7 +229,43 @@ func _services() -> void:
 	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "28_map.png"))
 	print("SHOT 28_map")
 	world.ui.close_modal()
+	await _ui_extra()
 	Game.forced_hour = -1.0
+
+
+func _png(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + name + ".png"))
+	print("SHOT " + name)
+
+
+## V0.7 screens: pause, settings tabs, day summary, incident, ledger, loading card.
+func _ui_extra() -> void:
+	world.ui.open_pause()
+	await _wait(0.4)
+	await _png("37_pause")
+	for tab: String in ["controls", "audio", "display"]:
+		var sp := SettingsPanel.new()
+		sp._tab = tab
+		world.ui._modal.add_child(sp)
+		await _wait(0.3)
+		await _png("38_settings_" + tab)
+		sp._close()
+	world.ui.close_modal()
+	world.ui.open_ledger()
+	await _wait(0.4)
+	await _png("39_ledger")
+	world.ui.close_modal()
+	world.ui._open_summary({"day": 3, "customers": 14, "served": 12, "revenue": 96, "tips": 18, "bonus": 30, "expenses": 24, "wages": 0,
+		"profit": 120, "satisfaction": 0.82, "rep_start": 2.0, "reputation": 2.4, "incidents": 1, "goals": Game.day_goals()})
+	await _wait(0.5)
+	await _png("40_summary")
+	world.ui._modal_kind = ""
+	world.ui.close_modal()
+	var load_card := UITheme.loading_screen(self)
+	await _wait(0.3)
+	await _png("41_loading")
+	load_card.get_parent().queue_free()
 
 
 ## Character sheets: every archetype in a row (3 variants each), then every pose.

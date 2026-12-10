@@ -114,7 +114,13 @@ func key_label(action: String) -> String:
 	if DisplayServer.get_name() == "headless":
 		return OS.get_keycode_string(physical)
 	var logical := DisplayServer.keyboard_get_keycode_from_physical(physical)
-	return OS.get_keycode_string(logical if logical != KEY_NONE else physical)
+	var s := OS.get_keycode_string(logical if logical != KEY_NONE else physical)
+	return PUNCT.get(s, s)
+
+
+## Engine names of punctuation keys -> the glyph printed on the key cap (plain ASCII).
+const PUNCT := {"Comma": ",", "Period": ".", "Semicolon": ";", "Colon": ":", "Slash": "/", "Backslash": "\\",
+	"Apostrophe": "'", "Minus": "-", "Equal": "=", "BracketLeft": "[", "BracketRight": "]", "Exclam": "!", "QuoteLeft": "`"}
 
 
 func rebind(action: String, physical_keycode: int) -> void:

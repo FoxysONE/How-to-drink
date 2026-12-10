@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 0.7.0 — in progress — Quality update
+### Lot A: UI/UX redesign
+- Design system in `scripts/ui/ui_theme.gd` (docs/UI_DESIGN_SYSTEM.md): colour/type/spacing/radius/motion tokens, Bitter + Source Sans 3 (OFL) next to Rye, button variants (primary/secondary/ghost/danger), tabs, chips, key caps, toasts, row cards, empty states, two-step confirm.
+- New HUD (status card, goals card with check boxes and counts, guide card, key-cap prompt, held-item chip), toasts on their own layer above modals, HUD fades while a modal is open and hides goals/guide in build mode.
+- Main menu (gradient, primary action, Continue only when a save exists, staggered entrance), loading card (V12 "saloon night" illustration, tips) and fade-in into the town.
+- Shops/services/inventory/progress/bar/ledger/dialogue/incident/summary/pause/mini-game/map shells rebuilt on the components; refreshing a shop keeps scroll and skips the entrance; pause Quit/Main menu ask for confirmation.
+- Settings in tabs (Game / Controls / Audio / Display) with value read-outs; build-mode actions rebindable; stick dead zone setting; punctuation keys shown as glyphs.
+- Build mode card: item icon, validity chip with the reason (aim, wall, taken, window/door, floor, outside, blocked), key hints from the active bindings. Wall pieces can no longer cover a window or the door.
+- Before/after boards: docs/compare/ui/ (tools/refs/compare_ui.py); 720p and ultrawide passes: tools/capture_res.ps1.
+### Lot D: NPC draw calls
+- Characters are one vertex-coloured surface (~49 -> ~6 draw calls each); 50 NPC street view 3957 -> 2068 draws, 7.2 -> 3.5 ms on the RTX 4060 Ti (docs/PERFORMANCE.md).
+
 ## 0.4.0 — in progress — Living town, Asset Forge, gameplay expansion
 ### Settings and audio mix
 - Main-menu settings hide the home controls, keep their layer when preferences change and scroll independently of the Back button.

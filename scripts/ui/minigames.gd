@@ -11,15 +11,15 @@ static func open(ui: GameUI, kind: String) -> void:
 	box.get_parent().custom_minimum_size.x = 760 if kind == "dominoes" else 520
 	var game: Control = DartsGame.new() if kind == "darts" else (DominoGame.new() if kind == "dominoes" else MemoryGame.new())
 	game.ui = ui
-	box.add_child(UITheme.title(TranslationServer.translate("MG_" + kind.to_upper()), 32))
-	var hint := UITheme.label(TranslationServer.translate("MG_%s_HINT" % kind.to_upper()), 15, Color(UITheme.CREAM, 0.75))
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD
-	box.add_child(hint)
+	UITheme.header(box, TranslationServer.translate("MG_" + kind.to_upper()), TranslationServer.translate("MG_%s_HINT" % kind.to_upper()))
+	box.add_child(UITheme.chip(TranslationServer.translate("MG_NO_STAKES"), UITheme.SAGE))
+	box.get_child(-1).size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	game.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(game)
-	game.status = UITheme.label("", 20, UITheme.GOLD)
+	game.status = UITheme.heading("", UITheme.FS_LEAD, UITheme.GOLD)
+	game.status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(game.status)
-	box.add_child(UITheme.button(TranslationServer.translate("SHOP_CLOSE"), ui.close_modal))
+	Services._footer(box, ui)
 	game.start()
 
 

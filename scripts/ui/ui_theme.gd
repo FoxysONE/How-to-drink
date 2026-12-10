@@ -187,6 +187,8 @@ static func get_theme() -> Theme:
 		t.set_color("font_color", c, CREAM)
 	_button_boxes(t, "OptionButton", SURFACE_LO, SURFACE_HI, SURFACE_LO, LINE, 14.0)
 	t.set_color("font_color", "Label", CREAM)
+	for st: String in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]: # do not inherit Button plates
+		t.set_stylebox(st, "CheckBox", StyleBoxEmpty.new() if st != "focus" else _box(Color.TRANSPARENT, GOLD, R_S, 2.0, 2))
 	t.set_stylebox("slider", "HSlider", _box(SURFACE_LO, LINE, R_S, 3.0))
 	t.set_stylebox("grabber_area", "HSlider", _box(GOLD, Color.TRANSPARENT, R_S, 3.0))
 	t.set_stylebox("grabber_area_highlight", "HSlider", _box(GOLD_HI, Color.TRANSPARENT, R_S, 3.0))
@@ -408,3 +410,47 @@ static func header(box: VBoxContainer, text: String, subtitle := "", on_close :=
 		row.add_child(x)
 	box.add_child(row)
 	return row
+
+
+# ---------------------------------------------------------------- loading screen
+## Full-screen card shown while the town is built (the build is synchronous, so the card is drawn
+## first, then the scene changes). Painted V12 illustration, logo, a tip and a pulsing caption.
+static func loading_screen(parent: Node) -> Control:
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	parent.add_child(layer)
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.theme = get_theme()
+	layer.add_child(root)
+	var art := TextureRect.new()
+	art.texture = load("res://assets/ui/illustrations/saloon_night.png")
+	art.set_anchors_preset(Control.PRESET_FULL_RECT)
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	root.add_child(art)
+	var shade := ColorRect.new()
+	shade.color = Color(INK, 0.45)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(shade)
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"HudPanel"
+	card.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	card.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	card.offset_top = -48
+	card.offset_bottom = -48
+	card.custom_minimum_size.x = 640
+	root.add_child(card)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", SP_S)
+	card.add_child(v)
+	var cap := overline(TranslationServer.translate("LOAD_TITLE"), GOLD)
+	v.add_child(cap)
+	var tip := label(TranslationServer.translate("LOAD_TIP_%d" % (1 + randi() % 5)), FS_BODY)
+	tip.autowrap_mode = TextServer.AUTOWRAP_WORD
+	v.add_child(tip)
+	var tw := cap.create_tween().set_loops()
+	tw.tween_property(cap, "modulate:a", 0.4, 0.6)
+	tw.tween_property(cap, "modulate:a", 1.0, 0.6)
+	return root

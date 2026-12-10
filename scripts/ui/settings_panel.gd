@@ -150,7 +150,8 @@ func _row(grid: GridContainer, key: String, control: Control) -> void:
 	var l := UITheme.label(tr(key))
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_child(l)
-	control.custom_minimum_size.x = 300
+	if not control is CheckBox:
+		control.custom_minimum_size.x = 300
 	grid.add_child(control)
 
 

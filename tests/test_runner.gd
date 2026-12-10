@@ -248,6 +248,10 @@ func test_build_mode() -> void:
 	check(b._floor_free(Vector3(-4.5, 0, -14.0), 0.0, Furniture.ITEMS.cactus[6], true), "free floor spot is valid")
 	check(not b._floor_free(Vector3(9.0, 0, -3.0), 0.0, Furniture.ITEMS.cactus[6], true), "outside the room is invalid")
 	check(not b._floor_free(world.tables[0].global_position, 0.0, Furniture.ITEMS.cactus[6], true), "on a table is invalid")
+	var poster: Vector3 = Furniture.ITEMS.poster[6]
+	check(BuildMode.hits_opening(Vector3(5.8, SaloonWorld.WIN_Y, -6.6), poster), "a poster over a side window is refused")
+	check(not BuildMode.hits_opening(Vector3(5.8, SaloonWorld.WIN_Y, -10.0), poster), "a poster on bare wall is accepted")
+	check(BuildMode.hits_opening(Vector3(0.3, 1.5, -0.3), poster), "a poster over the door is refused")
 	var before := world.reachable_seats()
 	check(before > 0, "seats are reachable at start (%d)" % before)
 	b._pos = Vector3(-4.5, 0, -14.0)
