@@ -96,6 +96,10 @@ func _life() -> void:
 	for pair: Array in [["11_dawn", 6.8], ["12_noon", 12.3], ["13_sunset", 17.9], ["14_dusk", 19.7], ["15_night", 21.8]]:
 		Game.forced_hour = pair[1]
 		world.day_night.update_now()
+		if pair[0] == "13_sunset":
+			FX.burst(get_tree(), "dust", Vector3(-8, 0.3, 8))
+			FX.burst(get_tree(), "sparkle", Vector3(-6, 1.5, 8))
+			FX.burst(get_tree(), "steam", Vector3(-7, 1.0, 9))
 		await _shot(pair[0], Vector3(-15, 0, 6), Vector3(8, 2, 12))
 		await _shot(pair[0] + "_saloon", Vector3(4, 0, 10.5), Vector3(0, 3.0, 0))
 	Game.forced_hour = 21.8

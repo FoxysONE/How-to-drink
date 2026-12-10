@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_tutorial, test_layout, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_customer_flow, test_incident, test_build_mode, test_full_day, test_ui_panels]
+		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_full_day, test_ui_panels]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -274,6 +274,19 @@ func test_settings_and_input() -> void:
 	check(is_equal_approx(get_tree().root.content_scale_factor, 1.2), "ui scale applies")
 	Settings.ui_scale = 1.0
 	Settings.apply()
+
+
+func test_audio_director() -> void:
+	var d := world.audio_director
+	check(d != null and d.piece_for(12.0) == "piano_loop" and d.piece_for(22.0) == "piano_night" and d.piece_for(3.0) == "piano_night", "music piece follows the hour")
+	world.player.global_position = Vector3(0, 0.05, -4)
+	await _frames(40)
+	check(d.inside and d._lp.cutoff_hz < 15000.0, "inside the saloon the ambience is muffled")
+	world.player.global_position = Vector3(0, 0.05, 8)
+	await _frames(120)
+	check(not d.inside and d._lp.cutoff_hz > 10000.0, "outside the ambience opens up")
+	for s in ["piano_night", "success", "wind_gust", "thud"]:
+		check(ResourceLoader.exists("res://assets/audio/%s.wav" % s), "sound exists: " + s)
 
 
 func test_upgrades() -> void:

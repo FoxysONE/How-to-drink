@@ -118,16 +118,22 @@ def crowd():
     return lowpass(out, 0.3)
 
 
-def piano_loop():
-    """Original 8-bar ragtime-flavoured loop: stride bass + simple melody (C major)."""
-    bpm, beats = 112, 32
+NIGHT_CHORDS = [(45, [60, 64, 69]), (45, [60, 64, 69]), (41, [60, 65, 69]), (41, [57, 60, 65]),
+                (40, [59, 64, 68]), (40, [59, 64, 68]), (45, [60, 64, 69]), (40, [59, 62, 68])]
+NIGHT_MELODY = [72, 0, 69, 0, 67, 0, 64, 0, 65, 0, 69, 0, 72, 0, 69, 0,
+                71, 0, 68, 0, 64, 0, 68, 0, 69, 0, 72, 0, 69, 0, 64, 0]
+
+
+def piano_loop(bpm=112, chords=None, melody=None, bass_vol=0.5, mel_vol=0.35):
+    """Original 8-bar ragtime-flavoured loop: stride bass + simple melody (C major); night variant = slow A minor."""
+    beats = 32
     beat = 60 / bpm
     n = int(SR * beat * beats)
     out = [0.0] * n
     hz = lambda m: 440 * 2 ** ((m - 69) / 12)
-    chords = [(48, [64, 67, 72]), (48, [64, 67, 72]), (53, [65, 69, 72]), (53, [65, 69, 72]),
+    chords = chords or [(48, [64, 67, 72]), (48, [64, 67, 72]), (53, [65, 69, 72]), (53, [65, 69, 72]),
               (43, [62, 65, 71]), (43, [62, 67, 71]), (48, [64, 67, 72]), (43, [62, 65, 71])]
-    melody = [76, 79, 81, 79, 76, 74, 72, 74, 77, 81, 84, 81, 77, 76, 74, 72,
+    melody = melody or [76, 79, 81, 79, 76, 74, 72, 74, 77, 81, 84, 81, 77, 76, 74, 72,
               74, 77, 79, 77, 74, 71, 74, 79, 76, 79, 84, 79, 76, 74, 72, 71]
 
     def note(start_beat, midi, dur, vol):
@@ -143,13 +149,28 @@ def piano_loop():
 
     for bar, (bass, chord) in enumerate(chords):
         b0 = bar * 4
-        note(b0, bass, 1, 0.5)
-        note(b0 + 2, bass + 7, 1, 0.45)
+        note(b0, bass, 1, bass_vol)
+        note(b0 + 2, bass + 7, 1, bass_vol * 0.9)
         for c in chord:
             note(b0 + 1, c, 0.9, 0.22)
             note(b0 + 3, c, 0.9, 0.22)
         for k in range(4):
-            note(b0 + k, melody[bar * 4 + k], 0.95, 0.35)
+            m = melody[bar * 4 + k]
+            if m:
+                note(b0 + k, m, 0.95 if bpm > 100 else 1.8, mel_vol)
+    return out
+
+
+def jingle():
+    """Short original success arpeggio (C major) used for level-ups."""
+    out = [0.0] * int(SR * 1.1)
+    for i, m in enumerate([72, 76, 79, 84]):
+        f = 440 * 2 ** ((m - 69) / 12)
+        s0 = int(i * 0.11 * SR)
+        ln = int((0.9 - i * 0.1) * SR)
+        for k in range(ln):
+            if s0 + k < len(out):
+                out[s0 + k] += 0.3 * env(k, ln, 0.004, 0.3) * (math.sin(2 * math.pi * f * k / SR) + 0.3 * math.sin(4 * math.pi * f * k / SR))
     return out
 
 
@@ -165,3 +186,5 @@ write("whoosh", whoosh())
 write("crowd_loop", crowd())
 write("wind_loop", loop_noise(8.0, 0.02, 0.25, 0.7))
 write("piano_loop", piano_loop())
+write("piano_night", piano_loop(78, NIGHT_CHORDS, NIGHT_MELODY, 0.42, 0.3))
+write("success", jingle())

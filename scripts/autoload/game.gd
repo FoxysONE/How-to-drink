@@ -71,6 +71,8 @@ var total_stats := {"customers": 0, "earned": 0}
 var ui_blocking := false # a menu owns the mouse: player input is ignored
 
 var _sfx_cache := {}
+var _sfx_playing := 0
+const MAX_SFX := 24
 
 
 func _ready() -> void:
@@ -864,6 +866,8 @@ func sfx(sound: String, at: Variant = null, volume_db := 0.0) -> void:
 			return
 		s = load(p)
 		_sfx_cache[sound] = s
+	if _sfx_playing >= MAX_SFX:
+		return # too many one-shots at once: drop the new one
 	var host: Node = get_tree().current_scene if get_tree().current_scene else self
 	var player: Node
 	if at is Vector3:
@@ -885,6 +889,8 @@ func sfx(sound: String, at: Variant = null, volume_db := 0.0) -> void:
 		host.add_child(p2)
 		player = p2
 		p2.play()
+	_sfx_playing += 1
+	player.tree_exiting.connect(func() -> void: _sfx_playing -= 1) # also fires when a scene change frees it
 	player.finished.connect(player.queue_free)
 
 

@@ -81,6 +81,8 @@ USED = {  # destination (under assets/) : (zip name, path inside zip)
     # furniture icons (scripts/data/furniture.gd)
     **{"ui/furniture/%s.png" % n: ("How_to_Drink_Assets_V2", "decor/%s.png" % n) for n in ("cactus", "barrel", "lantern", "cowboy_hat", "crate", "rope", "wagon_wheel")},
     "ui/furniture/mirror.png": ("How_to_Drink_V3_Complete", "How_to_Drink_V3_Complete/A/decor/mirror.png"),
+    **{"ui/fx/%s.png" % n: ("How_to_Drink_V7", "%s/%s.png" % (d, n)) for d, n in (("particles", "dust_cloud"), ("particles", "smoke_puffs"), ("particles", "smoke_curl"), ("particles", "wind_gust"),
+        ("drinks", "liquid_splash"), ("drinks", "beer_foam"), ("environment", "sparkle_trail"), ("environment", "smoke_wisps"), ("emotes", "sparkles"), ("motion", "dust_trail"))},
     "ui/map/world_map.png": ("How_to_Drink_V11", "How_to_Drink_V11/maps/world_map.png"),
 }
 

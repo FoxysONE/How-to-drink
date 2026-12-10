@@ -30,6 +30,7 @@ var _saloon_label: Label3D
 var _piano: Node3D
 var _layout_root: Node3D
 var build: BuildMode
+var audio_director: AudioDirector
 var _music: AudioStreamPlayer3D
 var _crowd: AudioStreamPlayer
 var _bonus_lights: Array[Node3D] = []
@@ -72,6 +73,21 @@ func _ready() -> void:
 		add_child(sim)
 		for b: Array in [[Vector3(-15, 0, 4.4), PI], [Vector3(15, 0, 4.4), PI], [Vector3(-12, 0, 12.0), 0.0], [Vector3(12, 0, 12.0), 0.0]]:
 			sim.add_bench(b[0], b[1])
+	Game.leveled_up.connect(func(_l: int) -> void: FX.burst(get_tree(), "sparkle", player.global_position + Vector3(0, 1.2, 0)))
+	if not menu_mode and Settings.quality >= 2: # drifting dust gusts over the street (V7 wind_gust), High and Ultra
+		var wind_fx := FX.emitter("wind", true)
+		wind_fx.position = Vector3(-4, 1.4, 8.0)
+		wind_fx.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		wind_fx.emission_box_extents = Vector3(20, 1.0, 4.0)
+		wind_fx.amount = 8
+		wind_fx.lifetime = 5.0
+		wind_fx.direction = Vector3(1, 0.05, 0)
+		add_child(wind_fx)
+		wind_fx.emitting = true
+	if not menu_mode:
+		audio_director = AudioDirector.new()
+		audio_director.world = self
+		add_child(audio_director)
 	_street_lamps = DayNight.build_lamps(self)
 	level.bake_navigation_mesh(false)
 	if sim:
@@ -520,7 +536,8 @@ func _build_bar() -> void:
 		tap.interacted.connect(func(p: Player) -> void:
 			if p.held != "dirty_mugs" and Game.take_serving(id):
 				p.set_held(id)
-				Game.sfx("pour", tap.global_position, -4.0))
+				Game.sfx("pour", tap.global_position, -4.0)
+				FX.burst(get_tree(), "foam", tap.global_position + Vector3(0, 0.2, 0)))
 	var menu := Interactable.make(Vector3(0.5, 0.5, 0.7), Vector3(0, 0.25, 0))
 	menu.position = Vector3(-3.85, 1.1, -2.2)
 	menu.collision_layer = 8

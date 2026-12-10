@@ -292,7 +292,7 @@ func _committed(id: int) -> void:
 	_undo.append({"op": "add", "entry": Game.placed[Game.placed_index(id)].duplicate()})
 	_redo.clear()
 	Game.sfx("thud", world.player.global_position, -6.0)
-	Game.tutorial_event("build")
+	FX.burst(get_tree(), "dust", _pos + Vector3(0, 0.1, 0))
 	if Game.free_count(item) <= 0:
 		item = _first_free(item)
 		_make_ghost()
