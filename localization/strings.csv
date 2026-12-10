@@ -540,3 +540,9 @@ CTX_RICH_2,"Careful, a full purse attracts attention.","Prudence, une bourse ple
 CTX_NIGHT_1,Nice quiet night. Suspiciously quiet.,Belle nuit tranquille. Suspectement tranquille.
 CTX_NIGHT_2,The lanterns make the town look kinder.,Les lanternes rendent la ville plus aimable.
 CTX_COZY_1,Your saloon feels homey lately. I may never leave.,Votre saloon est devenu bien accueillant. Je ne partirai peut-être jamais.
+SET_LOOK_SPEED,Gamepad look speed,Vitesse de visée (manette)
+SET_MUSIC,Music volume,Volume musique
+SET_SFX,Effects volume,Volume effets
+SET_AMBIENCE,Ambience volume,Volume ambiance
+SET_UI_SCALE,Interface size,Taille de l'interface
+SET_Q_ULTRA,Ultra,Ultra

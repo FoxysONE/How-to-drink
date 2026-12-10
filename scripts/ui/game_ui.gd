@@ -85,7 +85,10 @@ func _build_hud() -> void:
 	tv.add_child(_goals)
 	_goals.add_child(UITheme.label(tr("HUD_GOALS"), 16, UITheme.GOLD))
 	for i in 3:
-		_goals.add_child(UITheme.label("", 15))
+		var gl := UITheme.label("", 15)
+		gl.autowrap_mode = TextServer.AUTOWRAP_WORD
+		gl.custom_minimum_size.x = 340
+		_goals.add_child(gl)
 	_guide = UITheme.label("", 15, Color("f2d27a"))
 	_guide.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_guide.custom_minimum_size.x = 340
@@ -158,6 +161,8 @@ func _note(text: String) -> void:
 	l.custom_minimum_size.x = 380
 	p.add_child(l)
 	_notes.add_child(p)
+	p.modulate.a = 0.0
+	create_tween().tween_property(p, "modulate:a", 1.0, 0.15)
 	if _notes.get_child_count() > 5:
 		_notes.get_child(0).queue_free()
 	var tw := p.create_tween()
@@ -184,7 +189,23 @@ func _open_modal(kind: String) -> VBoxContainer:
 	_modal.add_child(shade)
 	add_child(_modal)
 	_capture(false)
-	return UITheme.centered_panel(_modal, 560)
+	var box := UITheme.centered_panel(_modal, 560)
+	UITheme.pop_in(_modal, shade)
+	_focus_first.call_deferred(_modal)
+	return box
+
+
+## Gamepad / keyboard navigation: the first enabled button gets the focus.
+func _focus_first(node: Node) -> bool:
+	if not is_instance_valid(node):
+		return false
+	if node is Button and not (node as Button).disabled and (node as Button).is_visible_in_tree():
+		(node as Button).grab_focus()
+		return true
+	for c in node.get_children():
+		if _focus_first(c):
+			return true
+	return false
 
 
 func close_modal() -> void:

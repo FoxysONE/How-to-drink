@@ -861,6 +861,7 @@ func sfx(sound: String, at: Variant = null, volume_db := 0.0) -> void:
 		p3.unit_size = 5.0
 		p3.stream = s
 		p3.volume_db = volume_db
+		p3.bus = "SFX"
 		p3.pitch_scale = randf_range(0.92, 1.08)
 		host.add_child(p3)
 		p3.global_position = at
@@ -870,6 +871,7 @@ func sfx(sound: String, at: Variant = null, volume_db := 0.0) -> void:
 		var p2 := AudioStreamPlayer.new()
 		p2.stream = s
 		p2.volume_db = volume_db
+		p2.bus = "SFX"
 		host.add_child(p2)
 		player = p2
 		p2.play()

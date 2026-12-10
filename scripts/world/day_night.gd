@@ -110,6 +110,7 @@ func _ambience(sound: String, db: float) -> AudioStreamPlayer:
 	var a := AudioStreamPlayer.new()
 	a.stream = Game.looping_stream(sound)
 	a.volume_db = db
+	a.bus = "Ambience"
 	add_child(a)
 	a.play()
 	return a

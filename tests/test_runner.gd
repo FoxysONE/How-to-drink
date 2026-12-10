@@ -17,7 +17,7 @@ func check(cond: bool, msg: String) -> void:
 
 func _ready() -> void:
 	await get_tree().process_frame
-	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_tutorial, test_layout, test_dialogue, test_upgrades, test_save_load, test_corrupt_save, test_localization,
+	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_tutorial, test_layout, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
 		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_customer_flow, test_incident, test_full_day, test_ui_panels]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -225,6 +225,25 @@ func test_dialogue() -> void:
 	check(seen.size() >= 2, "greeting varies with the day and context")
 	for k in seen:
 		check(tr(k) != k, "greeting text exists: " + k)
+
+
+func test_settings_and_input() -> void:
+	for b in Settings.BUSES:
+		check(AudioServer.get_bus_index(b) >= 0, "audio bus exists: " + b)
+	for a in ["move_forward", "interact", "pause", "look_left", "look_down"]:
+		var has_pad := false
+		for e in InputMap.action_get_events(a):
+			has_pad = has_pad or e is InputEventJoypadButton or e is InputEventJoypadMotion
+		check(has_pad, "gamepad bound: " + a)
+	Settings.quality = 3
+	Settings.apply()
+	check(get_tree().root.msaa_3d == Viewport.MSAA_4X, "ultra quality applies")
+	Settings.quality = 1
+	Settings.ui_scale = 1.2
+	Settings.apply()
+	check(is_equal_approx(get_tree().root.content_scale_factor, 1.2), "ui scale applies")
+	Settings.ui_scale = 1.0
+	Settings.apply()
 
 
 func test_upgrades() -> void:

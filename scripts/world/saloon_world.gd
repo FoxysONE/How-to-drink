@@ -808,6 +808,7 @@ func _build_audio() -> void:
 	_crowd = AudioStreamPlayer.new()
 	_crowd.stream = Game.looping_stream("crowd_loop")
 	_crowd.volume_db = -34.0
+	_crowd.bus = "Ambience"
 	add_child(_crowd)
 	_crowd.play()
 	var wind := AudioStreamPlayer3D.new()
@@ -821,6 +822,7 @@ func _build_audio() -> void:
 	_music.stream = Game.looping_stream("piano_loop")
 	_music.unit_size = 10.0
 	_music.volume_db = -6.0
+	_music.bus = "Music"
 	_music.position = Vector3(4, 1.2, -15)
 	add_child(_music)
 
@@ -874,6 +876,7 @@ func _apply_quality() -> void:
 	var q := Settings.quality
 	sun.shadow_enabled = q >= 1
 	env.ssao_enabled = q >= 2
-	env.glow_enabled = q >= 1
+	env.glow_enabled = q >= 3 # bloom only on ultra: it is subtle (see docs/GRAPHICS.md)
+	env.fog_enabled = true
 	for i in lights.size():
 		lights[i].shadow_enabled = q >= 2 and i < 2

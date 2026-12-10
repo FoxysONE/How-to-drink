@@ -92,6 +92,19 @@ static func button(text: String, cb: Callable) -> Button:
 
 
 ## A centered, modal panel with a VBox to fill.
+## Short natural entrance for a modal: the panel eases up from 96 % and the shade fades in.
+static func pop_in(root: Control, shade: Control) -> void:
+	shade.modulate.a = 0.0
+	var panel := root.get_child(root.get_child_count() - 1).get_child(0) as Control
+	panel.modulate.a = 0.0
+	panel.scale = Vector2(0.96, 0.96)
+	panel.resized.connect(func() -> void: panel.pivot_offset = panel.size / 2.0)
+	var tw := root.create_tween().set_parallel(true).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_property(shade, "modulate:a", 1.0, 0.15)
+	tw.tween_property(panel, "modulate:a", 1.0, 0.15)
+	tw.tween_property(panel, "scale", Vector2.ONE, 0.18)
+
+
 static func centered_panel(parent: Control, min_width := 480) -> VBoxContainer:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)

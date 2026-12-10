@@ -89,6 +89,12 @@ func _physics_process(delta: float) -> void:
 	var active := not Game.ui_blocking and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if not is_on_floor():
 		velocity.y -= gravity * delta
+	if active:
+		var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+		if look != Vector2.ZERO:
+			rotate_y(-look.x * delta * 2.6 * Settings.look_speed)
+			_pitch = clampf(_pitch - look.y * delta * 2.0 * Settings.look_speed * (-1.0 if Settings.invert_y else 1.0), -1.45, 1.45)
+			camera.rotation.x = _pitch
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if active else Vector2.ZERO
 	var want_crouch := active and Input.is_action_pressed("crouch")
 	if want_crouch != crouching and (want_crouch or not test_move(global_transform, Vector3.UP * (STAND_HEIGHT - CROUCH_HEIGHT))):

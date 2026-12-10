@@ -18,6 +18,7 @@ func _ready() -> void:
 	add_child(_cam)
 	_cam.make_current()
 	var music := AudioStreamPlayer.new()
+	music.bus = "Music"
 	music.stream = Game.looping_stream("piano_loop")
 	music.volume_db = -10.0
 	add_child(music)
@@ -64,11 +65,6 @@ func _build() -> void:
 			get_tree().change_scene_to_file("res://scenes/game.tscn"))
 	cont.disabled = not Game.has_save()
 	box.add_child(cont)
-	for key: String in ["MENU_HOST", "MENU_JOIN"]:
-		var b := UITheme.button(tr(key), func() -> void: pass)
-		b.disabled = true
-		b.tooltip_text = tr("MENU_COOP_SOON")
-		box.add_child(b)
 	box.add_child(UITheme.button(tr("MENU_SETTINGS"), func() -> void:
 		var s := SettingsPanel.new()
 		_ui.add_child(s)))

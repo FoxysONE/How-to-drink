@@ -32,7 +32,17 @@ var mouse_sensitivity := 0.25
 var invert_y := false
 var motion := 1.0 ## 0..1: head bob, sprint FOV kick, hand sway and landing dip
 var master_volume := 0.8
-var quality := 1 # 0 low, 1 medium, 2 high
+var music_volume := 0.8
+var sfx_volume := 1.0
+var ambience_volume := 0.8
+var ui_scale := 1.0   ## 0.8..1.5, scales every control
+var look_speed := 1.0 ## gamepad right-stick sensitivity
+var quality := 1 # 0 low, 1 medium, 2 high, 3 ultra
+const BUSES := ["Music", "SFX", "Ambience"]
+## Gamepad layout: action -> list of JOY_BUTTON_* (axes are handled in setup_inputs and Player).
+const PAD_BUTTONS := {"jump": [JOY_BUTTON_A], "drop": [JOY_BUTTON_B], "interact": [JOY_BUTTON_X], "map": [JOY_BUTTON_Y],
+	"inventory": [JOY_BUTTON_LEFT_SHOULDER], "progress": [JOY_BUTTON_RIGHT_SHOULDER], "layout": [JOY_BUTTON_DPAD_UP],
+	"sprint": [JOY_BUTTON_LEFT_STICK], "crouch": [JOY_BUTTON_RIGHT_STICK], "pause": [JOY_BUTTON_START]}
 var fullscreen := false
 var locale := ""
 var bindings := {} # action -> physical keycode overriding the primary key
@@ -40,6 +50,11 @@ var bindings := {} # action -> physical keycode overriding the primary key
 
 func _ready() -> void:
 	_load()
+	for b: String in BUSES:
+		if AudioServer.get_bus_index(b) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
+			AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
 	setup_inputs()
 	apply()
 
@@ -56,6 +71,24 @@ func setup_inputs() -> void:
 			var ev := InputEventKey.new()
 			ev.physical_keycode = k as Key
 			InputMap.action_add_event(action, ev)
+	for action: String in PAD_BUTTONS:
+		for btn: int in PAD_BUTTONS[action]:
+			var jb := InputEventJoypadButton.new()
+			jb.button_index = btn as JoyButton
+			InputMap.action_add_event(action, jb)
+	for a: Array in [["move_left", JOY_AXIS_LEFT_X, -1.0], ["move_right", JOY_AXIS_LEFT_X, 1.0], ["move_forward", JOY_AXIS_LEFT_Y, -1.0], ["move_back", JOY_AXIS_LEFT_Y, 1.0]]:
+		var jm := InputEventJoypadMotion.new()
+		jm.axis = a[1] as JoyAxis
+		jm.axis_value = a[2]
+		InputMap.action_add_event(a[0], jm)
+	for a: Array in [["look_left", JOY_AXIS_RIGHT_X, -1.0], ["look_right", JOY_AXIS_RIGHT_X, 1.0], ["look_up", JOY_AXIS_RIGHT_Y, -1.0], ["look_down", JOY_AXIS_RIGHT_Y, 1.0]]:
+		if not InputMap.has_action(a[0]):
+			InputMap.add_action(a[0], 0.2)
+		InputMap.action_erase_events(a[0])
+		var jl := InputEventJoypadMotion.new()
+		jl.axis = a[1] as JoyAxis
+		jl.axis_value = a[2]
+		InputMap.action_add_event(a[0], jl)
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	InputMap.action_add_event("interact", click)
@@ -90,14 +123,19 @@ func reset_bindings() -> void:
 
 func apply() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(master_volume, 0.0001)))
+	for pair: Array in [["Music", music_volume], ["SFX", sfx_volume], ["Ambience", ambience_volume]]:
+		var i := AudioServer.get_bus_index(pair[0])
+		if i >= 0:
+			AudioServer.set_bus_volume_db(i, linear_to_db(maxf(pair[1], 0.0001)))
+	get_tree().root.content_scale_factor = ui_scale
 	var want := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 	if DisplayServer.get_name() != "headless" and DisplayServer.window_get_mode() != want \
 			and not (want == DisplayServer.WINDOW_MODE_WINDOWED and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MAXIMIZED):
 		DisplayServer.window_set_mode(want)
 	TranslationServer.set_locale(locale if locale != "" else ("fr" if OS.get_locale_language() == "fr" else "en"))
 	var root := get_tree().root
-	root.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][quality]
-	root.scaling_3d_scale = [0.75, 1.0, 1.0][quality]
+	root.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_4X][quality]
+	root.scaling_3d_scale = [0.75, 1.0, 1.0, 1.0][quality]
 	changed.emit()
 
 
@@ -108,6 +146,11 @@ func save() -> void:
 	c.set_value("controls", "motion", motion)
 	c.set_value("controls", "bindings", bindings)
 	c.set_value("audio", "master_volume", master_volume)
+	c.set_value("audio", "music_volume", music_volume)
+	c.set_value("audio", "sfx_volume", sfx_volume)
+	c.set_value("audio", "ambience_volume", ambience_volume)
+	c.set_value("video", "ui_scale", ui_scale)
+	c.set_value("controls", "look_speed", look_speed)
 	c.set_value("video", "quality", quality)
 	c.set_value("video", "fullscreen", fullscreen)
 	c.set_value("general", "locale", locale)
@@ -124,6 +167,11 @@ func _load() -> void:
 	var b = c.get_value("controls", "bindings", {})
 	bindings = b if b is Dictionary else {}
 	master_volume = clampf(float(c.get_value("audio", "master_volume", master_volume)), 0.0, 1.0)
-	quality = clampi(int(c.get_value("video", "quality", quality)), 0, 2)
+	music_volume = clampf(float(c.get_value("audio", "music_volume", music_volume)), 0.0, 1.0)
+	sfx_volume = clampf(float(c.get_value("audio", "sfx_volume", sfx_volume)), 0.0, 1.0)
+	ambience_volume = clampf(float(c.get_value("audio", "ambience_volume", ambience_volume)), 0.0, 1.0)
+	ui_scale = clampf(float(c.get_value("video", "ui_scale", ui_scale)), 0.8, 1.5)
+	look_speed = clampf(float(c.get_value("controls", "look_speed", look_speed)), 0.3, 2.0)
+	quality = clampi(int(c.get_value("video", "quality", quality)), 0, 3)
 	fullscreen = bool(c.get_value("video", "fullscreen", fullscreen))
 	locale = str(c.get_value("general", "locale", locale))

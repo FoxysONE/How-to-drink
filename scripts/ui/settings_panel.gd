@@ -27,9 +27,14 @@ func _ready() -> void:
 		Settings.invert_y = v
 		_commit())
 	_row(grid, "SET_INVERT_Y", inv)
+	_row(grid, "SET_LOOK_SPEED", _slider(0.3, 2.0, Settings.look_speed, func(v: float) -> void: Settings.look_speed = v))
 	_row(grid, "SET_VOLUME", _slider(0.0, 1.0, Settings.master_volume, func(v: float) -> void: Settings.master_volume = v))
+	_row(grid, "SET_MUSIC", _slider(0.0, 1.0, Settings.music_volume, func(v: float) -> void: Settings.music_volume = v))
+	_row(grid, "SET_SFX", _slider(0.0, 1.0, Settings.sfx_volume, func(v: float) -> void: Settings.sfx_volume = v))
+	_row(grid, "SET_AMBIENCE", _slider(0.0, 1.0, Settings.ambience_volume, func(v: float) -> void: Settings.ambience_volume = v))
+	_row(grid, "SET_UI_SCALE", _slider(0.8, 1.5, Settings.ui_scale, func(v: float) -> void: Settings.ui_scale = snappedf(v, 0.05)))
 	var q := OptionButton.new()
-	for k: String in ["SET_Q_LOW", "SET_Q_MED", "SET_Q_HIGH"]:
+	for k: String in ["SET_Q_LOW", "SET_Q_MED", "SET_Q_HIGH", "SET_Q_ULTRA"]:
 		q.add_item(tr(k))
 	q.selected = Settings.quality
 	q.item_selected.connect(func(i: int) -> void:
