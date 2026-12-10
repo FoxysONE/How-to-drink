@@ -521,7 +521,15 @@ func test_characters() -> void:
 		v.pose = pose as CharacterVisual.Pose
 		check(v.anim.has_animation(CharacterVisual.ANIM[pose]), "animation exists: " + CharacterVisual.ANIM[pose])
 	var skel: Skeleton3D = v.find_children("*", "Skeleton3D", true, false)[0]
-	check(skel.find_children("*", "MeshInstance3D", false, false).size() == 1, "parts merged into one mesh")
+	var bodies := skel.find_children("*", "MeshInstance3D", false, false)
+	check(bodies.size() == 1, "parts merged into one mesh")
+	var body: MeshInstance3D = bodies[0]
+	check(body.mesh.get_surface_count() <= 2, "a character is at most 2 surfaces (got %d)" % body.mesh.get_surface_count())
+	var cols: PackedColorArray = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	var tones := {}
+	for c in cols:
+		tones[c.to_html()] = true
+	check(tones.size() >= 5, "look colours survive the merge as vertex colours (%d tones)" % tones.size())
 	v.queue_free()
 
 

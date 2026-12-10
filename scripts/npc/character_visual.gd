@@ -12,6 +12,7 @@ const ANIM := {Pose.STAND: "idle", Pose.WALK: "walk", Pose.SIT: "sit", Pose.ANGR
 const ONE_SHOT := [Pose.SERVE, Pose.PICKUP]
 const WALK_SPEED := 1.7 ## ground speed (m/s) of the walk cycle at animation speed 1
 const RUN_SPEED := 4.2
+const BODY_MAT := preload("res://assets/materials/character_body.tres") ## one matte material, colours in the vertices
 
 signal one_shot_finished
 
@@ -50,10 +51,12 @@ func apply_look(l: Dictionary) -> void:
 	_play()
 
 
-## Joins every kept part into one skinned mesh with one surface per material (about 10 draws, not 80).
+## Joins every kept part into one skinned mesh. Plain matte colours are baked into vertex colours and
+## share one material, so a person is one surface (~3 draws with shadows instead of ~45, see PERFORMANCE.md);
+## only special materials (emissive, transparent) keep their own surface.
 func _merge() -> void:
 	var skel: Skeleton3D = _model.find_children("*", "Skeleton3D", true, false)[0]
-	var groups := {} # Material -> {arrays: Array, offset: int}
+	var groups := {} # Material -> Array of surface arrays
 	var skin: Skin
 	var parts := _model.find_children("*", "MeshInstance3D", true, false)
 	for mi: MeshInstance3D in parts:
@@ -61,6 +64,16 @@ func _merge() -> void:
 		for i in mi.mesh.get_surface_count():
 			var mat := mi.get_active_material(i)
 			var a := mi.mesh.surface_get_arrays(i)
+			var bm := mat as BaseMaterial3D
+			if bm and not bm.emission_enabled and bm.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and bm.albedo_texture == null:
+				var n: int = a[Mesh.ARRAY_VERTEX].size()
+				var cols := PackedColorArray()
+				cols.resize(n)
+				var src: Variant = a[Mesh.ARRAY_COLOR]
+				for j in n:
+					cols[j] = bm.albedo_color * (src[j] if src != null else Color.WHITE)
+				a[Mesh.ARRAY_COLOR] = cols
+				mat = BODY_MAT
 			if not groups.has(mat):
 				groups[mat] = []
 			groups[mat].append(a)

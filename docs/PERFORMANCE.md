@@ -56,3 +56,22 @@ Findings:
 - The saloon is ~50 separate meshes (floor tiles, wall modules): lot B merges them per material.
 - Characters: one skinned mesh per outfit part; lot C adds a visibility range for small parts (beards, badges) and LOD by distance.
 - Shadows: the sun shadow max distance is 70 m; a 45 m split would halve shadow draws in street views (to test against visual quality).
+
+## V0.7 lot D: one surface per character (2026-12-10)
+Cause found: `CharacterVisual._merge()` already joined the parts, but kept one surface per material
+(skin, shirt, sleeve, pants, boots, hat, hair, eyes...), ~15 surfaces x (colour pass + shadow cascades)
+= ~49 draws per character measured (30 -> 50 NPC added 989 draws). The hypothesis "linear" holds.
+Fix: plain matte colours are baked into vertex colours and share `assets/materials/character_body.tres`;
+only emissive/transparent materials keep their own surface. Same look (docs/compare/v07_cast_merge.jpg),
+variety and animations untouched. Test: `test_characters` checks <= 2 surfaces and >= 5 colour tones.
+
+Same protocol as the lab (medium profile, sunset, 240 frames, RTX 4060 Ti, 1600x900):
+
+| NPC visible | street draws before -> after | street avg ms | street 1 % low fps | render cpu ms | saloon draws |
+|---|---|---|---|---|---|
+| 30-34 | 2968 -> 1966 | 4.99 -> 3.96 | 99.6 -> 86.2 | 1.90 -> 1.18 | 604 -> 604 |
+| 36 | 3275 -> 1990 | 6.21 -> 3.28 | 37.7 -> 77.7 | 2.31 -> 1.21 | 784 -> 656 |
+| 50 | 3957 -> 2068 | 7.16 -> 3.49 | 75.1 -> 141.1 | 2.92 -> 1.28 | 935 -> 674 |
+
+Per character: ~49 -> ~6 draws. 1 % lows are noisy (visitor spawns, physics spikes); the 34-NPC "before"
+run had fewer characters than the "after" run (30 vs 34). Measured on one machine only.
