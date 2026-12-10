@@ -4,3 +4,4 @@ builds/
 *.tmp
 /android/
 docs/demo/*.avi
+asset_review/

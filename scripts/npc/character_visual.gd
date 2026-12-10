@@ -12,6 +12,7 @@ const ANIM := {Pose.STAND: "idle", Pose.WALK: "walk", Pose.SIT: "sit", Pose.ANGR
 const ONE_SHOT := [Pose.SERVE, Pose.PICKUP]
 const WALK_SPEED := 1.7 ## ground speed (m/s) of the walk cycle at animation speed 1
 const RUN_SPEED := 4.2
+static var model_path := "res://assets/models/townsfolk.glb" ## benches swap in townsfolk_face_<x>.glb proposals
 const BODY_MAT := preload("res://assets/materials/character_body.tres") ## one matte material, colours in the vertices
 
 signal one_shot_finished
@@ -32,7 +33,7 @@ func apply_look(l: Dictionary) -> void:
 	look = l
 	if _model:
 		_model.queue_free()
-	_model = load("res://assets/models/townsfolk.glb").instantiate()
+	_model = load(model_path).instantiate()
 	add_child(_model)
 	var keep: Array = l.parts
 	for mi: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
