@@ -9,6 +9,11 @@ var _menu_locale := ""
 
 
 func _ready() -> void:
+	if "--autoplay" in OS.get_cmdline_user_args() and not get_tree().root.has_node("Autoplay"): # tools/autoplay_exe.ps1
+		var ap: Node = load("res://scripts/debug/autoplay.gd").new()
+		ap.name = "Autoplay"
+		get_tree().root.add_child.call_deferred(ap)
+		ap.run.call_deferred(self)
 	get_tree().paused = false
 	Game.ui_blocking = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

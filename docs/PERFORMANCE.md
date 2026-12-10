@@ -87,3 +87,19 @@ The new heads/torsos add ~750 triangles to the full townsfolk file (5188 tris, a
 ~1/3 of the parts) and the lofted animals ~+200 each: +4-8 % draws vs the lot D run, frame time in
 the noise band of this lab (first cell includes warm-up). Low / high / ultra were not re-run in V0.7;
 no measurement on weaker hardware (human test needed).
+
+### V0.7.5 after the Asset Forge V2 integration (2026-12-10), same protocol, medium profile, two runs
+Added since the lot B table: rooster/donkey/rabbit (V2 GLBs, vertex colours, ~7 surfaces each), 39 catalogue
+pieces (not placed by default), contextual conversations.
+
+| NPC visible | street draws | street avg ms (run 1 / run 2) | street 1 % low fps | saloon avg ms | saloon 1 % low fps | saloon draws | street tris |
+|---|---|---|---|---|---|---|---|
+| 34 | 2123 | 4.61 / 4.69 | 83.4 / 82.6 | 2.34 / 2.41 | 111 / 112 | 614 | 613 k |
+| 36 | 2137 | 3.66 / 4.03 | 54.2 / 76.0 | 2.38 / 2.45 | 41 / 43 | 667 | 633 k |
+| 50 | 2214 | 4.10 / 3.97 | 114.5 / 134.7 | 2.65 / 2.67 | 123 / 124 | 685 | 720 k |
+
+vs the lot B table at 50 NPC: +58 street draws (+2.7 %, the three new animals), avg 3.83 -> 3.97-4.10 ms
+(+4-7 %, inside the run-to-run band of this lab), VRAM 279 MB (unchanged range). V0.7 gains are kept.
+Open: the saloon view at 36 NPC shows a reproducible 1 % low of ~42 fps with the physics monitor 3x higher
+than the other cells (not measured before V0.7.5, so not proven to be a regression); cause not investigated
+yet (candidate: customers spawning/sitting during that window). Low / high / ultra not re-run; one machine only.
