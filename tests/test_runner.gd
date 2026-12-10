@@ -17,7 +17,7 @@ func check(cond: bool, msg: String) -> void:
 
 func _ready() -> void:
 	await get_tree().process_frame
-	var tests := [test_economy, test_catalog, test_upgrades, test_save_load, test_corrupt_save, test_localization,
+	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_upgrades, test_save_load, test_corrupt_save, test_localization,
 		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_customer_flow, test_incident, test_ui_panels]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -110,6 +110,26 @@ func test_catalog() -> void:
 	var old := {"version": 1, "money": 77, "day": 3}
 	check(Game.from_dict(old) and Game.money == 77 and Game.licenses.is_empty(), "version 1 save still loads")
 	check(not Game.from_dict({"version": 2, "inventory": {"nope": 5, "beer_amber": -3}, "bank": -9}) or (Game.stock("beer_amber") == 0 and Game.bank == 0), "bad economy data sanitised")
+
+
+func test_reservation_and_trades() -> void:
+	Game.reset_new_game()
+	Game.inventory = {"beer_classic": 1}
+	check(Catalog.orderable("miner").has("beer_classic"), "stocked drink orderable")
+	Game.reserve("beer_classic", 1)
+	check(not Catalog.orderable("miner").has("beer_classic"), "a waiting customer reserves the last serving")
+	Game.reserve("beer_classic", -1)
+	check(Catalog.orderable("miner").has("beer_classic"), "reservation released")
+	Game.money = 100
+	check(Game.buy_buff("tonic", Game.TONIC_PRICE) and is_equal_approx(Game.tip_mult(), 1.3), "tonic raises tips")
+	check(not Game.buy_buff("tonic", Game.TONIC_PRICE), "tonic once per day")
+	check(Game.buy_buff("insured", Game.INSURANCE_PRICE), "insurance bought")
+	var m := Game.money
+	Game.pay(10)
+	check(m - Game.money == 5, "insurance halves damage")
+	Game.orders = [{"id": "beer_amber", "qty": 12, "trains": 1}]
+	check(Game.courier() and Game.parcels.size() == 1 and Game.orders.is_empty(), "courier delivers crates at once")
+	check(Icons.tex("res://assets/ui/map/saloon.png") == Icons.tex("res://assets/ui/map/saloon.png"), "icon cache returns one texture")
 
 
 func test_upgrades() -> void:
@@ -369,7 +389,7 @@ func test_ui_panels() -> void:
 	check(ui.is_modal_open() and Game.ui_blocking, "ledger opens and blocks input")
 	ui.close_modal()
 	check(not ui.is_modal_open() and not Game.ui_blocking, "ledger closes")
-	for kind: String in ["general_store", "bank", "post", "station", "hotel", "sheriff", "church", "bar", "inventory"]:
+	for kind: String in ["general_store", "bank", "post", "station", "hotel", "sheriff", "church", "bar", "inventory", "barber", "undertaker", "stable"]:
 		Services.open(ui, kind)
 		check(ui.is_modal_open(), "services panel opens: " + kind)
 		ui.close_modal()

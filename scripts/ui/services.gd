@@ -21,6 +21,9 @@ static func open(ui: GameUI, kind: String, tab := "") -> void:
 		"church": _church(ui, box, again)
 		"bar": _bar(ui, box, again)
 		"inventory": _inventory(ui, box)
+		"barber": _trade(ui, box, again, "BARBER", [["SHAVE", Game.SHAVE_PRICE, "groom"], ["TONIC", Game.TONIC_PRICE, "tonic"]])
+		"undertaker": _trade(ui, box, again, "UNDERTAKER", [["INSURANCE", Game.INSURANCE_PRICE, "insured"]])
+		"stable": _trade(ui, box, again, "STABLE", [["COURIER", Game.COURIER_PRICE, "courier"]])
 	box.add_child(HSeparator.new())
 	box.add_child(UITheme.button(tr_close(), ui.close_modal))
 
@@ -37,9 +40,9 @@ static func _t(k: String) -> String:
 static func _row(list: VBoxContainer, icon: String, title: String, sub: String, btn: String, enabled: bool, cb: Callable, extra: Array = []) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
-	if icon != "" and ResourceLoader.exists(icon):
+	if Icons.tex(icon):
 		var pic := TextureRect.new()
-		pic.texture = load(icon)
+		pic.texture = Icons.tex(icon)
 		pic.custom_minimum_size = Vector2(52, 52)
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -205,6 +208,24 @@ static func _has_ingredients(d: Dictionary) -> bool:
 		if int(Game.pantry.get(ing, 0)) < int(d.recipe[ing]):
 			return false
 	return true
+
+
+# ------------------------------------------------------------------ small trades
+## Each offer: [string stem, price, buff or action]. Strings: <TRADE>_TITLE, SVC_<STEM> and SVC_<STEM>_DESC.
+static func _trade(ui: GameUI, box: VBoxContainer, again: Callable, trade: String, offers: Array) -> void:
+	_header(box, trade + "_TITLE")
+	var list := _scroll(box, 180)
+	for o: Array in offers:
+		var key: String = o[2]
+		var done: bool = (Game.stats.get("groomed", false) if key == "groom" else Game.has_buff(key)) if key != "courier" else Game.orders.is_empty()
+		_row(list, "", _t("SVC_" + o[0]), _t("SVC_" + o[0] + "_DESC"), _t("SHOP_OWNED") if done else _t("SHOP_BUY") % o[1],
+			not done and Game.money >= o[1], func() -> void:
+				match key:
+					"groom": Game.groom()
+					"courier": Game.courier()
+					_: Game.buy_buff(key, o[1])
+				Game.sfx("coin")
+				again.call())
 
 
 # ------------------------------------------------------------------ inventory

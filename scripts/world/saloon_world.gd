@@ -516,7 +516,7 @@ func _build_bar() -> void:
 				return tr("PROMPT_HANDS_FULL")
 			return tr("PROMPT_TAKE") % tr(Game.DRINKS[id].name)
 		tap.interacted.connect(func(p: Player) -> void:
-			if p.held != "dirty_mugs":
+			if p.held != "dirty_mugs" and Game.take_serving(id):
 				p.set_held(id)
 				Game.sfx("pour", tap.global_position, -4.0))
 	var menu := Interactable.make(Vector3(0.5, 0.5, 0.7), Vector3(0, 0.25, 0))

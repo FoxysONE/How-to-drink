@@ -412,11 +412,7 @@ static func _barber(b: Building) -> void:
 	put(b, "stool", b.at(1.6, 1.0), 0.0, Vector3(0.38, 0.75, 0.38))
 	picture(b, "ui/signs/barber.png", back_wall(b, 1.6, 2.6), 0.0, Vector2(1.0, 0.68))
 	picture(b, "ui/decor/horseshoe.png", side_wall(b, true, 2.2, 2.0), RIGHT_WALL, Vector2(0.6, 0.6))
-	usable(b, b.at(-0.6, 1.2), Vector3(3.0, 1.3, 0.9), "PROMPT_SHAVE", func(_p: Node) -> void:
-		if Game.groom():
-			Game.notify(_t("NOTE_SHAVE"))
-		else:
-			Game.notify(_t("NOTE_SHAVE_NO")))
+	usable(b, b.at(-0.6, 1.2), Vector3(3.0, 1.3, 0.9), "PROMPT_SHAVE", service(b, "barber"))
 	owner_at(b, -0.6, 0.8, PI)
 	visit(b, [Vector2(-1.6, 1.2), Vector2(-2.6, 3.0), Vector2(0.8, 3.0)])
 
@@ -430,7 +426,7 @@ static func _undertaker(b: Building) -> void:
 	put(b, "candle_stand", b.at(-hw + 0.4, 0.4), 0.0, Vector3(0.3, 1.6, 0.3))
 	label(b, _t("UNDERTAKER_SIGN"), back_wall(b, -0.9, 2.3), 0.0, 40, Color("efe3c8")).outline_size = 10
 	picture(b, "ui/decor/bull_skull.png", side_wall(b, true, 1.1, 2.2), RIGHT_WALL, Vector2(0.7, 0.7))
-	usable(b, b.at(-1.0, 1.4), Vector3(0.8, 0.7, 2.1), "PROMPT_COFFIN", note("NOTE_COFFIN"))
+	usable(b, b.at(-1.0, 1.4), Vector3(0.8, 0.7, 2.1), "PROMPT_COFFIN", service(b, "undertaker"))
 	owner_at(b, 0.9, 1.1, PI)
 	visit(b, [Vector2(-0.1, 2.8), Vector2(-1.4, 3.2)])
 
@@ -525,7 +521,7 @@ static func _stable(b: Building) -> void:
 			put(b, "stall", b.at(u + 0.8, 1.3), 0.0, Vector3(0.16, 1.45, 2.7))
 		var h := put(b, "horse", b.at(u, 1.3), 0.0, Vector3(0.6, 1.8, 2.2))
 		Visuals.tint(h, {"coat": coats[i], "mane": Color("2b2724") if i != 1 else Color("efe3c8")})
-		usable(b, b.at(u, 2.3), Vector3(0.8, 1.8, 0.6), "PROMPT_HORSE", note("NOTE_HORSE"))
+		usable(b, b.at(u, 2.3), Vector3(0.8, 1.8, 0.6), "PROMPT_HORSE", service(b, "stable"))
 	put(b, "hay_bale", b.at(hw - 0.6, 0.35), 0.1, Vector3(1.0, 0.46, 0.5))
 	put(b, "hay_bale", b.at(hw - 0.6, 0.85), -0.05, Vector3(1.0, 0.46, 0.5))
 	put(b, "hay_bale", b.at(hw - 0.6, 0.6, 0.46), 1.5)

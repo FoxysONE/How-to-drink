@@ -52,7 +52,7 @@ func _ready() -> void:
 
 func _icon(name: String, center: Vector2, size: float) -> TextureRect:
 	var t := TextureRect.new()
-	t.texture = load("res://assets/ui/map/%s.png" % name)
+	t.texture = Icons.tex("res://assets/ui/map/%s.png" % name)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	t.size = Vector2(size, size)

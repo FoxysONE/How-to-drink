@@ -19,6 +19,14 @@ def _wheel(p, x, y, r, side):
 
 
 @asset(family="vehicles")
+def train_wheel():
+    """Unit wheel (radius 1, axle on X at z = 1, hub toward +X): spun by scripts/world/train.gd."""
+    p = Part("train_wheel")
+    _wheel(p, 0.0, 0.0, 1.0, 1)
+    p.build()
+
+
+@asset(family="vehicles")
 def train_loco():
     p = Part("train_loco")
     # chassis and running gear
@@ -26,9 +34,6 @@ def train_loco():
     p.add("box", "wood_dark", (0, 4.65, 0.78), (2.3, 0.25, 0.3))   # front buffer beam
     p.add("box", "wood_dark", (0, -6.2, 0.9), (2.3, 0.25, 0.3))    # rear beam
     for s in (-1, 1):
-        for y in (-0.5, 0.8, 2.1):
-            _wheel(p, s * 0.98, y, 0.62, s)
-        _wheel(p, s * 0.98, 3.7, 0.36, s)
         p.add("box", "brass", (s * 1.1, 0.8, 0.62), (0.05, 2.9, 0.1), bevel=-1)   # coupling rod
         p.add("cyl", "metal", (s * 0.85, 3.25, 1.05), (0.4, 0.4, 1.1), rot=AX_Y, seg=8)  # steam cylinder
         p.add("box", "brass", (s * 0.95, 2.0, 0.95), (0.06, 0.06, 0.34), bevel=-1)
@@ -64,9 +69,6 @@ def train_loco():
     p.add("box", "iron", (0, -4.9, 1.75), (2.2, 3.2, 0.9))
     p.add("box", "wood", (0, -4.9, 2.25), (2.3, 3.3, 0.1))
     p.add("sphere", "charcoal", (0, -4.9, 2.4), (1.9, 2.4, 0.9), sub=1)
-    for s in (-1, 1):
-        for y in (-4.1, -5.7):
-            _wheel(p, s * 0.98, y, 0.4, s)
     p.add("box", "brass", (0, -3.25, 1.1), (0.2, 0.5, 0.1), bevel=-1)    # coupler
     p.add("box", "brass", (0, -6.45, 1.1), (0.2, 0.5, 0.1), bevel=-1)
     p.build()
@@ -76,9 +78,6 @@ def _car(name, body, roof, door, windows):
     p = Part(name)
     p.add("box", "iron", (0, 0, 0.82), (1.9, 6.4, 0.22))
     for yb in (-2.1, 2.1):
-        for s in (-1, 1):
-            for dy in (-0.45, 0.45):
-                _wheel(p, s * 0.92, yb + dy, 0.36, s)
         p.add("box", "iron", (0, yb, 0.72), (1.7, 1.4, 0.14))
     p.add("box", "wood_dark", (0, 0, 1.0), (2.4, 6.8, 0.14))
     p.add("box", body, (0, 0, 1.95), (2.3, 6.2, 1.8))

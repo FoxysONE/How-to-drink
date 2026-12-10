@@ -6,6 +6,7 @@ class_name Catalog
 ##    rarity, unlock {rep | day | license}, likes (customer archetypes that favour it).
 ##  - INGREDIENTS: raw goods bought in packs and mixed into drinks at the bar.
 ##  - CONTAINERS: glassware (3D models glass_*); a drink can only be served once its container is owned.
+## Balance (tests/econ_sim.gd): house taps cost a keg refill per serving (tap_cost) so they are not free money.
 ## Prices are fictional. Base taps (cactus_fizz, sarsaparilla, golden_dust) never run out.
 
 const PACK := 6        ## servings per bought pack
@@ -13,9 +14,9 @@ const BATCH := 3       ## servings produced by one mix
 const ICON := "res://assets/ui/drinks/%s.png"
 
 const BASE := {
-	"cactus_fizz": {"name": "DRINK_CACTUS", "price": 6, "color": Color("8fa37e"), "icon": "res://assets/ui/icons/drink_cactus_fizz.png", "family": "house", "container": "tankard"},
-	"sarsaparilla": {"name": "DRINK_SARSA", "price": 5, "color": Color("8a5a35"), "icon": "res://assets/ui/icons/drink_sarsaparilla.png", "family": "house", "container": "tankard"},
-	"golden_dust": {"name": "DRINK_GOLDEN", "price": 9, "color": Color("e0b54a"), "icon": "res://assets/ui/icons/drink_golden_dust.png", "family": "house", "container": "shot"},
+	"cactus_fizz": {"name": "DRINK_CACTUS", "price": 6, "color": Color("8fa37e"), "icon": "res://assets/ui/icons/drink_cactus_fizz.png", "family": "house", "container": "tankard", "tap_cost": 2},
+	"sarsaparilla": {"name": "DRINK_SARSA", "price": 5, "color": Color("8a5a35"), "icon": "res://assets/ui/icons/drink_sarsaparilla.png", "family": "house", "container": "tankard", "tap_cost": 1},
+	"golden_dust": {"name": "DRINK_GOLDEN", "price": 9, "color": Color("e0b54a"), "icon": "res://assets/ui/icons/drink_golden_dust.png", "family": "house", "container": "shot", "tap_cost": 4},
 }
 
 # id: [family, v13 file, container, colour, tier 0..3, recipe, prep s, unlock, likes]
@@ -66,7 +67,7 @@ const _D := {
 	"legend_sun": ["legendary", "sun", "snifter", "f8c83a", 3, {"orange": 3, "cacao": 2, "cinnamon": 1}, 26, {"license": "legendary", "rep": 4.0}, ["banker", "sheriff"]],
 	"legend_amethyst": ["legendary", "amethyst", "wine", "9a4ac8", 3, {"grapes": 4, "cherries": 2}, 26, {"license": "legendary", "rep": 4.5}, ["stranger", "banker"]],
 }
-const FAMILY_BUY := {"beer": 2, "whiskey": 3, "cocktail": 3, "craft": 5, "legendary": 12}
+const FAMILY_BUY := {"beer": 2, "whiskey": 3, "cocktail": 3, "craft": 5, "legendary": 8}
 const RARITY := ["common", "rare", "epic", "legendary"]
 
 # id: [icon file (V5/V2), price of one unit, colour]
@@ -102,6 +103,7 @@ static func _build() -> void:
 		b.unlock = {}
 		b.likes = []
 		b.infinite = true
+		b.tap_cost = int(b.get("tap_cost", 0))
 		_cache[id] = b
 	for id: String in _D:
 		var d: Array = _D[id]
@@ -109,7 +111,7 @@ static func _build() -> void:
 		var buy: int = FAMILY_BUY[d[0]] + tier
 		_cache[id] = {"id": id, "name": "DR_" + id.to_upper(), "family": d[0], "icon": ICON % (d[0] + "_" + d[1]), "container": d[2],
 			"color": Color(d[3]), "buy": buy, "sell": int(round(buy * 2.4)) + tier, "price": int(round(buy * 2.4)) + tier,
-			"recipe": d[5], "prep": d[6], "rarity": RARITY[mini(tier, 3)] if d[0] != "legendary" else "legendary", "unlock": d[7], "likes": d[8], "infinite": false}
+			"recipe": d[5], "prep": d[6], "rarity": RARITY[mini(tier, 3)] if d[0] != "legendary" else "legendary", "unlock": d[7], "likes": d[8], "infinite": false, "tap_cost": 0}
 
 
 static func table() -> Dictionary:
@@ -186,6 +188,6 @@ static func orderable(arch: String) -> Array:
 	var out: Array = []
 	for id: String in all_ids():
 		var d := get_drink(id)
-		if d.infinite or (Game.stock(id) > 0 and lock_reason(id) == "" and container_owned(id)):
+		if d.infinite or (Game.stock(id) - int(Game.reserved.get(id, 0)) > 0 and lock_reason(id) == "" and container_owned(id)):
 			out.append(id)
 	return out

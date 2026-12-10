@@ -1938,17 +1938,16 @@
  },
  "train_car": {
   "family": "vehicles",
-  "tris": 2608,
+  "tris": 944,
   "budget": 4500,
   "size_m": [
    2.6,
-   3.38,
+   2.73,
    8.3
   ],
   "materials": [
    "brass",
    "iron",
-   "metal",
    "window_light",
    "wood_dark",
    "wood_light"
@@ -1957,18 +1956,17 @@
  },
  "train_goods": {
   "family": "vehicles",
-  "tris": 2528,
+  "tris": 864,
   "budget": 4500,
   "size_m": [
    2.6,
-   3.38,
+   2.73,
    8.3
   ],
   "materials": [
    "brass",
    "brick",
    "iron",
-   "metal",
    "wood_dark",
    "wood_light"
   ],
@@ -1976,11 +1974,11 @@
  },
  "train_loco": {
   "family": "vehicles",
-  "tris": 3844,
+  "tris": 1348,
   "budget": 4500,
   "size_m": [
    2.7,
-   3.35,
+   3.091,
    12.134
   ],
   "materials": [
@@ -1993,6 +1991,22 @@
    "window_light",
    "wood",
    "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "train_wheel": {
+  "family": "vehicles",
+  "tris": 208,
+  "budget": 4500,
+  "size_m": [
+   0.18,
+   2.0,
+   2.0
+  ],
+  "materials": [
+   "brass",
+   "iron",
+   "metal"
   ],
   "within_budget": true
  },

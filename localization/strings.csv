@@ -424,3 +424,14 @@ INV_PANTRY,Pantry,Garde-manger
 INV_GLASS,Glassware,Verrerie
 INV_LICENSES,Licenses,Licences
 INV_NONE,Nothing yet,Rien pour l'instant
+BARBER_TITLE,Barber,Barbier
+UNDERTAKER_TITLE,Undertaker,Croque-mort
+STABLE_TITLE,Stable,Écurie
+SVC_SHAVE,Shave and trim,Rasage et coupe
+SVC_SHAVE_DESC,Reputation +0.05 (once a day),"Réputation +0,05 (une fois par jour)"
+SVC_TONIC,Hair tonic,Tonique capillaire
+SVC_TONIC_DESC,Charming: tips +30% today,Charmeur : pourboires +30 % aujourd'hui
+SVC_INSURANCE,Brawl insurance,Assurance bagarre
+SVC_INSURANCE_DESC,Damage costs are halved today,Les dégâts coûtent moitié moins aujourd'hui
+SVC_COURIER,Horse courier,Courrier à cheval
+SVC_COURIER_DESC,Crates on their way reach the station now,Les caisses en route arrivent à la gare tout de suite

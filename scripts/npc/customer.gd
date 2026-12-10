@@ -41,6 +41,7 @@ var _stuck_t := 0.0
 var _stuck_n := 0
 var _last_pos := Vector3.ZERO
 var _resume_state := State.ORDERING
+var _reserved := false
 var arch_override := ""        # residents keep their own look
 var resident: Resident
 var display_name := ""
@@ -222,7 +223,20 @@ func _sit() -> void:
 	if state == State.TO_SEAT:
 		state = State.ORDERING
 		order = data.get("drink", Catalog.pick(String(data.get("arch", "")), rng))
+		if not Game.DRINKS[order].infinite and not _reserved:
+			_reserved = true
+			Game.reserve(order, 1)
 		Game.sfx("whoosh", global_position, -14.0)
+
+
+func _release() -> void:
+	if _reserved:
+		_reserved = false
+		Game.reserve(order, -1)
+
+
+func _exit_tree() -> void:
+	_release()
 
 
 func _go_rowdy() -> void:
@@ -323,9 +337,10 @@ func serve(player: Player) -> void:
 		Game.sfx("grumble", global_position, -6.0)
 		return
 	player.set_held("")
+	_release()
 	satisfaction = clampf(0.35 + 0.65 * patience / patience_max + (0.1 if Game.upgrade_level("lanterns") > 0 else 0.0), 0.0, 1.0)
 	var price: int = Game.DRINKS[order].price
-	var tip := roundi(price * 0.5 * satisfaction * data.tip * rng.randf_range(0.6, 1.2))
+	var tip := roundi(price * 0.5 * satisfaction * data.tip * rng.randf_range(0.6, 1.2) * Game.tip_mult())
 	Game.earn(price, tip)
 	Game.record_customer_served(satisfaction)
 	Game.notify(tr("NOTE_SERVED") % [price + tip, tr(Game.DRINKS[order].name)])
@@ -343,7 +358,7 @@ func _update_bubble() -> void:
 		State.ORDERING:
 			var r := clampf(patience / patience_max, 0.0, 1.0)
 			bubble.text = tr(Game.DRINKS[order].name)
-			_emote.texture = load(Game.DRINKS[order].icon)
+			_emote.texture = Icons.tex(Game.DRINKS[order].icon)
 			bubble.modulate = Game.DRINKS[order].color.lightened(0.35)
 			_bar.visible = true
 			_bar.scale.x = maxf(r, 0.02)

@@ -51,6 +51,7 @@ var loan := 0
 var brewing := {}     # drink id -> seconds left
 var orders: Array = [] # crates in transit: {id, qty, trains}
 var parcels: Array = [] # crates waiting at the station: {id, qty}
+var reserved := {}   # drink id -> customers waiting for it (runtime only)
 var _rested_day := 0
 var total_stats := {"customers": 0, "earned": 0}
 var ui_blocking := false # a menu owns the mouse: player input is ignored
@@ -86,6 +87,7 @@ func reset_new_game() -> void:
 	upgrades = {}
 	total_stats = {"customers": 0, "earned": 0}
 	friendship = {}
+	buffs = {}
 	inventory = {}
 	pantry = {"wheat": 6, "hops": 6}
 	containers = ["tankard", "pint", "shot"]
@@ -229,12 +231,45 @@ func spend(amount: int) -> bool:
 
 ## Forced cost (damage, sheriff): may push cash below zero.
 func pay(amount: int) -> void:
+	if has_buff("insured"):
+		amount = amount / 2
 	money -= amount
 	stats.expenses += amount
 	money_changed.emit(money)
 
 
 const SHAVE_PRICE := 3
+const TONIC_PRICE := 10
+const INSURANCE_PRICE := 20
+const COURIER_PRICE := 15
+var buffs := {}   # name -> day it was bought (valid that day only)
+
+
+func has_buff(name: String) -> bool:
+	return int(buffs.get(name, 0)) == day
+
+
+func tip_mult() -> float:
+	return 1.3 if has_buff("tonic") else 1.0
+
+
+func buy_buff(name: String, price: int) -> bool:
+	if has_buff(name) or not _pay(price):
+		return false
+	buffs[name] = day
+	return true
+
+
+## Stable courier: crates in transit reach the station right away.
+func courier() -> bool:
+	if orders.is_empty() or not _pay(COURIER_PRICE):
+		return false
+	for o: Dictionary in orders:
+		parcels.append({"id": o.id, "qty": o.qty})
+	orders = []
+	notify(tr("NOTE_PARCEL"))
+	return true
+
 
 ## Barber service: a fresh look once per day costs a little and charms the regulars.
 func groom() -> bool:
@@ -368,8 +403,16 @@ func start_mix(id: String) -> String:
 	return ""
 
 
+func reserve(id: String, delta: int) -> void:
+	reserved[id] = maxi(0, int(reserved.get(id, 0)) + delta)
+
+
 func take_serving(id: String) -> bool:
 	if DRINKS[id].infinite:
+		var c: int = mini(int(DRINKS[id].tap_cost), money) # keg refill; never blocks the player
+		money -= c
+		stats.expenses += c
+		money_changed.emit(money)
 		return true
 	if stock(id) <= 0:
 		return false
