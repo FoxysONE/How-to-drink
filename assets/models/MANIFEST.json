@@ -237,7 +237,7 @@
  },
  "bookcase": {
   "family": "building_kit",
-  "tris": 1204,
+  "tris": 1172,
   "budget": 3000,
   "size_m": [
    1.25,
@@ -437,12 +437,12 @@
  },
  "cat": {
   "family": "animals",
-  "tris": 212,
+  "tris": 232,
   "budget": 1200,
   "size_m": [
    0.16,
-   0.44,
-   0.34
+   0.455,
+   0.36
   ],
   "materials": [
    "fur",
@@ -525,15 +525,16 @@
  },
  "chicken": {
   "family": "animals",
-  "tris": 276,
+  "tris": 336,
   "budget": 900,
   "size_m": [
    0.197,
-   0.429,
-   0.347
+   0.45,
+   0.336
   ],
   "materials": [
    "beak",
+   "charcoal",
    "comb",
    "cream",
    "white"
@@ -592,12 +593,12 @@
  },
  "cow": {
   "family": "animals",
-  "tris": 456,
+  "tris": 476,
   "budget": 1800,
   "size_m": [
-   1.338,
+   1.228,
    2.196,
-   1.55
+   1.688
   ],
   "materials": [
    "ceramic",
@@ -699,12 +700,12 @@
  },
  "dog": {
   "family": "animals",
-  "tris": 332,
+  "tris": 328,
   "budget": 1500,
   "size_m": [
    0.3,
-   0.915,
-   0.6
+   0.987,
+   0.661
   ],
   "materials": [
    "charcoal",
@@ -813,7 +814,7 @@
  },
  "glass_coupe": {
   "family": "glassware",
-  "tris": 256,
+  "tris": 276,
   "budget": 400,
   "size_m": [
    0.112,
@@ -828,7 +829,7 @@
  },
  "glass_pint": {
   "family": "glassware",
-  "tris": 218,
+  "tris": 238,
   "budget": 400,
   "size_m": [
    0.088,
@@ -860,7 +861,7 @@
  },
  "glass_rocks": {
   "family": "glassware",
-  "tris": 96,
+  "tris": 112,
   "budget": 300,
   "size_m": [
    0.08,
@@ -875,7 +876,7 @@
  },
  "glass_shot": {
   "family": "glassware",
-  "tris": 96,
+  "tris": 112,
   "budget": 300,
   "size_m": [
    0.05,
@@ -890,7 +891,7 @@
  },
  "glass_snifter": {
   "family": "glassware",
-  "tris": 296,
+  "tris": 316,
   "budget": 400,
   "size_m": [
    0.1,
@@ -905,7 +906,7 @@
  },
  "glass_tankard": {
   "family": "glassware",
-  "tris": 310,
+  "tris": 330,
   "budget": 500,
   "size_m": [
    0.138,
@@ -1001,8 +1002,8 @@
   "budget": 3000,
   "size_m": [
    0.55,
-   2.2,
-   2.951
+   2.194,
+   2.869
   ],
   "materials": [
    "coat",
@@ -1389,12 +1390,12 @@
  },
  "prickly_pear": {
   "family": "vegetation",
-  "tris": 180,
+  "tris": 160,
   "budget": 500,
   "size_m": [
-   0.791,
-   0.936,
-   0.536
+   0.747,
+   0.961,
+   0.075
   ],
   "materials": [
    "cactus",

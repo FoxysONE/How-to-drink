@@ -186,8 +186,8 @@ def door_wing():
     p = Part("door_wing")
     p.add("box", "wood_dark", (0.03, 0, 0.6), (0.06, 0.05, 1.2))
     p.add("box", "wood_dark", (0.92, 0, 0.55), (0.06, 0.05, 1.1))
-    p.add("box", "wood", (0.475, 0, 0.05), (0.95, 0.05, 0.1))
-    p.add("box", "wood", (0.475, 0, 0.55), (0.95, 0.05, 0.08))
+    p.add("box", "wood", (0.475, 0, 0.05), (0.88, 0.046, 0.1))
+    p.add("box", "wood", (0.475, 0, 0.55), (0.88, 0.046, 0.08))
     for i in range(6):
         x = 0.12 + i * 0.14
         h = 1.0 + 0.18 * math.cos((x - 0.1) / 0.9 * math.pi / 2)  # scalloped top
@@ -506,7 +506,7 @@ def mountain():
 
     # desert mesa: stacked tapered layers with a flat top
     p.add("cyl", "mountain", (0, 0, 4), (40, 30, 8), seg=11, taper=0.78, deform=jit)
-    p.add("cyl", "rock", (0, 0, 10), (31, 23, 4), seg=11, taper=0.85, deform=jit)
+    p.add("cyl", "rock", (0, 0, 10), (31, 23, 4.02), seg=11, taper=0.85, deform=jit)
     p.add("cyl", "mountain", (0, 0, 13.5), (26, 19, 3), seg=11, taper=0.9, deform=jit)
     p.add("cyl", "sand", (0, 0, 15.1), (23.4, 17.1, 0.2), seg=11)
     p.add("cyl", "rock", (14, -8, 3), (16, 12, 6), seg=7, taper=0.6, deform=jit)
@@ -779,17 +779,17 @@ def filing_cabinet():
 def bookcase():
     p = Part("bookcase")
     rnd = random.Random(21)
-    p.add("box", "wood_dark", (0, -0.18, 1.0), (1.2, 0.04, 2.0))
+    p.add("box", "wood_dark", (0, -0.18, 1.0), (1.2, 0.038, 2.0))
     for x in (-0.6, 0.6):
         p.add("box", "wood", (x, 0, 1.0), (0.05, 0.4, 2.0))
     for z in (0.05, 0.5, 0.95, 1.4, 1.98):
-        p.add("box", "wood", (0, 0, z), (1.2, 0.4, 0.04))
+        p.add("box", "wood", (0, 0, z), (1.2, 0.394, 0.04))
         if z > 1.9:
             continue
         x = -0.55
         while x < 0.52:
             w, h = rnd.uniform(0.04, 0.08), rnd.uniform(0.25, 0.38)
-            p.add("box", rnd.choice(["brick", "sage", "ochre", "wood_dark", "cream", "felt"]), (x + w / 2, 0.02, z + 0.02 + h / 2), (w, 0.28, h), bevel=-1)
+            p.add("box", rnd.choice(["brick", "sage", "ochre", "wood_dark", "cream", "felt"]), (x + w / 2, 0.02, z + 0.018 + h / 2), (w, 0.28, h), bevel=-1)
             x += w + 0.005
     p.build()
 
@@ -1039,14 +1039,14 @@ def horse():
     p.add("cyl", "coat", (0, 0, 1.15), (0.55, 0.6, 1.3), rot=(math.pi / 2, 0, 0), seg=8)
     p.add("sphere", "coat", (0, 0.6, 1.18), (0.58, 0.5, 0.62), sub=1)
     p.add("sphere", "coat", (0, -0.62, 1.15), (0.56, 0.5, 0.58), sub=1)
-    p.add("cyl", "coat", (0, 0.98, 1.6), (0.34, 0.42, 0.85), rot=(-0.95, 0, 0), seg=6, taper=0.75)
+    p.add("cyl", "coat", (0, 0.92, 1.53), (0.36, 0.44, 0.95), rot=(-0.95, 0, 0), seg=6, taper=0.75)
     p.add("box", "coat", (0, 1.42, 1.86), (0.26, 0.62, 0.3), rot=(0.75, 0, 0))
     p.add("box", "mane", (0, 1.66, 1.64), (0.22, 0.16, 0.2), rot=(0.75, 0, 0))
     for x in (-0.08, 0.08):
-        p.add("cone", "coat", (x, 1.24, 2.12), (0.08, 0.06, 0.16), seg=4)
+        p.add("cone", "coat", (x, 1.25, 2.05), (0.085, 0.075, 0.17), seg=4)
         p.add("sphere", "eyes", (x * 1.7, 1.42, 1.97), (0.045, 0.045, 0.045), sub=1)
     p.add("box", "mane", (0, 0.9, 1.85), (0.08, 0.36, 0.7), rot=(-0.95, 0, 0))
-    p.add("cyl", "mane", (0, -1.0, 1.0), (0.14, 0.14, 0.75), rot=(0.4, 0, 0), seg=5, taper=0.6)
+    p.add("cyl", "mane", (0, -0.91, 0.96), (0.14, 0.14, 0.75), rot=(-0.36, 0, 0), seg=5, taper=0.6)
     for x in (-0.18, 0.18):
         for y in (-0.6, 0.6):
             p.add("cyl", "coat", (x, y, 0.5), (0.2, 0.22, 0.95), seg=6, taper=0.7)

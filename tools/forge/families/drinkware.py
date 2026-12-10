@@ -13,8 +13,9 @@ def _glass(name, outer, wall, bottom, fill, seg=10, extra=None, foam=False):
     """outer: [(r, z)] outside profile bottom->rim (r > 0). The inside follows it at `wall`
     thickness down to `bottom`. fill: liquid top height (fraction of the cavity)."""
     rim_r, rim_z = outer[-1]
-    inner = [(max(r - wall, 0.004), z) for r, z in reversed(outer) if z >= bottom]
-    prof = [(0, outer[0][1])] + outer + [(rim_r - wall, rim_z)] + inner[1:] + [(0, bottom)]
+    inner = [(max(r - wall, 0.004), z) for r, z in reversed(outer[:-1]) if z > bottom]
+    bottom_r = max(_r_at(outer, bottom) - wall, 0.004)
+    prof = [(0, outer[0][1])] + outer + [(rim_r - wall, rim_z)] + inner + [(bottom_r, bottom), (0, bottom)]
     root = empty(name)
     g = Part("Glass")
     g.add("lathe", "glass_clear", profile=prof, seg=seg)
@@ -22,9 +23,8 @@ def _glass(name, outer, wall, bottom, fill, seg=10, extra=None, foam=False):
         extra(g)
     g.build(parent=root)
     top = bottom + (rim_z - bottom) * fill
-    cav = [(max(r - wall - 0.002, 0.003), z) for r, z in outer if bottom <= z <= top]
-    if not cav or cav[0][1] > bottom:
-        cav.insert(0, (max(_r_at(outer, bottom) - wall - 0.002, 0.003), bottom))
+    cav = [(bottom_r - 0.002, bottom)]
+    cav.extend((max(r - wall - 0.002, 0.003), z) for r, z in outer if bottom < z < top - 1e-6)
     cav.append((max(_r_at(outer, top) - wall - 0.002, 0.003), top))
     liq = Part("Liquid")
     liq.add("lathe", "liquid", profile=[(0, bottom)] + cav + [(0, top)], seg=seg)

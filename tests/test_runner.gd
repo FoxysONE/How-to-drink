@@ -489,7 +489,7 @@ func test_full_day() -> void:
 	Game.money = 100
 	Game.open_saloon()
 	check(Game.phase == Game.Phase.OPEN, "saloon opens")
-	Engine.time_scale = 10.0
+	Engine.time_scale = 4.0
 	var served_before: int = Game.stats.served
 	var step := func() -> bool:
 		for c in world.customers.get_children():
@@ -499,9 +499,9 @@ func test_full_day() -> void:
 			elif c.state == Customer.State.ROWDY:
 				c.queue_free()
 		return Game.phase == Game.Phase.LAST_CALL or Game.phase == Game.Phase.SUMMARY
-	check(await _until(step, 6000), "the open day ends in last call")
+	check(await _until(step, 9000), "the open day ends in last call")
 	var served: int = Game.stats.served - served_before
-	check(served >= 6, "a day serves several customers (%d)" % served)
+	check(served >= 6, "a day serves several customers (served %d, arrived %d, day_time %.0f)" % [served, Game.stats.customers, Game.day_time])
 	check(await _until(func() -> bool:
 		step.call()
 		return Game.phase == Game.Phase.SUMMARY or world.customers.get_child_count() == 0, 6000), "everybody leaves after last call")

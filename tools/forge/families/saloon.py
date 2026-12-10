@@ -302,7 +302,7 @@ def picture_frame():
     for z, w, h in ((0.35, 1.08, 0.08), (-0.35, 1.08, 0.08)):
         p.add("box", "gold", (0, 0.02, z), (w, 0.04, h), bevel=0.012)
     for x in (-0.5, 0.5):
-        p.add("box", "gold", (x, 0.02, 0), (0.08, 0.04, 0.78), bevel=0.012)
+        p.add("box", "gold", (x, 0.02, 0), (0.08, 0.038, 0.632), bevel=0.012)
     p.add("box", "wood_dark", (0, 0.005, 0), (1.0, 0.01, 0.7))
     p.build()
 
@@ -350,7 +350,7 @@ def saloon_window():
     for z in (-0.8, 0.8):
         p.add("box", "wood_light", (0, 0, z), (1.5, 0.14, 0.1), bevel=0.015)
     for x in (-0.7, 0.7):
-        p.add("box", "wood_light", (x, 0, 0), (0.1, 0.14, 1.7), bevel=0.015)
+        p.add("box", "wood_light", (x, 0, 0), (0.1, 0.138, 1.51), bevel=0.015)
     p.add("box", "wood_light", (0, 0, 0), (1.4, 0.08, 0.06), bevel=0.01)
     p.add("box", "wood_light", (0, 0, 0), (0.05, 0.06, 1.6))
     p.add("box", "wood", (0, 0.12, -0.86), (1.6, 0.22, 0.06), bevel=0.012)  # sill

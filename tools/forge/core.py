@@ -113,6 +113,9 @@ class Part:
             # chamfer every box a little (12% of its thinnest side, max 2 cm): no raw cubes
             thin = min(size)
             bevel = min(0.02, thin * 0.12) if thin >= 0.04 else 0.0  # small items (books, jars) stay sharp
+        if kind == "box":
+            # Keep the bevel below half the thickness so opposite chamfers cannot collapse.
+            bevel = min(bevel, min(size) * 0.45)
         if bevel > 0.0:
             bmesh.ops.bevel(t, geom=list(t.edges), offset=bevel, segments=1, affect='EDGES', profile=0.5,
                             clamp_overlap=True)
