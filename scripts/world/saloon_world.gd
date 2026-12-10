@@ -144,7 +144,7 @@ func _spawn_interval() -> float:
 	var base := 16.0 / (1.0 + Game.reputation * 0.2)
 	if Game.upgrade_level("gold_sign") > 0:
 		base *= 0.8
-	return base * rng.randf_range(0.7, 1.3)
+	return base / Game.skill_mult("customers") * rng.randf_range(0.7, 1.3)
 
 
 func can_admit_resident() -> bool:

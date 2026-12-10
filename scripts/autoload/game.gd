@@ -10,6 +10,7 @@ signal day_ended(report: Dictionary)
 signal notified(text: String)
 signal upgrades_changed
 signal train_arrived(slot: int)
+signal leveled_up(level: int)
 
 const SAVE_VERSION := 2
 const SAVE_DIR := "user://saves/"
@@ -51,6 +52,11 @@ var loan := 0
 var brewing := {}     # drink id -> seconds left
 var orders: Array = [] # crates in transit: {id, qty, trains}
 var parcels: Array = [] # crates waiting at the station: {id, qty}
+var xp := 0
+var skills := {}        # skill id -> level
+var spent_points := 0
+var achievements := {}  # id -> true
+var collection := {}    # drink id -> servings sold (the collection book)
 var reserved := {}   # drink id -> customers waiting for it (runtime only)
 var _rested_day := 0
 var total_stats := {"customers": 0, "earned": 0}
@@ -85,8 +91,13 @@ func reset_new_game() -> void:
 	reputation = 1.0
 	day = 1
 	upgrades = {}
-	total_stats = {"customers": 0, "earned": 0}
+	total_stats = {"customers": 0, "earned": 0, "served": 0, "peaceful": 0}
 	friendship = {}
+	xp = 0
+	skills = {}
+	spent_points = 0
+	achievements = {}
+	collection = {}
 	buffs = {}
 	inventory = {}
 	pantry = {"wheat": 6, "hops": 6}
@@ -142,6 +153,9 @@ func finish_day() -> Dictionary:
 	stats.expenses += upkeep
 	var income: int = stats.revenue + stats.tips + bonus
 	total_stats.customers += stats.customers
+	total_stats.served += stats.served
+	total_stats.peaceful += stats.peaceful
+	add_xp("day")
 	total_stats.earned += income
 	var report := {
 		"day": day, "customers": stats.customers, "served": stats.served, "revenue": stats.revenue,
@@ -245,12 +259,82 @@ const COURIER_PRICE := 15
 var buffs := {}   # name -> day it was bought (valid that day only)
 
 
+# ------------------------------------------------------------------ progression
+func level() -> int:
+	return Progression.level_for(xp)
+
+
+func skill_points() -> int:
+	return level() - 1 - spent_points
+
+
+func skill(id: String) -> int:
+	return int(skills.get(id, 0))
+
+
+## Multiplier from a skill (1 + level * effect).
+func skill_mult(id: String) -> float:
+	return 1.0 + skill(id) * float(Progression.SKILLS[id][2])
+
+
+func add_xp(kind: String) -> void:
+	var before := level()
+	xp += int(Progression.XP.get(kind, 0))
+	var after := level()
+	for l in range(before + 1, after + 1):
+		var bonus := Progression.LEVEL_BONUS_MONEY * (3 if l % 5 == 0 else 1)
+		money += bonus
+		money_changed.emit(money)
+		notify(tr("NOTE_LEVEL") % [l, bonus])
+		leveled_up.emit(l)
+	_check_achievements()
+
+
+func spend_skill_point(id: String) -> bool:
+	if not Progression.SKILLS.has(id) or skill_points() <= 0 or skill(id) >= Progression.SKILL_MAX:
+		return false
+	skills[id] = skill(id) + 1
+	spent_points += 1
+	return true
+
+
+func stat_value(stat: String) -> int:
+	match stat:
+		"served": return int(total_stats.get("served", 0)) + int(stats.get("served", 0))
+		"peaceful": return int(total_stats.get("peaceful", 0)) + int(stats.get("peaceful", 0))
+		"collection": return collection.size()
+		"earned": return int(total_stats.get("earned", 0)) + int(stats.get("revenue", 0)) + int(stats.get("tips", 0))
+	return 0
+
+
+func _check_achievements() -> void:
+	for id: String in Progression.ACHIEVEMENTS:
+		var a: Array = Progression.ACHIEVEMENTS[id]
+		if not achievements.has(id) and stat_value(a[2]) >= int(a[3]):
+			achievements[id] = true
+			money += int(a[5])
+			money_changed.emit(money)
+			notify(tr("NOTE_ACHIEVEMENT") % tr(a[0]))
+
+
+## A drink was served: collection book, XP.
+func record_drink(id: String, perfect: bool) -> void:
+	if not collection.has(id):
+		collection[id] = 0
+		if collection.size() > 3: # the three house taps are not "discoveries"
+			add_xp("new_drink")
+	collection[id] = int(collection[id]) + 1
+	add_xp("serve")
+	if perfect:
+		add_xp("serve_perfect")
+
+
 func has_buff(name: String) -> bool:
 	return int(buffs.get(name, 0)) == day
 
 
 func tip_mult() -> float:
-	return 1.3 if has_buff("tonic") else 1.0
+	return (1.3 if has_buff("tonic") else 1.0) * skill_mult("style")
 
 
 func buy_buff(name: String, price: int) -> bool:
@@ -286,6 +370,7 @@ func befriend(id: String) -> bool:
 		return false
 	_talked_day[id] = day
 	friendship[id] = minf(1.0, float(friendship.get(id, 0.0)) + 0.1)
+	add_xp("chat")
 	return true
 
 
@@ -312,6 +397,7 @@ func record_unhappy() -> void:
 func record_incident(peaceful: bool) -> void:
 	stats.incidents += 1
 	if peaceful:
+		add_xp("incident")
 		stats.peaceful += 1
 
 
@@ -357,6 +443,11 @@ func stock(id: String) -> int:
 	return 999 if DRINKS[id].infinite else int(inventory.get(id, 0))
 
 
+## Price after the negotiation skill.
+func deal(price: int) -> int:
+	return maxi(1, int(round(price * (1.0 - 0.04 * skill("negotiation")))))
+
+
 func _pay(price: int) -> bool:
 	if spend(price):
 		return true
@@ -400,6 +491,7 @@ func start_mix(id: String) -> String:
 	for ing: String in d.recipe:
 		pantry[ing] = int(pantry[ing]) - int(d.recipe[ing])
 	brewing[id] = float(d.prep)
+	add_xp("mix")
 	return ""
 
 
@@ -421,7 +513,7 @@ func take_serving(id: String) -> bool:
 
 
 func crate_price(id: String) -> int:
-	return int(round(Catalog.get_drink(id).buy * CRATE * 0.8))
+	return deal(int(round(Catalog.get_drink(id).buy * CRATE * 0.8)))
 
 
 func order_crate(id: String) -> bool:
@@ -522,7 +614,8 @@ func to_dict() -> Dictionary:
 	return {"version": SAVE_VERSION, "money": money, "reputation": reputation, "day": day,
 		"upgrades": upgrades, "total_stats": total_stats, "friendship": friendship,
 		"inventory": inventory, "pantry": pantry, "containers": containers, "licenses": licenses, "bank": bank, "loan": loan,
-		"brewing": brewing, "orders": orders, "parcels": parcels, "saved_at": Time.get_datetime_string_from_system()}
+		"brewing": brewing, "orders": orders, "parcels": parcels,
+		"xp": xp, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "saved_at": Time.get_datetime_string_from_system()}
 
 
 func from_dict(d: Dictionary) -> bool:
@@ -540,7 +633,7 @@ func from_dict(d: Dictionary) -> bool:
 				upgrades[k] = clampi(int(u[k]), 0, UPGRADES[k].costs.size())
 	var t = d.get("total_stats", {})
 	if t is Dictionary:
-		total_stats = {"customers": int(t.get("customers", 0)), "earned": int(t.get("earned", 0))}
+		total_stats = {"customers": int(t.get("customers", 0)), "earned": int(t.get("earned", 0)), "served": int(t.get("served", 0)), "peaceful": int(t.get("peaceful", 0))}
 	friendship = {}
 	var f = d.get("friendship", {})
 	if f is Dictionary:
@@ -568,6 +661,24 @@ func from_dict(d: Dictionary) -> bool:
 				licenses.append(str(k))
 	bank = maxi(0, int(d.get("bank", 0)))
 	loan = clampi(int(d.get("loan", 0)), 0, 10000)
+	xp = clampi(int(d.get("xp", 0)), 0, 10000000)
+	skills = {}
+	var sk = d.get("skills", {})
+	if sk is Dictionary:
+		for k: String in sk:
+			if Progression.SKILLS.has(k):
+				skills[k] = clampi(int(sk[k]), 0, Progression.SKILL_MAX)
+	spent_points = 0
+	for k: String in skills:
+		spent_points += skills[k]
+	spent_points = mini(spent_points, maxi(0, level() - 1))
+	achievements = {}
+	var ac = d.get("achievements", {})
+	if ac is Dictionary:
+		for k: String in ac:
+			if Progression.ACHIEVEMENTS.has(k):
+				achievements[k] = true
+	collection = _ids(d.get("collection"), DRINKS)
 	orders = _crates(d.get("orders"), true)
 	parcels = _crates(d.get("parcels"), false)
 	_begin_prep()

@@ -17,13 +17,14 @@ const DEFAULT_KEYS := {
 	"drop": [KEY_G],
 	"map": [KEY_M],
 	"inventory": [KEY_I],
+	"progress": [KEY_P],
 	"pause": [KEY_ESCAPE],
 }
-const REBINDABLE := ["move_forward", "move_back", "move_left", "move_right", "jump", "sprint", "crouch", "interact", "drop", "map", "inventory"]
+const REBINDABLE := ["move_forward", "move_back", "move_left", "move_right", "jump", "sprint", "crouch", "interact", "drop", "map", "inventory", "progress"]
 const ACTION_LABELS := {
 	"move_forward": "ACT_MOVE_FORWARD", "move_back": "ACT_MOVE_BACK", "move_left": "ACT_MOVE_LEFT",
 	"move_right": "ACT_MOVE_RIGHT", "jump": "ACT_JUMP", "sprint": "ACT_SPRINT", "crouch": "ACT_CROUCH",
-	"interact": "ACT_INTERACT", "drop": "ACT_DROP", "map": "ACT_MAP", "inventory": "ACT_INVENTORY",
+	"interact": "ACT_INTERACT", "drop": "ACT_DROP", "map": "ACT_MAP", "inventory": "ACT_INVENTORY", "progress": "ACT_PROGRESS",
 }
 
 var mouse_sensitivity := 0.25

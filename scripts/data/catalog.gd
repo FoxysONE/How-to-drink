@@ -156,11 +156,11 @@ static func container_owned(id: String) -> bool:
 
 
 static func pack_price(id: String) -> int:
-	return get_drink(id).buy * PACK
+	return Game.deal(get_drink(id).buy * PACK)
 
 
 static func ing_pack_price(id: String) -> int:
-	return INGREDIENTS[id][1] * PACK
+	return Game.deal(INGREDIENTS[id][1] * PACK)
 
 
 ## Weighted random order: house taps always, shelf drinks when stocked, favourites of the archetype x3.

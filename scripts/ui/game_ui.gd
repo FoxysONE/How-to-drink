@@ -41,7 +41,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	_day.text = "%s  ·  %s" % [tr("HUD_DAY") % Game.day, Game.clock_text()]
+	_day.text = "%s  ·  %s  ·  %s" % [tr("HUD_DAY") % Game.day, Game.clock_text(), tr("PROG_LEVEL") % Game.level()]
 	for i in _goals.get_child_count() - 1:
 		var g: Dictionary = Game.day_goals()[i]
 		var l: Label = _goals.get_child(i + 1)
@@ -194,11 +194,13 @@ func open_map() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("map") or event.is_action_pressed("inventory"):
+	if event.is_action_pressed("map") or event.is_action_pressed("inventory") or event.is_action_pressed("progress"):
 		if _modal == null and Game.phase != Game.Phase.SUMMARY:
 			get_viewport().set_input_as_handled()
 			if event.is_action_pressed("map"):
 				open_map()
+			elif event.is_action_pressed("progress"):
+				Services.open(self, "progress")
 			else:
 				Services.open(self, "inventory")
 		elif _modal_kind in ["map", "services"]:

@@ -88,7 +88,7 @@ func _physics_process(delta: float) -> void:
 		_col.position.y = _shape.height / 2
 	if active and Input.is_action_just_pressed("jump") and is_on_floor() and not crouching:
 		velocity.y = JUMP
-	var speed := CROUCH if crouching else (RUN if active and Input.is_action_pressed("sprint") else WALK)
+	var speed := (CROUCH if crouching else (RUN if active and Input.is_action_pressed("sprint") else WALK)) * Game.skill_mult("speed")
 	var dir := (transform.basis * Vector3(input.x, 0, input.y)).normalized()
 	var accel := 14.0 if is_on_floor() else 3.0
 	velocity.x = lerpf(velocity.x, dir.x * speed, clampf(accel * delta, 0, 1))

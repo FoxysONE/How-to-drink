@@ -17,7 +17,7 @@ func check(cond: bool, msg: String) -> void:
 
 func _ready() -> void:
 	await get_tree().process_frame
-	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_upgrades, test_save_load, test_corrupt_save, test_localization,
+	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_upgrades, test_save_load, test_corrupt_save, test_localization,
 		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_customer_flow, test_incident, test_ui_panels]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -130,6 +130,29 @@ func test_reservation_and_trades() -> void:
 	Game.orders = [{"id": "beer_amber", "qty": 12, "trains": 1}]
 	check(Game.courier() and Game.parcels.size() == 1 and Game.orders.is_empty(), "courier delivers crates at once")
 	check(Icons.tex("res://assets/ui/map/saloon.png") == Icons.tex("res://assets/ui/map/saloon.png"), "icon cache returns one texture")
+
+
+func test_progression() -> void:
+	Game.reset_new_game()
+	check(Game.level() == 1 and Game.skill_points() == 0, "start at level 1")
+	var need := Progression.xp_for(1)
+	Game.xp = need - 1
+	var money := Game.money
+	Game.add_xp("serve")
+	check(Game.level() == 2 and Game.skill_points() == 1 and Game.money == money + Progression.LEVEL_BONUS_MONEY, "level up pays and gives a point")
+	check(Game.spend_skill_point("earnings") and Game.skill("earnings") == 1 and is_equal_approx(Game.skill_mult("earnings"), 1.05), "skill effect")
+	check(not Game.spend_skill_point("earnings"), "no point left")
+	Game.record_drink("cactus_fizz", true)
+	Game.collection = {"a": 1}
+	Game.collection = {}
+	for id in Catalog.all_ids().slice(0, 12):
+		Game.record_drink(id, false)
+	check(Game.achievements.has("collector"), "collection achievement unlocked")
+	Game.save_game("test")
+	var lvl := Game.level()
+	Game.reset_new_game()
+	check(Game.load_game("test") and Game.level() == lvl and Game.skill("earnings") == 1 and Game.collection.size() >= 10, "progression survives save/load")
+	check(Progression.rank_of(1)[2] == "novice" and Progression.rank_of(30)[2] == "legend", "ranks by level")
 
 
 func test_upgrades() -> void:
@@ -389,7 +412,7 @@ func test_ui_panels() -> void:
 	check(ui.is_modal_open() and Game.ui_blocking, "ledger opens and blocks input")
 	ui.close_modal()
 	check(not ui.is_modal_open() and not Game.ui_blocking, "ledger closes")
-	for kind: String in ["general_store", "bank", "post", "station", "hotel", "sheriff", "church", "bar", "inventory", "barber", "undertaker", "stable"]:
+	for kind: String in ["general_store", "bank", "post", "station", "hotel", "sheriff", "church", "bar", "inventory", "barber", "undertaker", "stable", "progress"]:
 		Services.open(ui, kind)
 		check(ui.is_modal_open(), "services panel opens: " + kind)
 		ui.close_modal()

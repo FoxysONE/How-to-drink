@@ -101,7 +101,7 @@ func _ready() -> void:
 	_bar.visible = false
 	add_child(_bar)
 	speed = data.speed
-	patience_max = BASE_PATIENCE * data.patience * (1.25 if Game.upgrade_level("piano") > 0 else 1.0)
+	patience_max = BASE_PATIENCE * data.patience * (1.25 if Game.upgrade_level("piano") > 0 else 1.0) * Game.skill_mult("serving")
 	patience = patience_max
 	if data.get("trouble", false):
 		trouble_at = rng.randf_range(5.0, 12.0)
@@ -339,10 +339,11 @@ func serve(player: Player) -> void:
 	player.set_held("")
 	_release()
 	satisfaction = clampf(0.35 + 0.65 * patience / patience_max + (0.1 if Game.upgrade_level("lanterns") > 0 else 0.0), 0.0, 1.0)
-	var price: int = Game.DRINKS[order].price
+	var price: int = roundi(Game.DRINKS[order].price * Game.skill_mult("earnings"))
 	var tip := roundi(price * 0.5 * satisfaction * data.tip * rng.randf_range(0.6, 1.2) * Game.tip_mult())
 	Game.earn(price, tip)
 	Game.record_customer_served(satisfaction)
+	Game.record_drink(order, satisfaction > 0.8)
 	Game.notify(tr("NOTE_SERVED") % [price + tip, tr(Game.DRINKS[order].name)])
 	Game.sfx("coin", global_position)
 	Game.sfx("glass_clink", global_position, -6.0)

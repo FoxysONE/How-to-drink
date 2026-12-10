@@ -435,3 +435,41 @@ SVC_INSURANCE,Brawl insurance,Assurance bagarre
 SVC_INSURANCE_DESC,Damage costs are halved today,Les dégâts coûtent moitié moins aujourd'hui
 SVC_COURIER,Horse courier,Courrier à cheval
 SVC_COURIER_DESC,Crates on their way reach the station now,Les caisses en route arrivent à la gare tout de suite
+ACT_PROGRESS,Progress,Progression
+PROG_LEVEL,Level %d,Niveau %d
+PROG_POINTS,Skill points: %d,Points de compétence : %d
+PROG_SKILLS,Skills,Compétences
+PROG_ACHIEVEMENTS,Achievements,Succès
+PROG_COLLECTION,Drink collection: %d / %d,Collection de boissons : %d / %d
+NOTE_LEVEL,Level %d reached! +$%d,Niveau %d atteint ! +%d $
+NOTE_ACHIEVEMENT,Achievement: %s,Succès : %s
+RANK_NOVICE,Novice Barkeep,Barman novice
+RANK_BARTENDER,Bartender,Barman
+RANK_MANAGER,Saloon Manager,Gérant de saloon
+RANK_NOTABLE,Town Notable,Notable de la ville
+RANK_OWNER,Saloon Owner,Propriétaire
+RANK_LEGEND,Frontier Legend,Légende de la Frontière
+SK_EARNINGS,Fine pricing,Prix soignés
+SK_EARNINGS_DESC,Drink prices +5% per level,Prix des boissons +5 % par niveau
+SK_CUSTOMERS,Word of mouth,Bouche-à-oreille
+SK_CUSTOMERS_DESC,Customers arrive 5% faster per level,Les clients arrivent 5 % plus vite par niveau
+SK_NEGOTIATION,Haggling,Marchandage
+SK_NEGOTIATION_DESC,Stock purchases -4% per level,Achats de stock -4 % par niveau
+SK_SERVING,Warm welcome,Bon accueil
+SK_SERVING_DESC,Customer patience +6% per level,Patience des clients +6 % par niveau
+SK_STYLE,Showmanship,Panache
+SK_STYLE_DESC,Tips +8% per level,Pourboires +8 % par niveau
+SK_SPEED,Quick boots,Pas vif
+SK_SPEED_DESC,Walking speed +4% per level,Vitesse de marche +4 % par niveau
+ACH_FIRST,First pour,Premier verre
+ACH_FIRST_DESC,Serve a customer,Servir un client
+ACH_REGULARS,Regulars,Habitués
+ACH_REGULARS_DESC,Serve 25 customers,Servir 25 clients
+ACH_HUNDRED,Busy house,Maison pleine
+ACH_HUNDRED_DESC,Serve 100 customers,Servir 100 clients
+ACH_PEACE,Peacemaker,Pacificateur
+ACH_PEACE_DESC,Calm 5 troublemakers peacefully,Calmer 5 fauteurs de troubles pacifiquement
+ACH_COLLECTOR,Collector,Collectionneur
+ACH_COLLECTOR_DESC,Serve 10 different drinks,Servir 10 boissons différentes
+ACH_RICH,Prosperous,Prospère
+ACH_RICH_DESC,Earn $1500 in total,Gagner 1500 $ au total

@@ -142,10 +142,12 @@ func _services() -> void:
 	Game.reputation = 2.4
 	Game.pantry = {"wheat": 8, "hops": 8, "mint": 4, "lime": 4, "sugar": 3}
 	Game.inventory = {"beer_classic": 3, "beer_wheat": 5}
+	Game.xp = 260
+	Game.collection = {"cactus_fizz": 4, "beer_classic": 2, "whiskey_cowboy": 1, "cocktail_mint": 1}
 	Game.brewing = {"beer_frost": 6.0}
 	world.player.global_position = Vector3(0, 0.05, 5)
 	for shot: Array in [["20_store_ing", "general_store", "ing"], ["21_store_drinks", "general_store", "drinks"], ["22_bar_menu", "bar", ""],
-			["23_bank", "bank", ""], ["24_post", "post", ""], ["25_station", "station", ""], ["26_sheriff", "sheriff", ""], ["27_inventory", "inventory", ""]]:
+			["23_bank", "bank", ""], ["24_post", "post", ""], ["25_station", "station", ""], ["26_sheriff", "sheriff", ""], ["27_inventory", "inventory", ""], ["29_progress", "progress", ""]]:
 		Services.open(world.ui, shot[1], shot[2])
 		await _wait(0.4)
 		await RenderingServer.frame_post_draw

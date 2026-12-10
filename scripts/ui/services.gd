@@ -21,6 +21,7 @@ static func open(ui: GameUI, kind: String, tab := "") -> void:
 		"church": _church(ui, box, again)
 		"bar": _bar(ui, box, again)
 		"inventory": _inventory(ui, box)
+		"progress": _progress(ui, box, again)
 		"barber": _trade(ui, box, again, "BARBER", [["SHAVE", Game.SHAVE_PRICE, "groom"], ["TONIC", Game.TONIC_PRICE, "tonic"]])
 		"undertaker": _trade(ui, box, again, "UNDERTAKER", [["INSURANCE", Game.INSURANCE_PRICE, "insured"]])
 		"stable": _trade(ui, box, again, "STABLE", [["COURIER", Game.COURIER_PRICE, "courier"]])
@@ -226,6 +227,63 @@ static func _trade(ui: GameUI, box: VBoxContainer, again: Callable, trade: Strin
 					_: Game.buy_buff(key, o[1])
 				Game.sfx("coin")
 				again.call())
+
+
+# ------------------------------------------------------------------ progression
+static func _progress(ui: GameUI, box: VBoxContainer, again: Callable) -> void:
+	var lvl := Game.level()
+	var rank := Progression.rank_of(lvl)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 14)
+	var pic := TextureRect.new()
+	pic.texture = Icons.tex("res://assets/ui/progress/rank_%s.png" % rank[2])
+	pic.custom_minimum_size = Vector2(84, 84)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	head.add_child(pic)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(UITheme.title(_t(rank[1]), 30))
+	col.add_child(UITheme.label(_t("PROG_LEVEL") % lvl + "   " + _t("PROG_POINTS") % Game.skill_points(), 19, UITheme.GOLD))
+	var pr := Progression.progress_in_level(Game.xp)
+	var bar := ProgressBar.new()
+	bar.max_value = pr[1]
+	bar.value = pr[0]
+	bar.custom_minimum_size = Vector2(0, 18)
+	bar.show_percentage = false
+	col.add_child(bar)
+	col.add_child(UITheme.label("%d / %d XP" % pr, 14, Color(UITheme.CREAM, 0.7)))
+	head.add_child(col)
+	box.add_child(head)
+	var list := _scroll(box, 330)
+	list.add_child(UITheme.label(_t("PROG_SKILLS"), 20, UITheme.GOLD))
+	for id: String in Progression.SKILLS:
+		var sk: Array = Progression.SKILLS[id]
+		var have := Game.skill(id)
+		_row(list, Progression.skill_icon(id), _t(sk[0]) + "  " + "*".repeat(have) + ".".repeat(Progression.SKILL_MAX - have), _t(sk[1]),
+			"+" if have < Progression.SKILL_MAX else "MAX", have < Progression.SKILL_MAX and Game.skill_points() > 0, func() -> void:
+				Game.spend_skill_point(id)
+				Game.sfx("coin")
+				again.call())
+	list.add_child(UITheme.label(_t("PROG_ACHIEVEMENTS"), 20, UITheme.GOLD))
+	for id: String in Progression.ACHIEVEMENTS:
+		var a: Array = Progression.ACHIEVEMENTS[id]
+		var done := Game.achievements.has(id)
+		var v := mini(Game.stat_value(a[2]), int(a[3]))
+		_row(list, "res://assets/ui/progress/ach_%s.png" % a[4], _t(a[0]) + ("  [OK]" if done else ""), _t(a[1]) + "  (%d/%d)" % [v, a[3]], "", false, Callable())
+	list.add_child(UITheme.label(_t("PROG_COLLECTION") % [Game.collection.size(), Catalog.all_ids().size()], 20, UITheme.GOLD))
+	var grid := GridContainer.new()
+	grid.columns = 12
+	for id: String in Catalog.all_ids():
+		var t := TextureRect.new()
+		t.texture = Icons.tex(Catalog.get_drink(id).icon)
+		t.custom_minimum_size = Vector2(44, 44)
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.modulate = Color.WHITE if Game.collection.has(id) else Color(0, 0, 0, 0.45)
+		t.tooltip_text = _t(Catalog.get_drink(id).name) if Game.collection.has(id) else "?"
+		grid.add_child(t)
+	list.add_child(grid)
 
 
 # ------------------------------------------------------------------ inventory

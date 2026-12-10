@@ -67,6 +67,12 @@ USED = {  # destination (under assets/) : (zip name, path inside zip)
     **{"ui/map/loc_%s.png" % n: ("How_to_Drink_V11", "How_to_Drink_V11/locations/%s.png" % n) for n in ("supplies", "church", "wagon", "water_tower", "windmill")},
     "ui/map/tracks.png": ("How_to_Drink_V11", "How_to_Drink_V11/minimap/tracks.png"),
     "ui/map/focus.png": ("How_to_Drink_V11", "How_to_Drink_V11/minimap/focus.png"),
+    # progression (scripts/data/progression.gd)
+    **{"ui/progress/skill_%s.png" % n: ("How_to_Drink_V9", "How_to_Drink_V9/skills/%s.png" % n) for n in ("speed", "earnings", "advertising", "negotiation", "style", "storage", "luck", "repair", "reputation", "accuracy", "customers", "serving")},
+    **{"ui/progress/rank_%s.png" % n: ("How_to_Drink_V9", "How_to_Drink_V9/ranks/%s.png" % n) for n in ("novice", "bartender", "manager", "legend", "owner", "notable")},
+    **{"ui/progress/ach_%s.png" % n: ("How_to_Drink_V9", "How_to_Drink_V9/achievements/%s.png" % n) for n in ("wealth", "cowboy", "serve", "accuracy", "saloon", "customers")},
+    **{"ui/progress/rarity_%s.png" % n: ("How_to_Drink_V9", "How_to_Drink_V9/rarity/%s.png" % n) for n in ("common", "rare", "epic", "legendary")},
+    **{"ui/progress/medal_%s.png" % n: ("How_to_Drink_V9", "How_to_Drink_V9/medals/%s.png" % n) for n in ("gold", "silver", "bronze", "epic", "crown")},
     "ui/map/world_map.png": ("How_to_Drink_V11", "How_to_Drink_V11/maps/world_map.png"),
 }
 
