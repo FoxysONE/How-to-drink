@@ -38,7 +38,7 @@ commit and can be reverted alone.
 
 ## Tests run
 - `tools/run_tests.ps1`: **340 passed, 0 failed**. New: furniture catalogue, animal joints, V2 species in town, conversation lines for every topic, greeting by name, pad hints, footstep surface. The runner now stops in about 2 s on a parse error instead of hanging (BUGS #24 fixed).
-- Exe: `tools/export.ps1` (134.8 MB), `tools/smoke_exe.ps1` exit 0, `tools/autoplay_exe.ps1` exit 0.
+- Exe: `tools/export.ps1` (132.0 MB; `asset_review/` now excluded from the export, it had added review GLBs and captures), `tools/smoke_exe.ps1` exit 0, `tools/autoplay_exe.ps1` exit 0.
 - These are automated captures reviewed by Claude, **not human tests**.
 
 ## Human validation checklist

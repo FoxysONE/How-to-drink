@@ -8,7 +8,7 @@
 
 ## 2026-12-10 - V0.7.5
 - `tools/run_tests.ps1`: **340 passed, 0 failed** (new: furniture catalogue + footprints, animal joints, V2 species in town, conversation lines/greeting, pad hints, footstep surface). The watchdog aborts in 2 s on a parse error (checked with a deliberate error).
-- Exe rebuilt (134.8 MB): `tools/smoke_exe.ps1` exit 0; `tools/autoplay_exe.ps1` (play-through in the exported build: new game, walk, store, talk, buy, place, save, load, night, quit) all steps ok, exit 0.
+- Exe rebuilt (132.0 MB, review folder excluded from the export): `tools/smoke_exe.ps1` exit 0; `tools/autoplay_exe.ps1` (play-through in the exported build: new game, walk, store, talk, buy, place, save, load, night, quit) all steps ok, exit 0.
 - `tools/perf_lab.ps1` medium twice, `tools/capture_light.ps1` (4 profiles), comparison benches, demo re-recorded and converted to mp4.
 - NOT tested: physical gamepad, audio mix by ear, real-hardware FPS on other PCs, low/high/ultra perf, fun/pacing. The boards are automated captures reviewed by Claude, not human tests.
 
