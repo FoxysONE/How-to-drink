@@ -54,7 +54,7 @@ func _ready() -> void:
 		await _wait(0.5)
 		await _still()
 		c.interact(p)
-		await _wait(0.25)
+		await _wait(0.4)
 		await _still()
 		await _wait(1.8)
 	if ordering.size() > 1:

@@ -351,7 +351,7 @@ func serve(player: Player) -> void:
 	Game.sfx("coin", global_position)
 	Game.sfx("glass_clink", global_position, -6.0)
 	FX.burst(get_tree(), "sparkle", global_position + Vector3(0, 2.0, 0))
-	FX.float_text(get_tree(), "+$%d" % (price + tip), global_position + Vector3(0, 2.2, 0), Color("f2c94c") if satisfaction > 0.75 else Color("efe3c8"))
+	FX.float_text(get_tree(), "+$%d" % (price + tip), global_position + Vector3(0, 1.55, 0), Color("f2c94c") if satisfaction > 0.75 else Color("efe3c8"))
 	if satisfaction > 0.75:
 		react("emote_heart", 1.6)
 	if type_id == "mysterious":
@@ -363,6 +363,7 @@ func serve(player: Player) -> void:
 ## Short reaction above the head (game feel): the emote pops in, holds `seconds`, then the normal bubble returns.
 func react(icon: String, seconds := 1.6) -> void:
 	_react_t = seconds
+	_emote.position.y = 1.75 # just above a seated hat: visible from serving distance
 	_emote.texture = load("res://assets/ui/icons/%s.png" % icon)
 	bubble.text = ""
 	_bar.visible = false
@@ -373,6 +374,8 @@ func react(icon: String, seconds := 1.6) -> void:
 func _update_bubble() -> void:
 	if _react_t > 0.0:
 		_react_t -= get_physics_process_delta_time()
+		if _react_t <= 0.0:
+			_emote.position.y = 2.85
 		return
 	_emote.texture = null
 	_emote.scale = Vector3.ONE
