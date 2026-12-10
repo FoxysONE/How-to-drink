@@ -96,7 +96,8 @@ func _ready() -> void:
 	customers = Node3D.new()
 	customers.name = "Customers"
 	add_child(customers)
-	_build_audio()
+	if not menu_mode:
+		_build_audio()
 	Settings.changed.connect(_apply_quality)
 	_apply_quality()
 	day_night = DayNight.new()
@@ -124,7 +125,9 @@ func _process(delta: float) -> void:
 		_cull_t = 0.25
 		_cull_interiors()
 	if _crowd:
-		_crowd.volume_db = lerpf(_crowd.volume_db, -34.0 + minf(customers.get_child_count(), 10) * 2.2, delta)
+		var guests := mini(customers.get_child_count(), 10)
+		var crowd_gain := -80.0 if guests == 0 else -35.0 + guests * 1.5
+		_crowd.volume_db = lerpf(_crowd.volume_db, crowd_gain, minf(delta * 2.0, 1.0))
 	if menu_mode:
 		return
 	match Game.phase:
@@ -829,7 +832,7 @@ func _build_railway() -> void:
 func _build_audio() -> void:
 	_crowd = AudioStreamPlayer.new()
 	_crowd.stream = Game.looping_stream("crowd_loop")
-	_crowd.volume_db = -34.0
+	_crowd.volume_db = -80.0
 	_crowd.bus = "Ambience"
 	add_child(_crowd)
 	_crowd.play()
@@ -837,13 +840,14 @@ func _build_audio() -> void:
 	wind.stream = Game.looping_stream("wind_loop")
 	wind.position = Vector3(0, 2, 10)
 	wind.unit_size = 14.0
-	wind.volume_db = -12.0
+	wind.volume_db = -23.0
+	wind.bus = "Ambience"
 	add_child(wind)
 	wind.play()
 	_music = AudioStreamPlayer3D.new()
 	_music.stream = Game.looping_stream("piano_loop")
 	_music.unit_size = 10.0
-	_music.volume_db = -6.0
+	_music.volume_db = -12.0
 	_music.bus = "Music"
 	_music.position = Vector3(4, 1.2, -15)
 	add_child(_music)

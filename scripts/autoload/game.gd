@@ -858,6 +858,13 @@ func has_save(slot := "slot1") -> bool:
 
 
 # ------------------------------------------------------------------ audio
+# Source trims balance the WAV levels. Call-site offsets still express context and distance.
+const SFX_TRIM_DB := {
+	"coin": -8.0, "grumble": -8.0, "ui_click": -5.0, "train_whistle": -9.0,
+	"success": -5.0, "door_creak": -4.0, "cow_moo": -3.0, "glass_clink": 2.0,
+}
+
+
 func sfx(sound: String, at: Variant = null, volume_db := 0.0) -> void:
 	var s: AudioStream = _sfx_cache.get(sound)
 	if s == null:
@@ -869,13 +876,15 @@ func sfx(sound: String, at: Variant = null, volume_db := 0.0) -> void:
 	if _sfx_playing >= MAX_SFX:
 		return # too many one-shots at once: drop the new one
 	var host: Node = get_tree().current_scene if get_tree().current_scene else self
+	var gain: float = volume_db + SFX_TRIM_DB.get(sound, 0.0)
+	var bus := "Ambience" if sound == "wind_gust" else "SFX"
 	var player: Node
 	if at is Vector3:
 		var p3 := AudioStreamPlayer3D.new()
 		p3.unit_size = 5.0
 		p3.stream = s
-		p3.volume_db = volume_db
-		p3.bus = "SFX"
+		p3.volume_db = gain
+		p3.bus = bus
 		p3.pitch_scale = randf_range(0.92, 1.08)
 		host.add_child(p3)
 		p3.global_position = at
@@ -884,8 +893,8 @@ func sfx(sound: String, at: Variant = null, volume_db := 0.0) -> void:
 	else:
 		var p2 := AudioStreamPlayer.new()
 		p2.stream = s
-		p2.volume_db = volume_db
-		p2.bus = "SFX"
+		p2.volume_db = gain
+		p2.bus = bus
 		host.add_child(p2)
 		player = p2
 		p2.play()

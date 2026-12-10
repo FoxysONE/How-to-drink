@@ -63,7 +63,8 @@ func _ready() -> void:
 	_chug = AudioStreamPlayer3D.new()
 	_chug.stream = Game.looping_stream("train_chug_loop")
 	_chug.unit_size = 22.0
-	_chug.volume_db = -4.0
+	_chug.volume_db = -12.0
+	_chug.bus = "Ambience"
 	add_child(_chug)
 	visible = false
 

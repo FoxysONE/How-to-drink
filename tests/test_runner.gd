@@ -658,7 +658,46 @@ func test_ui_panels() -> void:
 	ui.close_modal()
 	ui.open_pause()
 	check(get_tree().paused, "pause pauses the tree")
+	var pause_settings := _find_button(ui._modal, tr("MENU_SETTINGS"))
+	pause_settings.pressed.emit()
+	var pause_panel: SettingsPanel = ui._modal.get_children().back()
+	check(pause_panel is SettingsPanel and get_tree().paused, "settings opens while paused")
+	pause_panel._close()
+	check(ui.is_modal_open() and get_tree().paused, "back from settings restores pause")
 	ui.close_modal()
 	check(not get_tree().paused, "resume unpauses")
 	world.queue_free()
+	await get_tree().process_frame
+
+	await _test_main_menu_settings()
+
+
+func _find_button(root: Node, title: String) -> Button:
+	for node: Button in root.find_children("*", "Button", true, false):
+		if node.text == title:
+			return node
+	return null
+
+
+func _test_main_menu_settings() -> void:
+	var menu := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	add_child(menu)
+	await get_tree().process_frame
+	_find_button(menu._menu, tr("MENU_SETTINGS")).pressed.emit()
+	var panel: SettingsPanel = menu._ui.get_children().back()
+	check(panel is SettingsPanel and not menu._menu.visible, "main menu is hidden during settings")
+	var old_music := Settings.music_volume
+	var sliders := panel.find_children("*", "HSlider", true, false)
+	var music: HSlider = sliders[4]
+	music.value = 0.01
+	music.value = 0.0
+	var bus := AudioServer.get_bus_index("Music")
+	check(not menu._menu.visible and panel.is_visible_in_tree(), "volume changes leave settings above the menu")
+	check(AudioServer.is_bus_mute(bus) and Settings.music_volume == 0.0, "music slider mutes its bus at zero")
+	Settings.music_volume = old_music
+	Settings.apply()
+	Settings.save()
+	panel._close()
+	check(menu._menu.visible, "back from settings restores the main menu")
+	menu.queue_free()
 	await get_tree().process_frame

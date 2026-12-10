@@ -1,6 +1,9 @@
 # CHANGELOG
 
 ## 0.4.0 — in progress — Living town, Asset Forge, gameplay expansion
+### Settings and audio mix
+- Main-menu settings hide the home controls, keep their layer when preferences change and scroll independently of the Back button.
+- Corrected wind, train and church bell routing, added exact mute at zero and reduced loud transients and background layers.
 ### Horse art pilot
 - Rebuilt the stable horse with a faceted neck and muzzle, cream blaze, swept mane and shaped hocks. The GLB has 988 triangles and retains the stable's coat and mane variants.
 ### 3D asset review

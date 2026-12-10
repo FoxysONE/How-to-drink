@@ -126,10 +126,10 @@ func reset_bindings() -> void:
 
 
 func apply() -> void:
-	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(master_volume, 0.0001)))
-	for pair: Array in [["Music", music_volume], ["SFX", sfx_volume], ["Ambience", ambience_volume]]:
+	for pair: Array in [["Master", master_volume], ["Music", music_volume], ["SFX", sfx_volume], ["Ambience", ambience_volume]]:
 		var i := AudioServer.get_bus_index(pair[0])
 		if i >= 0:
+			AudioServer.set_bus_mute(i, pair[1] <= 0.0)
 			AudioServer.set_bus_volume_db(i, linear_to_db(maxf(pair[1], 0.0001)))
 	get_tree().root.content_scale_factor = ui_scale
 	var want := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED

@@ -21,6 +21,8 @@
 | 14 | Low | Train wheels do not rotate; barber, undertaker and stable have no counter UI; customers do not reserve stock. | Open |
 | 15 | Low | Some imported props and trim pieces contain coincident triangles with differing orientation, materials or UVs. | Recorded in the asset review |
 | 19 | Visual | The stable horse had a blocky muzzle, tube legs and disconnected-looking joints. | Rebuilt for the horse pilot |
+| 20 | UI | Settings opened behind the main-menu controls after a preference change and could extend below the window. | Fixed |
+| 21 | Audio | Wind, train and bell bypassed category sliders and several cues were too loud. | Corrected routing and source gains |
 
 Fixed in 0.1.0: the factory-startup cube leaked into table.glb (tables rendered as solid boxes); the tap labels overlapped; the nav test was flaky (async region sync).
 - #15 open: gamepad unsupported; white-box cause of draw_texture_rect on the map not investigated.

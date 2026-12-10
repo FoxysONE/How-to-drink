@@ -6,13 +6,43 @@ signal closed
 
 var _waiting_action := ""
 var _key_buttons := {}
+var _panel: PanelContainer
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UITheme.get_theme()
-	var box := UITheme.centered_panel(self, 640)
-	box.add_child(UITheme.title(tr("SET_TITLE"), 36))
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.45)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_panel = PanelContainer.new()
+	add_child(_panel)
+	resized.connect(_layout_panel)
+	_build()
+	_layout_panel()
+
+
+func _layout_panel() -> void:
+	var panel_size := Vector2(minf(size.x - 40, 760), minf(size.y - 40, 820)).max(Vector2.ZERO)
+	_panel.size = panel_size
+	_panel.position = (size - _panel.size) / 2.0
+
+
+func _build() -> void:
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 12)
+	_panel.add_child(content)
+	content.add_child(UITheme.title(tr("SET_TITLE"), 36))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.follow_focus = true
+	content.add_child(scroll)
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 12)
+	scroll.add_child(box)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 24)
@@ -76,9 +106,14 @@ func _ready() -> void:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 12)
-	box.add_child(row)
-	row.add_child(UITheme.button(tr("SET_RESET_KEYS"), _reset_keys))
-	row.add_child(UITheme.button(tr("MENU_BACK"), _close))
+	content.add_child(row)
+	var reset := UITheme.button(tr("SET_RESET_KEYS"), _reset_keys)
+	var back := UITheme.button(tr("MENU_BACK"), _close)
+	for button: Button in [reset, back]:
+		button.custom_minimum_size.x = 0
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(button)
+	back.grab_focus.call_deferred()
 
 
 func _row(grid: GridContainer, key: String, control: Control) -> void:
@@ -106,10 +141,12 @@ func _commit() -> void:
 
 
 func _rebuild() -> void:
-	for c in get_children():
+	for c in _panel.get_children():
+		_panel.remove_child(c)
 		c.queue_free()
+	_waiting_action = ""
 	_key_buttons.clear()
-	_ready()
+	_build()
 
 
 func _refresh_keys() -> void:
@@ -118,7 +155,14 @@ func _refresh_keys() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _waiting_action == "" or not (event is InputEventKey) or not event.pressed:
+	if not is_visible_in_tree():
+		return
+	if _waiting_action == "":
+		if event.is_action_pressed("pause"):
+			get_viewport().set_input_as_handled()
+			_close()
+		return
+	if not (event is InputEventKey) or not event.pressed:
 		return
 	get_viewport().set_input_as_handled()
 	if event.physical_keycode != KEY_ESCAPE:
@@ -133,5 +177,6 @@ func _reset_keys() -> void:
 
 
 func _close() -> void:
+	hide()
 	closed.emit()
 	queue_free()

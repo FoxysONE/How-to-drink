@@ -92,18 +92,24 @@ func setup(w: SaloonWorld, lamp_lights: Array[OmniLight3D]) -> void:
 	add_child(_moon)
 	_build_stars()
 	_build_dust()
+	if not w.menu_mode:
+		_build_audio()
+	update_now()
+
+
+func _build_audio() -> void:
 	_birds = _ambience("birds_loop", -80.0)
 	_crickets = _ambience("cricket_loop", -80.0)
 	_night_wind = _ambience("night_wind_loop", -80.0)
-	var church: Building = w.buildings.get("church")
+	var church: Building = world.buildings.get("church")
 	_bell = AudioStreamPlayer3D.new()
 	_bell.stream = load("res://assets/audio/church_bell.wav")
-	_bell.unit_size = 40.0
-	_bell.volume_db = 4.0
-	w.add_child(_bell)
+	_bell.unit_size = 26.0
+	_bell.volume_db = -10.0
+	_bell.bus = "SFX"
+	world.add_child(_bell)
 	if church:
 		_bell.global_position = church.global_position + Vector3(0, 8, 0)
-	update_now()
 
 
 func _ambience(sound: String, db: float) -> AudioStreamPlayer:
@@ -293,6 +299,8 @@ func _apply(h: float) -> void:
 			l.light_energy = _base_lights[l] * day_mult
 	var day := clampf(sun_e / 0.8, 0.0, 1.0)
 	_dust_mat.albedo_color = Color(0.93, 0.82, 0.62, lerpf(0.12, 0.5, day)).darkened(1.0 - day * 0.9)
+	if _bell == null:
+		return
 	_mix_audio(h, s)
 	var hi := int(h)
 	if hi != _last_int_hour:
@@ -306,9 +314,9 @@ func _mix_audio(h: float, s: Dictionary) -> void:
 	var cut := -12.0 if inside else 0.0
 	var morning := clampf(1.0 - absf(h - 8.0) / 3.5, 0.0, 1.0)
 	var night: float = s.stars
-	_birds.volume_db = lerpf(_birds.volume_db, linear_to_db(maxf(morning, 0.0001) * 0.45) + cut, 0.05)
-	_crickets.volume_db = lerpf(_crickets.volume_db, linear_to_db(maxf(night, 0.0001) * 0.4) + cut, 0.05)
-	_night_wind.volume_db = lerpf(_night_wind.volume_db, linear_to_db(maxf(night * 0.5 + wind * 0.25, 0.0001) * 0.5) + cut, 0.05)
+	_birds.volume_db = lerpf(_birds.volume_db, linear_to_db(maxf(morning, 0.0001) * 0.32) + cut, 0.05)
+	_crickets.volume_db = lerpf(_crickets.volume_db, linear_to_db(maxf(night, 0.0001) * 0.25) + cut, 0.05)
+	_night_wind.volume_db = lerpf(_night_wind.volume_db, linear_to_db(maxf(night * 0.5 + wind * 0.25, 0.0001) * 0.32) + cut, 0.05)
 
 
 func _player_inside() -> bool:

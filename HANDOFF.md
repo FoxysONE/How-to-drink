@@ -1,6 +1,8 @@
 # HANDOFF — read this first in a new session
 
 **Last update:** 2026-12-10 · **Roadmap:** V0.4.0 "Living Town, Asset Forge & Gameplay Expansion"
+**Settings and audio:** Settings is a scrollable modal in both menus. Audio categories mute at zero, and train, wind and bell use their category buses. Rebuilt and smoke-tested the local Windows executable.
+
 **Horse pilot:** `assets/models/horse.glb` now uses a 988-triangle sculpted silhouette. [Studio render](docs/compare/horse-pilot-studio.jpg) and [stable capture](docs/compare/horse-pilot-stable.jpg). The local Windows build includes the pilot and exited cleanly after the smoke run.
 
 **3D review:** All 165 GLBs rendered and checked. 27 models regenerated. See [the asset review](docs/asset-review/README.md). Godot imports all 165 models and the latest asset validation run reported 270 passing tests.
