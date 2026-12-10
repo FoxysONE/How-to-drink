@@ -460,11 +460,18 @@ def fence():
 
 @asset
 def trough():
+    """Horse trough 1.6 m: flared plank sides, end boards, iron bands, low water, splayed trestle feet."""
     p = Part("trough")
-    p.add("box", "wood", (0, 0, 0.3), (1.6, 0.6, 0.5))
-    p.add("box", "water", (0, 0, 0.52), (1.5, 0.5, 0.04))
-    for x in (-0.7, 0.7):
-        p.add("box", "wood_dark", (x, 0, 0.1), (0.12, 0.7, 0.2))
+    p.add("box", "wood_dark", (0, 0, 0.17), (1.42, 0.42, 0.05))  # bottom
+    for s in (-1, 1):
+        for i, z in enumerate((0.25, 0.38, 0.5)):
+            p.add("box", "wood" if i % 2 else "wood_light", (0, s * (0.23 + 0.03 * i), z), (1.46, 0.05, 0.13), rot=(s * 0.22, 0, 0))
+        p.add("box", "wood_dark", (s * 0.73, 0, 0.36), (0.06, 0.62, 0.42))  # end boards
+        p.add("box", "metal", (s * 0.48, 0, 0.36), (0.04, 0.66, 0.4), rot=(0, 0, 0))  # iron bands
+        for t in (-1, 1):
+            p.add("box", "wood_dark", (s * 0.6, t * 0.22, 0.08), (0.08, 0.08, 0.2), rot=(t * -0.25, 0, 0))  # splayed feet
+    p.add("box", "water", (0, 0, 0.44), (1.4, 0.5, 0.02), bevel=-1)
+    p.add("box", "wood_dark", (0.2, 0.3, 0.57), (0.5, 0.06, 0.03), rot=(0, 0, 0.1))  # worn top rail
     p.build()
 
 

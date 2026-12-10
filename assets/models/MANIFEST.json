@@ -2024,17 +2024,19 @@
  },
  "trough": {
   "family": "legacy",
-  "tris": 176,
+  "tris": 684,
   "budget": 2500,
   "size_m": [
-   1.6,
-   0.55,
-   0.7
+   1.52,
+   0.609,
+   0.685
   ],
   "materials": [
+   "metal",
    "water",
    "wood",
-   "wood_dark"
+   "wood_dark",
+   "wood_light"
   ],
   "within_budget": true
  },
