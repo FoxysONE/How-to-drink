@@ -112,4 +112,4 @@ func _unload(slot: int) -> void:
 	var next: float = Game.TRAINS[slot + 1] if slot + 1 < Game.TRAINS.size() else 22.6
 	var count := 1 + int(Game.reputation * 0.6) + (1 if slot % 2 == 0 else 0)
 	sim.spawn_visitors(count, next - 0.3)
-	Game.notify(tr("NOTE_TRAIN") % count)
+	Game.notify(tr("NOTE_TRAIN_ARRIVES") % count)

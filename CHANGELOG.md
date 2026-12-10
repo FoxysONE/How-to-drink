@@ -5,6 +5,12 @@
 - `tools/forge/`: shared core (palette, `Part` with lathe/prism/chamfer, families, triangle budgets, `assets/models/MANIFEST.json`), 55 new parametric models, control-render sheets in `docs/forge/` (`tools/forge_previews.ps1`). See docs/FORGE.md (including the study of the external Blender repositories: nothing installed).
 - Every box is chamfered automatically: the 75 first-generation models lose their raw-cube look.
 - Interiors are hidden beyond 16 m and skip the sun shadow pass: street draw calls -51 %. Captures measure the mean frame time over 60 frames (docs/PERFORMANCE.md).
+### Lot E — catalogue, shops, economy
+- `Catalog` (scripts/data/catalog.gd): 43 drinks (3 house taps + 40 from the V13 pack) with family, glass, colour, icon, buy/sell price, recipe, prep time, rarity, unlock rule (day / reputation / license) and customer favourites; 14 ingredients (V5/V2 icons), 8 glasses with real 3D models.
+- `Game` economy: shelf stock, pantry, owned glasses, licenses, bank deposit (+3 %/day) and loan (+10 %/day), mixing batches in real time, post-office crates that travel by train and wait at the station as parcels, hotel nap, chapel offering. Save version 2 (v1 saves still load, bad data is sanitised).
+- `Services` UI (scripts/ui/services.gd): general store (ingredients / ready-made / glassware / saloon upgrades), bar menu (take, mix), bank, post office, station, hotel, sheriff (licenses) and chapel, reached from the building counters (shops closed outside their hours).
+- Customers order from what is stocked and unlocked, weighting their archetype's favourites; the held drink uses the real glass model.
+- Fix: "Parse JSON failed" no longer logged (save loading uses `JSON.parse`), duplicated `NOTE_TRAIN` key split into `NOTE_TRAIN_ARRIVES`.
 ### Lot C (part 2) + Lot D — living town, day/night
 - Full-day clock: morning 06:00-16:00 (150 s) then the open saloon 16:00-24:00; `Game.hour()`, `Game.period_of()`, `Game.forced_hour` (debug/capture).
 - `TownSim`: 17 persistent residents (Residents.ROSTER) with job, shift, home gate, personality; staggered round-robin thinking (one resident per frame), routines (commute, work at the counter, lunch on a bench, errands in open shops, chats, evening in the saloon where they become real customers with their own name and drink), unreachable-destination fallback, stuck handling, seats (8 bench seats), animations paused beyond 45 m. Closed shops show a sign and block their doorway.

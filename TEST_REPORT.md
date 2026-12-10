@@ -1,5 +1,11 @@
 # TEST REPORT
 
+## 2026-12-10 — Lots C2, D, E
+**Automated: 207 passed, 0 failed.** New: `test_town_sim` (residents, benches, doors, banker commute), `test_catalog` (43 drinks have icon/glass/name/recipe, mixing, stock, orders by train, parcels, bank, loan, licenses, save v2, v1 compatibility, sanitising) and all 8 counter UIs open.
+**Visual**: 30 more captures (dawn/noon/sunset/dusk/night, train, benches, dialogues, store, bar menu, bank, post, station, sheriff) reviewed.
+**Perf (capture, RTX 4060 Ti 1600x900)**: street 1318-2947 draws / 2.3-4.8 ms; night 670 draws / 3 ms.
+**Not checked**: human playtest of the economy balance, real-hardware FPS, wheels do not rotate on the train.
+
 ## 2026-12-10 — v0.3.0
 **Automated: 165 passed, 0 failed.** New `test_characters`: every archetype yields a head and a torso, is deterministic per seed, all 14 poses map to an exported animation, parts are merged into one mesh. Earlier:  New `test_buildings`: 11 buildings exist and have visit spots; navmesh path from the street to the first spot inside each building; back wall solid; doorway clear at +0.5 m and +1.5 m; hotel upper floor reachable through the stairs.
 **Visual check**: 31 captures in `docs/screenshots/` (9 general, 11 interiors `in_*`, 11 entrances `door_*`), reviewed: church, hotel, undertaker, bank, sheriff, store and others.

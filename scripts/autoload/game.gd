@@ -11,7 +11,7 @@ signal notified(text: String)
 signal upgrades_changed
 signal train_arrived(slot: int)
 
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 const SAVE_DIR := "user://saves/"
 const DAY_LENGTH := 240.0 ## real seconds of the open saloon (16:00 -> 24:00)
 const PREP_LENGTH := 150.0 ## real seconds of the morning (06:00 -> 16:00)
@@ -21,11 +21,7 @@ const OPEN_HOUR := 16.0
 const START_MONEY := 60
 const GOAL_BONUS := 25
 
-const DRINKS := {
-	"cactus_fizz": {"name": "DRINK_CACTUS", "price": 6, "color": Color("8fa37e"), "icon": "res://assets/ui/icons/drink_cactus_fizz.png"},
-	"sarsaparilla": {"name": "DRINK_SARSA", "price": 5, "color": Color("8a5a35"), "icon": "res://assets/ui/icons/drink_sarsaparilla.png"},
-	"golden_dust": {"name": "DRINK_GOLDEN", "price": 9, "color": Color("e0b54a"), "icon": "res://assets/ui/icons/drink_golden_dust.png"},
-}
+var DRINKS: Dictionary = Catalog.table() ## all serveable drinks (see scripts/data/catalog.gd)
 const UPGRADES := {
 	"extra_table": {"name": "UPG_TABLE", "desc": "UPG_TABLE_DESC", "costs": [120, 220]},
 	"lanterns": {"name": "UPG_LANTERNS", "desc": "UPG_LANTERNS_DESC", "costs": [90]},
@@ -46,6 +42,16 @@ var forced_hour := -1.0 ## debug / capture: freezes the town clock when >= 0
 var stats := {}
 var friendship := {}  # resident id -> 0..1, grows with daily conversations
 var _talked_day := {}
+var inventory := {}   # drink id -> servings on the shelf
+var pantry := {}      # ingredient id -> units
+var containers: Array = ["tankard", "pint", "shot"]
+var licenses: Array = []
+var bank := 0
+var loan := 0
+var brewing := {}     # drink id -> seconds left
+var orders: Array = [] # crates in transit: {id, qty, trains}
+var parcels: Array = [] # crates waiting at the station: {id, qty}
+var _rested_day := 0
 var total_stats := {"customers": 0, "earned": 0}
 var ui_blocking := false # a menu owns the mouse: player input is ignored
 
@@ -54,9 +60,16 @@ var _sfx_cache := {}
 
 func _ready() -> void:
 	_begin_prep()
+	train_arrived.connect(_on_train)
 
 
 func _process(delta: float) -> void:
+	for id: String in brewing.keys():
+		brewing[id] -= delta
+		if brewing[id] <= 0.0:
+			brewing.erase(id)
+			inventory[id] = stock(id) + Catalog.BATCH
+			notify(tr("NOTE_BREWED") % [Catalog.BATCH, tr(DRINKS[id].name)])
 	if phase == Phase.PREP:
 		prep_time = minf(prep_time + delta, PREP_LENGTH)
 	elif phase == Phase.OPEN:
@@ -73,6 +86,15 @@ func reset_new_game() -> void:
 	upgrades = {}
 	total_stats = {"customers": 0, "earned": 0}
 	friendship = {}
+	inventory = {}
+	pantry = {"wheat": 6, "hops": 6}
+	containers = ["tankard", "pint", "shot"]
+	licenses = []
+	bank = 0
+	loan = 0
+	brewing = {}
+	orders = []
+	parcels = []
 	_begin_prep()
 	upgrades_changed.emit()
 
@@ -113,6 +135,8 @@ func finish_day() -> Dictionary:
 			bonus += GOAL_BONUS
 	var upkeep := 10 + 5 * upgrade_count()
 	money += bonus - upkeep
+	bank += int(bank * 0.03)
+	loan += ceili(loan * 0.1)
 	stats.expenses += upkeep
 	var income: int = stats.revenue + stats.tips + bonus
 	total_stats.customers += stats.customers
@@ -286,6 +310,166 @@ func buy_upgrade(id: String) -> bool:
 	return true
 
 
+# ------------------------------------------------------------------ economy (all fictional)
+const LICENSES := {"spirits": {"price": 150, "rep": 2.0}, "legendary": {"price": 400, "rep": 3.5}}
+const LOAN_STEP := 100
+const LOAN_MAX := 300
+const REST_PRICE := 4
+const CRATE := 12 ## servings per crate ordered at the post office (20% cheaper than the store)
+
+
+func stock(id: String) -> int:
+	return 999 if DRINKS[id].infinite else int(inventory.get(id, 0))
+
+
+func _pay(price: int) -> bool:
+	if spend(price):
+		return true
+	notify(tr("NOTE_NO_MONEY"))
+	return false
+
+
+func buy_servings(id: String) -> bool:
+	if Catalog.lock_reason(id) != "" or DRINKS[id].infinite or not _pay(Catalog.pack_price(id)):
+		return false
+	inventory[id] = stock(id) + Catalog.PACK
+	return true
+
+
+func buy_ingredient(id: String) -> bool:
+	if not Catalog.INGREDIENTS.has(id) or not _pay(Catalog.ing_pack_price(id)):
+		return false
+	pantry[id] = int(pantry.get(id, 0)) + Catalog.PACK
+	return true
+
+
+func buy_container(id: String) -> bool:
+	if containers.has(id) or not Catalog.CONTAINERS.has(id) or not _pay(Catalog.CONTAINERS[id][1]):
+		return false
+	containers.append(id)
+	return true
+
+
+## Starts mixing a batch. Returns "" or a localisation key explaining the refusal.
+func start_mix(id: String) -> String:
+	var d: Dictionary = DRINKS[id]
+	if d.infinite or Catalog.lock_reason(id) != "":
+		return "LOCK_GENERIC"
+	if brewing.has(id):
+		return "MIX_BUSY"
+	if not Catalog.container_owned(id):
+		return "MIX_NO_GLASS"
+	for ing: String in d.recipe:
+		if int(pantry.get(ing, 0)) < int(d.recipe[ing]):
+			return "MIX_NO_INGREDIENTS"
+	for ing: String in d.recipe:
+		pantry[ing] = int(pantry[ing]) - int(d.recipe[ing])
+	brewing[id] = float(d.prep)
+	return ""
+
+
+func take_serving(id: String) -> bool:
+	if DRINKS[id].infinite:
+		return true
+	if stock(id) <= 0:
+		return false
+	inventory[id] = stock(id) - 1
+	return true
+
+
+func crate_price(id: String) -> int:
+	return int(round(Catalog.get_drink(id).buy * CRATE * 0.8))
+
+
+func order_crate(id: String) -> bool:
+	if Catalog.lock_reason(id) != "" or DRINKS[id].infinite or not _pay(crate_price(id)):
+		return false
+	orders.append({"id": id, "qty": CRATE, "trains": 1})
+	return true
+
+
+func _on_train(_slot: int) -> void:
+	var left: Array = []
+	for o: Dictionary in orders:
+		o.trains -= 1
+		if o.trains <= 0:
+			parcels.append({"id": o.id, "qty": o.qty})
+			notify(tr("NOTE_PARCEL"))
+		else:
+			left.append(o)
+	orders = left
+
+
+func collect_parcels() -> int:
+	var n := 0
+	for p: Dictionary in parcels:
+		inventory[p.id] = stock(p.id) + int(p.qty)
+		n += int(p.qty)
+	parcels = []
+	return n
+
+
+func buy_license(id: String) -> bool:
+	var l: Dictionary = LICENSES[id]
+	if licenses.has(id) or reputation < l.rep or not _pay(l.price):
+		return false
+	licenses.append(id)
+	return true
+
+
+func deposit(n: int) -> bool:
+	if n <= 0 or n > money:
+		return false
+	money -= n
+	bank += n
+	money_changed.emit(money)
+	return true
+
+
+func withdraw(n: int) -> bool:
+	if n <= 0 or n > bank:
+		return false
+	bank -= n
+	money += n
+	money_changed.emit(money)
+	return true
+
+
+func borrow() -> bool:
+	if loan + LOAN_STEP > LOAN_MAX:
+		return false
+	loan += LOAN_STEP
+	money += LOAN_STEP
+	money_changed.emit(money)
+	return true
+
+
+func repay(n: int) -> bool:
+	n = mini(n, loan)
+	if n <= 0 or n > money:
+		return false
+	money -= n
+	loan -= n
+	money_changed.emit(money)
+	return true
+
+
+## Night at the hotel: skips the rest of the morning.
+func rest() -> bool:
+	if phase != Phase.PREP or prep_time >= PREP_LENGTH - 1.0 or not _pay(REST_PRICE):
+		return false
+	prep_time = PREP_LENGTH
+	return true
+
+
+func donate() -> bool:
+	if _rested_day == day or not _pay(10):
+		return false
+	_rested_day = day
+	change_reputation(0.1)
+	return true
+
+
 func notify(text: String) -> void:
 	notified.emit(text)
 
@@ -293,7 +477,9 @@ func notify(text: String) -> void:
 # ------------------------------------------------------------------ save/load
 func to_dict() -> Dictionary:
 	return {"version": SAVE_VERSION, "money": money, "reputation": reputation, "day": day,
-		"upgrades": upgrades, "total_stats": total_stats, "friendship": friendship, "saved_at": Time.get_datetime_string_from_system()}
+		"upgrades": upgrades, "total_stats": total_stats, "friendship": friendship,
+		"inventory": inventory, "pantry": pantry, "containers": containers, "licenses": licenses, "bank": bank, "loan": loan,
+		"brewing": brewing, "orders": orders, "parcels": parcels, "saved_at": Time.get_datetime_string_from_system()}
 
 
 func from_dict(d: Dictionary) -> bool:
@@ -317,9 +503,54 @@ func from_dict(d: Dictionary) -> bool:
 	if f is Dictionary:
 		for k: String in f:
 			friendship[k] = clampf(float(f[k]), 0.0, 1.0)
+	inventory = _ids(d.get("inventory"), DRINKS)
+	pantry = _ids(d.get("pantry"), Catalog.INGREDIENTS)
+	brewing = {}
+	var b = d.get("brewing", {})
+	if b is Dictionary:
+		for k: String in b:
+			if DRINKS.has(k):
+				brewing[k] = clampf(float(b[k]), 0.0, 120.0)
+	containers = ["tankard", "pint", "shot"]
+	var c = d.get("containers", [])
+	if c is Array:
+		for k in c:
+			if Catalog.CONTAINERS.has(str(k)) and not containers.has(str(k)):
+				containers.append(str(k))
+	licenses = []
+	var li = d.get("licenses", [])
+	if li is Array:
+		for k in li:
+			if LICENSES.has(str(k)) and not licenses.has(str(k)):
+				licenses.append(str(k))
+	bank = maxi(0, int(d.get("bank", 0)))
+	loan = clampi(int(d.get("loan", 0)), 0, 10000)
+	orders = _crates(d.get("orders"), true)
+	parcels = _crates(d.get("parcels"), false)
 	_begin_prep()
 	upgrades_changed.emit()
 	return true
+
+
+func _ids(src, valid: Dictionary) -> Dictionary:
+	var out := {}
+	if src is Dictionary:
+		for k: String in src:
+			if valid.has(k) and int(src[k]) > 0:
+				out[k] = mini(int(src[k]), 9999)
+	return out
+
+
+func _crates(src, in_transit: bool) -> Array:
+	var out: Array = []
+	if src is Array:
+		for o in src:
+			if o is Dictionary and DRINKS.has(str(o.get("id", ""))) and int(o.get("qty", 0)) > 0:
+				var e := {"id": str(o.id), "qty": mini(int(o.qty), 99)}
+				if in_transit:
+					e.trains = clampi(int(o.get("trains", 1)), 1, 5)
+				out.append(e)
+	return out
 
 
 func save_path(slot: String) -> String:
@@ -347,7 +578,10 @@ func load_game(slot := "slot1") -> bool:
 	for p: String in [path, path + ".bak"]:
 		if not FileAccess.file_exists(p):
 			continue
-		var d = JSON.parse_string(FileAccess.get_file_as_string(p))
+		var json := JSON.new() # parse() reports errors by code; parse_string() would log "Parse JSON failed"
+		if json.parse(FileAccess.get_file_as_string(p)) != OK:
+			continue
+		var d = json.data
 		if d is Dictionary and from_dict(d):
 			if p != path:
 				notify(tr("NOTE_SAVE_RESTORED"))

@@ -221,7 +221,7 @@ func _sit() -> void:
 	visual.pose = CharacterVisual.Pose.SIT
 	if state == State.TO_SEAT:
 		state = State.ORDERING
-		order = data.get("drink", Game.DRINKS.keys()[rng.randi() % Game.DRINKS.size()])
+		order = data.get("drink", Catalog.pick(String(data.get("arch", "")), rng))
 		Game.sfx("whoosh", global_position, -14.0)
 
 

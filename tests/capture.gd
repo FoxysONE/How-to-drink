@@ -47,6 +47,7 @@ func _ready() -> void:
 		await _shot("door_%s" % kind, out + dir * 4.0 + Vector3(0, -out.y, 0), b.to_global(Vector3(b.door_x, 1.6, b.door_z)))
 	await _cast()
 	await _life()
+	await _services()
 	var c: Customer = world.customers.get_child(0) if world.customers.get_child_count() > 0 else null
 	if c:
 		var f := c.global_position + c.global_transform.basis.z * -1.6
@@ -131,6 +132,26 @@ func _life() -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "19_dialogue_hotelier.png"))
 	world.ui.close_modal()
+	Game.forced_hour = -1.0
+
+
+## Counter UIs (store tabs, bar menu, bank, post, station, sheriff).
+func _services() -> void:
+	Game.forced_hour = 12.0
+	Game.money = 480
+	Game.reputation = 2.4
+	Game.pantry = {"wheat": 8, "hops": 8, "mint": 4, "lime": 4, "sugar": 3}
+	Game.inventory = {"beer_classic": 3, "beer_wheat": 5}
+	Game.brewing = {"beer_frost": 6.0}
+	world.player.global_position = Vector3(0, 0.05, 5)
+	for shot: Array in [["20_store_ing", "general_store", "ing"], ["21_store_drinks", "general_store", "drinks"], ["22_bar_menu", "bar", ""],
+			["23_bank", "bank", ""], ["24_post", "post", ""], ["25_station", "station", ""], ["26_sheriff", "sheriff", ""]]:
+		Services.open(world.ui, shot[1], shot[2])
+		await _wait(0.4)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + shot[0] + ".png"))
+		print("SHOT ", shot[0])
+		world.ui.close_modal()
 	Game.forced_hour = -1.0
 
 

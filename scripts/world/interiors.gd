@@ -272,6 +272,14 @@ static func label(b: Building, text: String, p: Vector3, rot: float, size := 64,
 	return l
 
 
+## Opens a counter UI (scripts/ui/services.gd) if the building is open.
+static func service(b: Building, kind: String) -> Callable:
+	return func(_p: Node) -> void:
+		var ui := b.get_tree().get_first_node_in_group("game_ui")
+		if ui:
+			Services.open(ui, kind)
+
+
 ## Invisible interactable volume; `on_use` receives the player, `prompt` is a localisation key.
 static func usable(b: Building, p: Vector3, size: Vector3, prompt: String, on_use: Callable) -> Interactable:
 	var it := Interactable.make(size, Vector3(0, size.y / 2, 0))
@@ -309,8 +317,7 @@ static func _bank(b: Building) -> void:
 	put(b, "rug", b.at(0.4, 3.3))
 	picture(b, "ui/signs/bank.png", back_wall(b, 0.9, 2.7), 0.0, Vector2(1.3, 0.85))
 	picture(b, "ui/decor/landscape.png", side_wall(b, false, 1.2, 2.2), LEFT_WALL, Vector2(0.9, 0.7))
-	usable(b, b.at(0.7, 2.45), Vector3(3.0, 1.2, 0.3), "PROMPT_BANK", func(_p: Node) -> void:
-		Game.notify(_t("NOTE_BANK") % [Game.total_stats.earned, Game.day]))
+	usable(b, b.at(0.7, 2.45), Vector3(3.0, 1.2, 0.3), "PROMPT_BANK", service(b, "bank"))
 	owner_at(b, 0.7, 1.4)
 	visit(b, [Vector2(0.2, 3.0), Vector2(1.6, 3.1), Vector2(-1.8, 3.3)])
 
@@ -338,8 +345,7 @@ static func _sheriff(b: Building) -> void:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD
 		var reward := label(b, "$%d" % (50 * (2 + r.randi() % 9)), p + Vector3(-0.07, -0.27, 0), RIGHT_WALL, 26, Color("a4452c"))
 		reward.name = "Reward"
-	usable(b, side_wall(b, true, 1.85, 0.9) - Vector3(0.3, 0, 0), Vector3(0.6, 1.4, 2.6), "PROMPT_WANTED",
-		note("NOTE_WANTED"))
+	usable(b, side_wall(b, true, 1.85, 0.9) - Vector3(0.3, 0, 0), Vector3(0.6, 1.4, 2.6), "PROMPT_WANTED", service(b, "sheriff"))
 	owner_at(b, hw - 1.3, 1.6)
 	visit(b, [Vector2(hw - 1.3, 3.3), Vector2(0.2, 3.4)])
 
@@ -373,8 +379,7 @@ static func _post_office(b: Building) -> void:
 	put(b, "sack", b.at(-0.9, 0.5), 2.0)
 	put(b, "bench", side_wall(b, false, 1.6) + Vector3(0.3, 0, 0), LEFT_WALL, Vector3(1.8, 0.5, 0.45))
 	put(b, "parcel", b.at(1.6, 2.05, 1.06), 0.2)
-	usable(b, b.at(1.1, 2.4), Vector3(2.5, 1.2, 0.3), "PROMPT_POST", func(_p: Node) -> void:
-		Game.notify(_t("NOTE_LETTER_%d" % (1 + (Game.day + randi() % 3) % 6))))
+	usable(b, b.at(1.1, 2.4), Vector3(2.5, 1.2, 0.3), "PROMPT_POST", service(b, "post"))
 	owner_at(b, 1.1, 1.2)
 	visit(b, [Vector2(0.9, 2.9), Vector2(-1.4, 2.6)])
 
@@ -391,10 +396,7 @@ static func _general_store(b: Building) -> void:
 	put(b, "sack", b.at(-0.6, 1.4), 0.3, Vector3(0.5, 0.6, 0.4))
 	put(b, "sack", b.at(-0.2, 1.3), 1.7)
 	picture(b, "ui/signs/general_store.png", back_wall(b, 0.0, 2.75), 0.0, Vector2(1.1, 0.75))
-	usable(b, b.at(1.4, 2.45), Vector3(2.5, 1.2, 0.3), "PROMPT_SHOP", func(_p: Node) -> void:
-		var ui := b.get_tree().get_first_node_in_group("game_ui")
-		if ui and ui.has_method("open_shop"):
-			ui.open_shop())
+	usable(b, b.at(1.4, 2.45), Vector3(2.5, 1.2, 0.3), "PROMPT_SHOP", service(b, "general_store"))
 	owner_at(b, 1.4, 1.2)
 	visit(b, [Vector2(-1.0, 1.0), Vector2(0.4, 2.9), Vector2(-1.6, 2.6)])
 
@@ -492,7 +494,7 @@ static func _hotel(b: Building) -> void:
 		put(b, "trunk", b.at(hw - 2.5, cv, up), RIGHT_WALL, Vector3(0.9, 0.7, 0.5))
 		_lamp(b, b.at(px + room_w / 2, cv), b.interior.end.y)
 		usable(b, b.at(hw - 1.05, cv, up), Vector3(2.0, 0.8, 1.1), "PROMPT_BED", note("NOTE_BED"))
-	usable(b, b.at(1.5, 3.05), Vector3(2.5, 1.2, 0.3), "PROMPT_HOTEL", note("NOTE_HOTEL"))
+	usable(b, b.at(1.5, 3.05), Vector3(2.5, 1.2, 0.3), "PROMPT_HOTEL", service(b, "hotel"))
 	owner_at(b, 1.5, 1.9)
 	visit(b, [Vector2(0.6, 3.6), Vector2(1.5, 3.5), Vector2(-0.6, 1.8)])
 
@@ -548,7 +550,7 @@ static func _church(b: Building) -> void:
 			var pew := put(b, "pew", b.at(u, v), PI, Vector3(1.45, 1.0, 0.5))
 			pew.get_child(1).scale.x = 0.6 # child 0 is the collider
 		v += 1.1
-	usable(b, b.at(0.0, 3.0), Vector3(3.6, 1.0, 0.6), "PROMPT_PEW", note("NOTE_PEW"))
+	usable(b, b.at(0.0, 3.0), Vector3(3.6, 1.0, 0.6), "PROMPT_PEW", service(b, "church"))
 	owner_at(b, 0.0, 1.4)
 	visit(b, [Vector2(0.0, 3.0), Vector2(0.0, 4.6), Vector2(-0.6, 1.6)]) # centre aisle, front of the altar
 
@@ -564,9 +566,7 @@ static func _station(b: Building) -> void:
 	var board := label(b, _t("STATION_BOARD"), back_wall(b, 0.0, 2.45), 0.0, 30, Color("efe3c8"))
 	board.outline_size = 10
 	board.name = "Timetable"
-	usable(b, b.at(0.0, 1.75), Vector3(2.4, 1.2, 0.3), "PROMPT_TICKET", func(_p: Node) -> void:
-		var w := b.get_tree().get_first_node_in_group("world")
-		Game.notify(_t("NOTE_TRAIN") % (w.next_train_text() if w else "--:--")))
+	usable(b, b.at(0.0, 1.75), Vector3(2.4, 1.2, 0.3), "PROMPT_TICKET", service(b, "station"))
 	owner_at(b, 0.0, 0.7)
 	visit(b, [Vector2(-0.8, 2.4), Vector2(0.6, 2.6)])
 

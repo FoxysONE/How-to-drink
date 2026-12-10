@@ -83,16 +83,16 @@ NOTE_SAVE_FAILED,Could not save the game,Impossible de sauvegarder
 NOTE_SAVE_RESTORED,Save was damaged: backup restored,Sauvegarde endommagée : copie de secours restaurée
 NOTE_BOUGHT,Purchased: %s,Acheté : %s
 NOTE_NO_MONEY,Not enough money,Pas assez d'argent
-NOTE_MYSTERY,"The stranger whispers: ""Something waits under this floor…""","L'étranger murmure : « Quelque chose attend sous ce plancher… »"
+NOTE_MYSTERY,"The stranger whispers: ""Something waits under this floor…""",L'étranger murmure : « Quelque chose attend sous ce plancher… »
 NOTE_POURED,You pour it out,Vous videz la boisson
-INC_LINE_1,"WHO WATERED DOWN MY SARSAPARILLA?!","QUI A COUPÉ MA SALSEPAREILLE À L'EAU ?!"
-INC_LINE_2,"This town ain't big enough for me AND that piano stool!","Cette ville est trop petite pour moi ET ce tabouret !"
-INC_LINE_3,"I can whistle louder than anyone here! WATCH ME!","Je siffle plus fort que n'importe qui ici ! REGARDEZ !"
+INC_LINE_1,WHO WATERED DOWN MY SARSAPARILLA?!,QUI A COUPÉ MA SALSEPAREILLE À L'EAU ?!
+INC_LINE_2,This town ain't big enough for me AND that piano stool!,Cette ville est trop petite pour moi ET ce tabouret !
+INC_LINE_3,I can whistle louder than anyone here! WATCH ME!,Je siffle plus fort que n'importe qui ici ! REGARDEZ !
 OPT_CALM,"Easy, partner. Have a glass of water on the house.","Du calme, l'ami. Un verre d'eau, offert par la maison."
 OPT_ESCORT,Let me walk you to the door.,Je vous raccompagne à la porte.
 OPT_SHERIFF,Call the sheriff ($15),Appeler le shérif (15 $)
 INC_CALMED,He settles down and tips his hat. Peace restored!,Il se calme et soulève son chapeau. La paix revient !
-INC_FAILED,"""Water?! WATER?!"" — He's not convinced yet.","« De l'eau ?! DE L'EAU ?! » — Il n'est pas encore convaincu."
+INC_FAILED,"""Water?! WATER?!"" — He's not convinced yet.",« De l'eau ?! DE L'EAU ?! » — Il n'est pas encore convaincu.
 INC_ESCORTED,You walk him out. He grumbles but goes.,Vous le raccompagnez. Il ronchonne mais s'en va.
 INC_SHERIFF,The sheriff escorts him away.,Le shérif l'emmène.
 LEDGER_TITLE,Saloon ledger,Registre du saloon
@@ -127,16 +127,16 @@ SIGN_OPEN,OPEN,OUVERT
 SIGN_CLOSED,CLOSED,FERMÉ
 PROMPT_BANK,Ask about your account,Consulter votre compte
 NOTE_BANK,"The banker checks the ledger: $%d earned in total, %d days in business.","Le banquier consulte le registre : %d $ gagnés au total, %d jours d'activité."
-PROMPT_WANTED,Read the wanted posters,Lire les avis de recherche
+PROMPT_WANTED,Wanted posters and licenses,Avis de recherche et licences
 NOTE_WANTED,"The sheriff: ""Spot one of these in your saloon, you come straight to me.""","Le shérif : « Si l'un d'eux entre dans votre saloon, vous venez me voir. »"
 PROMPT_MAP,Study the town map,Étudier la carte de la ville
 PROMPT_POST,Ask for mail,Demander le courrier
-NOTE_LETTER_1,"A letter from a supplier: ""Golden Dust sells best after sunset.""","Lettre d'un fournisseur : « La Golden Dust se vend mieux après le coucher du soleil. »"
+NOTE_LETTER_1,"A letter from a supplier: ""Golden Dust sells best after sunset.""",Lettre d'un fournisseur : « La Golden Dust se vend mieux après le coucher du soleil. »
 NOTE_LETTER_2,A postcard from a traveler who loved your saloon. Reputation travels!,Une carte d'un voyageur qui a adoré votre saloon. La réputation voyage !
-NOTE_LETTER_3,"A notice: the 6 o'clock train brings thirsty passengers.","Un avis : le train de 18 h amène des voyageurs assoiffés."
+NOTE_LETTER_3,A notice: the 6 o'clock train brings thirsty passengers.,Un avis : le train de 18 h amène des voyageurs assoiffés.
 NOTE_LETTER_4,"A bill from the piano tuner. ""Paid in full, thank you kindly.""","Une facture de l'accordeur de piano. « Réglée, merci bien. »"
 NOTE_LETTER_5,Nothing for you today. The postmaster shrugs.,Rien pour vous aujourd'hui. Le postier hausse les épaules.
-NOTE_LETTER_6,"A rumor in the mailbag: a mysterious stranger is heading to town.","Une rumeur dans le sac postal : un mystérieux étranger arrive en ville."
+NOTE_LETTER_6,A rumor in the mailbag: a mysterious stranger is heading to town.,Une rumeur dans le sac postal : un mystérieux étranger arrive en ville.
 PROMPT_SHOP,Browse the goods,Voir la marchandise
 PROMPT_SHAVE,Get a shave ($3),Se faire raser (3 $)
 NOTE_SHAVE,Fresh shave! The regulars will notice.,Rasé de près ! Les habitués le remarqueront.
@@ -145,7 +145,7 @@ UNDERTAKER_SIGN,COFFINS - BUILT TO LAST,CERCUEILS - FAITS POUR DURER
 PROMPT_COFFIN,Try the coffin,Essayer le cercueil
 NOTE_COFFIN,"The undertaker measures you with a smile: ""No rush, friend.""","Le croque-mort vous mesure en souriant : « Rien ne presse, l'ami. »"
 PROMPT_BED,Test the mattress,Tester le matelas
-NOTE_BED,"Comfy. But the saloon won't run itself.","Confortable. Mais le saloon ne va pas tourner tout seul."
+NOTE_BED,Comfy. But the saloon won't run itself.,Confortable. Mais le saloon ne va pas tourner tout seul.
 PROMPT_HOTEL,Talk to the clerk,Parler au réceptionniste
 NOTE_HOTEL,"The clerk: ""Full house tonight, every guest asks for your saloon.""","Le réceptionniste : « Complet ce soir, tous les clients demandent votre saloon. »"
 PROMPT_HORSE,Pat the horse,Caresser le cheval
@@ -154,7 +154,7 @@ PROMPT_PEW,Sit for a moment,S'asseoir un instant
 NOTE_PEW,A moment of quiet before the evening rush.,Un instant de calme avant le coup de feu du soir.
 STATION_BOARD,ARRIVALS,ARRIVÉES
 PROMPT_TICKET,Check the timetable,Consulter les horaires
-NOTE_TRAIN,"Next train: %s. Passengers head straight for the saloon.","Prochain train : %s. Les voyageurs filent droit au saloon."
+NOTE_TRAIN,Next train: %s. Passengers head straight for the saloon.,Prochain train : %s. Les voyageurs filent droit au saloon.
 CUST_MINER,Miner,Mineur
 ARCH_SHERIFF,Sheriff,Shérif
 ARCH_BANKER,Banker,Banquier
@@ -268,4 +268,135 @@ DLG_NORA_3,"Lemonade, if you have it. I do not drink the strong stuff.",De la li
 DLG_PIP_1,I'm not lost. I'm exploring.,Je ne suis pas perdu. J'explore.
 DLG_PIP_2,Is it true the train carries gold?,Il paraît que le train transporte de l'or ?
 DLG_PIP_3,I want to be a sheriff. Or a baker.,Je veux être shérif. Ou boulanger.
-NOTE_TRAIN,The train brings travelers (%d).,Le train amène des voyageurs (%d).
+NOTE_TRAIN_ARRIVES,The train brings travelers (%d).,Le train amène des voyageurs (%d).
+DR_BEER_WHEAT,Wheat Beer,Bière de blé
+DR_BEER_FROST,Frost Lager,Blonde glacée
+DR_BEER_SHERIFF,Sheriff's Ale,Ale du Shérif
+DR_BEER_CLOVER,Lucky Clover Beer,Bière Trèfle
+DR_BEER_CLASSIC,Classic Lager,Blonde classique
+DR_BEER_AMBER,Amber Ale,Ale ambrée
+DR_BEER_LONGHORN,Longhorn Stout,Stout Longhorn
+DR_BEER_DARK,Midnight Porter,Porter de minuit
+DR_WHISKEY_CACTUS,Cactus Whiskey,Whisky Cactus
+DR_WHISKEY_COWBOY,Cowboy Whiskey,Whisky du Cowboy
+DR_WHISKEY_BARREL,Barrel Reserve,Réserve en fût
+DR_WHISKEY_GOLD_STAR,Gold Star Whiskey,Whisky Étoile d'Or
+DR_WHISKEY_LONGHORN,Longhorn Whiskey,Whisky Longhorn
+DR_WHISKEY_STALLION,Black Stallion,Étalon noir
+DR_WHISKEY_MOUNTAIN,Mountain Malt,Malt des montagnes
+DR_WHISKEY_OUTLAW,Outlaw Whiskey,Whisky du Hors-la-loi
+DR_COCKTAIL_COPPER,Copper Lime,Citron vert cuivré
+DR_COCKTAIL_BLUE,Blue Tropical,Bleu tropical
+DR_COCKTAIL_ORANGE,Desert Orange,Orange du désert
+DR_COCKTAIL_MARGARITA,Prickly Margarita,Margarita piquante
+DR_COCKTAIL_SUNRISE,Prairie Sunrise,Aube de la prairie
+DR_COCKTAIL_CHERRY,Cherry Sour,Cerise acidulée
+DR_COCKTAIL_MINT,Mint Julep,Julep à la menthe
+DR_COCKTAIL_RED,Red Martini,Martini rouge
+DR_CRAFT_CHILI,Chili Spirit,Eau-de-vie pimentée
+DR_CRAFT_VANILLA,Vanilla Spirit,Eau-de-vie vanille
+DR_CRAFT_MOONSHINE,Moonshine,Alcool de contrebande
+DR_CRAFT_CACAO,Honey Spirit,Eau-de-vie au miel
+DR_CRAFT_HERBAL,Herbal Tonic,Tonique aux herbes
+DR_CRAFT_LAVENDER,Lavender Spirit,Eau-de-vie lavande
+DR_CRAFT_AGAVE,Blue Agave,Agave bleu
+DR_CRAFT_CHERRY,Cherry Brandy,Eau-de-vie de cerise
+DR_LEGEND_ROYAL,Royal Reserve,Réserve royale
+DR_LEGEND_FIRE,Dragon Fire,Feu du dragon
+DR_LEGEND_SKULL,Skull Spirit,Esprit du crâne
+DR_LEGEND_VORTEX,Vortex,Vortex
+DR_LEGEND_ICE,Glacier Spirit,Esprit glacier
+DR_LEGEND_COSMIC,Cosmic Nectar,Nectar cosmique
+DR_LEGEND_SUN,Sun Elixir,Élixir solaire
+DR_LEGEND_AMETHYST,Amethyst Wine,Vin d'améthyste
+ING_HOPS,Hops,Houblon
+ING_WHEAT,Wheat,Blé
+ING_GRAPES,Grapes,Raisin
+ING_SUGAR,Sugar,Sucre
+ING_LIME,Lime,Citron vert
+ING_ORANGE,Orange,Orange
+ING_MINT,Mint,Menthe
+ING_CHERRIES,Cherries,Cerises
+ING_VANILLA,Vanilla,Vanille
+ING_CINNAMON,Cinnamon,Cannelle
+ING_CHILI,Chili,Piment
+ING_COFFEE,Coffee,Café
+ING_CACAO,Cacao,Cacao
+ING_BLUEBERRIES,Blueberries,Myrtilles
+CONT_TANKARD,Tankard,Chope
+CONT_PINT,Pint glass,Verre pinte
+CONT_SHOT,Shot glass,Verre à shot
+CONT_ROCKS,Rocks glass,Verre à whisky
+CONT_WINE,Wine glass,Verre à vin
+CONT_SNIFTER,Snifter,Verre ballon
+CONT_COUPE,Coupe glass,Coupe
+CONT_FLASK,Hip flask,Gourde
+PROMPT_MENU,Open the bar menu,Ouvrir la carte du bar
+BAR_TITLE,Bar menu,Carte du bar
+BAR_STOCK,In stock: %d,En stock : %d
+BAR_TAKE,Take,Prendre
+BAR_MIX,Mix a batch,Préparer un lot
+BAR_MIXING,Mixing: %ds,Préparation : %d s
+BAR_HINT,"Mix batches from ingredients, or buy ready-made crates. The three house taps never run out.",Préparez des lots avec des ingrédients ou achetez des caisses. Les trois fûts de la maison ne tarissent jamais.
+BAR_EMPTY,Nothing on the shelf yet. Visit the general store.,Rien sur l'étagère. Passez au magasin général.
+NOTE_BREWED,A batch is ready: %d x %s,Un lot est prêt : %d x %s
+NOTE_PARCEL,A parcel for the saloon arrived at the station.,Un colis pour le saloon est arrivé à la gare.
+NOTE_BANK_OK,Done.,C'est fait.
+MIX_BUSY,Already mixing this one.,Déjà en préparation.
+MIX_NO_GLASS,You need the right glass first.,Il faut d'abord le bon verre.
+MIX_NO_INGREDIENTS,Missing ingredients.,Ingrédients manquants.
+LOCK_GENERIC,Not available.,Indisponible.
+LOCK_REP,Needs more reputation,Réputation insuffisante
+LOCK_DAY,Available later,Disponible plus tard
+LOCK_LICENSE_SPIRITS,Needs the spirits license (sheriff),Licence des spiritueux requise (shérif)
+LOCK_LICENSE_LEGENDARY,Needs the legendary license (sheriff),Licence légendaire requise (shérif)
+RARITY_COMMON,common,commun
+RARITY_RARE,rare,rare
+RARITY_EPIC,epic,épique
+RARITY_LEGENDARY,legendary,légendaire
+SHOP_TITLE,General Store,Magasin général
+SHOP_TAB_ING,Ingredients,Ingrédients
+SHOP_TAB_DRINKS,Ready-made,Prêt à servir
+SHOP_TAB_GLASS,Glassware,Verrerie
+SHOP_TAB_DECOR,Saloon upgrades,Améliorations
+SHOP_PACK,%d for $%d,%d pour %d $
+SHOP_OWNED,Owned,Possédé
+SHOP_BUY,Buy $%d,Acheter %d $
+SHOP_HAVE,You have: %d,Vous avez : %d
+SHOP_CLOSE,Close,Fermer
+SHOP_RECIPE,Recipe: %s,Recette : %s
+BANK_TITLE,Frontier Bank,Banque de la Frontière
+BANK_CASH,Cash: $%d,Liquide : %d $
+BANK_SAVED,Deposited: $%d (+3%% per day),Déposé : %d $ (+3 %% par jour)
+BANK_LOAN,Loan: $%d (+10%% per day),Prêt : %d $ (+10 %% par jour)
+BANK_DEPOSIT,Deposit $50,Déposer 50 $
+BANK_WITHDRAW,Withdraw $50,Retirer 50 $
+BANK_BORROW,Borrow $100,Emprunter 100 $
+BANK_REPAY,Repay $100,Rembourser 100 $
+BANK_CLOSED_NOTE,The bank is closed.,La banque est fermée.
+POST_TITLE,Post Office,Bureau de poste
+POST_HINT,"Order a crate of %d servings: 20%% cheaper than the store, it comes by the next train.","Commandez une caisse de %d verres : 20 %% moins cher qu'au magasin, elle arrive par le prochain train."
+POST_ORDER,Order $%d,Commander %d $
+POST_INTRANSIT,Crates on their way: %d,Caisses en route : %d
+POST_LETTER,Read a letter,Lire une lettre
+STATION_TITLE,Train Station,Gare
+STATION_NEXT,Next train: %s,Prochain train : %s
+STATION_PARCELS,Parcels waiting: %d,Colis en attente : %d
+STATION_COLLECT,Collect parcels,Retirer les colis
+STATION_COLLECTED,Collected %d servings.,%d verres récupérés.
+STATION_NONE,No parcels.,Aucun colis.
+STATION_TIMES,Trains stop at: %s,Arrêts du train : %s
+HOTEL_TITLE,Hotel,Hôtel
+HOTEL_TRAVELERS,Travelers in town: %d,Voyageurs en ville : %d
+HOTEL_REST,Take a nap until the saloon opens ($%d),Faire une sieste jusqu'à l'ouverture (%d $)
+HOTEL_NOREST,The saloon is already open.,Le saloon est déjà ouvert.
+SHERIFF_TITLE,Sheriff's Office,Bureau du shérif
+SHERIFF_REP,Your reputation: %.1f / 5,Votre réputation : %.1f / 5
+LICENSE_SPIRITS,Spirits license,Licence des spiritueux
+LICENSE_LEGENDARY,Legendary license,Licence légendaire
+LICENSE_DESC,Needs reputation %.1f,Réputation requise : %.1f
+CHURCH_TITLE,Chapel,Chapelle
+CHURCH_DONATE,Leave a $10 offering (reputation +),Faire une offrande de 10 $ (réputation +)
+CHURCH_DONE,The preacher thanks you.,Le prédicateur vous remercie.
+PROMPT_SERVICES,Open the counter,Ouvrir le comptoir
+ARCH_PREACHER,Preacher,Prédicateur

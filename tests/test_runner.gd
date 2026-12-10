@@ -17,7 +17,7 @@ func check(cond: bool, msg: String) -> void:
 
 func _ready() -> void:
 	await get_tree().process_frame
-	var tests := [test_economy, test_upgrades, test_save_load, test_corrupt_save, test_localization,
+	var tests := [test_economy, test_catalog, test_upgrades, test_save_load, test_corrupt_save, test_localization,
 		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_customer_flow, test_incident, test_ui_panels]
 	for t: Callable in tests:
 		_current = t.get_method()
@@ -62,6 +62,54 @@ func test_economy() -> void:
 	check(Game.reputation == 5.0, "reputation clamps high")
 	Game.change_reputation(-99.0)
 	check(Game.reputation == 0.0, "reputation clamps low")
+
+
+func test_catalog() -> void:
+	var ids := Catalog.all_ids()
+	check(ids.size() == 43, "43 drinks (3 taps + 40 V13)")
+	var bad := 0
+	for id: String in ids:
+		var d := Catalog.get_drink(id)
+		if not ResourceLoader.exists(d.icon) or not Catalog.CONTAINERS.has(d.container) or tr(d.name) == d.name:
+			bad += 1
+		for ing: String in d.recipe:
+			if not Catalog.INGREDIENTS.has(ing) or not ResourceLoader.exists(Catalog.ING_ICON % ing):
+				bad += 1
+		if d.sell < d.buy:
+			bad += 1
+	check(bad == 0, "every drink has icon, glass, name, ingredients, profit (%d bad)" % bad)
+	Game.reset_new_game()
+	check(Game.stock("cactus_fizz") > 0 and Game.stock("beer_classic") == 0, "taps infinite, shelf empty")
+	check(Catalog.orderable("cowboy").size() == 3, "only taps orderable at start")
+	check(Game.start_mix("beer_classic") == "", "mix classic with starting pantry")
+	check(Game.start_mix("beer_classic") == "MIX_BUSY", "cannot mix twice")
+	check(Game.start_mix("whiskey_cowboy") == "LOCK_GENERIC", "spirits need the license")
+	Game._process(20.0)
+	check(Game.stock("beer_classic") == Catalog.BATCH, "batch lands on the shelf")
+	check(Catalog.orderable("miner").has("beer_classic"), "stocked drink becomes orderable")
+	check(Game.take_serving("beer_classic") and Game.stock("beer_classic") == Catalog.BATCH - 1, "take one serving")
+	Game.money = 1000
+	var hops: int = Game.pantry.get("hops", 0)
+	check(Game.buy_ingredient("hops") and Game.pantry.hops == hops + Catalog.PACK, "ingredient pack bought")
+	check(not Game.buy_container("rocks") or Game.containers.has("rocks"), "container purchase")
+	check(not Game.buy_license("spirits"), "license refused below reputation 2")
+	Game.reputation = 2.5
+	check(Game.buy_license("spirits") and Game.licenses.has("spirits"), "license bought with reputation")
+	Game.reputation = 1.6
+	var before := Game.money
+	check(Game.order_crate("beer_amber") and before - Game.money == Game.crate_price("beer_amber"), "crate ordered")
+	Game.train_arrived.emit(0)
+	check(Game.parcels.size() == 1 and Game.orders.is_empty(), "crate becomes a parcel on the next train")
+	check(Game.collect_parcels() == Game.CRATE and Game.stock("beer_amber") == Game.CRATE, "parcel collected")
+	check(Game.deposit(100) and Game.bank == 100 and Game.withdraw(40) and Game.bank == 60, "bank deposit / withdraw")
+	check(Game.borrow() and Game.loan == 100 and Game.repay(100) and Game.loan == 0, "loan and repayment")
+	Game.save_game("test")
+	var snapshot := [Game.money, Game.bank, Game.stock("beer_amber"), Game.licenses.duplicate()]
+	Game.reset_new_game()
+	check(Game.load_game("test") and [Game.money, Game.bank, Game.stock("beer_amber"), Game.licenses] == snapshot, "economy survives save/load")
+	var old := {"version": 1, "money": 77, "day": 3}
+	check(Game.from_dict(old) and Game.money == 77 and Game.licenses.is_empty(), "version 1 save still loads")
+	check(not Game.from_dict({"version": 2, "inventory": {"nope": 5, "beer_amber": -3}, "bank": -9}) or (Game.stock("beer_amber") == 0 and Game.bank == 0), "bad economy data sanitised")
 
 
 func test_upgrades() -> void:
@@ -212,8 +260,8 @@ func test_town_sim() -> void:
 	var spot: Vector3 = world.buildings.bank.to_global(world.buildings.bank.work_spot)
 	var ok := await _until(func() -> bool:
 		Game.prep_time = minf(Game.prep_time, 100.0) # hold the morning
-		return bank_keeper.global_position.distance_to(spot) < 1.5 and not bank_keeper.at_home, 4000)
-	check(ok, "the banker walks to the bank counter (%s)" % bank_keeper.global_position)
+		return bank_keeper.is_inside_tree() and bank_keeper.global_position.distance_to(spot) < 1.5 and not bank_keeper.at_home, 4000)
+	check(ok, "the banker walks to the bank counter ")
 	check(bank_keeper.visible and bank_keeper.activity == "work", "banker is working")
 	var present := sim.residents.filter(func(r: Resident) -> bool: return not r.at_home).size()
 	check(present >= 8, "most residents are out at 10:00 (%d)" % present)
@@ -321,6 +369,14 @@ func test_ui_panels() -> void:
 	check(ui.is_modal_open() and Game.ui_blocking, "ledger opens and blocks input")
 	ui.close_modal()
 	check(not ui.is_modal_open() and not Game.ui_blocking, "ledger closes")
+	for kind: String in ["general_store", "bank", "post", "station", "hotel", "sheriff", "church", "bar"]:
+		Services.open(ui, kind)
+		check(ui.is_modal_open(), "services panel opens: " + kind)
+		ui.close_modal()
+	Services.open(ui, "general_store", "drinks")
+	Services.open(ui, "general_store", "glass")
+	Services.open(ui, "general_store", "decor")
+	ui.close_modal()
 	ui.open_pause()
 	check(get_tree().paused, "pause pauses the tree")
 	ui.close_modal()

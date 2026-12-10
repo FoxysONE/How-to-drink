@@ -137,9 +137,11 @@ func set_held(item: String) -> void:
 		_held_visual.queue_free()
 		_held_visual = null
 	if item in Game.DRINKS:
-		_held_visual = load("res://assets/models/bottle.glb").instantiate()
-		_held_visual.scale = Vector3.ONE * 1.4
-		Visuals.tint(_held_visual, {"glass": Game.DRINKS[item].color})
+		var d: Dictionary = Game.DRINKS[item]
+		var model: String = "bottle" if d.infinite else Catalog.CONTAINERS[d.container][0]
+		_held_visual = load("res://assets/models/%s.glb" % model).instantiate()
+		_held_visual.scale = Vector3.ONE * (1.4 if d.infinite else 2.2)
+		Visuals.tint(_held_visual, {"glass": d.color, "liquid": d.color})
 	elif item == "dirty_mugs":
 		_held_visual = Node3D.new()
 		for i in 2:

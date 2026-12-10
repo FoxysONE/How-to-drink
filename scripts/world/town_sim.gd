@@ -397,6 +397,10 @@ func add_bench(pos: Vector3, yaw: float) -> void:
 
 
 # ---------------------------------------------------------------- travelers (called by the train)
+func visitor_count() -> int:
+	return residents.filter(func(r: Resident) -> bool: return r.visitor and r.visible).size()
+
+
 func spawn_visitors(count: int, depart_hour: float) -> void:
 	var arches := ["traveler", "cowboy", "merchant", "miner", "commoner", "traveler"]
 	for i in count:

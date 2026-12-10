@@ -519,6 +519,14 @@ func _build_bar() -> void:
 			if p.held != "dirty_mugs":
 				p.set_held(id)
 				Game.sfx("serve", tap.global_position, -8.0))
+	var menu := Interactable.make(Vector3(0.5, 0.5, 0.7), Vector3(0, 0.25, 0))
+	menu.position = Vector3(-3.85, 1.1, -2.2)
+	menu.collision_layer = 8
+	level.add_child(menu)
+	menu.prompt_key = "PROMPT_MENU"
+	menu.interacted.connect(func(p: Player) -> void:
+		if ui and p.held != "dirty_mugs":
+			Services.open(ui, "bar"))
 	var tub := Interactable.make(Vector3(0.62, 0.95, 0.92), Vector3(0, 0.47, 0))
 	tub.position = Vector3(-3.3, 0, -9.9)
 	tub.rotation.y = -PI / 2

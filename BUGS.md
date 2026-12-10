@@ -10,9 +10,9 @@
 | 6 | Info | Host/Join buttons are disabled until co-op (phase 6). | Planned |
 | 7 | Info | No custom exe icon yet. | Backlog |
 | 8 | Low | Building colliders are full bounding boxes, so porches cannot be walked on. | Fixed in 0.3.0 (trimesh colliders) |
-| 9 | Info | A "Parse JSON failed" error appeared once during the first import of the new GLBs and did not come back on reimport. It appeared once more when the building JSON sidecars were added; all of them parse in Python. | Watch |
+| 9 | Info | "Parse JSON failed" in test logs: came from `JSON.parse_string` on the deliberately corrupt save of `test_corrupt_save`. | Fixed (JSON.parse by code) |
 | 10 | Low | Ref-model booleans are imperfect on non-watertight meshes: Godot lines every interior with its own walls and ceiling to hide gaps. Some window openings show thin frame edges. | Accepted |
 | 11 | Low | The hotel stairs are 42 deg steep (run shortened to fit the 5.5 m deep lobby). | Accepted |
-| 12 | Info | The station board and the offices map call `next_train_text()` / `open_map()`, which are not implemented yet: the prompt does nothing more than its note. | Open (TASKS) |
+| 12 | Info | Offices map (`open_map()`) is still not implemented; the station board now opens the station counter. | Open (Lot F) |
 
 Fixed in 0.1.0: the factory-startup cube leaked into table.glb (tables rendered as solid boxes); the tap labels overlapped; the nav test was flaky (async region sync).

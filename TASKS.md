@@ -1,6 +1,7 @@
 # TASKS
 
 ## Next (priority order)
+**V0.4.0 roadmap:** Lots A-E done (forge, saloon, characters, town sim, day/night, catalogue/shops). Remaining: Lot F (town map UI with V11 markers, inventory view, icon loader, more GPT use, auto ASSET_INVENTORY), Lot G (full-day test, perf doc, video, exe).
 **Open-town brief (v0.3.0): P0/P1 done** (all buildings open, trimesh collisions, interiors per trade, kit of 40 models, navmesh tests). Remaining in order:
 - P3 townsfolk: owners at their work spot during opening hours, visitors walking between buildings, station arrivals, animals; evolving sun and night lights.
 - P4: `SaloonWorld.next_train_text()`, town map UI (`open_map()`, V11 map), general-store catalogue (`open_shop()`, fictional items, saloon decoration).

@@ -47,6 +47,22 @@ USED = {  # destination (under assets/) : (zip name, path inside zip)
     # dialogue portraits (V6) matched to archetypes in scripts/data/archetypes.gd
     **{"ui/portraits/%s.png" % n: ("How_to_Drink_V6", "portraits/%s.png" % n)
        for n in ("sheriff", "gentleman", "merchant", "cowboy", "outlaw", "miner", "server", "bartender", "saloon_hostess")},
+    # catalogue (scripts/data/catalog.gd): 40 V13 drinks, containers, ingredients
+    **{"ui/drinks/%s_%s.png" % (fam, n): ("How_to_Drink_V13", "%s/%s.png" % (folder, n))
+       for fam, folder, names in (
+           ("beer", "beer", ("wheat", "frost", "sheriff", "clover", "classic", "amber", "longhorn", "dark")),
+           ("whiskey", "whiskey", ("cactus", "cowboy", "barrel", "gold_star", "longhorn", "stallion", "mountain", "outlaw")),
+           ("cocktail", "cocktails", ("copper_lime", "blue_tropical", "orange", "margarita", "sunrise", "cherry", "mint", "red_martini")),
+           ("craft", "craft_spirits", ("chili", "vanilla", "moonshine", "honey", "herbal", "lavender", "agave", "cherry")),
+           ("legendary", "legendary", ("royal", "fire", "skull", "vortex", "ice", "cosmic", "sun", "amethyst"))) for n in names},
+    **{"ui/glass/%s.png" % n: ("How_to_Drink_V13", "glassware/%s.png" % n)
+       for n in ("tankard", "pint", "wine", "snifter", "flask", "shot", "coupe", "rocks")},
+    **{"ui/ingredients/%s.png" % n: ("How_to_Drink_V5", "How_to_Drink_V5/ingredients/%s.png" % n)
+       for n in ("lime", "wheat", "orange", "cinnamon", "cherries", "hops", "vanilla", "grapes", "blueberries", "sugar")},
+    "ui/ingredients/chili.png": ("How_to_Drink_V5", "How_to_Drink_V5/food/chili.png"),
+    "ui/ingredients/coffee.png": ("How_to_Drink_V5", "How_to_Drink_V5/food/coffee.png"),
+    "ui/ingredients/cacao.png": ("How_to_Drink_V5", "How_to_Drink_V5/food/cacao.png"),
+    "ui/ingredients/mint.png": ("How_to_Drink_Assets_V2", "ingredients/mint.png"),
     "ui/map/world_map.png": ("How_to_Drink_V11", "How_to_Drink_V11/maps/world_map.png"),
 }
 
