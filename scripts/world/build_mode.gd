@@ -191,12 +191,22 @@ func _ray() -> Dictionary:
 ## Piece under the crosshair: id of the placed entry, 0 if none.
 func _targeted_id() -> int:
 	var hit := _ray()
+	var ceiling: Variant = _ceiling_target(hit)
+	if ceiling != null:
+		for entry: Dictionary in Game.placed:
+			if Furniture.is_ceiling(entry.item) and _ceiling_footprint(
+					Vector3(entry.x, entry.y, entry.z), entry.rot, Furniture.ITEMS[entry.item][6]).has_point(
+					Vector2(ceiling.x, ceiling.z)):
+				return entry.id
+		return 0
 	if hit.is_empty():
 		return 0
 	var best := 0
 	var best_d := 0.9
 	var p: Vector3 = hit.position
 	for e: Dictionary in Game.placed:
+		if Furniture.is_ceiling(e.item):
+			continue
 		var d := Vector2(e.x - p.x, e.z - p.z).length() if not Furniture.is_wall(e.item) else Vector3(e.x, e.y, e.z).distance_to(p)
 		if d < best_d:
 			best_d = d
@@ -212,6 +222,19 @@ func _update_target() -> void:
 	var hit := _ray()
 	var def: Array = Furniture.ITEMS[item]
 	var size: Vector3 = def[6]
+	if Furniture.is_ceiling(item):
+		var anchor: Variant = _ceiling_target(hit)
+		if anchor == null:
+			valid = false
+			reason = "BUILD_WHY_CEILING"
+			return
+		_pos = anchor
+		if snap:
+			_pos.x = snappedf(_pos.x, Furniture.GRID)
+			_pos.z = snappedf(_pos.z, Furniture.GRID)
+		valid = _ceiling_free(_pos, rot, size)
+		reason = "" if valid else "BUILD_WHY_BLOCKED"
+		return
 	if hit.is_empty():
 		valid = false
 		reason = "BUILD_WHY_AIM"
@@ -268,10 +291,46 @@ func _align_to_wall(size: Vector3) -> void:
 		rot = 0.0
 
 
-func _floor_free(pos: Vector3, yaw: float, size: Vector3, solid: bool) -> bool:
+static func _ceiling_footprint(pos: Vector3, yaw: float, size: Vector3) -> Rect2:
 	var half := Vector2(absf(cos(yaw)) * size.x + absf(sin(yaw)) * size.z, absf(sin(yaw)) * size.x + absf(cos(yaw)) * size.z) / 2.0
-	var r := Furniture.ROOM
-	if pos.x - half.x < r.position.x or pos.x + half.x > r.end.x or pos.z - half.y < r.position.y or pos.z + half.y > r.end.y:
+	return Rect2(Vector2(pos.x, pos.z) - half, half * 2.0)
+
+
+func _ceiling_target(hit: Dictionary) -> Variant:
+	var cam := world.player.camera
+	var origin := cam.global_position
+	var direction := -cam.global_transform.basis.z
+	if direction.y <= 0.01 or origin.y >= SaloonWorld.CEILING_HEIGHT:
+		return null
+	var reach := (SaloonWorld.CEILING_HEIGHT - origin.y) / direction.y
+	if reach > REACH or (not hit.is_empty() and origin.distance_to(hit.position) < reach):
+		return null
+	var target := origin + direction * reach
+	return target if Furniture.ROOM.has_point(Vector2(target.x, target.z)) else null
+
+
+func _ceiling_free(pos: Vector3, yaw: float, size: Vector3) -> bool:
+	var footprint := _ceiling_footprint(pos, yaw, size)
+	if not Furniture.ROOM.encloses(footprint) or pos.y - size.y < 2.6:
+		return false
+	for z: float in SaloonWorld.CEILING_BEAM_ROWS:
+		if footprint.position.y < z + 0.15 and footprint.end.y > z - 0.15:
+			return false
+	for x: float in SaloonWorld.CEILING_BEAM_COLUMNS:
+		if footprint.position.x < x + 0.12 and footprint.end.x > x - 0.12:
+			return false
+	for fixture: Vector3 in SaloonWorld.FIXED_CHANDELIERS:
+		if footprint.intersects(_ceiling_footprint(fixture, 0, Furniture.ITEMS.chandelier[6])):
+			return false
+	for entry: Dictionary in Game.placed:
+		if Furniture.is_ceiling(entry.item) and footprint.intersects(_ceiling_footprint(
+				Vector3(entry.x, entry.y, entry.z), entry.rot, Furniture.ITEMS[entry.item][6])):
+			return false
+	return true
+
+
+func _floor_free(pos: Vector3, yaw: float, size: Vector3, solid: bool) -> bool:
+	if not Furniture.ROOM.encloses(_ceiling_footprint(pos, yaw, size)):
 		return false
 	if not solid:
 		return true

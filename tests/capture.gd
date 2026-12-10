@@ -46,6 +46,7 @@ func _ready() -> void:
 	await _shot("05_street", Vector3(-15, 0, 6), Vector3(8, 2, 12))
 	await _shot("07_street_east", Vector3(-30, 0, 8), Vector3(10, 3, 9))
 	await _shot("08_north_row", Vector3(6, 0, 4), Vector3(-10, 3, 16))
+	await _shot("08b_pasture", Vector3(-24.5, 0, 3.5), Vector3(-29.5, 0.5, -2.5)) # cow, donkey, rabbit, cat
 	for kind: String in world.buildings:
 		var b: Building = world.buildings[kind]
 		var out := b.entrance(false)

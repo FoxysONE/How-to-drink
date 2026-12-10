@@ -698,3 +698,6 @@ FUR_FORGE_BAR_COUNTER_GATE,Counter passthrough,Passage de comptoir
 FUR_FORGE_BAR_COUNTER_GATE_DESC,Counter passthrough for the saloon.,Passage de comptoir pour le saloon.
 FUR_FORGE_CASH_COUNTER,Cash counter,Comptoir de caisse
 FUR_FORGE_CASH_COUNTER_DESC,Cash counter for the saloon.,Comptoir de caisse pour le saloon.
+FUR_FORGE_CHANDELIER,Wagon-wheel chandelier,Lustre en roue de chariot
+FUR_FORGE_CHANDELIER_DESC,Wagon-wheel chandelier for the saloon.,Lustre en roue de chariot pour le saloon.
+BUILD_WHY_CEILING,Aim at the saloon ceiling.,Visez le plafond du saloon.

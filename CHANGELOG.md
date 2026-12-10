@@ -135,3 +135,5 @@
 - UI: main menu (3D background), HUD, ledger, incident dialogue, summary, pause, settings (sensitivity, invert Y, volume, quality, fullscreen, language, key rebinding). FR and EN.
 - Save system: versioned JSON, atomic write, .bak rotation, corruption fallback.
 - 59 automated headless tests; screenshot capture; Windows release export.
+
+- V4 candidate brings Claude's roster of seven animated species together with the Forge catalog, ceiling fixtures and ten scenery resources.

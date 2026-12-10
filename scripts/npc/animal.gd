@@ -9,6 +9,10 @@ const SPECS := { # speed, step swing (rad), idle (min,max seconds), leg names, y
 	"cat": {"speed": 1.1, "swing": 0.8, "idle": [6.0, 16.0]},
 	"chicken": {"speed": 0.8, "swing": 0.9, "idle": [1.0, 4.0]},
 	"cow": {"speed": 0.6, "swing": 0.45, "idle": [6.0, 14.0]},
+	# Asset Forge V2 species (same joint names as the forge animals): "model" points at their GLB
+	"rooster": {"speed": 0.9, "swing": 0.9, "idle": [1.5, 5.0], "model": "forge2/animal_rooster", "biped": true, "rest": "peck"},
+	"donkey": {"speed": 0.7, "swing": 0.5, "idle": [8.0, 18.0], "model": "forge2/animal_donkey", "rest": "graze"},
+	"rabbit": {"speed": 1.8, "swing": 0.9, "idle": [2.0, 6.0], "model": "forge2/animal_rabbit"},
 }
 
 var kind := "dog"
@@ -40,7 +44,7 @@ static func make(animal_kind: String, pos: Vector3, region: Rect2, seed_value: i
 
 func _ready() -> void:
 	_spec = SPECS[kind]
-	var m: Node3D = load("res://assets/models/%s.glb" % kind).instantiate()
+	var m: Node3D = load("res://assets/models/%s.glb" % _spec.get("model", kind)).instantiate()
 	add_child(m)
 	Visuals.texture(m)
 	for n: Node in m.find_children("*", "Node3D", true, false):
@@ -70,12 +74,13 @@ func _process(delta: float) -> void:
 			_pick_target()
 
 
-const VOICE := {"dog": "dog_bark", "cat": "cat_meow", "chicken": "chicken_cluck", "cow": "cow_moo"}
+const VOICE := {"dog": "dog_bark", "cat": "cat_meow", "chicken": "chicken_cluck", "cow": "cow_moo", "rooster": "chicken_cluck"}
 
 
 func _pick_target() -> void:
 	if player and rng.randf() < 0.12 and global_position.distance_to(player.global_position) < 25.0:
-		Game.sfx(VOICE.get(kind, "dog_bark"), global_position, -8.0)
+		if VOICE.has(kind): # donkey and rabbit stay silent (no generated voice yet)
+			Game.sfx(VOICE[kind], global_position, -8.0)
 	var map := get_world_3d().navigation_map
 	for i in 6:
 		var p := Vector3(rng.randf_range(area.position.x, area.end.x), 0.0, rng.randf_range(area.position.y, area.end.y))
@@ -101,7 +106,7 @@ func _walk(delta: float) -> void:
 	for i in _legs.size():
 		var n := _legs[i]
 		var sign_f := 1.0 if (n.name.ends_with("L") != n.name.begins_with("LegB")) else -1.0
-		if kind == "chicken":
+		if kind == "chicken" or _spec.get("biped", false):
 			sign_f = 1.0 if n.name.ends_with("L") else -1.0
 		n.rotation.x = sin(_phase) * sw * sign_f
 	if _head:
@@ -118,10 +123,10 @@ func _rest_pose(delta: float) -> void:
 	if _tail:
 		_tail.rotation.y = sin(_t * (6.0 if kind == "dog" else 1.5)) * 0.35
 	if _head:
-		match kind:
-			"chicken": # peck
+		match _spec.get("rest", kind):
+			"chicken", "peck": # peck
 				_head.rotation.x = maxf(0.0, sin(_t * 5.0 + _phase)) * 0.9
-			"cow": # graze
+			"cow", "graze": # graze
 				_head.rotation.x = 0.45 + sin(_t * 0.8) * 0.1
 			_:
 				_head.rotation.x = sin(_t * 0.7 + _phase) * 0.12

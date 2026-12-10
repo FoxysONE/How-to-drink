@@ -40,3 +40,5 @@
 - Exe icon (rcedit) and a splash screen.
 - Measure FPS at Low/Med/High on owner hardware plus a modest PC.
 - [x] Lots 1-7, 12, 14 of the expansion brief (see CHANGELOG). Open: FX/audio, UI+gamepad, GPT assets triage, dominoes, perf sweep, human playtest.
+
+- V4 candidate validates ceiling placement, camera selection, overlap refusal and undo/redo. Sync the committed contextual conversation changes and verify the consolidated build next.

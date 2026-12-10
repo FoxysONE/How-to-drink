@@ -8,6 +8,7 @@ const FRAMES := 240
 const VIEWS := {"street": [Vector3(-15, 0, 6), Vector3(8, 2, 12)], "saloon": [Vector3(0, 0, -2), Vector3(0, 1.5, -12)]}
 var world: SaloonWorld
 var forge_comparison := OS.has_environment("HTD_FURNITURE_BENCHMARK")
+var furnished := OS.has_environment("HTD_FURNISHED_BENCHMARK")
 
 
 func _ready() -> void:
@@ -33,6 +34,9 @@ func _ready() -> void:
 	world._trouble_sent = true
 	Game.forced_hour = 17.5
 	world.day_night.update_now()
+	if furnished and not await _furnish():
+		Game.request_quit(3)
+		return
 	var last := -1
 	var densities := [26, 35, 50] if forge_comparison else DENSITIES
 	for target: int in densities:
@@ -50,7 +54,33 @@ func _ready() -> void:
 			world._apply_quality()
 			for view: String in VIEWS:
 				await _measure(q, target, view)
-	get_tree().quit()
+			if furnished:
+				for view in ["bank", "store", "night", "building"]:
+					await _measure(q, target, view)
+	Game.request_quit()
+
+
+func _furnish() -> bool:
+	await world.rebake()
+	var baseline := world.reachable_seats()
+	var models := ["oval_rug", "step_stool", "milk_stool", "reading_lamp", "potted_succulent", "storage_chest"]
+	for i in 12:
+		var id: String = models[i % models.size()]
+		var at := Vector3(4.7 - (i % 2) * 9.4, 0, -2.0 - floorf(i / 2.0) * 2.5)
+		var spec: Array = Furniture.ITEMS[id]
+		if not world.build._floor_free(at, 0.0, spec[6], spec[7]):
+			continue
+		Game.furniture[id] = Game.furniture.get(id, 0) + 1
+		Game.place_item(id, at, 0.0, i % Furniture.VARIANTS.size())
+		await get_tree().physics_frame
+	for at: Vector3 in [Vector3(-1.5, SaloonWorld.CEILING_HEIGHT, -8), Vector3(0, SaloonWorld.CEILING_HEIGHT, -12)]:
+		if world.build._ceiling_free(at, 0.0, Furniture.ITEMS.chandelier[6]):
+			Game.furniture["chandelier"] = Game.furniture.get("chandelier", 0) + 1
+			Game.place_item("chandelier", at, 0.0, 0)
+	await world.rebake()
+	var reachable := world.reachable_seats()
+	print("PERFLAB furnishings=%d accessible_seats=%d/%d" % [Game.placed.size(), reachable, baseline])
+	return Game.placed.size() >= 7 and reachable == baseline and baseline > 0
 
 
 ## Fixed resident positions for paired rendering measurements in the real level.
@@ -92,8 +122,17 @@ func _count() -> int:
 
 func _measure(q: int, target: int, view: String) -> void:
 	var p := world.player
-	var pos: Vector3 = VIEWS[view][0]
-	var look: Vector3 = VIEWS[view][1]
+	var setup: Array = VIEWS.get(view, VIEWS.saloon)
+	var pos: Vector3 = setup[0]
+	var look: Vector3 = setup[1]
+	Game.forced_hour = 22.5 if view == "night" else 17.5
+	world.day_night.update_now()
+	if view == "bank" or view == "store":
+		var building: Building = world.buildings["bank" if view == "bank" else "general_store"]
+		pos = building.entrance(false)
+		look = building.to_global(building.interior.get_center())
+	if view == "building":
+		world.build.enter()
 	p.global_position = pos + Vector3(0, 0.05, 0)
 	var d := look - (pos + Vector3(0, 1.6, 0))
 	p.rotation.y = atan2(-d.x, -d.z)
@@ -122,9 +161,9 @@ func _measure(q: int, target: int, view: String) -> void:
 		avg += f
 	avg /= ft.size()
 	var worst1 := ft.slice(int(ft.size() * 0.99))
-	if forge_comparison and view == "saloon":
+	if (forge_comparison and view == "saloon") or (furnished and target == 35):
 		var variant := "before" if OS.get_environment("HTD_LEGACY_FURNITURE") == "1" else "after"
-		var path := "res://builds/furniture_%s_%d.png" % [variant, target]
+		var path := "res://builds/v4_%s_%s_%d.png" % [variant, view, target] if furnished else "res://builds/furniture_%s_%d.png" % [variant, target]
 		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(path))
 	var low := 0.0
 	for f in worst1:
@@ -134,3 +173,7 @@ func _measure(q: int, target: int, view: String) -> void:
 		q, target, _count(), view, avg, 1000.0 / avg, 1000.0 / low, cpu / FRAMES, gpu / FRAMES, phys / FRAMES * 1000.0, nav / FRAMES * 1000.0,
 		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+	print("PERFLAB percentiles npc=%d view=%s p50=%.3f p95=%.3f p99=%.3f" % [
+		target, view, ft[FRAMES / 2], ft[floori(FRAMES * 0.95)], ft[floori(FRAMES * 0.99)]])
+	if view == "building":
+		world.build.exit()

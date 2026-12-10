@@ -4,6 +4,7 @@
   "bar_counter_end": ["Counter return", "Retour de comptoir", "tables"],
   "barrel_v2": ["Bound barrel", "Tonneau cerclé", "storage"],
   "chair_saloon": ["Saloon chair", "Chaise de saloon", "seating"],
+  "chandelier": ["Wagon-wheel chandelier", "Lustre en roue de chariot", "decor"],
   "crate_v2": ["Open crate", "Caisse ouverte", "storage"],
   "display_case": ["Display case", "Vitrine", "storage"],
   "lantern": ["Oil lantern", "Lanterne à huile", "decor"],

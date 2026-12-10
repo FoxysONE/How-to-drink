@@ -23,6 +23,7 @@ func _ready() -> void:
 			for id: String in Furniture.ITEMS:
 				_exercise_item(id, world)
 				await get_tree().physics_frame
+			await _exercise_ceiling(world)
 			_check(Game.save_game(SLOT), "save catalog")
 		else:
 			_check(Game.load_game(SLOT), "reload catalog on a fresh world")
@@ -46,6 +47,8 @@ func _exercise_item(id: String, world: SaloonWorld) -> void:
 	_check(tr(spec[5]) != spec[5], "%s translated name" % id)
 	_check(Game.buy_furniture(id), "%s buy" % id)
 	var position := Vector3(3.75, 0, -3.0)
+	if Furniture.is_ceiling(id):
+		position.y = SaloonWorld.CEILING_HEIGHT
 	if Furniture.is_wall(id):
 		position = Vector3(5.83, 1.8, -8.0)
 		_check(BuildMode.hits_opening(Vector3(0, 1.8, -0.3), spec[6]), "%s detect doorway" % id)
@@ -58,6 +61,37 @@ func _exercise_item(id: String, world: SaloonWorld) -> void:
 	if id == "chair_saloon":
 		_check(Game.buy_furniture(id) and Game.place_item(id, position, 0.0, 0) > 0,
 			"leave chair in the saved layout")
+
+
+func _exercise_ceiling(world: SaloonWorld) -> void:
+	var build := world.build
+	var fixture: Vector3 = Furniture.ITEMS.chandelier[6]
+	var anchor := Vector3(-1.5, SaloonWorld.CEILING_HEIGHT, -8.0)
+	var seats := world.reachable_seats()
+	_check(seats > 0, "seat navigation initialized")
+	world.player.global_position = Vector3(anchor.x, 0.05, anchor.z)
+	world.player.set_physics_process(false)
+	world.player.set_process_unhandled_input(false)
+	world.player.camera.rotation.x = deg_to_rad(89.0)
+	build.enter()
+	build.item = "chandelier"
+	build._update_target()
+	_check(build.valid and build._pos.distance_to(anchor) < 0.05, "aim snaps to the ceiling")
+	_check(not build._ceiling_free(Vector3(0, anchor.y, -6.0), 0.0, fixture), "ceiling beam blocks placement")
+	_check(not build._ceiling_free(SaloonWorld.FIXED_CHANDELIERS[0], 0.0, fixture), "fixed fixture blocks placement")
+	var count := Game.placed.size()
+	build._place()
+	_check(Game.placed.size() == count + 1 and not build._ceiling_free(anchor, 0.0, fixture),
+		"ceiling placement blocks overlapping fixtures")
+	build._step(build._undo, build._redo)
+	_check(Game.placed.size() == count, "undo ceiling fixture")
+	build._step(build._redo, build._undo)
+	_check(Game.placed.size() == count + 1, "redo ceiling fixture")
+	build._store()
+	_check(Game.placed.size() == count, "aim and store ceiling fixture")
+	await world.rebake()
+	_check(world.reachable_seats() >= seats, "ceiling placement preserves paths")
+	build.exit()
 
 
 func _remove(node: Node) -> void:

@@ -42,3 +42,5 @@ V0.7 entries:
 
 Fixed in 0.1.0: the factory-startup cube leaked into table.glb (tables rendered as solid boxes); the tap labels overlapped; the nav test was flaky (async region sync).
 - #15 open: gamepad unsupported; white-box cause of draw_texture_rect on the map not investigated.
+
+- The V4 suite now uses the normal audio shutdown path. The convergence run completed without the previous remaining-resource warning.

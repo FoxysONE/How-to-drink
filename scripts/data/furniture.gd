@@ -75,6 +75,7 @@ const ITEMS := {
 	"bar_counter_end": ["floor", "forge3/bar_counter_end", 61, 2, "", "FUR_FORGE_BAR_COUNTER_END", Vector3(0.71000, 1.10000, 0.87200), true, "tables", 1],
 	"barrel_v2": ["floor", "forge3/barrel_v2", 55, 2, "", "FUR_FORGE_BARREL_V2", Vector3(0.71010, 0.95120, 0.69000), true, "storage", 1],
 	"chair_saloon": ["floor", "forge3/chair_saloon", 48, 2, "", "FUR_FORGE_CHAIR_SALOON", Vector3(0.48000, 1.02000, 0.47050), true, "seating", 1],
+	"chandelier": ["ceiling", "forge3/chandelier", 53, 1, "", "FUR_FORGE_CHANDELIER", Vector3(1.10400, 0.91300, 1.08600), false, "decor", 1],
 	"crate_v2": ["floor", "forge3/crate_v2", 52, 2, "", "FUR_FORGE_CRATE_V2", Vector3(0.72660, 0.72000, 0.70700), true, "storage", 1],
 	"display_case": ["floor", "forge3/display_case", 69, 2, "", "FUR_FORGE_DISPLAY_CASE", Vector3(1.29000, 1.35000, 0.54350), true, "storage", 1],
 	"lantern": ["floor", "forge3/lantern", 20, 2, "", "FUR_FORGE_LANTERN", Vector3(0.19200, 0.39400, 0.16630), false, "decor", 1],
@@ -117,6 +118,10 @@ static func unlock_level(id: String) -> int:
 
 static func is_wall(id: String) -> bool:
 	return ITEMS[id][0] == "wall"
+
+
+static func is_ceiling(id: String) -> bool:
+	return ITEMS[id][0] == "ceiling"
 
 
 ## Multiplies every surface colour of `root` by the variant tint (variant 0 = untouched).

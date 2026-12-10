@@ -11,6 +11,10 @@ const TABLE_SLOTS := [Vector3(1.6, 0, -4.2), Vector3(3.4, 0, -7.6), Vector3(0.8,
 const SPAWNS := [Vector3(-26, 0, 7), Vector3(26, 0, 7)]
 const TAPS := {"cactus_fizz": -3.6, "sarsaparilla": -5.6, "golden_dust": -7.6}
 const WARM := Color("ffcf94")
+const CEILING_HEIGHT := 4.05
+const CEILING_BEAM_ROWS := [-2.0, -6.0, -10.0, -14.0]
+const CEILING_BEAM_COLUMNS := [-3.0, 3.0]
+const FIXED_CHANDELIERS := [Vector3(1.8, CEILING_HEIGHT, -5.6), Vector3(1.0, CEILING_HEIGHT, -11.4)]
 
 var menu_mode := false
 var level: NavigationRegion3D
@@ -432,9 +436,9 @@ func _build_saloon() -> void:
 	_box(Vector3(2.24, 0.16, 0.34), Vector3(0, 2.88, 0), Visuals.textured("wood_dark", Color("4a3020"), 0.5))
 	# ceiling and beams
 	_box(Vector3(12.4, 0.2, 16.4), Vector3(0, 4.15, -8), Visuals.textured("wood_dark", Color("5c4130"), 0.45))
-	for z: float in [-2.0, -6.0, -10.0, -14.0]:
+	for z: float in CEILING_BEAM_ROWS:
 		_box(Vector3(12.0, 0.26, 0.3), Vector3(0, 3.92, z), Visuals.textured("wood_dark", Color("4a3020"), 0.5))
-	for x: float in [-3.0, 3.0]:
+	for x: float in CEILING_BEAM_COLUMNS:
 		_box(Vector3(0.24, 0.2, 16.0), Vector3(x, 3.95, -8), Visuals.textured("wood_dark", Color("4a3020"), 0.5))
 	var facade := _inst("saloon_facade", Vector3.ZERO, PI)
 	_saloon_label = _label("SALOON", 220, Color("efe3c8"), facade, Vector3(0, 5.35, -0.3), PI)
@@ -479,7 +483,7 @@ func _build_saloon() -> void:
 	for p: Vector3 in [Vector3(5.86, 2.3, -4.4), Vector3(5.86, 2.3, -11.0)]:
 		_inst("wall_lamp", p, PI / 2)
 		_light(p - Vector3(0.3, -0.1, 0), 1.2, 6.0)
-	for p: Vector3 in [Vector3(1.8, 4.05, -5.6), Vector3(1.0, 4.05, -11.4)]:
+	for p: Vector3 in FIXED_CHANDELIERS:
 		_chandelier(p)
 
 
@@ -762,7 +766,8 @@ func _build_animals() -> void:
 	var spec := [["chicken", Vector3(29.6, 0, 12.3), yard], ["chicken", Vector3(31.0, 0, 12.6), yard], ["chicken", Vector3(-25.0, 0, -8.2), coop],
 		["chicken", Vector3(-26.1, 0, -7.4), coop], ["dog", Vector3(-8, 0, 6), Rect2(-20, 4.8, 40, 6)], ["dog", Vector3(14, 0, 8), Rect2(-20, 4.8, 40, 6)],
 		["cat", Vector3(3.5, 0, 3.2), Rect2(-8, 3.4, 16, 3)], ["cat", Vector3(-30, 0, 3), Rect2(-31, -3, 6, 8)],
-		["cow", Vector3(-30, 0, -4), Rect2(-31, -6, 5, 6)]]
+		["cow", Vector3(-30, 0, -4), Rect2(-31, -6, 5, 6)], ["rooster", Vector3(30.2, 0, 11.2), yard],
+		["donkey", Vector3(-28.5, 0, -2.0), Rect2(-31, -6, 5, 6)], ["rabbit", Vector3(-28, 0, 1.5), Rect2(-31, -3, 6, 8)]]
 	for i in spec.size():
 		var a := Animal.make(spec[i][0], spec[i][1], spec[i][2], 77 + i)
 		a.player = player
@@ -779,17 +784,28 @@ func _build_landscape() -> void:
 		var c := _prop("town_cactus_%d" % [1, 2, 4][r.randi() % 3], p, r.randf() * TAU, Vector3(0.5, 2.2, 0.5))
 		c.scale = Vector3.ONE * r.randf_range(0.8, 1.3)
 		Visuals.tint(c, cactus_tint)
+	var use_forge := OS.get_environment("HTD_LEGACY_SCENERY") != "1"
 	for i in 70: # outside the play area: decoration only
 		var a := r.randf() * TAU
 		var p := Vector3(cos(a) * r.randf_range(42.0, 85.0), 0, sin(a) * r.randf_range(26.0, 85.0))
 		if p.x > PLAY_MIN.x - 4 and p.x < PLAY_MAX.x + 4 and p.z > PLAY_MIN.y - 4 and p.z < PLAY_MAX.y + 4:
 			continue
 		var cactus := r.randf() < 0.45
-		var model := "town_cactus_%d" % [1, 2, 4][r.randi() % 3] if cactus else "town_rock_%d" % (1 + r.randi() % 3)
+		var variant_id := r.randi() % 3
+		var model := "town_cactus_%d" % [1, 2, 4][variant_id] if cactus else "town_rock_%d" % (1 + variant_id)
+		if use_forge:
+			model = "forge4/terrain_%s_%d" % ["saguaro" if cactus else "boulder", variant_id + 1]
 		var n := _inst(model, p, r.randf() * TAU, self)
 		n.scale = Vector3.ONE * r.randf_range(0.8, 2.2)
-		if cactus:
+		if cactus and not use_forge:
 			Visuals.tint(n, cactus_tint)
+	if use_forge:
+		_prop("forge4/terrain_signpost", Vector3(-3.9, 0, 25.0), -0.25, Vector3(0.25, 1.65, 0.25))
+		_prop("forge4/terrain_fence", Vector3(31.5, 0, 14.8), 0.0, Vector3(2.4, 1.12, 0.24))
+		var details := [Vector3(33, 0, 17), Vector3(-31, 0, 17), Vector3(-9, 0, 23)]
+		for i in details.size():
+			_inst("forge4/terrain_scrub_2", details[i], i * 0.9)
+			_inst("forge4/terrain_grass_1", details[i] + Vector3(0.7, 0, 0.4), i * 1.4)
 	for i in 10:
 		var a := i * TAU / 10 + r.randf_range(-0.15, 0.15)
 		var m := _inst("town_mountain_%d" % (1 + i % 4), Vector3(cos(a), 0, sin(a)) * r.randf_range(130, 160), r.randf() * TAU, self)

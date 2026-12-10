@@ -34,7 +34,7 @@ def build(release, root):
     files = {}
     for item in manifest["catalog"]:
         save_id = item["save_id"]
-        if save_id in current or item["placement"] not in ("floor", "wall"):
+        if save_id in current or item["placement"] not in ("floor", "wall", "ceiling"):
             continue
         en, fr, category = names[save_id]
         key = item["name_key"]
