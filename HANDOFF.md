@@ -12,7 +12,7 @@ Three furniture models from Forge commit `71211c0` are active in the separate `a
 
 # HANDOFF — read this first in a new session
 
-**Game script (2026-12-11):** docs/GAME_SCRIPT.md, awaiting owner validation before coding (build order in its section 7).
+**Game script (2026-12-11):** docs/GAME_SCRIPT.md is the official design doc. Lot 0 audit and slice 1 plan: docs/AUDIT_LOT0.md.
 
 **Owner sounds, duels, intro (2026-12-11):** owner files in assets/sound (SOUND.md) -> `tools/audio/import_owner_sounds.py` -> assets/audio. Cutscenes: `Cutscene` (camera, bars, captions, skip; `play_intro`, triggered by `Game.intro_pending` from the menu's New game) and `Duel` (extends Cutscene, started from the incident modal, result via `Customer.resolve_incident("duel_won"/"duel_lost")`). Weapons/clouds: `tools/refs/convert_refs.py` entries `weapon_*`, `sky_cloud_*`. Bench: `tools/cutscene_bench.ps1`.
 

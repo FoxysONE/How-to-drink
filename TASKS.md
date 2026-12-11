@@ -25,7 +25,8 @@
 # TASKS
 
 ## Next (priority order)
-- [ ] Owner: validate the story and event schedule (docs/GAME_SCRIPT.md, section 8); then build it in the 8 lots of section 7.
+- [x] Lot 0 audit of docs/GAME_SCRIPT.md (now the official design doc): docs/AUDIT_LOT0.md.
+- [ ] Owner: approve slice 1 "Act I playable" and the loan decision (docs/AUDIT_LOT0.md).
 - [ ] Owner: play a duel (troublemaker incident -> duel) and a new game (intro); check audio levels; confirm the licences of the sounds and the weapon/cloud packs (ASSET_LICENSES.md).
 - [ ] Owner: review the D-style townsfolk in game (docs/compare/models/cast_v11_*.png, docs/characters_proto/anim_sheet.png) and the new animations; UI portraits (`assets/ui/portraits/`) still show the old faces.
 - [ ] Owner review of the deadpan character style (docs/compare/models/cast_v10_*.png); then seated customers at every table type in game and the UI portraits (`assets/ui/portraits/` still show the old faces).
