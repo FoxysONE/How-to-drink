@@ -15,6 +15,8 @@ var _layer: CanvasLayer
 var _bars: Array[ColorRect] = []
 var _fade: ColorRect
 var _cam_tw: Tween
+var _ui_mode: Node.ProcessMode   ## GameUI runs ALWAYS (pause menu): give back what it had, not INHERIT
+var _player_mode: Node.ProcessMode
 
 
 func _init(w: SaloonWorld) -> void:
@@ -26,6 +28,8 @@ func _ready() -> void:
 	cam.fov = 50.0
 	world.add_child(cam)
 	cam.make_current()
+	_player_mode = world.player.process_mode
+	_ui_mode = world.ui.process_mode
 	world.player.process_mode = Node.PROCESS_MODE_DISABLED
 	world.ui.visible = false
 	world.ui.process_mode = Node.PROCESS_MODE_DISABLED
@@ -131,10 +135,10 @@ func finish() -> void:
 	if _cam_tw:
 		_cam_tw.kill()
 	Game.forced_hour = -1.0
-	world.player.process_mode = Node.PROCESS_MODE_INHERIT
+	world.player.process_mode = _player_mode
 	world.player.camera.make_current()
 	world.ui.visible = true
-	world.ui.process_mode = Node.PROCESS_MODE_INHERIT
+	world.ui.process_mode = _ui_mode
 	Game.ui_blocking = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	cam.queue_free()

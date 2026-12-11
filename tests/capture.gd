@@ -48,6 +48,7 @@ func _ready() -> void:
 				await _shot(tag + "_street", Vector3(-15, 0, 6), Vector3(8, 2, 12))
 				await _shot(tag + "_saloon", Vector3(4, 0, 10.5), Vector3(0, 3.5, 0))
 				await _cam_shot(tag + "_train", Vector3(-26, 2.2, 46), Vector3(6, 3, 30))
+				await _cam_shot(tag + "_sky", Vector3(-10, 1.6, 8), Vector3(8, 16, -12)) # looking up: cloud shapes
 		get_tree().quit()
 		return
 	if OS.get_environment("CAPTURE_LIGHT") != "": # lighting pass (tools/capture_light.ps1): profiles x hours x views

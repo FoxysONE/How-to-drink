@@ -25,12 +25,13 @@ float noise(vec2 p) {
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0)), u.x), u.y);
 }
 
-float fbm(vec2 p) {
+// three octaves: soft, large cloud shapes
+float fbm3(vec2 p) {
 	float v = 0.0;
-	float a = 0.55;
-	for (int i = 0; i < 4; i++) {
+	float a = 0.57;
+	for (int i = 0; i < 3; i++) {
 		v += a * noise(p);
-		p = p * 2.03 + vec2(17.0, 9.0);
+		p = p * 2.01 + vec2(17.0, 9.0);
 		a *= 0.5;
 	}
 	return v;
@@ -47,15 +48,17 @@ void sky() {
 		col = mix(col, top_color, smoothstep(0.3, 0.9, t));
 		// the side of the sky facing the sun burns warmer
 		col = mix(col, horizon_color, pow(sd, 3.0) * 0.35 * (1.0 - smoothstep(0.0, 0.6, d.y)));
-		// clouds on a flat ceiling: true plane projection (uv = xz / y) with isotropic noise, so shapes keep
-		// their proportions and shrink with perspective towards the horizon instead of smearing into rays
-		vec2 uv = d.xz / max(d.y, 0.08) * 0.9 + cloud_offset;
-		vec2 warp = vec2(fbm(uv * 0.6 + vec2(7.0, 2.0)), fbm(uv * 0.6 + vec2(1.0, 9.0)));
-		float n = fbm(uv + warp * 0.8);
-		float band = smoothstep(0.1, 0.22, d.y) * (1.0 - smoothstep(0.55, 0.85, d.y));
-		float c = smoothstep(0.6 - cloud_amount * 0.2, 0.64 - cloud_amount * 0.2, n) * band;
-		float lit = step(0.0, fbm(uv + warp * 0.8 + normalize(sd_n.xz + vec2(0.001)) * 0.12) - n + sd * 0.08);
-		vec3 cc = mix(cloud_shade, cloud_lit, lit);
+		// clouds on a flat ceiling: true plane projection (uv = xz / y) so shapes keep their proportions and
+		// shrink with perspective. Low-frequency noise only (big calm shapes, no shredded bits); two flat
+		// tones: cloud_lit core, cloud_shade rim, slightly more lit on the sun side.
+		vec2 uv = d.xz / max(d.y, 0.08) * 0.42 + cloud_offset;
+		vec2 warp = vec2(fbm3(uv * 0.5 + vec2(7.0, 2.0)), fbm3(uv * 0.5 + vec2(1.0, 9.0)));
+		float n = fbm3(uv + warp * 0.6);
+		float th = 0.53 - cloud_amount * 0.16;
+		float band = smoothstep(0.1, 0.24, d.y) * (1.0 - smoothstep(0.75, 0.98, d.y));
+		float c = smoothstep(th, th + 0.035, n) * band;
+		float tone = smoothstep(th + 0.06, th + 0.09, n + sd * 0.05);
+		vec3 cc = mix(cloud_shade, cloud_lit, tone);
 		col = mix(col, cc, c * 0.85);
 	} else {
 		col = mix(horizon_color, ground_color, smoothstep(0.0, 0.06, -d.y));

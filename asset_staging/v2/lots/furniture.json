@@ -1,0 +1,4815 @@
+{
+  "lot": "furniture",
+  "procedure": "Keep the registered save key when selecting a replacement. Copy requested mesh and icon files only.",
+  "entries": [
+    {
+      "triangles": 984,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "water",
+        "wood",
+        "wood_dark",
+        "wood_pale"
+      ],
+      "dimensions_m": [
+        3.11,
+        3.37,
+        0.56
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "back_bar",
+      "category": "saloon_furniture",
+      "variant": "aged",
+      "seed": 42,
+      "budget": 1150,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          1.55,
+          0.24
+        ],
+        "size_m": [
+          3.11,
+          3.1,
+          0.48
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "3566a4a5a97c42bd660c2924cdeb166daacfde1fd273f6734d190e743cca5b72",
+      "path": "asset_staging/aged/42/back_bar/back_bar.glb",
+      "source": "asset_staging/aged/42/back_bar/back_bar.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/aged/42/back_bar/front.png",
+        "side": "asset_staging/aged/42/back_bar/side.png",
+        "back": "asset_staging/aged/42/back_bar/back.png",
+        "quarter": "asset_staging/aged/42/back_bar/quarter.png",
+        "wire": "asset_staging/aged/42/back_bar/wire.png"
+      }
+    },
+    {
+      "triangles": 504,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "wood",
+        "wood_dark",
+        "wood_pale"
+      ],
+      "dimensions_m": [
+        3.08,
+        1.1,
+        0.872
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "bar_counter",
+      "category": "saloon_furniture",
+      "variant": "aged",
+      "seed": 42,
+      "budget": 950,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.55,
+          0
+        ],
+        "size_m": [
+          3.04,
+          1.1,
+          0.74
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "d4a130a8508aab12698dce79b875ab30a15e788e5a1486645f94b7ecd471f039",
+      "path": "asset_staging/aged/42/bar_counter/bar_counter.glb",
+      "source": "asset_staging/aged/42/bar_counter/bar_counter.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/aged/42/bar_counter/front.png",
+        "side": "asset_staging/aged/42/bar_counter/side.png",
+        "back": "asset_staging/aged/42/bar_counter/back.png",
+        "quarter": "asset_staging/aged/42/bar_counter/quarter.png",
+        "wire": "asset_staging/aged/42/bar_counter/wire.png"
+      }
+    },
+    {
+      "triangles": 384,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "wood",
+        "wood_dark",
+        "wood_pale"
+      ],
+      "dimensions_m": [
+        0.71,
+        1.1,
+        0.872
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "bar_counter_end",
+      "category": "saloon_furniture",
+      "variant": "aged",
+      "seed": 42,
+      "budget": 500,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.55,
+          0
+        ],
+        "size_m": [
+          0.71,
+          1.1,
+          0.74
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "0553fa2b2837dee88dedf424f97d298ebfbaaa9221afb83426dc541c398f0c05",
+      "path": "asset_staging/aged/42/bar_counter_end/bar_counter_end.glb",
+      "source": "asset_staging/aged/42/bar_counter_end/bar_counter_end.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/aged/42/bar_counter_end/front.png",
+        "side": "asset_staging/aged/42/bar_counter_end/side.png",
+        "back": "asset_staging/aged/42/bar_counter_end/back.png",
+        "quarter": "asset_staging/aged/42/bar_counter_end/quarter.png",
+        "wire": "asset_staging/aged/42/bar_counter_end/wire.png"
+      }
+    },
+    {
+      "triangles": 396,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "iron",
+        "wood",
+        "wood_dark",
+        "wood_pale"
+      ],
+      "dimensions_m": [
+        0.7101,
+        0.9512,
+        0.69
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "barrel_v2",
+      "category": "saloon_furniture",
+      "variant": "aged",
+      "seed": 42,
+      "budget": 400,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.47,
+          0
+        ],
+        "size_m": [
+          0.67,
+          0.94,
+          0.67
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "f38c36184a7d42aead4d068a8ac102cc9d9e612f226e0faa122b37d9560c1888",
+      "path": "asset_staging/aged/42/barrel_v2/barrel_v2.glb",
+      "source": "asset_staging/aged/42/barrel_v2/barrel_v2.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/aged/42/barrel_v2/front.png",
+        "side": "asset_staging/aged/42/barrel_v2/side.png",
+        "back": "asset_staging/aged/42/barrel_v2/back.png",
+        "quarter": "asset_staging/aged/42/barrel_v2/quarter.png",
+        "wire": "asset_staging/aged/42/barrel_v2/wire.png"
+      }
+    },
+    {
+      "triangles": 304,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "iron",
+        "wood",
+        "wood_dark",
+        "wood_pale"
+      ],
+      "dimensions_m": [
+        1.8,
+        0.975,
+        0.4605
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "bench",
+      "category": "saloon_furniture",
+      "variant": "aged",
+      "seed": 42,
+      "budget": 420,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.45,
+          0
+        ],
+        "size_m": [
+          1.8,
+          0.09,
+          0.42
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "c5d91b17dddec6d47cbdc8cbec22131d7d934468649ffb86df03542fafd959bf",
+      "path": "asset_staging/aged/42/bench/bench.glb",
+      "source": "asset_staging/aged/42/bench/bench.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/aged/42/bench/front.png",
+        "side": "asset_staging/aged/42/bench/side.png",
+        "back": "asset_staging/aged/42/bench/back.png",
+        "quarter": "asset_staging/aged/42/bench/quarter.png",
+        "wire": "asset_staging/aged/42/bench/wire.png"
+      }
+    },
+    {
+      "triangles": 804,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brick",
+        "cream",
+        "ochre",
+        "sage",
+        "wood",
+        "wood_dark",
+        "wood_pale"
+      ],
+      "dimensions_m": [
+        1.25,
+        1.997,
+        0.4
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "bookcase",
+      "category": "saloon_furniture",
+      "variant": "aged",
+      "seed": 42,
+      "budget": 1000,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          1.0,
+          0
+        ],
+        "size_m": [
+          1.25,
+          2.0,
+          0.4
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "bb9875a1451c1991cf0f236e666af0b4e1f091b9d8ae7dc6ff9eb56f83e60855",
+      "path": "asset_staging/aged/42/bookcase/bookcase.glb",
+      "source": "asset_staging/aged/42/bookcase/bookcase.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/aged/42/bookcase/front.png",
+        "side": "asset_staging/aged/42/bookcase/side.png",
+        "back": "asset_staging/aged/42/bookcase/back.png",
+        "quarter": "asset_staging/aged/42/bookcase/quarter.png",
+        "wire": "asset_staging/aged/42/bookcase/wire.png"
+      }
+    },
+    {
+      "triangles": 540,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "wood",
+        "wood_dark",
+        "wood_pale"
+      ],
+      "dimensions_m": [
+        0.48,
+        1.02,
+        0.4705
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "chair_saloon",
+      "category": "saloon_furniture",
+      "variant": "aged",
+      "seed": 42,
+      "budget": 560,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.46,
+          0
+        ],
+        "size_m": [
+          0.48,
+          0.09,
+          0.43
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "c6c0cc8e53d76ffb5a4c6eea04dd99adf536debe33203a38e023ad0da2153aee",
+      "path": "asset_staging/aged/42/chair_saloon/chair_saloon.glb",
+      "source": "asset_staging/aged/42/chair_saloon/chair_saloon.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/aged/42/chair_saloon/front.png",
+        "side": "asset_staging/aged/42/chair_saloon/side.png",
+        "back": "asset_staging/aged/42/chair_saloon/back.png",
+        "quarter": "asset_staging/aged/42/chair_saloon/quarter.png",
+        "wire": "asset_staging/aged/42/chair_saloon/wire.png"
+      }
+    },
+    {
+      "triangles": 824,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "cream",
+        "iron",
+        "lamp_glow",
+        "wood"
+      ],
+      "dimensions_m": [
+        1.104,
+        0.913,
+        1.086
+      ],
+      "floor_offset_m": -0.913,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "chandelier",
+      "category": "saloon_furniture",
+      "variant": "aged",
+      "seed": 42,
+      "budget": 940,
+      "pivot": "ceiling_hook",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": null,
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "ac7f195309036f1a13c73cee08ededdca7fd6b034fb1c2f134f700ec753793b0",
+      "path": "asset_staging/aged/42/chandelier/chandelier.glb",
+      "source": "asset_staging/aged/42/chandelier/chandelier.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/aged/42/chandelier/front.png",
+        "side": "asset_staging/aged/42/chandelier/side.png",
+        "back": "asset_staging/aged/42/chandelier/back.png",
+        "quarter": "asset_staging/aged/42/chandelier/quarter.png",
+        "wire": "asset_staging/aged/42/chandelier/wire.png"
+      }
+    },
+    {
+      "triangles": 660,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "wood",
+        "wood_pale"
+      ],
+      "dimensions_m": [
+        0.7266,
+        0.72,
+        0.707
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "crate_v2",
+      "category": "saloon_furniture",
+      "variant": "aged",
+      "seed": 42,
+      "budget": 790,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.36,
+          0
+        ],
+        "size_m": [
+          0.73,
+          0.72,
+          0.69
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "b1de9e7e14834357e7f80cb7ff4ec319898f2198c1dc872134e8e74617821c01",
+      "path": "asset_staging/aged/42/crate_v2/crate_v2.glb",
+      "source": "asset_staging/aged/42/crate_v2/crate_v2.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/aged/42/crate_v2/front.png",
+        "side": "asset_staging/aged/42/crate_v2/side.png",
+        "back": "asset_staging/aged/42/crate_v2/back.png",
+        "quarter": "asset_staging/aged/42/crate_v2/quarter.png",
+        "wire": "asset_staging/aged/42/crate_v2/wire.png"
+      }
+    },
+    {
+      "triangles": 568,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "glass_clear",
+        "wood",
+        "wood_dark",
+        "wood_pale"
+      ],
+      "dimensions_m": [
+        1.29,
+        1.35,
+        0.5435
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "display_case",
+      "category": "saloon_furniture",
+      "variant": "aged",
+      "seed": 42,
+      "budget": 690,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.67,
+          0
+        ],
+        "size_m": [
+          1.29,
+          1.34,
+          0.53
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "6b3edb564c0367c2ead985dabb0adb308308097184a5b34e1c605e39999638f9",
+      "path": "asset_staging/aged/42/display_case/display_case.glb",
+      "source": "asset_staging/aged/42/display_case/display_case.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/aged/42/display_case/front.png",
+        "side": "asset_staging/aged/42/display_case/side.png",
+        "back": "asset_staging/aged/42/display_case/back.png",
+        "quarter": "asset_staging/aged/42/display_case/quarter.png",
+        "wire": "asset_staging/aged/42/display_case/wire.png"
+      }
+    },
+    {
+      "triangles": 334,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "glass_clear",
+        "iron",
+        "lamp_glow"
+      ],
+      "dimensions_m": [
+        0.192,
+        0.394,
+        0.1663
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "lantern",
+      "category": "saloon_furniture",
+      "variant": "aged",
+      "seed": 42,
+      "budget": 620,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": null,
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "4524fd64882c9568c36f18e33bcc102c4648179f352d953d636350214925d5e4",
+      "path": "asset_staging/aged/42/lantern/lantern.glb",
+      "source": "asset_staging/aged/42/lantern/lantern.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/aged/42/lantern/front.png",
+        "side": "asset_staging/aged/42/lantern/side.png",
+        "back": "asset_staging/aged/42/lantern/back.png",
+        "quarter": "asset_staging/aged/42/lantern/quarter.png",
+        "wire": "asset_staging/aged/42/lantern/wire.png"
+      }
+    },
+    {
+      "triangles": 756,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "charcoal",
+        "cream",
+        "paper",
+        "wood",
+        "wood_dark",
+        "wood_pale"
+      ],
+      "dimensions_m": [
+        1.56,
+        1.445,
+        0.699
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "piano",
+      "category": "saloon_furniture",
+      "variant": "aged",
+      "seed": 42,
+      "budget": 780,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.72,
+          -0.06
+        ],
+        "size_m": [
+          1.55,
+          1.44,
+          0.65
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "736af913fe3be525391a7bd34d01f0f71c2f1943388757fae3e37cee9d5dfd96",
+      "path": "asset_staging/aged/42/piano/piano.glb",
+      "source": "asset_staging/aged/42/piano/piano.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/aged/42/piano/front.png",
+        "side": "asset_staging/aged/42/piano/side.png",
+        "back": "asset_staging/aged/42/piano/back.png",
+        "quarter": "asset_staging/aged/42/piano/quarter.png",
+        "wire": "asset_staging/aged/42/piano/wire.png"
+      }
+    },
+    {
+      "triangles": 64,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "wood_dark",
+        "wood_pale"
+      ],
+      "dimensions_m": [
+        1.08,
+        0.78,
+        0.04
+      ],
+      "floor_offset_m": -0.39,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "picture_frame",
+      "category": "saloon_furniture",
+      "variant": "aged",
+      "seed": 42,
+      "budget": 100,
+      "pivot": "wall_back_at_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": null,
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "66305cf5892d939698b29d4b623777b3769095314ef0cbdf49c7d0879d022d07",
+      "path": "asset_staging/aged/42/picture_frame/picture_frame.glb",
+      "source": "asset_staging/aged/42/picture_frame/picture_frame.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/aged/42/picture_frame/front.png",
+        "side": "asset_staging/aged/42/picture_frame/side.png",
+        "back": "asset_staging/aged/42/picture_frame/back.png",
+        "quarter": "asset_staging/aged/42/picture_frame/quarter.png",
+        "wire": "asset_staging/aged/42/picture_frame/wire.png"
+      }
+    },
+    {
+      "triangles": 336,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brick",
+        "cream",
+        "ochre",
+        "wood_dark",
+        "wood_pale"
+      ],
+      "dimensions_m": [
+        3.0,
+        0.0134,
+        2.0
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "rug",
+      "category": "saloon_furniture",
+      "variant": "aged",
+      "seed": 42,
+      "budget": 390,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": null,
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "d4ebafe0a7a837fbee92a55091f2fe9f70fb16b164ddb20f705b78d4dbd54fda",
+      "path": "asset_staging/aged/42/rug/rug.glb",
+      "source": "asset_staging/aged/42/rug/rug.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/aged/42/rug/front.png",
+        "side": "asset_staging/aged/42/rug/side.png",
+        "back": "asset_staging/aged/42/rug/back.png",
+        "quarter": "asset_staging/aged/42/rug/quarter.png",
+        "wire": "asset_staging/aged/42/rug/wire.png"
+      }
+    },
+    {
+      "triangles": 432,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "wood",
+        "wood_dark",
+        "wood_pale"
+      ],
+      "dimensions_m": [
+        0.398,
+        0.847,
+        0.3785
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "stool_bar",
+      "category": "saloon_furniture",
+      "variant": "aged",
+      "seed": 42,
+      "budget": 450,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.79,
+          0
+        ],
+        "size_m": [
+          0.4,
+          0.11,
+          0.39
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "1dfb484c8a5f7e05a439700dc01268127e49aee6b8da2a2c8a416f6fa8b1a556",
+      "path": "asset_staging/aged/42/stool_bar/stool_bar.glb",
+      "source": "asset_staging/aged/42/stool_bar/stool_bar.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/aged/42/stool_bar/front.png",
+        "side": "asset_staging/aged/42/stool_bar/side.png",
+        "back": "asset_staging/aged/42/stool_bar/back.png",
+        "quarter": "asset_staging/aged/42/stool_bar/quarter.png",
+        "wire": "asset_staging/aged/42/stool_bar/wire.png"
+      }
+    },
+    {
+      "triangles": 368,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "charcoal",
+        "iron"
+      ],
+      "dimensions_m": [
+        0.5042,
+        3.2,
+        0.567
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "stove",
+      "category": "saloon_furniture",
+      "variant": "aged",
+      "seed": 42,
+      "budget": 430,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.37,
+          0
+        ],
+        "size_m": [
+          0.54,
+          0.74,
+          0.54
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "9a9b8d40997fed9fafe4750f9bba007b6002d578a87d7e9ac560419b385a3970",
+      "path": "asset_staging/aged/42/stove/stove.glb",
+      "source": "asset_staging/aged/42/stove/stove.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/aged/42/stove/front.png",
+        "side": "asset_staging/aged/42/stove/side.png",
+        "back": "asset_staging/aged/42/stove/back.png",
+        "quarter": "asset_staging/aged/42/stove/quarter.png",
+        "wire": "asset_staging/aged/42/stove/wire.png"
+      }
+    },
+    {
+      "triangles": 344,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "wood",
+        "wood_dark",
+        "wood_pale"
+      ],
+      "dimensions_m": [
+        1.04,
+        0.75,
+        1.04
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "table_round",
+      "category": "saloon_furniture",
+      "variant": "aged",
+      "seed": 42,
+      "budget": 450,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.7,
+          0
+        ],
+        "size_m": [
+          1.04,
+          0.1,
+          1.04
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "6885155973d879db1242b1f19f8311ca28b89ef57959f43ae2f46410f906f81a",
+      "path": "asset_staging/aged/42/table_round/table_round.glb",
+      "source": "asset_staging/aged/42/table_round/table_round.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/aged/42/table_round/front.png",
+        "side": "asset_staging/aged/42/table_round/side.png",
+        "back": "asset_staging/aged/42/table_round/back.png",
+        "quarter": "asset_staging/aged/42/table_round/quarter.png",
+        "wire": "asset_staging/aged/42/table_round/wire.png"
+      }
+    },
+    {
+      "triangles": 492,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "wood",
+        "wood_dark",
+        "wood_pale"
+      ],
+      "dimensions_m": [
+        1.1,
+        0.784,
+        1.1
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "table_square",
+      "category": "saloon_furniture",
+      "variant": "aged",
+      "seed": 42,
+      "budget": 700,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.72,
+          0
+        ],
+        "size_m": [
+          1.1,
+          0.11,
+          1.1
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "1c36bd2162da2db30db2249c635e46990d1429eb06116d924a61505f3a10a927",
+      "path": "asset_staging/aged/42/table_square/table_square.glb",
+      "source": "asset_staging/aged/42/table_square/table_square.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/aged/42/table_square/front.png",
+        "side": "asset_staging/aged/42/table_square/side.png",
+        "back": "asset_staging/aged/42/table_square/back.png",
+        "quarter": "asset_staging/aged/42/table_square/quarter.png",
+        "wire": "asset_staging/aged/42/table_square/wire.png"
+      }
+    },
+    {
+      "triangles": 344,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "charcoal",
+        "cream",
+        "wood",
+        "wood_dark"
+      ],
+      "dimensions_m": [
+        0.383,
+        1.0,
+        0.176
+      ],
+      "floor_offset_m": -0.452,
+      "uv_meshes": 2,
+      "meshes": 2,
+      "id": "wall_clock",
+      "category": "saloon_furniture",
+      "variant": "aged",
+      "seed": 42,
+      "budget": 520,
+      "pivot": "wall_back_at_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": null,
+      "named_nodes": [
+        "Pendulum"
+      ],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "e413855867e071a8da2f0133a580307a9d0096fc4491d3802b5a9f1aa52d4350",
+      "path": "asset_staging/aged/42/wall_clock/wall_clock.glb",
+      "source": "asset_staging/aged/42/wall_clock/wall_clock.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/aged/42/wall_clock/front.png",
+        "side": "asset_staging/aged/42/wall_clock/side.png",
+        "back": "asset_staging/aged/42/wall_clock/back.png",
+        "quarter": "asset_staging/aged/42/wall_clock/quarter.png",
+        "wire": "asset_staging/aged/42/wall_clock/wire.png"
+      }
+    },
+    {
+      "triangles": 208,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "glass_clear",
+        "iron",
+        "lamp_glow",
+        "wood_pale"
+      ],
+      "dimensions_m": [
+        0.14,
+        0.3005,
+        0.28
+      ],
+      "floor_offset_m": -0.1175,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "wall_lamp",
+      "category": "saloon_furniture",
+      "variant": "aged",
+      "seed": 42,
+      "budget": 450,
+      "pivot": "wall_back_at_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": null,
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "9b4657a51208d7ddaf97e0b1f84a3430fc87826133362a64f1feb60d4e3083c3",
+      "path": "asset_staging/aged/42/wall_lamp/wall_lamp.glb",
+      "source": "asset_staging/aged/42/wall_lamp/wall_lamp.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/aged/42/wall_lamp/front.png",
+        "side": "asset_staging/aged/42/wall_lamp/side.png",
+        "back": "asset_staging/aged/42/wall_lamp/back.png",
+        "quarter": "asset_staging/aged/42/wall_lamp/quarter.png",
+        "wire": "asset_staging/aged/42/wall_lamp/wire.png"
+      }
+    },
+    {
+      "triangles": 304,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "wood",
+        "wood_dark",
+        "wood_pale"
+      ],
+      "dimensions_m": [
+        1.08,
+        2.067,
+        0.623
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "wardrobe",
+      "category": "saloon_furniture",
+      "variant": "aged",
+      "seed": 42,
+      "budget": 470,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          1.03,
+          0
+        ],
+        "size_m": [
+          1.08,
+          2.06,
+          0.615
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "4fb141c45529a48a5fb70d42382149e8d7d7f8e12168ef54f7b9e1d69acaf9b1",
+      "path": "asset_staging/aged/42/wardrobe/wardrobe.glb",
+      "source": "asset_staging/aged/42/wardrobe/wardrobe.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/aged/42/wardrobe/front.png",
+        "side": "asset_staging/aged/42/wardrobe/side.png",
+        "back": "asset_staging/aged/42/wardrobe/back.png",
+        "quarter": "asset_staging/aged/42/wardrobe/quarter.png",
+        "wire": "asset_staging/aged/42/wardrobe/wire.png"
+      }
+    },
+    {
+      "triangles": 984,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "water",
+        "wood",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        3.11,
+        3.37,
+        0.56
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "back_bar",
+      "category": "saloon_furniture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 1150,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          1.55,
+          0.24
+        ],
+        "size_m": [
+          3.11,
+          3.1,
+          0.48
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "e6387a3c3f937e9f2f1b72f3e9846fbba1c2db9901f54b26739f7368fa9ce276",
+      "path": "asset_staging/honey/42/back_bar/back_bar.glb",
+      "source": "asset_staging/honey/42/back_bar/back_bar.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/honey/42/back_bar/front.png",
+        "side": "asset_staging/honey/42/back_bar/side.png",
+        "back": "asset_staging/honey/42/back_bar/back.png",
+        "quarter": "asset_staging/honey/42/back_bar/quarter.png",
+        "wire": "asset_staging/honey/42/back_bar/wire.png"
+      }
+    },
+    {
+      "triangles": 504,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "wood",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        3.08,
+        1.1,
+        0.872
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "bar_counter",
+      "category": "saloon_furniture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 950,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.55,
+          0
+        ],
+        "size_m": [
+          3.04,
+          1.1,
+          0.74
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "8cfad6b9ace4c97bcbb5f7d3c144b02807f30b8da0e8c79ddc34dbe88fc7f62e",
+      "path": "asset_staging/honey/42/bar_counter/bar_counter.glb",
+      "source": "asset_staging/honey/42/bar_counter/bar_counter.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/honey/42/bar_counter/front.png",
+        "side": "asset_staging/honey/42/bar_counter/side.png",
+        "back": "asset_staging/honey/42/bar_counter/back.png",
+        "quarter": "asset_staging/honey/42/bar_counter/quarter.png",
+        "wire": "asset_staging/honey/42/bar_counter/wire.png"
+      }
+    },
+    {
+      "triangles": 384,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "wood",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        0.71,
+        1.1,
+        0.872
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "bar_counter_end",
+      "category": "saloon_furniture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 500,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.55,
+          0
+        ],
+        "size_m": [
+          0.71,
+          1.1,
+          0.74
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "df0d180105e2fb4ae2a601e86eb6caf4f3d62c77db3023eba42840ac5fdb32d5",
+      "path": "asset_staging/honey/42/bar_counter_end/bar_counter_end.glb",
+      "source": "asset_staging/honey/42/bar_counter_end/bar_counter_end.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/honey/42/bar_counter_end/front.png",
+        "side": "asset_staging/honey/42/bar_counter_end/side.png",
+        "back": "asset_staging/honey/42/bar_counter_end/back.png",
+        "quarter": "asset_staging/honey/42/bar_counter_end/quarter.png",
+        "wire": "asset_staging/honey/42/bar_counter_end/wire.png"
+      }
+    },
+    {
+      "triangles": 396,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "iron",
+        "wood",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        0.7101,
+        0.9512,
+        0.69
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "barrel_v2",
+      "category": "saloon_furniture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 400,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.47,
+          0
+        ],
+        "size_m": [
+          0.67,
+          0.94,
+          0.67
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "0719407498e8d1aeecbfa2f2c1681951a86513b4861278ef15860ebfdffccc31",
+      "path": "asset_staging/honey/42/barrel_v2/barrel_v2.glb",
+      "source": "asset_staging/honey/42/barrel_v2/barrel_v2.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/honey/42/barrel_v2/front.png",
+        "side": "asset_staging/honey/42/barrel_v2/side.png",
+        "back": "asset_staging/honey/42/barrel_v2/back.png",
+        "quarter": "asset_staging/honey/42/barrel_v2/quarter.png",
+        "wire": "asset_staging/honey/42/barrel_v2/wire.png"
+      }
+    },
+    {
+      "triangles": 304,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "iron",
+        "wood",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        1.8,
+        0.975,
+        0.4605
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "bench",
+      "category": "saloon_furniture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 420,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.45,
+          0
+        ],
+        "size_m": [
+          1.8,
+          0.09,
+          0.42
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "9be80c2e4e80d1f97a3d14b1074bf85ebc160584decd116dee7e9cb9cff209a9",
+      "path": "asset_staging/honey/42/bench/bench.glb",
+      "source": "asset_staging/honey/42/bench/bench.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/honey/42/bench/front.png",
+        "side": "asset_staging/honey/42/bench/side.png",
+        "back": "asset_staging/honey/42/bench/back.png",
+        "quarter": "asset_staging/honey/42/bench/quarter.png",
+        "wire": "asset_staging/honey/42/bench/wire.png"
+      }
+    },
+    {
+      "triangles": 804,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brick",
+        "cream",
+        "ochre",
+        "sage",
+        "wood",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        1.25,
+        1.997,
+        0.4
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "bookcase",
+      "category": "saloon_furniture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 1000,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          1.0,
+          0
+        ],
+        "size_m": [
+          1.25,
+          2.0,
+          0.4
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "fe90339fe83f413e573337afda7dbc45b1aee3f0f1020da015d85fe132e25185",
+      "path": "asset_staging/honey/42/bookcase/bookcase.glb",
+      "source": "asset_staging/honey/42/bookcase/bookcase.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/honey/42/bookcase/front.png",
+        "side": "asset_staging/honey/42/bookcase/side.png",
+        "back": "asset_staging/honey/42/bookcase/back.png",
+        "quarter": "asset_staging/honey/42/bookcase/quarter.png",
+        "wire": "asset_staging/honey/42/bookcase/wire.png"
+      }
+    },
+    {
+      "triangles": 540,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "wood",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        0.48,
+        1.02,
+        0.4705
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "chair_saloon",
+      "category": "saloon_furniture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 560,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.46,
+          0
+        ],
+        "size_m": [
+          0.48,
+          0.09,
+          0.43
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "b44f93bc09cd09d57cc7104b5a4eea1c52f431dd5473aa41cceb3dd05db5a40f",
+      "path": "asset_staging/honey/42/chair_saloon/chair_saloon.glb",
+      "source": "asset_staging/honey/42/chair_saloon/chair_saloon.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/honey/42/chair_saloon/front.png",
+        "side": "asset_staging/honey/42/chair_saloon/side.png",
+        "back": "asset_staging/honey/42/chair_saloon/back.png",
+        "quarter": "asset_staging/honey/42/chair_saloon/quarter.png",
+        "wire": "asset_staging/honey/42/chair_saloon/wire.png"
+      }
+    },
+    {
+      "triangles": 824,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "cream",
+        "iron",
+        "lamp_glow",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        1.104,
+        0.913,
+        1.086
+      ],
+      "floor_offset_m": -0.913,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "chandelier",
+      "category": "saloon_furniture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 940,
+      "pivot": "ceiling_hook",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": null,
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "c35c5e7d5bfa313984f8d5da4ca1f88a38c380ab064a6b264c333c4acf5d335b",
+      "path": "asset_staging/honey/42/chandelier/chandelier.glb",
+      "source": "asset_staging/honey/42/chandelier/chandelier.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/honey/42/chandelier/front.png",
+        "side": "asset_staging/honey/42/chandelier/side.png",
+        "back": "asset_staging/honey/42/chandelier/back.png",
+        "quarter": "asset_staging/honey/42/chandelier/quarter.png",
+        "wire": "asset_staging/honey/42/chandelier/wire.png"
+      }
+    },
+    {
+      "triangles": 660,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "wood",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        0.7266,
+        0.72,
+        0.707
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "crate_v2",
+      "category": "saloon_furniture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 790,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.36,
+          0
+        ],
+        "size_m": [
+          0.73,
+          0.72,
+          0.69
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "69b77b6fbb3c730d534735523c86673feebf5d0454c99674188d5912b8cc48c1",
+      "path": "asset_staging/honey/42/crate_v2/crate_v2.glb",
+      "source": "asset_staging/honey/42/crate_v2/crate_v2.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/honey/42/crate_v2/front.png",
+        "side": "asset_staging/honey/42/crate_v2/side.png",
+        "back": "asset_staging/honey/42/crate_v2/back.png",
+        "quarter": "asset_staging/honey/42/crate_v2/quarter.png",
+        "wire": "asset_staging/honey/42/crate_v2/wire.png"
+      }
+    },
+    {
+      "triangles": 568,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "glass_clear",
+        "wood",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        1.29,
+        1.35,
+        0.5435
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "display_case",
+      "category": "saloon_furniture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 690,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.67,
+          0
+        ],
+        "size_m": [
+          1.29,
+          1.34,
+          0.53
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "b672bbafed9788cbce847775842cc3aabbbcf18377bb24c9e91b16739021909c",
+      "path": "asset_staging/honey/42/display_case/display_case.glb",
+      "source": "asset_staging/honey/42/display_case/display_case.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/honey/42/display_case/front.png",
+        "side": "asset_staging/honey/42/display_case/side.png",
+        "back": "asset_staging/honey/42/display_case/back.png",
+        "quarter": "asset_staging/honey/42/display_case/quarter.png",
+        "wire": "asset_staging/honey/42/display_case/wire.png"
+      }
+    },
+    {
+      "triangles": 334,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "glass_clear",
+        "iron",
+        "lamp_glow"
+      ],
+      "dimensions_m": [
+        0.192,
+        0.394,
+        0.1663
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "lantern",
+      "category": "saloon_furniture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 620,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": null,
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "7c1a617097d1718e7f009cb0bd4ba7d8f41da0bf3d5c3e5e6eb7655594154b8f",
+      "path": "asset_staging/honey/42/lantern/lantern.glb",
+      "source": "asset_staging/honey/42/lantern/lantern.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/honey/42/lantern/front.png",
+        "side": "asset_staging/honey/42/lantern/side.png",
+        "back": "asset_staging/honey/42/lantern/back.png",
+        "quarter": "asset_staging/honey/42/lantern/quarter.png",
+        "wire": "asset_staging/honey/42/lantern/wire.png"
+      }
+    },
+    {
+      "triangles": 756,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "charcoal",
+        "cream",
+        "paper",
+        "wood",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        1.56,
+        1.445,
+        0.699
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "piano",
+      "category": "saloon_furniture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 780,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.72,
+          -0.06
+        ],
+        "size_m": [
+          1.55,
+          1.44,
+          0.65
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "3122571b66c0b14c81cd7c30b8c17d1c4f7cc2cbe6b0b6901309da57d982ece2",
+      "path": "asset_staging/honey/42/piano/piano.glb",
+      "source": "asset_staging/honey/42/piano/piano.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/honey/42/piano/front.png",
+        "side": "asset_staging/honey/42/piano/side.png",
+        "back": "asset_staging/honey/42/piano/back.png",
+        "quarter": "asset_staging/honey/42/piano/quarter.png",
+        "wire": "asset_staging/honey/42/piano/wire.png"
+      }
+    },
+    {
+      "triangles": 64,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "wood",
+        "wood_dark"
+      ],
+      "dimensions_m": [
+        1.08,
+        0.78,
+        0.04
+      ],
+      "floor_offset_m": -0.39,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "picture_frame",
+      "category": "saloon_furniture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 100,
+      "pivot": "wall_back_at_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": null,
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "4e772bb4be1f2957435bbc3bca8ecf1c2efee3467105283215b8f23ef53969ce",
+      "path": "asset_staging/honey/42/picture_frame/picture_frame.glb",
+      "source": "asset_staging/honey/42/picture_frame/picture_frame.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/honey/42/picture_frame/front.png",
+        "side": "asset_staging/honey/42/picture_frame/side.png",
+        "back": "asset_staging/honey/42/picture_frame/back.png",
+        "quarter": "asset_staging/honey/42/picture_frame/quarter.png",
+        "wire": "asset_staging/honey/42/picture_frame/wire.png"
+      }
+    },
+    {
+      "triangles": 336,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brick",
+        "cream",
+        "ochre",
+        "wood_dark",
+        "wood_pale"
+      ],
+      "dimensions_m": [
+        3.0,
+        0.0134,
+        2.0
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "rug",
+      "category": "saloon_furniture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 390,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": null,
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "7ba215a98608073387fd6d528f0c2ce9f97a581c911fe6497487c4cf50d6e1cd",
+      "path": "asset_staging/honey/42/rug/rug.glb",
+      "source": "asset_staging/honey/42/rug/rug.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/honey/42/rug/front.png",
+        "side": "asset_staging/honey/42/rug/side.png",
+        "back": "asset_staging/honey/42/rug/back.png",
+        "quarter": "asset_staging/honey/42/rug/quarter.png",
+        "wire": "asset_staging/honey/42/rug/wire.png"
+      }
+    },
+    {
+      "triangles": 432,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "wood",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        0.398,
+        0.847,
+        0.3785
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "stool_bar",
+      "category": "saloon_furniture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 450,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.79,
+          0
+        ],
+        "size_m": [
+          0.4,
+          0.11,
+          0.39
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "3353ac32626cba153b5f07db67c76b2fab0923091099e9fb73af7bc03b672352",
+      "path": "asset_staging/honey/42/stool_bar/stool_bar.glb",
+      "source": "asset_staging/honey/42/stool_bar/stool_bar.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/honey/42/stool_bar/front.png",
+        "side": "asset_staging/honey/42/stool_bar/side.png",
+        "back": "asset_staging/honey/42/stool_bar/back.png",
+        "quarter": "asset_staging/honey/42/stool_bar/quarter.png",
+        "wire": "asset_staging/honey/42/stool_bar/wire.png"
+      }
+    },
+    {
+      "triangles": 368,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "charcoal",
+        "iron"
+      ],
+      "dimensions_m": [
+        0.5042,
+        3.2,
+        0.567
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "stove",
+      "category": "saloon_furniture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 430,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.37,
+          0
+        ],
+        "size_m": [
+          0.54,
+          0.74,
+          0.54
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "a64a40d92d7751f9d1bfd8d4c225498e0d3b18b9d671995fd02074e3c4d55c3a",
+      "path": "asset_staging/honey/42/stove/stove.glb",
+      "source": "asset_staging/honey/42/stove/stove.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/honey/42/stove/front.png",
+        "side": "asset_staging/honey/42/stove/side.png",
+        "back": "asset_staging/honey/42/stove/back.png",
+        "quarter": "asset_staging/honey/42/stove/quarter.png",
+        "wire": "asset_staging/honey/42/stove/wire.png"
+      }
+    },
+    {
+      "triangles": 344,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "wood",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        1.04,
+        0.75,
+        1.04
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "table_round",
+      "category": "saloon_furniture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 450,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.7,
+          0
+        ],
+        "size_m": [
+          1.04,
+          0.1,
+          1.04
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "1fffd6395a0779a37bbb165275f04e4aca103749ffc855970d198bb93fddc6b7",
+      "path": "asset_staging/honey/42/table_round/table_round.glb",
+      "source": "asset_staging/honey/42/table_round/table_round.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/honey/42/table_round/front.png",
+        "side": "asset_staging/honey/42/table_round/side.png",
+        "back": "asset_staging/honey/42/table_round/back.png",
+        "quarter": "asset_staging/honey/42/table_round/quarter.png",
+        "wire": "asset_staging/honey/42/table_round/wire.png"
+      }
+    },
+    {
+      "triangles": 492,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "wood",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        1.1,
+        0.784,
+        1.1
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "table_square",
+      "category": "saloon_furniture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 700,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.72,
+          0
+        ],
+        "size_m": [
+          1.1,
+          0.11,
+          1.1
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "f32828ec08dcd1d0f46e47f13b0f8bcf93f8aaa80f39604c4d3410420837d38e",
+      "path": "asset_staging/honey/42/table_square/table_square.glb",
+      "source": "asset_staging/honey/42/table_square/table_square.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/honey/42/table_square/front.png",
+        "side": "asset_staging/honey/42/table_square/side.png",
+        "back": "asset_staging/honey/42/table_square/back.png",
+        "quarter": "asset_staging/honey/42/table_square/quarter.png",
+        "wire": "asset_staging/honey/42/table_square/wire.png"
+      }
+    },
+    {
+      "triangles": 344,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "charcoal",
+        "cream",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        0.383,
+        1.0,
+        0.176
+      ],
+      "floor_offset_m": -0.452,
+      "uv_meshes": 2,
+      "meshes": 2,
+      "id": "wall_clock",
+      "category": "saloon_furniture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 520,
+      "pivot": "wall_back_at_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": null,
+      "named_nodes": [
+        "Pendulum"
+      ],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "8921b6c275bdae16960f36ff3f325f80f83328d0045491fe1c72c5922271a7c5",
+      "path": "asset_staging/honey/42/wall_clock/wall_clock.glb",
+      "source": "asset_staging/honey/42/wall_clock/wall_clock.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/honey/42/wall_clock/front.png",
+        "side": "asset_staging/honey/42/wall_clock/side.png",
+        "back": "asset_staging/honey/42/wall_clock/back.png",
+        "quarter": "asset_staging/honey/42/wall_clock/quarter.png",
+        "wire": "asset_staging/honey/42/wall_clock/wire.png"
+      }
+    },
+    {
+      "triangles": 208,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "glass_clear",
+        "iron",
+        "lamp_glow",
+        "wood"
+      ],
+      "dimensions_m": [
+        0.14,
+        0.3005,
+        0.28
+      ],
+      "floor_offset_m": -0.1175,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "wall_lamp",
+      "category": "saloon_furniture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 450,
+      "pivot": "wall_back_at_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": null,
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "230ecd9b43830143d476e01d0dcb402edbd4d03ac648d4bada4a68d8d7d1fd8d",
+      "path": "asset_staging/honey/42/wall_lamp/wall_lamp.glb",
+      "source": "asset_staging/honey/42/wall_lamp/wall_lamp.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/honey/42/wall_lamp/front.png",
+        "side": "asset_staging/honey/42/wall_lamp/side.png",
+        "back": "asset_staging/honey/42/wall_lamp/back.png",
+        "quarter": "asset_staging/honey/42/wall_lamp/quarter.png",
+        "wire": "asset_staging/honey/42/wall_lamp/wire.png"
+      }
+    },
+    {
+      "triangles": 304,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "wood",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        1.08,
+        2.067,
+        0.623
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "wardrobe",
+      "category": "saloon_furniture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 470,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          1.03,
+          0
+        ],
+        "size_m": [
+          1.08,
+          2.06,
+          0.615
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "f1684bc63a63785b633edd5be478190b10d5d389969dd60a0586030b4cb299e8",
+      "path": "asset_staging/honey/42/wardrobe/wardrobe.glb",
+      "source": "asset_staging/honey/42/wardrobe/wardrobe.blend",
+      "visual_note": "Silhouette checked on the contact sheet. Use the same-scale gallery to judge the furniture set.",
+      "previews": {
+        "front": "asset_staging/honey/42/wardrobe/front.png",
+        "side": "asset_staging/honey/42/wardrobe/side.png",
+        "back": "asset_staging/honey/42/wardrobe/back.png",
+        "quarter": "asset_staging/honey/42/wardrobe/quarter.png",
+        "wire": "asset_staging/honey/42/wardrobe/wire.png"
+      }
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        1.58,
+        0.81
+      ],
+      "category": "furniture",
+      "design_family": "counter",
+      "interaction_points": [
+        {
+          "name": "surface_center",
+          "position_m": [
+            0,
+            1.1,
+            0
+          ]
+        }
+      ],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.55,
+          0
+        ],
+        "size_m": [
+          1.58,
+          1.1,
+          0.81
+        ]
+      },
+      "id": "bar_counter_short",
+      "statistics": {
+        "triangles": 292,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          1.58,
+          1.1,
+          0.81
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/bar_counter_short/bar_counter_short.glb",
+      "blender_source": "asset_staging/v2/production/bar_counter_short/bar_counter_short.blend",
+      "preview": "asset_staging/v2/production/bar_counter_short/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/bar_counter_short",
+      "package": "production",
+      "resource": "res://v2/production/bar_counter_short/bar_counter_short.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        2.03,
+        1.04
+      ],
+      "category": "furniture",
+      "design_family": "counter",
+      "interaction_points": [
+        {
+          "name": "surface_center",
+          "position_m": [
+            0,
+            1.1,
+            0
+          ]
+        }
+      ],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.55,
+          0
+        ],
+        "size_m": [
+          2.03,
+          1.1,
+          1.04
+        ]
+      },
+      "id": "bar_counter_curve",
+      "statistics": {
+        "triangles": 180,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          2.03,
+          1.1,
+          1.04
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/bar_counter_curve/bar_counter_curve.glb",
+      "blender_source": "asset_staging/v2/production/bar_counter_curve/bar_counter_curve.blend",
+      "preview": "asset_staging/v2/production/bar_counter_curve/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/bar_counter_curve",
+      "package": "production",
+      "resource": "res://v2/production/bar_counter_curve/bar_counter_curve.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        1.25,
+        0.78
+      ],
+      "category": "furniture",
+      "design_family": "counter",
+      "interaction_points": [
+        {
+          "name": "surface_center",
+          "position_m": [
+            0,
+            1.09,
+            0
+          ]
+        }
+      ],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.545,
+          0
+        ],
+        "size_m": [
+          1.25,
+          1.09,
+          0.78
+        ]
+      },
+      "id": "bar_counter_gate",
+      "statistics": {
+        "triangles": 256,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          1.25,
+          1.09,
+          0.78
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/bar_counter_gate/bar_counter_gate.glb",
+      "blender_source": "asset_staging/v2/production/bar_counter_gate/bar_counter_gate.blend",
+      "preview": "asset_staging/v2/production/bar_counter_gate/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/bar_counter_gate",
+      "package": "production",
+      "resource": "res://v2/production/bar_counter_gate/bar_counter_gate.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        1.28,
+        0.7
+      ],
+      "category": "furniture",
+      "design_family": "counter",
+      "interaction_points": [
+        {
+          "name": "surface_center",
+          "position_m": [
+            0,
+            1.05,
+            0
+          ]
+        }
+      ],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.525,
+          0
+        ],
+        "size_m": [
+          1.28,
+          1.05,
+          0.7
+        ]
+      },
+      "id": "cash_counter",
+      "statistics": {
+        "triangles": 328,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 3,
+        "meshes": 1,
+        "dimensions_m": [
+          1.28,
+          1.52,
+          0.7
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/cash_counter/cash_counter.glb",
+      "blender_source": "asset_staging/v2/production/cash_counter/cash_counter.blend",
+      "preview": "asset_staging/v2/production/cash_counter/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/cash_counter",
+      "package": "production",
+      "resource": "res://v2/production/cash_counter/cash_counter.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        1.68,
+        0.78
+      ],
+      "category": "furniture",
+      "design_family": "table",
+      "interaction_points": [
+        {
+          "name": "surface_center",
+          "position_m": [
+            0,
+            0.76,
+            0
+          ]
+        }
+      ],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.38,
+          0
+        ],
+        "size_m": [
+          1.68,
+          0.76,
+          0.78
+        ]
+      },
+      "id": "trestle_table",
+      "statistics": {
+        "triangles": 176,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          1.68,
+          0.7785,
+          0.78
+        ],
+        "floor_m": -0.0185,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/trestle_table/trestle_table.glb",
+      "blender_source": "asset_staging/v2/production/trestle_table/trestle_table.blend",
+      "preview": "asset_staging/v2/production/trestle_table/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/trestle_table",
+      "package": "production",
+      "resource": "res://v2/production/trestle_table/trestle_table.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        1.12,
+        0.92
+      ],
+      "category": "furniture",
+      "design_family": "table",
+      "interaction_points": [
+        {
+          "name": "surface_center",
+          "position_m": [
+            0,
+            0.75,
+            0
+          ]
+        }
+      ],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.375,
+          0
+        ],
+        "size_m": [
+          1.12,
+          0.75,
+          0.92
+        ]
+      },
+      "id": "drop_leaf_table",
+      "statistics": {
+        "triangles": 532,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          1.12,
+          0.75,
+          0.9514
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/drop_leaf_table/drop_leaf_table.glb",
+      "blender_source": "asset_staging/v2/production/drop_leaf_table/drop_leaf_table.blend",
+      "preview": "asset_staging/v2/production/drop_leaf_table/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/drop_leaf_table",
+      "package": "production",
+      "resource": "res://v2/production/drop_leaf_table/drop_leaf_table.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        1.3,
+        1.1
+      ],
+      "category": "furniture",
+      "design_family": "table",
+      "interaction_points": [
+        {
+          "name": "surface_center",
+          "position_m": [
+            0,
+            0.77,
+            0
+          ]
+        }
+      ],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.385,
+          0
+        ],
+        "size_m": [
+          1.3,
+          0.77,
+          1.1
+        ]
+      },
+      "id": "poker_table_felt",
+      "statistics": {
+        "triangles": 216,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          1.3,
+          0.771,
+          1.04616
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/poker_table_felt/poker_table_felt.glb",
+      "blender_source": "asset_staging/v2/production/poker_table_felt/poker_table_felt.blend",
+      "preview": "asset_staging/v2/production/poker_table_felt/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/poker_table_felt",
+      "package": "production",
+      "resource": "res://v2/production/poker_table_felt/poker_table_felt.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        1.02,
+        0.58
+      ],
+      "category": "furniture",
+      "design_family": "table",
+      "interaction_points": [
+        {
+          "name": "surface_center",
+          "position_m": [
+            0,
+            0.48,
+            0
+          ]
+        }
+      ],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.24,
+          0
+        ],
+        "size_m": [
+          1.02,
+          0.48,
+          0.58
+        ]
+      },
+      "id": "coffee_table",
+      "statistics": {
+        "triangles": 424,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          1.02,
+          0.48,
+          0.58
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/coffee_table/coffee_table.glb",
+      "blender_source": "asset_staging/v2/production/coffee_table/coffee_table.blend",
+      "preview": "asset_staging/v2/production/coffee_table/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/coffee_table",
+      "package": "production",
+      "resource": "res://v2/production/coffee_table/coffee_table.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        0.98,
+        0.38
+      ],
+      "category": "furniture",
+      "design_family": "table",
+      "interaction_points": [
+        {
+          "name": "surface_center",
+          "position_m": [
+            0,
+            0.85,
+            0
+          ]
+        }
+      ],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.425,
+          0
+        ],
+        "size_m": [
+          0.98,
+          0.85,
+          0.38
+        ]
+      },
+      "id": "console_table",
+      "statistics": {
+        "triangles": 472,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          0.98,
+          0.85,
+          0.38
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/console_table/console_table.glb",
+      "blender_source": "asset_staging/v2/production/console_table/console_table.blend",
+      "preview": "asset_staging/v2/production/console_table/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/console_table",
+      "package": "production",
+      "resource": "res://v2/production/console_table/console_table.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        1.2,
+        0.63
+      ],
+      "category": "furniture",
+      "design_family": "table",
+      "interaction_points": [
+        {
+          "name": "surface_center",
+          "position_m": [
+            0,
+            0.79,
+            0
+          ]
+        }
+      ],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.395,
+          0
+        ],
+        "size_m": [
+          1.2,
+          0.79,
+          0.63
+        ]
+      },
+      "id": "writing_table",
+      "statistics": {
+        "triangles": 472,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          1.2,
+          0.79,
+          0.63
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/writing_table/writing_table.glb",
+      "blender_source": "asset_staging/v2/production/writing_table/writing_table.blend",
+      "preview": "asset_staging/v2/production/writing_table/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/writing_table",
+      "package": "production",
+      "resource": "res://v2/production/writing_table/writing_table.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        0.69,
+        0.62
+      ],
+      "category": "furniture",
+      "design_family": "seat",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.52,
+          0
+        ],
+        "size_m": [
+          0.69,
+          1.04,
+          0.62
+        ]
+      },
+      "id": "armchair",
+      "statistics": {
+        "triangles": 604,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          0.69,
+          1.036,
+          0.55732
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/armchair/armchair.glb",
+      "blender_source": "asset_staging/v2/production/armchair/armchair.blend",
+      "preview": "asset_staging/v2/production/armchair/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/armchair",
+      "package": "production",
+      "resource": "res://v2/production/armchair/armchair.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        0.5,
+        0.53
+      ],
+      "category": "furniture",
+      "design_family": "seat",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.54,
+          0
+        ],
+        "size_m": [
+          0.5,
+          1.08,
+          0.53
+        ]
+      },
+      "id": "ladder_chair",
+      "statistics": {
+        "triangles": 536,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          0.5,
+          1.076,
+          0.48162
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/ladder_chair/ladder_chair.glb",
+      "blender_source": "asset_staging/v2/production/ladder_chair/ladder_chair.blend",
+      "preview": "asset_staging/v2/production/ladder_chair/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/ladder_chair",
+      "package": "production",
+      "resource": "res://v2/production/ladder_chair/ladder_chair.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        0.51,
+        0.49
+      ],
+      "category": "furniture",
+      "design_family": "seat",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.52,
+          0
+        ],
+        "size_m": [
+          0.51,
+          1.04,
+          0.49
+        ]
+      },
+      "id": "spindle_chair",
+      "statistics": {
+        "triangles": 548,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          0.51,
+          1.036,
+          0.44794
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/spindle_chair/spindle_chair.glb",
+      "blender_source": "asset_staging/v2/production/spindle_chair/spindle_chair.blend",
+      "preview": "asset_staging/v2/production/spindle_chair/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/spindle_chair",
+      "package": "production",
+      "resource": "res://v2/production/spindle_chair/spindle_chair.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        0.51,
+        0.51
+      ],
+      "category": "furniture",
+      "design_family": "seat",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.545,
+          0
+        ],
+        "size_m": [
+          0.51,
+          1.09,
+          0.51
+        ]
+      },
+      "id": "crossback_chair",
+      "statistics": {
+        "triangles": 472,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          0.51,
+          1.086,
+          0.4648
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/crossback_chair/crossback_chair.glb",
+      "blender_source": "asset_staging/v2/production/crossback_chair/crossback_chair.blend",
+      "preview": "asset_staging/v2/production/crossback_chair/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/crossback_chair",
+      "package": "production",
+      "resource": "res://v2/production/crossback_chair/crossback_chair.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        0.65,
+        0.9
+      ],
+      "category": "furniture",
+      "design_family": "seat",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.55,
+          0
+        ],
+        "size_m": [
+          0.65,
+          1.1,
+          0.9
+        ]
+      },
+      "id": "rocking_chair",
+      "statistics": {
+        "triangles": 720,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          0.65,
+          1.096,
+          0.9
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/rocking_chair/rocking_chair.glb",
+      "blender_source": "asset_staging/v2/production/rocking_chair/rocking_chair.blend",
+      "preview": "asset_staging/v2/production/rocking_chair/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/rocking_chair",
+      "package": "production",
+      "resource": "res://v2/production/rocking_chair/rocking_chair.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        0.43,
+        0.44
+      ],
+      "category": "furniture",
+      "design_family": "seat",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.345,
+          0
+        ],
+        "size_m": [
+          0.43,
+          0.69,
+          0.44
+        ]
+      },
+      "id": "three_leg_stool",
+      "statistics": {
+        "triangles": 320,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          0.43,
+          0.62,
+          0.3432
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/three_leg_stool/three_leg_stool.glb",
+      "blender_source": "asset_staging/v2/production/three_leg_stool/three_leg_stool.blend",
+      "preview": "asset_staging/v2/production/three_leg_stool/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/three_leg_stool",
+      "package": "production",
+      "resource": "res://v2/production/three_leg_stool/three_leg_stool.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        0.38,
+        0.35
+      ],
+      "category": "furniture",
+      "design_family": "seat",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.185,
+          0
+        ],
+        "size_m": [
+          0.38,
+          0.37,
+          0.35
+        ]
+      },
+      "id": "milk_stool",
+      "statistics": {
+        "triangles": 288,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          0.38,
+          0.3,
+          0.273
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/milk_stool/milk_stool.glb",
+      "blender_source": "asset_staging/v2/production/milk_stool/milk_stool.blend",
+      "preview": "asset_staging/v2/production/milk_stool/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/milk_stool",
+      "package": "production",
+      "resource": "res://v2/production/milk_stool/milk_stool.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        0.5,
+        0.51
+      ],
+      "category": "furniture",
+      "design_family": "seat",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.255,
+          0
+        ],
+        "size_m": [
+          0.5,
+          0.51,
+          0.51
+        ]
+      },
+      "id": "step_stool",
+      "statistics": {
+        "triangles": 88,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          0.44,
+          0.51,
+          0.4947
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/step_stool/step_stool.glb",
+      "blender_source": "asset_staging/v2/production/step_stool/step_stool.blend",
+      "preview": "asset_staging/v2/production/step_stool/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/step_stool",
+      "package": "production",
+      "resource": "res://v2/production/step_stool/step_stool.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        1.56,
+        0.54
+      ],
+      "category": "furniture",
+      "design_family": "seat",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.455,
+          0
+        ],
+        "size_m": [
+          1.56,
+          0.91,
+          0.54
+        ]
+      },
+      "id": "pew_bench",
+      "statistics": {
+        "triangles": 336,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          1.56396,
+          0.91,
+          0.5098
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/pew_bench/pew_bench.glb",
+      "blender_source": "asset_staging/v2/production/pew_bench/pew_bench.blend",
+      "preview": "asset_staging/v2/production/pew_bench/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/pew_bench",
+      "package": "production",
+      "resource": "res://v2/production/pew_bench/pew_bench.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        1.29,
+        0.62
+      ],
+      "category": "furniture",
+      "design_family": "seat",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.57,
+          0
+        ],
+        "size_m": [
+          1.29,
+          1.14,
+          0.62
+        ]
+      },
+      "id": "booth_bench",
+      "statistics": {
+        "triangles": 292,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          1.29,
+          1.14,
+          0.5754
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/booth_bench/booth_bench.glb",
+      "blender_source": "asset_staging/v2/production/booth_bench/booth_bench.blend",
+      "preview": "asset_staging/v2/production/booth_bench/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/booth_bench",
+      "package": "production",
+      "resource": "res://v2/production/booth_bench/booth_bench.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        1.48,
+        0.46
+      ],
+      "category": "furniture",
+      "design_family": "seat",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.24,
+          0
+        ],
+        "size_m": [
+          1.48,
+          0.48,
+          0.46
+        ]
+      },
+      "id": "backless_bench",
+      "statistics": {
+        "triangles": 364,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          1.48,
+          0.41,
+          0.39573
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/backless_bench/backless_bench.glb",
+      "blender_source": "asset_staging/v2/production/backless_bench/backless_bench.blend",
+      "preview": "asset_staging/v2/production/backless_bench/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/backless_bench",
+      "package": "production",
+      "resource": "res://v2/production/backless_bench/backless_bench.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        1.38,
+        0.86
+      ],
+      "category": "furniture",
+      "design_family": "seat",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.535,
+          0
+        ],
+        "size_m": [
+          1.38,
+          1.07,
+          0.86
+        ]
+      },
+      "id": "corner_booth",
+      "statistics": {
+        "triangles": 336,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          1.39008,
+          1.07,
+          0.7722
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/corner_booth/corner_booth.glb",
+      "blender_source": "asset_staging/v2/production/corner_booth/corner_booth.blend",
+      "preview": "asset_staging/v2/production/corner_booth/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/corner_booth",
+      "package": "production",
+      "resource": "res://v2/production/corner_booth/corner_booth.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "wall_back",
+      "placement": "wall",
+      "wall_compatible": true,
+      "solid": false,
+      "footprint_m": [
+        0.97,
+        0.27
+      ],
+      "category": "furniture",
+      "design_family": "storage",
+      "interaction_points": [],
+      "collision": null,
+      "id": "hanging_shelf",
+      "statistics": {
+        "triangles": 84,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          0.97,
+          0.257,
+          0.27
+        ],
+        "floor_m": 0.055,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/hanging_shelf/hanging_shelf.glb",
+      "blender_source": "asset_staging/v2/production/hanging_shelf/hanging_shelf.blend",
+      "preview": "asset_staging/v2/production/hanging_shelf/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/hanging_shelf",
+      "package": "production",
+      "resource": "res://v2/production/hanging_shelf/hanging_shelf.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        1.12,
+        0.4
+      ],
+      "category": "furniture",
+      "design_family": "storage",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.795,
+          0
+        ],
+        "size_m": [
+          1.12,
+          1.59,
+          0.4
+        ]
+      },
+      "id": "bottle_shelving",
+      "statistics": {
+        "triangles": 1008,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          1.12,
+          1.59,
+          0.4
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/bottle_shelving/bottle_shelving.glb",
+      "blender_source": "asset_staging/v2/production/bottle_shelving/bottle_shelving.blend",
+      "preview": "asset_staging/v2/production/bottle_shelving/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/bottle_shelving",
+      "package": "production",
+      "resource": "res://v2/production/bottle_shelving/bottle_shelving.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        1.32,
+        0.56
+      ],
+      "category": "furniture",
+      "design_family": "storage",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.67,
+          0
+        ],
+        "size_m": [
+          1.32,
+          1.34,
+          0.56
+        ]
+      },
+      "id": "step_shelf",
+      "statistics": {
+        "triangles": 432,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          1.32,
+          1.34,
+          0.56
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/step_shelf/step_shelf.glb",
+      "blender_source": "asset_staging/v2/production/step_shelf/step_shelf.blend",
+      "preview": "asset_staging/v2/production/step_shelf/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/step_shelf",
+      "package": "production",
+      "resource": "res://v2/production/step_shelf/step_shelf.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        0.87,
+        0.45
+      ],
+      "category": "furniture",
+      "design_family": "storage",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.895,
+          0
+        ],
+        "size_m": [
+          0.87,
+          1.79,
+          0.45
+        ]
+      },
+      "id": "locker_cabinet",
+      "statistics": {
+        "triangles": 292,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          0.87,
+          1.79,
+          0.45655
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/locker_cabinet/locker_cabinet.glb",
+      "blender_source": "asset_staging/v2/production/locker_cabinet/locker_cabinet.blend",
+      "preview": "asset_staging/v2/production/locker_cabinet/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/locker_cabinet",
+      "package": "production",
+      "resource": "res://v2/production/locker_cabinet/locker_cabinet.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        1.08,
+        0.44
+      ],
+      "category": "furniture",
+      "design_family": "storage",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.935,
+          0
+        ],
+        "size_m": [
+          1.08,
+          1.87,
+          0.44
+        ]
+      },
+      "id": "china_cabinet",
+      "statistics": {
+        "triangles": 488,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          1.08,
+          1.87,
+          0.44
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/china_cabinet/china_cabinet.glb",
+      "blender_source": "asset_staging/v2/production/china_cabinet/china_cabinet.blend",
+      "preview": "asset_staging/v2/production/china_cabinet/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/china_cabinet",
+      "package": "production",
+      "resource": "res://v2/production/china_cabinet/china_cabinet.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        1.15,
+        0.42
+      ],
+      "category": "furniture",
+      "design_family": "storage",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.63,
+          0
+        ],
+        "size_m": [
+          1.15,
+          1.26,
+          0.42
+        ]
+      },
+      "id": "apothecary_cabinet",
+      "statistics": {
+        "triangles": 420,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          1.15,
+          1.26,
+          0.42808
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/apothecary_cabinet/apothecary_cabinet.glb",
+      "blender_source": "asset_staging/v2/production/apothecary_cabinet/apothecary_cabinet.blend",
+      "preview": "asset_staging/v2/production/apothecary_cabinet/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/apothecary_cabinet",
+      "package": "production",
+      "resource": "res://v2/production/apothecary_cabinet/apothecary_cabinet.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        1.22,
+        0.55
+      ],
+      "category": "furniture",
+      "design_family": "storage",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          1.0,
+          0
+        ],
+        "size_m": [
+          1.22,
+          2.0,
+          0.55
+        ]
+      },
+      "id": "service_hutch",
+      "statistics": {
+        "triangles": 1008,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          1.22,
+          2.0,
+          0.55
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/service_hutch/service_hutch.glb",
+      "blender_source": "asset_staging/v2/production/service_hutch/service_hutch.blend",
+      "preview": "asset_staging/v2/production/service_hutch/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/service_hutch",
+      "package": "production",
+      "resource": "res://v2/production/service_hutch/service_hutch.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        0.76,
+        0.7
+      ],
+      "category": "furniture",
+      "design_family": "storage",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.87,
+          0
+        ],
+        "size_m": [
+          0.76,
+          1.74,
+          0.7
+        ]
+      },
+      "id": "corner_bookcase",
+      "statistics": {
+        "triangles": 1008,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          0.76,
+          1.74,
+          0.7
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/corner_bookcase/corner_bookcase.glb",
+      "blender_source": "asset_staging/v2/production/corner_bookcase/corner_bookcase.blend",
+      "preview": "asset_staging/v2/production/corner_bookcase/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/corner_bookcase",
+      "package": "production",
+      "resource": "res://v2/production/corner_bookcase/corner_bookcase.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        0.5,
+        0.5
+      ],
+      "category": "furniture",
+      "design_family": "storage",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.635,
+          0
+        ],
+        "size_m": [
+          0.5,
+          1.27,
+          0.5
+        ]
+      },
+      "id": "display_pedestal",
+      "statistics": {
+        "triangles": 200,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          0.5,
+          1.251,
+          0.5
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/display_pedestal/display_pedestal.glb",
+      "blender_source": "asset_staging/v2/production/display_pedestal/display_pedestal.blend",
+      "preview": "asset_staging/v2/production/display_pedestal/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/display_pedestal",
+      "package": "production",
+      "resource": "res://v2/production/display_pedestal/display_pedestal.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        1.04,
+        0.59
+      ],
+      "category": "furniture",
+      "design_family": "storage",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.325,
+          0
+        ],
+        "size_m": [
+          1.04,
+          0.65,
+          0.59
+        ]
+      },
+      "id": "storage_chest",
+      "statistics": {
+        "triangles": 228,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          1.04,
+          0.65,
+          0.5965
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/storage_chest/storage_chest.glb",
+      "blender_source": "asset_staging/v2/production/storage_chest/storage_chest.blend",
+      "preview": "asset_staging/v2/production/storage_chest/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/storage_chest",
+      "package": "production",
+      "resource": "res://v2/production/storage_chest/storage_chest.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "wall_back",
+      "placement": "wall",
+      "wall_compatible": true,
+      "solid": false,
+      "footprint_m": [
+        0.76,
+        0.105
+      ],
+      "category": "furniture",
+      "design_family": "wall",
+      "interaction_points": [],
+      "collision": null,
+      "id": "wall_mirror_oval",
+      "statistics": {
+        "triangles": 128,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          0.76,
+          0.99443,
+          0.09025
+        ],
+        "floor_m": -0.49721,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/wall_mirror_oval/wall_mirror_oval.glb",
+      "blender_source": "asset_staging/v2/production/wall_mirror_oval/wall_mirror_oval.blend",
+      "preview": "asset_staging/v2/production/wall_mirror_oval/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/wall_mirror_oval",
+      "package": "production",
+      "resource": "res://v2/production/wall_mirror_oval/wall_mirror_oval.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "wall_back",
+      "placement": "wall",
+      "wall_compatible": true,
+      "solid": false,
+      "footprint_m": [
+        0.85,
+        0.108
+      ],
+      "category": "furniture",
+      "design_family": "wall",
+      "interaction_points": [],
+      "collision": null,
+      "id": "wall_mirror_arched",
+      "statistics": {
+        "triangles": 48,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          0.833,
+          0.7968,
+          0.07474
+        ],
+        "floor_m": -0.3818,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/wall_mirror_arched/wall_mirror_arched.glb",
+      "blender_source": "asset_staging/v2/production/wall_mirror_arched/wall_mirror_arched.blend",
+      "preview": "asset_staging/v2/production/wall_mirror_arched/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/wall_mirror_arched",
+      "package": "production",
+      "resource": "res://v2/production/wall_mirror_arched/wall_mirror_arched.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "wall_back",
+      "placement": "wall",
+      "wall_compatible": true,
+      "solid": false,
+      "footprint_m": [
+        0.85,
+        0.075
+      ],
+      "category": "furniture",
+      "design_family": "wall",
+      "interaction_points": [],
+      "collision": null,
+      "id": "notice_board",
+      "statistics": {
+        "triangles": 88,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          0.85,
+          0.68,
+          0.05505
+        ],
+        "floor_m": -0.34,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/notice_board/notice_board.glb",
+      "blender_source": "asset_staging/v2/production/notice_board/notice_board.blend",
+      "preview": "asset_staging/v2/production/notice_board/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/notice_board",
+      "package": "production",
+      "resource": "res://v2/production/notice_board/notice_board.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "wall_back",
+      "placement": "wall",
+      "wall_compatible": true,
+      "solid": false,
+      "footprint_m": [
+        0.94,
+        0.12
+      ],
+      "category": "furniture",
+      "design_family": "wall",
+      "interaction_points": [],
+      "collision": null,
+      "id": "saloon_sign_shield",
+      "statistics": {
+        "triangles": 48,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          0.9212,
+          0.7296,
+          0.08304
+        ],
+        "floor_m": -0.3496,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/saloon_sign_shield/saloon_sign_shield.glb",
+      "blender_source": "asset_staging/v2/production/saloon_sign_shield/saloon_sign_shield.blend",
+      "preview": "asset_staging/v2/production/saloon_sign_shield/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/saloon_sign_shield",
+      "package": "production",
+      "resource": "res://v2/production/saloon_sign_shield/saloon_sign_shield.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "wall_back",
+      "placement": "wall",
+      "wall_compatible": true,
+      "solid": false,
+      "footprint_m": [
+        0.47,
+        0.12
+      ],
+      "category": "furniture",
+      "design_family": "wall",
+      "interaction_points": [],
+      "collision": null,
+      "id": "wall_clock_sunburst",
+      "statistics": {
+        "triangles": 216,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          0.47,
+          0.45822,
+          0.1221
+        ],
+        "floor_m": -0.22911,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/wall_clock_sunburst/wall_clock_sunburst.glb",
+      "blender_source": "asset_staging/v2/production/wall_clock_sunburst/wall_clock_sunburst.blend",
+      "preview": "asset_staging/v2/production/wall_clock_sunburst/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/wall_clock_sunburst",
+      "package": "production",
+      "resource": "res://v2/production/wall_clock_sunburst/wall_clock_sunburst.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        0.37,
+        0.35
+      ],
+      "category": "furniture",
+      "design_family": "ornament",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.245,
+          0
+        ],
+        "size_m": [
+          0.37,
+          0.49,
+          0.35
+        ]
+      },
+      "id": "potted_succulent",
+      "statistics": {
+        "triangles": 180,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          0.3404,
+          0.4513,
+          0.322
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/potted_succulent/potted_succulent.glb",
+      "blender_source": "asset_staging/v2/production/potted_succulent/potted_succulent.blend",
+      "preview": "asset_staging/v2/production/potted_succulent/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/potted_succulent",
+      "package": "production",
+      "resource": "res://v2/production/potted_succulent/potted_succulent.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        0.54,
+        0.48
+      ],
+      "category": "furniture",
+      "design_family": "ornament",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.37,
+          0
+        ],
+        "size_m": [
+          0.54,
+          0.74,
+          0.48
+        ]
+      },
+      "id": "floor_planter",
+      "statistics": {
+        "triangles": 240,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          0.4968,
+          0.68155,
+          0.4416
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/floor_planter/floor_planter.glb",
+      "blender_source": "asset_staging/v2/production/floor_planter/floor_planter.blend",
+      "preview": "asset_staging/v2/production/floor_planter/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/floor_planter",
+      "package": "production",
+      "resource": "res://v2/production/floor_planter/floor_planter.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": false,
+      "footprint_m": [
+        1.98,
+        1.2
+      ],
+      "category": "furniture",
+      "design_family": "ornament",
+      "interaction_points": [],
+      "collision": null,
+      "id": "oval_rug",
+      "statistics": {
+        "triangles": 168,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          1.98,
+          0.01264,
+          1.16991
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/oval_rug/oval_rug.glb",
+      "blender_source": "asset_staging/v2/production/oval_rug/oval_rug.blend",
+      "preview": "asset_staging/v2/production/oval_rug/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/oval_rug",
+      "package": "production",
+      "resource": "res://v2/production/oval_rug/oval_rug.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        0.5,
+        0.46
+      ],
+      "category": "furniture",
+      "design_family": "ornament",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.245,
+          0
+        ],
+        "size_m": [
+          0.5,
+          0.49,
+          0.46
+        ]
+      },
+      "id": "workshop_crate",
+      "statistics": {
+        "triangles": 380,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          0.5,
+          0.49,
+          0.46
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/workshop_crate/workshop_crate.glb",
+      "blender_source": "asset_staging/v2/production/workshop_crate/workshop_crate.blend",
+      "preview": "asset_staging/v2/production/workshop_crate/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/workshop_crate",
+      "package": "production",
+      "resource": "res://v2/production/workshop_crate/workshop_crate.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        0.53,
+        0.59
+      ],
+      "category": "furniture",
+      "design_family": "ornament",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.385,
+          0
+        ],
+        "size_m": [
+          0.53,
+          0.77,
+          0.59
+        ]
+      },
+      "id": "water_barrel_tap",
+      "statistics": {
+        "triangles": 140,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          0.53,
+          0.77,
+          0.65796
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/water_barrel_tap/water_barrel_tap.glb",
+      "blender_source": "asset_staging/v2/production/water_barrel_tap/water_barrel_tap.blend",
+      "preview": "asset_staging/v2/production/water_barrel_tap/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/water_barrel_tap",
+      "package": "production",
+      "resource": "res://v2/production/water_barrel_tap/water_barrel_tap.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "floor",
+      "wall_compatible": false,
+      "solid": true,
+      "footprint_m": [
+        0.32,
+        0.31
+      ],
+      "category": "furniture",
+      "design_family": "ornament",
+      "interaction_points": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.25,
+          0
+        ],
+        "size_m": [
+          0.32,
+          0.5,
+          0.31
+        ]
+      },
+      "id": "reading_lamp",
+      "statistics": {
+        "triangles": 216,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 3,
+        "meshes": 1,
+        "dimensions_m": [
+          0.284,
+          0.5,
+          0.2701
+        ],
+        "floor_m": 0.0,
+        "budget": 1150
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/reading_lamp/reading_lamp.glb",
+      "blender_source": "asset_staging/v2/production/reading_lamp/reading_lamp.blend",
+      "preview": "asset_staging/v2/production/reading_lamp/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/reading_lamp",
+      "package": "production",
+      "resource": "res://v2/production/reading_lamp/reading_lamp.glb",
+      "godot_validated": true
+    }
+  ],
+  "integrated": false
+}

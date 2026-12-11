@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_ui_panels, test_warm_look]
+		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -998,5 +998,26 @@ func test_warm_look() -> void:
 		check(c.position.x != x0, "3D clouds drift")
 		var mi: MeshInstance3D = c.find_children("*", "MeshInstance3D", true, false)[0]
 		check(DayNight.WARM == (mi.material_override != null), "3D clouds use the sky-tinted material in the warm look")
+	w.queue_free()
+	await _frames(2)
+
+
+## A cutscene (intro, duel) must give GameUI back its ALWAYS mode, or Escape cannot close the pause menu.
+func test_cutscene_gives_back_pause() -> void:
+	Game.reset_new_game()
+	var w: SaloonWorld = load("res://scenes/game.tscn").instantiate()
+	add_child(w)
+	await _frames(2)
+	var ui_mode := w.ui.process_mode
+	var cs := Cutscene.new(w)
+	w.add_child(cs)
+	await _frames(2)
+	cs.finish()
+	await _frames(2)
+	check(w.ui.process_mode == ui_mode and ui_mode == Node.PROCESS_MODE_ALWAYS, "cutscene restores GameUI process mode (pause menu keeps working)")
+	w.ui.open_pause()
+	check(get_tree().paused, "pause opens after a cutscene")
+	w.ui.close_modal()
+	check(not get_tree().paused, "pause closes after a cutscene")
 	w.queue_free()
 	await _frames(2)

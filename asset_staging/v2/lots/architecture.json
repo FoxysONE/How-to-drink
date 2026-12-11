@@ -1,0 +1,6818 @@
+{
+  "lot": "architecture",
+  "procedure": "Use local metre bounds, wall offsets, thresholds and compound boxes. Assemble structures and recook navigation independently.",
+  "entries": [
+    {
+      "triangles": 108,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "wood",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        0.326,
+        4.0,
+        0.298
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "kit_beam",
+      "category": "modular_architecture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 130,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          2,
+          0
+        ],
+        "size_m": [
+          0.34,
+          4,
+          0.3
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "8583241f4d2e812e3bb8560e6a4754b86648a60ee5c147e5e65a93bfd1ec114a",
+      "path": "asset_staging/honey/42/kit_beam/kit_beam.glb",
+      "source": "asset_staging/honey/42/kit_beam/kit_beam.blend",
+      "visual_note": "Silhouette checked on the module sheet. Verify assembled seams and openings during map integration.",
+      "previews": {
+        "front": "asset_staging/honey/42/kit_beam/front.png",
+        "side": "asset_staging/honey/42/kit_beam/side.png",
+        "back": "asset_staging/honey/42/kit_beam/back.png",
+        "quarter": "asset_staging/honey/42/kit_beam/quarter.png",
+        "wire": "asset_staging/honey/42/kit_beam/wire.png"
+      }
+    },
+    {
+      "triangles": 268,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "wood",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        2.05,
+        1.355,
+        0.26
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "kit_divider",
+      "category": "modular_architecture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 410,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.68,
+          0
+        ],
+        "size_m": [
+          2.05,
+          1.36,
+          0.26
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "32b7e1cb2b895de0f6cedfc46012378abdf0eb3ce5a5e33e2b5e9dd11d211827",
+      "path": "asset_staging/honey/42/kit_divider/kit_divider.glb",
+      "source": "asset_staging/honey/42/kit_divider/kit_divider.blend",
+      "visual_note": "Silhouette checked on the module sheet. Verify assembled seams and openings during map integration.",
+      "previews": {
+        "front": "asset_staging/honey/42/kit_divider/front.png",
+        "side": "asset_staging/honey/42/kit_divider/side.png",
+        "back": "asset_staging/honey/42/kit_divider/back.png",
+        "quarter": "asset_staging/honey/42/kit_divider/quarter.png",
+        "wire": "asset_staging/honey/42/kit_divider/wire.png"
+      }
+    },
+    {
+      "triangles": 276,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brass",
+        "iron",
+        "wood",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        1.452,
+        2.4,
+        0.159
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "kit_door_leaf",
+      "category": "modular_architecture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 340,
+      "pivot": "left_hinge",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0.726,
+          1.2,
+          0
+        ],
+        "size_m": [
+          1.452,
+          2.4,
+          0.096
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "ed5963e133d4027142b4813312087a708cd02792143f76cef1190164a1b2c544",
+      "path": "asset_staging/honey/42/kit_door_leaf/kit_door_leaf.glb",
+      "source": "asset_staging/honey/42/kit_door_leaf/kit_door_leaf.blend",
+      "visual_note": "Silhouette checked on the module sheet. Verify assembled seams and openings during map integration.",
+      "previews": {
+        "front": "asset_staging/honey/42/kit_door_leaf/front.png",
+        "side": "asset_staging/honey/42/kit_door_leaf/side.png",
+        "back": "asset_staging/honey/42/kit_door_leaf/back.png",
+        "quarter": "asset_staging/honey/42/kit_door_leaf/quarter.png",
+        "wire": "asset_staging/honey/42/kit_door_leaf/wire.png"
+      }
+    },
+    {
+      "triangles": 384,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "wood",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        3.999,
+        4.0,
+        0.265
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "kit_doorway",
+      "category": "modular_architecture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 620,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "compound",
+        "parts": [
+          {
+            "center_m": [
+              -1.385,
+              2,
+              0
+            ],
+            "size_m": [
+              1.23,
+              4,
+              0.2
+            ]
+          },
+          {
+            "center_m": [
+              1.385,
+              2,
+              0
+            ],
+            "size_m": [
+              1.23,
+              4,
+              0.2
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              3.26,
+              0
+            ],
+            "size_m": [
+              1.54,
+              1.48,
+              0.2
+            ]
+          }
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "ad5816189d704f3fd26b23531f5184cd04c5c3a62ffc0ae451d9a14036b20a05",
+      "path": "asset_staging/honey/42/kit_doorway/kit_doorway.glb",
+      "source": "asset_staging/honey/42/kit_doorway/kit_doorway.blend",
+      "visual_note": "Silhouette checked on the module sheet. Verify assembled seams and openings during map integration.",
+      "previews": {
+        "front": "asset_staging/honey/42/kit_doorway/front.png",
+        "side": "asset_staging/honey/42/kit_doorway/side.png",
+        "back": "asset_staging/honey/42/kit_doorway/back.png",
+        "quarter": "asset_staging/honey/42/kit_doorway/quarter.png",
+        "wire": "asset_staging/honey/42/kit_doorway/wire.png"
+      }
+    },
+    {
+      "triangles": 380,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "wood",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        4.0,
+        1.925,
+        0.357
+      ],
+      "floor_offset_m": 3.945,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "kit_facade_crown",
+      "category": "modular_architecture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 440,
+      "pivot": "wall_module_base",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          4.77,
+          0
+        ],
+        "size_m": [
+          4,
+          1.55,
+          0.2
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "d2f52a2fae9c517695bf817d85b0a387c97ed310f63ae2499f76f65afd3e9ea9",
+      "path": "asset_staging/honey/42/kit_facade_crown/kit_facade_crown.glb",
+      "source": "asset_staging/honey/42/kit_facade_crown/kit_facade_crown.blend",
+      "visual_note": "Silhouette checked on the module sheet. Verify assembled seams and openings during map integration.",
+      "previews": {
+        "front": "asset_staging/honey/42/kit_facade_crown/front.png",
+        "side": "asset_staging/honey/42/kit_facade_crown/side.png",
+        "back": "asset_staging/honey/42/kit_facade_crown/back.png",
+        "quarter": "asset_staging/honey/42/kit_facade_crown/quarter.png",
+        "wire": "asset_staging/honey/42/kit_facade_crown/wire.png"
+      }
+    },
+    {
+      "triangles": 240,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "wood",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        3.994,
+        0.098,
+        3.996
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "kit_floor",
+      "category": "modular_architecture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 250,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.049,
+          0
+        ],
+        "size_m": [
+          4,
+          0.098,
+          4
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "533df357b0a30e98e122090061cc57508e9dff804b416b5dadd3017107623baf",
+      "path": "asset_staging/honey/42/kit_floor/kit_floor.glb",
+      "source": "asset_staging/honey/42/kit_floor/kit_floor.blend",
+      "visual_note": "Silhouette checked on the module sheet. Verify assembled seams and openings during map integration.",
+      "previews": {
+        "front": "asset_staging/honey/42/kit_floor/front.png",
+        "side": "asset_staging/honey/42/kit_floor/side.png",
+        "back": "asset_staging/honey/42/kit_floor/back.png",
+        "quarter": "asset_staging/honey/42/kit_floor/quarter.png",
+        "wire": "asset_staging/honey/42/kit_floor/wire.png"
+      }
+    },
+    {
+      "triangles": 792,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "wood",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        3.98,
+        0.308,
+        1.611
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "kit_porch",
+      "category": "modular_architecture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 820,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.265,
+          0
+        ],
+        "size_m": [
+          3.98,
+          0.09,
+          1.63
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "422eac40bb2db90f843cababe73a59cb28c02dafccf7fb60433bfe677278c1d6",
+      "path": "asset_staging/honey/42/kit_porch/kit_porch.glb",
+      "source": "asset_staging/honey/42/kit_porch/kit_porch.blend",
+      "visual_note": "Silhouette checked on the module sheet. Verify assembled seams and openings during map integration.",
+      "previews": {
+        "front": "asset_staging/honey/42/kit_porch/front.png",
+        "side": "asset_staging/honey/42/kit_porch/side.png",
+        "back": "asset_staging/honey/42/kit_porch/back.png",
+        "quarter": "asset_staging/honey/42/kit_porch/quarter.png",
+        "wire": "asset_staging/honey/42/kit_porch/wire.png"
+      }
+    },
+    {
+      "triangles": 628,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "wood",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        2.051,
+        1.02,
+        0.151
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "kit_railing",
+      "category": "modular_architecture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 880,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.51,
+          0
+        ],
+        "size_m": [
+          2.0,
+          1.02,
+          0.14
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "d1905e7cb6e10362a180ee6fe63df33d80af0c551f6b41c6117f40ef660dfd24",
+      "path": "asset_staging/honey/42/kit_railing/kit_railing.glb",
+      "source": "asset_staging/honey/42/kit_railing/kit_railing.blend",
+      "visual_note": "Silhouette checked on the module sheet. Verify assembled seams and openings during map integration.",
+      "previews": {
+        "front": "asset_staging/honey/42/kit_railing/front.png",
+        "side": "asset_staging/honey/42/kit_railing/side.png",
+        "back": "asset_staging/honey/42/kit_railing/back.png",
+        "quarter": "asset_staging/honey/42/kit_railing/quarter.png",
+        "wire": "asset_staging/honey/42/kit_railing/wire.png"
+      }
+    },
+    {
+      "triangles": 248,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "brick",
+        "wood",
+        "wood_dark"
+      ],
+      "dimensions_m": [
+        4.0472,
+        1.3395,
+        4.0
+      ],
+      "floor_offset_m": -0.0377,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "kit_roof",
+      "category": "modular_architecture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 260,
+      "pivot": "eave_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": null,
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "38cbe8986951c6dedc2f9423f65bed673ebc2bbaf330ddac9d348d2c8f9b24e2",
+      "path": "asset_staging/honey/42/kit_roof/kit_roof.glb",
+      "source": "asset_staging/honey/42/kit_roof/kit_roof.blend",
+      "visual_note": "Silhouette checked on the module sheet. Verify assembled seams and openings during map integration.",
+      "previews": {
+        "front": "asset_staging/honey/42/kit_roof/front.png",
+        "side": "asset_staging/honey/42/kit_roof/side.png",
+        "back": "asset_staging/honey/42/kit_roof/back.png",
+        "quarter": "asset_staging/honey/42/kit_roof/quarter.png",
+        "wire": "asset_staging/honey/42/kit_roof/wire.png"
+      }
+    },
+    {
+      "triangles": 200,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "wood",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        1.5,
+        0.59,
+        1.23
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "kit_steps",
+      "category": "modular_architecture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 330,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "compound",
+        "parts": [
+          {
+            "center_m": [
+              0,
+              0.0725,
+              0.5
+            ],
+            "size_m": [
+              1.45,
+              0.145,
+              0.295
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.145,
+              0.21500000000000002
+            ],
+            "size_m": [
+              1.45,
+              0.29,
+              0.295
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.21749999999999997,
+              -0.06999999999999995
+            ],
+            "size_m": [
+              1.45,
+              0.43499999999999994,
+              0.295
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.29,
+              -0.355
+            ],
+            "size_m": [
+              1.45,
+              0.58,
+              0.295
+            ]
+          }
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "410784548a3ea6c9a83f6e27e97ea273c9c414cc88c7ae6a41d065f92dec2133",
+      "path": "asset_staging/honey/42/kit_steps/kit_steps.glb",
+      "source": "asset_staging/honey/42/kit_steps/kit_steps.blend",
+      "visual_note": "Silhouette checked on the module sheet. Verify assembled seams and openings during map integration.",
+      "previews": {
+        "front": "asset_staging/honey/42/kit_steps/front.png",
+        "side": "asset_staging/honey/42/kit_steps/side.png",
+        "back": "asset_staging/honey/42/kit_steps/back.png",
+        "quarter": "asset_staging/honey/42/kit_steps/quarter.png",
+        "wire": "asset_staging/honey/42/kit_steps/wire.png"
+      }
+    },
+    {
+      "triangles": 264,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "wood",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        3.999,
+        4.0,
+        0.214
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "kit_wall",
+      "category": "modular_architecture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 580,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          2,
+          0
+        ],
+        "size_m": [
+          4,
+          4,
+          0.2
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "1c91b2de0b13d7d7cd0114e9327f0a781c8094c33a047865603a9ab13b264919",
+      "path": "asset_staging/honey/42/kit_wall/kit_wall.glb",
+      "source": "asset_staging/honey/42/kit_wall/kit_wall.blend",
+      "visual_note": "Silhouette checked on the module sheet. Verify assembled seams and openings during map integration.",
+      "previews": {
+        "front": "asset_staging/honey/42/kit_wall/front.png",
+        "side": "asset_staging/honey/42/kit_wall/side.png",
+        "back": "asset_staging/honey/42/kit_wall/back.png",
+        "quarter": "asset_staging/honey/42/kit_wall/quarter.png",
+        "wire": "asset_staging/honey/42/kit_wall/wire.png"
+      }
+    },
+    {
+      "triangles": 476,
+      "zero_area": 0,
+      "coincident": 0,
+      "invalid_normals": 0,
+      "materials": [
+        "wood",
+        "wood_dark",
+        "wood_light"
+      ],
+      "dimensions_m": [
+        3.999,
+        4.0,
+        0.32
+      ],
+      "floor_offset_m": 0.0,
+      "uv_meshes": 1,
+      "meshes": 1,
+      "id": "kit_windowbay",
+      "category": "modular_architecture",
+      "variant": "honey",
+      "seed": 42,
+      "budget": 650,
+      "pivot": "floor_center",
+      "lod_of": null,
+      "orientation": "Godot -Z front, Y up",
+      "scale": 1.0,
+      "animations": [],
+      "godot_animation_names": [],
+      "collision": {
+        "type": "compound",
+        "parts": [
+          {
+            "center_m": [
+              -1.385,
+              2,
+              0
+            ],
+            "size_m": [
+              1.23,
+              4,
+              0.2
+            ]
+          },
+          {
+            "center_m": [
+              1.385,
+              2,
+              0
+            ],
+            "size_m": [
+              1.23,
+              4,
+              0.2
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              3.28,
+              0
+            ],
+            "size_m": [
+              1.54,
+              1.44,
+              0.2
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.55,
+              0
+            ],
+            "size_m": [
+              1.54,
+              1.1,
+              0.2
+            ]
+          }
+        ]
+      },
+      "named_nodes": [],
+      "provenance": "original_procedural",
+      "license": "project-owned candidate, no third-party mesh",
+      "runtime_integration": false,
+      "geometry_validated": true,
+      "godot_reimported": true,
+      "visual_status": "reviewed_candidate",
+      "key": "66d24bb8db3e4664d339868857a432a83c03e39d82c5672f1abbcc96b5f21bc6",
+      "path": "asset_staging/honey/42/kit_windowbay/kit_windowbay.glb",
+      "source": "asset_staging/honey/42/kit_windowbay/kit_windowbay.blend",
+      "visual_note": "Silhouette checked on the module sheet. Verify assembled seams and openings during map integration.",
+      "previews": {
+        "front": "asset_staging/honey/42/kit_windowbay/front.png",
+        "side": "asset_staging/honey/42/kit_windowbay/side.png",
+        "back": "asset_staging/honey/42/kit_windowbay/back.png",
+        "quarter": "asset_staging/honey/42/kit_windowbay/quarter.png",
+        "wire": "asset_staging/honey/42/kit_windowbay/wire.png"
+      }
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "building",
+      "floor_height_m": 0.22,
+      "footprint_m": [
+        12.8,
+        17.44
+      ],
+      "original_name": "saloon",
+      "label": "Saloon",
+      "door_node": "EntranceHinge",
+      "window_nodes": [
+        "Window00",
+        "Window01",
+        "Window02",
+        "Window03",
+        "Window04",
+        "Window05",
+        "Window06",
+        "Window07",
+        "Window08"
+      ],
+      "openings": [
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 7.91,
+          "range": [
+            3.3668000000000005,
+            4.4668
+          ],
+          "height": [
+            1.13,
+            2.1
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 7.91,
+          "range": [
+            -4.4668,
+            -3.3668000000000005
+          ],
+          "height": [
+            1.13,
+            2.1
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 7.91,
+          "range": [
+            3.3668000000000005,
+            4.4668
+          ],
+          "height": [
+            4.12,
+            5.16
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 7.91,
+          "range": [
+            -4.4668,
+            -3.3668000000000005
+          ],
+          "height": [
+            4.12,
+            5.16
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 7.91,
+          "range": [
+            -0.55,
+            0.55
+          ],
+          "height": [
+            4.12,
+            5.16
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": 6.3100000000000005,
+          "range": [
+            0.67,
+            1.65
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": 6.3100000000000005,
+          "range": [
+            -1.73,
+            -0.75
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": -6.3100000000000005,
+          "range": [
+            0.67,
+            1.65
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": -6.3100000000000005,
+          "range": [
+            -1.73,
+            -0.75
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "door",
+          "axis": "x",
+          "offset": 8.0,
+          "range": [
+            -1.07,
+            1.07
+          ],
+          "height": [
+            0.24,
+            2.4699999999999998
+          ]
+        }
+      ],
+      "collision": {
+        "type": "compound",
+        "parts": [
+          {
+            "center_m": [
+              0,
+              0.11,
+              0
+            ],
+            "size_m": [
+              12.8,
+              0.22,
+              16.0
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.11,
+              -8.72
+            ],
+            "size_m": [
+              12.8,
+              0.22,
+              1.44
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.055,
+              -9.785
+            ],
+            "size_m": [
+              2.52,
+              0.11,
+              0.231
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.11,
+              -9.555
+            ],
+            "size_m": [
+              2.52,
+              0.22,
+              0.231
+            ]
+          },
+          {
+            "center_m": [
+              5.433400000000001,
+              2.62,
+              -7.91
+            ],
+            "size_m": [
+              1.9332000000000003,
+              4.76,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              3.9168000000000003,
+              0.6849999999999999,
+              -7.91
+            ],
+            "size_m": [
+              1.0999999999999996,
+              0.8899999999999999,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              3.9168000000000003,
+              3.1100000000000003,
+              -7.91
+            ],
+            "size_m": [
+              1.0999999999999996,
+              2.02,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              2.2184000000000004,
+              2.62,
+              -7.91
+            ],
+            "size_m": [
+              2.2968,
+              4.76,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              0.81,
+              3.735,
+              -7.91
+            ],
+            "size_m": [
+              0.52,
+              2.5300000000000002,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              3.295,
+              -7.91
+            ],
+            "size_m": [
+              1.1,
+              1.6500000000000004,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.81,
+              3.735,
+              -7.91
+            ],
+            "size_m": [
+              0.52,
+              2.5300000000000002,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.2184000000000004,
+              2.62,
+              -7.91
+            ],
+            "size_m": [
+              2.2968,
+              4.76,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -3.9168000000000003,
+              0.6849999999999999,
+              -7.91
+            ],
+            "size_m": [
+              1.0999999999999996,
+              0.8899999999999999,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -3.9168000000000003,
+              3.1100000000000003,
+              -7.91
+            ],
+            "size_m": [
+              1.0999999999999996,
+              2.02,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -5.433400000000001,
+              2.62,
+              -7.91
+            ],
+            "size_m": [
+              1.9332000000000003,
+              4.76,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              2.62,
+              7.91
+            ],
+            "size_m": [
+              12.8,
+              4.76,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              6.3100000000000005,
+              2.62,
+              -4.735
+            ],
+            "size_m": [
+              0.18,
+              4.76,
+              6.17
+            ]
+          },
+          {
+            "center_m": [
+              6.3100000000000005,
+              0.745,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              6.3100000000000005,
+              3.655,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              2.6900000000000004,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              6.3100000000000005,
+              2.62,
+              0.03999999999999998
+            ],
+            "size_m": [
+              0.18,
+              4.76,
+              1.42
+            ]
+          },
+          {
+            "center_m": [
+              6.3100000000000005,
+              0.745,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              6.3100000000000005,
+              3.655,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              2.6900000000000004,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              6.3100000000000005,
+              2.62,
+              4.775
+            ],
+            "size_m": [
+              0.18,
+              4.76,
+              6.09
+            ]
+          },
+          {
+            "center_m": [
+              -6.3100000000000005,
+              2.62,
+              -4.735
+            ],
+            "size_m": [
+              0.18,
+              4.76,
+              6.17
+            ]
+          },
+          {
+            "center_m": [
+              -6.3100000000000005,
+              0.745,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -6.3100000000000005,
+              3.655,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              2.6900000000000004,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -6.3100000000000005,
+              2.62,
+              0.03999999999999998
+            ],
+            "size_m": [
+              0.18,
+              4.76,
+              1.42
+            ]
+          },
+          {
+            "center_m": [
+              -6.3100000000000005,
+              0.745,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              -6.3100000000000005,
+              3.655,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              2.6900000000000004,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              -6.3100000000000005,
+              2.62,
+              4.775
+            ],
+            "size_m": [
+              0.18,
+              4.76,
+              6.09
+            ]
+          },
+          {
+            "center_m": [
+              0.7149999999999999,
+              3.2,
+              0.001
+            ],
+            "size_m": [
+              11.370000000000001,
+              0.17,
+              15.66
+            ]
+          },
+          {
+            "center_m": [
+              -5.565,
+              0.33461538461538465,
+              -4.8
+            ],
+            "size_m": [
+              1.19,
+              0.22923076923076924,
+              0.7504615384615384
+            ]
+          },
+          {
+            "center_m": [
+              -5.565,
+              0.4492307692307692,
+              -4.061538461538461
+            ],
+            "size_m": [
+              1.19,
+              0.4584615384615385,
+              0.7504615384615384
+            ]
+          },
+          {
+            "center_m": [
+              -5.565,
+              0.5638461538461539,
+              -3.323076923076923
+            ],
+            "size_m": [
+              1.19,
+              0.6876923076923077,
+              0.7504615384615384
+            ]
+          },
+          {
+            "center_m": [
+              -5.565,
+              0.6784615384615384,
+              -2.5846153846153848
+            ],
+            "size_m": [
+              1.19,
+              0.916923076923077,
+              0.7504615384615384
+            ]
+          },
+          {
+            "center_m": [
+              -5.565,
+              0.7930769230769231,
+              -1.8461538461538463
+            ],
+            "size_m": [
+              1.19,
+              1.1461538461538463,
+              0.7504615384615384
+            ]
+          },
+          {
+            "center_m": [
+              -5.565,
+              0.9076923076923077,
+              -1.1076923076923073
+            ],
+            "size_m": [
+              1.19,
+              1.3753846153846154,
+              0.7504615384615384
+            ]
+          },
+          {
+            "center_m": [
+              -5.565,
+              1.0223076923076924,
+              -0.3692307692307697
+            ],
+            "size_m": [
+              1.19,
+              1.6046153846153846,
+              0.7504615384615384
+            ]
+          },
+          {
+            "center_m": [
+              -5.565,
+              1.136923076923077,
+              0.3692307692307697
+            ],
+            "size_m": [
+              1.19,
+              1.833846153846154,
+              0.7504615384615384
+            ]
+          },
+          {
+            "center_m": [
+              -5.565,
+              1.2515384615384615,
+              1.1076923076923073
+            ],
+            "size_m": [
+              1.19,
+              2.063076923076923,
+              0.7504615384615384
+            ]
+          },
+          {
+            "center_m": [
+              -5.565,
+              1.3661538461538463,
+              1.8461538461538458
+            ],
+            "size_m": [
+              1.19,
+              2.2923076923076926,
+              0.7504615384615384
+            ]
+          },
+          {
+            "center_m": [
+              -5.565,
+              1.4807692307692306,
+              2.584615384615385
+            ],
+            "size_m": [
+              1.19,
+              2.5215384615384613,
+              0.7504615384615384
+            ]
+          },
+          {
+            "center_m": [
+              -5.565,
+              1.5953846153846154,
+              3.323076923076923
+            ],
+            "size_m": [
+              1.19,
+              2.750769230769231,
+              0.7504615384615384
+            ]
+          },
+          {
+            "center_m": [
+              -5.565,
+              1.71,
+              4.06153846153846
+            ],
+            "size_m": [
+              1.19,
+              2.98,
+              0.7504615384615384
+            ]
+          }
+        ]
+      },
+      "walk_test": {
+        "street": [
+          0,
+          1.19,
+          -10.5
+        ],
+        "inside": [
+          0,
+          1.19,
+          0
+        ],
+        "blocked": [
+          1.49,
+          1.19,
+          0
+        ]
+      },
+      "source_surfaces": 26,
+      "storeys": 2,
+      "upper_stair_note": "Explicit steps and open floor; integration can substitute a nav ramp",
+      "id": "building_saloon",
+      "category": "buildings",
+      "statistics": {
+        "triangles": 3976,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 13,
+        "surfaces": 23,
+        "meshes": 13,
+        "dimensions_m": [
+          13.568,
+          7.1,
+          19.9805
+        ],
+        "floor_m": 0.0,
+        "budget": 4600
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/building_saloon/building_saloon.glb",
+      "blender_source": "asset_staging/v2/production/building_saloon/building_saloon.blend",
+      "preview": "asset_staging/v2/production/building_saloon/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/building_saloon",
+      "package": "production",
+      "resource": "res://v2/production/building_saloon/building_saloon.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "building",
+      "floor_height_m": 0.22,
+      "footprint_m": [
+        8.93,
+        8.82
+      ],
+      "original_name": "general_store",
+      "label": "General Store",
+      "door_node": "EntranceHinge",
+      "window_nodes": [
+        "Window00",
+        "Window01",
+        "Window02",
+        "Window03",
+        "Window04",
+        "Window05"
+      ],
+      "openings": [
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 3.6,
+          "range": [
+            2.1825799999999997,
+            3.2825800000000003
+          ],
+          "height": [
+            1.13,
+            2.1
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 3.6,
+          "range": [
+            -3.2825800000000003,
+            -2.1825799999999997
+          ],
+          "height": [
+            1.13,
+            2.1
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": 4.375,
+          "range": [
+            0.67,
+            1.65
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": 4.375,
+          "range": [
+            -1.73,
+            -0.75
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": -4.375,
+          "range": [
+            0.67,
+            1.65
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": -4.375,
+          "range": [
+            -1.73,
+            -0.75
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "door",
+          "axis": "x",
+          "offset": 3.69,
+          "range": [
+            -0.735,
+            0.735
+          ],
+          "height": [
+            0.24,
+            2.4699999999999998
+          ]
+        }
+      ],
+      "collision": {
+        "type": "compound",
+        "parts": [
+          {
+            "center_m": [
+              0,
+              0.11,
+              0
+            ],
+            "size_m": [
+              8.93,
+              0.22,
+              7.38
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.11,
+              -4.41
+            ],
+            "size_m": [
+              8.93,
+              0.22,
+              1.44
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.055,
+              -5.475
+            ],
+            "size_m": [
+              1.85,
+              0.11,
+              0.231
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.11,
+              -5.245
+            ],
+            "size_m": [
+              1.85,
+              0.22,
+              0.231
+            ]
+          },
+          {
+            "center_m": [
+              3.87379,
+              2.2150000000000003,
+              -3.6
+            ],
+            "size_m": [
+              1.1824199999999996,
+              3.95,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              2.73258,
+              0.6849999999999999,
+              -3.6
+            ],
+            "size_m": [
+              1.1000000000000005,
+              0.8899999999999999,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              2.73258,
+              3.1450000000000005,
+              -3.6
+            ],
+            "size_m": [
+              1.1000000000000005,
+              2.0900000000000003,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              1.4587899999999998,
+              2.2150000000000003,
+              -3.6
+            ],
+            "size_m": [
+              1.4475799999999999,
+              3.95,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              3.33,
+              -3.6
+            ],
+            "size_m": [
+              1.47,
+              1.7200000000000006,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -1.4587899999999998,
+              2.2150000000000003,
+              -3.6
+            ],
+            "size_m": [
+              1.4475799999999999,
+              3.95,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.73258,
+              0.6849999999999999,
+              -3.6
+            ],
+            "size_m": [
+              1.1000000000000005,
+              0.8899999999999999,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.73258,
+              3.1450000000000005,
+              -3.6
+            ],
+            "size_m": [
+              1.1000000000000005,
+              2.0900000000000003,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -3.87379,
+              2.2150000000000003,
+              -3.6
+            ],
+            "size_m": [
+              1.1824199999999996,
+              3.95,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              2.2150000000000003,
+              3.6
+            ],
+            "size_m": [
+              8.93,
+              3.95,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              4.375,
+              2.2150000000000003,
+              -2.58
+            ],
+            "size_m": [
+              0.18,
+              3.95,
+              1.8599999999999999
+            ]
+          },
+          {
+            "center_m": [
+              4.375,
+              0.745,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              4.375,
+              3.25,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.8800000000000008,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              4.375,
+              2.2150000000000003,
+              0.03999999999999998
+            ],
+            "size_m": [
+              0.18,
+              3.95,
+              1.42
+            ]
+          },
+          {
+            "center_m": [
+              4.375,
+              0.745,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              4.375,
+              3.25,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.8800000000000008,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              4.375,
+              2.2150000000000003,
+              2.62
+            ],
+            "size_m": [
+              0.18,
+              3.95,
+              1.7799999999999998
+            ]
+          },
+          {
+            "center_m": [
+              -4.375,
+              2.2150000000000003,
+              -2.58
+            ],
+            "size_m": [
+              0.18,
+              3.95,
+              1.8599999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -4.375,
+              0.745,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -4.375,
+              3.25,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.8800000000000008,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -4.375,
+              2.2150000000000003,
+              0.03999999999999998
+            ],
+            "size_m": [
+              0.18,
+              3.95,
+              1.42
+            ]
+          },
+          {
+            "center_m": [
+              -4.375,
+              0.745,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              -4.375,
+              3.25,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.8800000000000008,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              -4.375,
+              2.2150000000000003,
+              2.62
+            ],
+            "size_m": [
+              0.18,
+              3.95,
+              1.7799999999999998
+            ]
+          },
+          {
+            "center_m": [
+              2.789925,
+              1.4100000000000001,
+              1.4022
+            ],
+            "size_m": [
+              2.9901500000000003,
+              2.34,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.789925,
+              1.4100000000000001,
+              1.4022
+            ],
+            "size_m": [
+              2.9901500000000003,
+              2.34,
+              0.18
+            ]
+          }
+        ]
+      },
+      "walk_test": {
+        "street": [
+          0,
+          1.19,
+          -6.1899999999999995
+        ],
+        "inside": [
+          0,
+          1.19,
+          0
+        ],
+        "blocked": [
+          1.155,
+          1.19,
+          0
+        ]
+      },
+      "source_surfaces": 21,
+      "storeys": 1,
+      "upper_stair_note": null,
+      "id": "building_general_store",
+      "category": "buildings",
+      "statistics": {
+        "triangles": 2364,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 10,
+        "surfaces": 17,
+        "meshes": 10,
+        "dimensions_m": [
+          9.4658,
+          5.19,
+          10.2399
+        ],
+        "floor_m": 0.0,
+        "budget": 4600
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/building_general_store/building_general_store.glb",
+      "blender_source": "asset_staging/v2/production/building_general_store/building_general_store.blend",
+      "preview": "asset_staging/v2/production/building_general_store/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/building_general_store",
+      "package": "production",
+      "resource": "res://v2/production/building_general_store/building_general_store.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "building",
+      "floor_height_m": 0.22,
+      "footprint_m": [
+        7.05,
+        8.12
+      ],
+      "original_name": "bank",
+      "label": "Bank",
+      "door_node": "EntranceHinge",
+      "window_nodes": [
+        "Window00",
+        "Window01",
+        "Window02",
+        "Window03",
+        "Window04",
+        "Window05",
+        "Window06",
+        "Window07",
+        "Window08"
+      ],
+      "openings": [
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 3.25,
+          "range": [
+            1.6072999999999997,
+            2.7073
+          ],
+          "height": [
+            1.13,
+            2.1
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 3.25,
+          "range": [
+            -2.7073,
+            -1.6072999999999997
+          ],
+          "height": [
+            1.13,
+            2.1
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 3.25,
+          "range": [
+            1.6072999999999997,
+            2.7073
+          ],
+          "height": [
+            4.12,
+            5.16
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 3.25,
+          "range": [
+            -2.7073,
+            -1.6072999999999997
+          ],
+          "height": [
+            4.12,
+            5.16
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 3.25,
+          "range": [
+            -0.55,
+            0.55
+          ],
+          "height": [
+            4.12,
+            5.16
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": 3.435,
+          "range": [
+            0.67,
+            1.65
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": 3.435,
+          "range": [
+            -1.73,
+            -0.75
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": -3.435,
+          "range": [
+            0.67,
+            1.65
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": -3.435,
+          "range": [
+            -1.73,
+            -0.75
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "door",
+          "axis": "x",
+          "offset": 3.34,
+          "range": [
+            -0.735,
+            0.735
+          ],
+          "height": [
+            0.24,
+            2.4699999999999998
+          ]
+        }
+      ],
+      "collision": {
+        "type": "compound",
+        "parts": [
+          {
+            "center_m": [
+              0,
+              0.11,
+              0
+            ],
+            "size_m": [
+              7.05,
+              0.22,
+              6.68
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.11,
+              -4.06
+            ],
+            "size_m": [
+              7.05,
+              0.22,
+              1.44
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.055,
+              -5.124999999999999
+            ],
+            "size_m": [
+              1.85,
+              0.11,
+              0.231
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.11,
+              -4.895
+            ],
+            "size_m": [
+              1.85,
+              0.22,
+              0.231
+            ]
+          },
+          {
+            "center_m": [
+              3.11615,
+              3.6900000000000004,
+              -3.25
+            ],
+            "size_m": [
+              0.8176999999999999,
+              6.9,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              2.1572999999999998,
+              0.6849999999999999,
+              -3.25
+            ],
+            "size_m": [
+              1.1000000000000003,
+              0.8899999999999999,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              2.1572999999999998,
+              3.1100000000000003,
+              -3.25
+            ],
+            "size_m": [
+              1.1000000000000003,
+              2.02,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              2.1572999999999998,
+              6.15,
+              -3.25
+            ],
+            "size_m": [
+              1.1000000000000003,
+              1.9800000000000004,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              1.17115,
+              3.6900000000000004,
+              -3.25
+            ],
+            "size_m": [
+              0.8722999999999997,
+              6.9,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              0.6425000000000001,
+              4.805,
+              -3.25
+            ],
+            "size_m": [
+              0.18499999999999994,
+              4.670000000000001,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              3.295,
+              -3.25
+            ],
+            "size_m": [
+              1.1,
+              1.6500000000000004,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              6.15,
+              -3.25
+            ],
+            "size_m": [
+              1.1,
+              1.9800000000000004,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.6425000000000001,
+              4.805,
+              -3.25
+            ],
+            "size_m": [
+              0.18499999999999994,
+              4.670000000000001,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -1.17115,
+              3.6900000000000004,
+              -3.25
+            ],
+            "size_m": [
+              0.8722999999999997,
+              6.9,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.1572999999999998,
+              0.6849999999999999,
+              -3.25
+            ],
+            "size_m": [
+              1.1000000000000003,
+              0.8899999999999999,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.1572999999999998,
+              3.1100000000000003,
+              -3.25
+            ],
+            "size_m": [
+              1.1000000000000003,
+              2.02,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.1572999999999998,
+              6.15,
+              -3.25
+            ],
+            "size_m": [
+              1.1000000000000003,
+              1.9800000000000004,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -3.11615,
+              3.6900000000000004,
+              -3.25
+            ],
+            "size_m": [
+              0.8176999999999999,
+              6.9,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              3.6900000000000004,
+              3.25
+            ],
+            "size_m": [
+              7.05,
+              6.9,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              3.435,
+              3.6900000000000004,
+              -2.405
+            ],
+            "size_m": [
+              0.18,
+              6.9,
+              1.5099999999999998
+            ]
+          },
+          {
+            "center_m": [
+              3.435,
+              0.745,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              3.435,
+              4.725,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              4.830000000000001,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              3.435,
+              3.6900000000000004,
+              0.03999999999999998
+            ],
+            "size_m": [
+              0.18,
+              6.9,
+              1.42
+            ]
+          },
+          {
+            "center_m": [
+              3.435,
+              0.745,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              3.435,
+              4.725,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              4.830000000000001,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              3.435,
+              3.6900000000000004,
+              2.445
+            ],
+            "size_m": [
+              0.18,
+              6.9,
+              1.4299999999999997
+            ]
+          },
+          {
+            "center_m": [
+              -3.435,
+              3.6900000000000004,
+              -2.405
+            ],
+            "size_m": [
+              0.18,
+              6.9,
+              1.5099999999999998
+            ]
+          },
+          {
+            "center_m": [
+              -3.435,
+              0.745,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -3.435,
+              4.725,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              4.830000000000001,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -3.435,
+              3.6900000000000004,
+              0.03999999999999998
+            ],
+            "size_m": [
+              0.18,
+              6.9,
+              1.42
+            ]
+          },
+          {
+            "center_m": [
+              -3.435,
+              0.745,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              -3.435,
+              4.725,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              4.830000000000001,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              -3.435,
+              3.6900000000000004,
+              2.445
+            ],
+            "size_m": [
+              0.18,
+              6.9,
+              1.4299999999999997
+            ]
+          },
+          {
+            "center_m": [
+              2.1836249999999997,
+              1.4100000000000001,
+              1.2691999999999999
+            ],
+            "size_m": [
+              2.32275,
+              2.34,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.1836249999999997,
+              1.4100000000000001,
+              1.2691999999999999
+            ],
+            "size_m": [
+              2.32275,
+              2.34,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              0.7150000000000001,
+              3.2,
+              0.001
+            ],
+            "size_m": [
+              5.619999999999999,
+              0.17,
+              6.34
+            ]
+          },
+          {
+            "center_m": [
+              -2.6899999999999995,
+              0.33461538461538465,
+              -2.004
+            ],
+            "size_m": [
+              1.19,
+              0.22923076923076924,
+              0.3203076923076923
+            ]
+          },
+          {
+            "center_m": [
+              -2.6899999999999995,
+              0.4492307692307692,
+              -1.6956923076923078
+            ],
+            "size_m": [
+              1.19,
+              0.4584615384615385,
+              0.3203076923076923
+            ]
+          },
+          {
+            "center_m": [
+              -2.6899999999999995,
+              0.5638461538461539,
+              -1.3873846153846154
+            ],
+            "size_m": [
+              1.19,
+              0.6876923076923077,
+              0.3203076923076923
+            ]
+          },
+          {
+            "center_m": [
+              -2.6899999999999995,
+              0.6784615384615384,
+              -1.079076923076923
+            ],
+            "size_m": [
+              1.19,
+              0.916923076923077,
+              0.3203076923076923
+            ]
+          },
+          {
+            "center_m": [
+              -2.6899999999999995,
+              0.7930769230769231,
+              -0.7707692307692309
+            ],
+            "size_m": [
+              1.19,
+              1.1461538461538463,
+              0.3203076923076923
+            ]
+          },
+          {
+            "center_m": [
+              -2.6899999999999995,
+              0.9076923076923077,
+              -0.4624615384615385
+            ],
+            "size_m": [
+              1.19,
+              1.3753846153846154,
+              0.3203076923076923
+            ]
+          },
+          {
+            "center_m": [
+              -2.6899999999999995,
+              1.0223076923076924,
+              -0.1541538461538463
+            ],
+            "size_m": [
+              1.19,
+              1.6046153846153846,
+              0.3203076923076923
+            ]
+          },
+          {
+            "center_m": [
+              -2.6899999999999995,
+              1.136923076923077,
+              0.15415384615384609
+            ],
+            "size_m": [
+              1.19,
+              1.833846153846154,
+              0.3203076923076923
+            ]
+          },
+          {
+            "center_m": [
+              -2.6899999999999995,
+              1.2515384615384615,
+              0.46246153846153826
+            ],
+            "size_m": [
+              1.19,
+              2.063076923076923,
+              0.3203076923076923
+            ]
+          },
+          {
+            "center_m": [
+              -2.6899999999999995,
+              1.3661538461538463,
+              0.7707692307692304
+            ],
+            "size_m": [
+              1.19,
+              2.2923076923076926,
+              0.3203076923076923
+            ]
+          },
+          {
+            "center_m": [
+              -2.6899999999999995,
+              1.4807692307692306,
+              1.079076923076923
+            ],
+            "size_m": [
+              1.19,
+              2.5215384615384613,
+              0.3203076923076923
+            ]
+          },
+          {
+            "center_m": [
+              -2.6899999999999995,
+              1.5953846153846154,
+              1.3873846153846148
+            ],
+            "size_m": [
+              1.19,
+              2.750769230769231,
+              0.3203076923076923
+            ]
+          },
+          {
+            "center_m": [
+              -2.6899999999999995,
+              1.71,
+              1.6956923076923074
+            ],
+            "size_m": [
+              1.19,
+              2.98,
+              0.3203076923076923
+            ]
+          }
+        ]
+      },
+      "walk_test": {
+        "street": [
+          0,
+          1.19,
+          -5.84
+        ],
+        "inside": [
+          0,
+          1.19,
+          0
+        ],
+        "blocked": [
+          1.155,
+          1.19,
+          0
+        ]
+      },
+      "source_surfaces": 29,
+      "storeys": 2,
+      "upper_stair_note": "Explicit steps and open floor; integration can substitute a nav ramp",
+      "id": "building_bank",
+      "category": "buildings",
+      "statistics": {
+        "triangles": 3712,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 13,
+        "surfaces": 23,
+        "meshes": 13,
+        "dimensions_m": [
+          7.473,
+          9.24,
+          9.4489
+        ],
+        "floor_m": 0.0,
+        "budget": 4600
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/building_bank/building_bank.glb",
+      "blender_source": "asset_staging/v2/production/building_bank/building_bank.blend",
+      "preview": "asset_staging/v2/production/building_bank/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/building_bank",
+      "package": "production",
+      "resource": "res://v2/production/building_bank/building_bank.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "building",
+      "floor_height_m": 0.22,
+      "footprint_m": [
+        7.94,
+        8.67
+      ],
+      "original_name": "hotel",
+      "label": "Hotel",
+      "door_node": "EntranceHinge",
+      "window_nodes": [
+        "Window00",
+        "Window01",
+        "Window02",
+        "Window03",
+        "Window04",
+        "Window05",
+        "Window06",
+        "Window07",
+        "Window08"
+      ],
+      "openings": [
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 3.5250000000000004,
+          "range": [
+            1.87964,
+            2.97964
+          ],
+          "height": [
+            1.13,
+            2.1
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 3.5250000000000004,
+          "range": [
+            -2.97964,
+            -1.87964
+          ],
+          "height": [
+            1.13,
+            2.1
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 3.5250000000000004,
+          "range": [
+            1.87964,
+            2.97964
+          ],
+          "height": [
+            4.12,
+            5.16
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 3.5250000000000004,
+          "range": [
+            -2.97964,
+            -1.87964
+          ],
+          "height": [
+            4.12,
+            5.16
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 3.5250000000000004,
+          "range": [
+            -0.55,
+            0.55
+          ],
+          "height": [
+            4.12,
+            5.16
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": 3.8800000000000003,
+          "range": [
+            0.67,
+            1.65
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": 3.8800000000000003,
+          "range": [
+            -1.73,
+            -0.75
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": -3.8800000000000003,
+          "range": [
+            0.67,
+            1.65
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": -3.8800000000000003,
+          "range": [
+            -1.73,
+            -0.75
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "door",
+          "axis": "x",
+          "offset": 3.615,
+          "range": [
+            -0.735,
+            0.735
+          ],
+          "height": [
+            0.24,
+            2.4699999999999998
+          ]
+        }
+      ],
+      "collision": {
+        "type": "compound",
+        "parts": [
+          {
+            "center_m": [
+              0,
+              0.11,
+              0
+            ],
+            "size_m": [
+              7.94,
+              0.22,
+              7.23
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.11,
+              -4.335
+            ],
+            "size_m": [
+              7.94,
+              0.22,
+              1.44
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.055,
+              -5.3999999999999995
+            ],
+            "size_m": [
+              1.85,
+              0.11,
+              0.231
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.11,
+              -5.17
+            ],
+            "size_m": [
+              1.85,
+              0.22,
+              0.231
+            ]
+          },
+          {
+            "center_m": [
+              3.4748200000000002,
+              3.8950000000000005,
+              -3.5250000000000004
+            ],
+            "size_m": [
+              0.9903600000000004,
+              7.3100000000000005,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              2.42964,
+              0.6849999999999999,
+              -3.5250000000000004
+            ],
+            "size_m": [
+              1.0999999999999999,
+              0.8899999999999999,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              2.42964,
+              3.1100000000000003,
+              -3.5250000000000004
+            ],
+            "size_m": [
+              1.0999999999999999,
+              2.02,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              2.42964,
+              6.355,
+              -3.5250000000000004
+            ],
+            "size_m": [
+              1.0999999999999999,
+              2.3900000000000006,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              1.30732,
+              3.8950000000000005,
+              -3.5250000000000004
+            ],
+            "size_m": [
+              1.1446399999999999,
+              7.3100000000000005,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              0.6425000000000001,
+              5.01,
+              -3.5250000000000004
+            ],
+            "size_m": [
+              0.18499999999999994,
+              5.080000000000001,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              3.295,
+              -3.5250000000000004
+            ],
+            "size_m": [
+              1.1,
+              1.6500000000000004,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              6.355,
+              -3.5250000000000004
+            ],
+            "size_m": [
+              1.1,
+              2.3900000000000006,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.6425000000000001,
+              5.01,
+              -3.5250000000000004
+            ],
+            "size_m": [
+              0.18499999999999994,
+              5.080000000000001,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -1.30732,
+              3.8950000000000005,
+              -3.5250000000000004
+            ],
+            "size_m": [
+              1.1446399999999999,
+              7.3100000000000005,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.42964,
+              0.6849999999999999,
+              -3.5250000000000004
+            ],
+            "size_m": [
+              1.0999999999999999,
+              0.8899999999999999,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.42964,
+              3.1100000000000003,
+              -3.5250000000000004
+            ],
+            "size_m": [
+              1.0999999999999999,
+              2.02,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.42964,
+              6.355,
+              -3.5250000000000004
+            ],
+            "size_m": [
+              1.0999999999999999,
+              2.3900000000000006,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -3.4748200000000002,
+              3.8950000000000005,
+              -3.5250000000000004
+            ],
+            "size_m": [
+              0.9903600000000004,
+              7.3100000000000005,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              3.8950000000000005,
+              3.5250000000000004
+            ],
+            "size_m": [
+              7.94,
+              7.3100000000000005,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              3.8800000000000003,
+              3.8950000000000005,
+              -2.5425
+            ],
+            "size_m": [
+              0.18,
+              7.3100000000000005,
+              1.7850000000000001
+            ]
+          },
+          {
+            "center_m": [
+              3.8800000000000003,
+              0.745,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              3.8800000000000003,
+              4.93,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              5.240000000000001,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              3.8800000000000003,
+              3.8950000000000005,
+              0.03999999999999998
+            ],
+            "size_m": [
+              0.18,
+              7.3100000000000005,
+              1.42
+            ]
+          },
+          {
+            "center_m": [
+              3.8800000000000003,
+              0.745,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              3.8800000000000003,
+              4.93,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              5.240000000000001,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              3.8800000000000003,
+              3.8950000000000005,
+              2.5825
+            ],
+            "size_m": [
+              0.18,
+              7.3100000000000005,
+              1.705
+            ]
+          },
+          {
+            "center_m": [
+              -3.8800000000000003,
+              3.8950000000000005,
+              -2.5425
+            ],
+            "size_m": [
+              0.18,
+              7.3100000000000005,
+              1.7850000000000001
+            ]
+          },
+          {
+            "center_m": [
+              -3.8800000000000003,
+              0.745,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -3.8800000000000003,
+              4.93,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              5.240000000000001,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -3.8800000000000003,
+              3.8950000000000005,
+              0.03999999999999998
+            ],
+            "size_m": [
+              0.18,
+              7.3100000000000005,
+              1.42
+            ]
+          },
+          {
+            "center_m": [
+              -3.8800000000000003,
+              0.745,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              -3.8800000000000003,
+              4.93,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              5.240000000000001,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              -3.8800000000000003,
+              3.8950000000000005,
+              2.5825
+            ],
+            "size_m": [
+              0.18,
+              7.3100000000000005,
+              1.705
+            ]
+          },
+          {
+            "center_m": [
+              2.47065,
+              1.4100000000000001,
+              1.3737000000000001
+            ],
+            "size_m": [
+              2.6387,
+              2.34,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.47065,
+              1.4100000000000001,
+              1.3737000000000001
+            ],
+            "size_m": [
+              2.6387,
+              2.34,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              0.7150000000000001,
+              3.2,
+              0.001
+            ],
+            "size_m": [
+              6.51,
+              0.17,
+              6.890000000000001
+            ]
+          },
+          {
+            "center_m": [
+              -3.135,
+              0.33461538461538465,
+              -2.169
+            ],
+            "size_m": [
+              1.19,
+              0.22923076923076924,
+              0.3456923076923077
+            ]
+          },
+          {
+            "center_m": [
+              -3.135,
+              0.4492307692307692,
+              -1.8353076923076923
+            ],
+            "size_m": [
+              1.19,
+              0.4584615384615385,
+              0.3456923076923077
+            ]
+          },
+          {
+            "center_m": [
+              -3.135,
+              0.5638461538461539,
+              -1.5016153846153846
+            ],
+            "size_m": [
+              1.19,
+              0.6876923076923077,
+              0.3456923076923077
+            ]
+          },
+          {
+            "center_m": [
+              -3.135,
+              0.6784615384615384,
+              -1.1679230769230768
+            ],
+            "size_m": [
+              1.19,
+              0.916923076923077,
+              0.3456923076923077
+            ]
+          },
+          {
+            "center_m": [
+              -3.135,
+              0.7930769230769231,
+              -0.8342307692307693
+            ],
+            "size_m": [
+              1.19,
+              1.1461538461538463,
+              0.3456923076923077
+            ]
+          },
+          {
+            "center_m": [
+              -3.135,
+              0.9076923076923077,
+              -0.5005384615384614
+            ],
+            "size_m": [
+              1.19,
+              1.3753846153846154,
+              0.3456923076923077
+            ]
+          },
+          {
+            "center_m": [
+              -3.135,
+              1.0223076923076924,
+              -0.16684615384615364
+            ],
+            "size_m": [
+              1.19,
+              1.6046153846153846,
+              0.3456923076923077
+            ]
+          },
+          {
+            "center_m": [
+              -3.135,
+              1.136923076923077,
+              0.16684615384615364
+            ],
+            "size_m": [
+              1.19,
+              1.833846153846154,
+              0.3456923076923077
+            ]
+          },
+          {
+            "center_m": [
+              -3.135,
+              1.2515384615384615,
+              0.5005384615384614
+            ],
+            "size_m": [
+              1.19,
+              2.063076923076923,
+              0.3456923076923077
+            ]
+          },
+          {
+            "center_m": [
+              -3.135,
+              1.3661538461538463,
+              0.8342307692307691
+            ],
+            "size_m": [
+              1.19,
+              2.2923076923076926,
+              0.3456923076923077
+            ]
+          },
+          {
+            "center_m": [
+              -3.135,
+              1.4807692307692306,
+              1.1679230769230773
+            ],
+            "size_m": [
+              1.19,
+              2.5215384615384613,
+              0.3456923076923077
+            ]
+          },
+          {
+            "center_m": [
+              -3.135,
+              1.5953846153846154,
+              1.5016153846153841
+            ],
+            "size_m": [
+              1.19,
+              2.750769230769231,
+              0.3456923076923077
+            ]
+          },
+          {
+            "center_m": [
+              -3.135,
+              1.71,
+              1.8353076923076928
+            ],
+            "size_m": [
+              1.19,
+              2.98,
+              0.3456923076923077
+            ]
+          }
+        ]
+      },
+      "walk_test": {
+        "street": [
+          0,
+          1.19,
+          -6.115
+        ],
+        "inside": [
+          0,
+          1.19,
+          0
+        ],
+        "blocked": [
+          1.155,
+          1.19,
+          0
+        ]
+      },
+      "source_surfaces": 29,
+      "storeys": 2,
+      "upper_stair_note": "Explicit steps and open floor; integration can substitute a nav ramp",
+      "id": "building_hotel",
+      "category": "buildings",
+      "statistics": {
+        "triangles": 4036,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 13,
+        "surfaces": 23,
+        "meshes": 13,
+        "dimensions_m": [
+          8.4164,
+          9.65,
+          10.0704
+        ],
+        "floor_m": 0.0,
+        "budget": 4600
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/building_hotel/building_hotel.glb",
+      "blender_source": "asset_staging/v2/production/building_hotel/building_hotel.blend",
+      "preview": "asset_staging/v2/production/building_hotel/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/building_hotel",
+      "package": "production",
+      "resource": "res://v2/production/building_hotel/building_hotel.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "building",
+      "floor_height_m": 0.22,
+      "footprint_m": [
+        6.75,
+        7.58
+      ],
+      "original_name": "sheriff",
+      "label": "Sheriff",
+      "door_node": "EntranceHinge",
+      "window_nodes": [
+        "Window00",
+        "Window01",
+        "Window02",
+        "Window03",
+        "Window04",
+        "Window05"
+      ],
+      "openings": [
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 2.98,
+          "range": [
+            1.6755,
+            2.4555000000000002
+          ],
+          "height": [
+            1.13,
+            2.1
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 2.98,
+          "range": [
+            -2.4555000000000002,
+            -1.6755
+          ],
+          "height": [
+            1.13,
+            2.1
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": 3.285,
+          "range": [
+            0.67,
+            1.65
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": 3.285,
+          "range": [
+            -1.73,
+            -0.75
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": -3.285,
+          "range": [
+            0.67,
+            1.65
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": -3.285,
+          "range": [
+            -1.73,
+            -0.75
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "door",
+          "axis": "x",
+          "offset": 3.07,
+          "range": [
+            -0.735,
+            0.735
+          ],
+          "height": [
+            0.24,
+            2.4699999999999998
+          ]
+        }
+      ],
+      "collision": {
+        "type": "compound",
+        "parts": [
+          {
+            "center_m": [
+              0,
+              0.11,
+              0
+            ],
+            "size_m": [
+              6.75,
+              0.22,
+              6.14
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.11,
+              -3.79
+            ],
+            "size_m": [
+              6.75,
+              0.22,
+              1.44
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.055,
+              -4.8549999999999995
+            ],
+            "size_m": [
+              1.85,
+              0.11,
+              0.231
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.11,
+              -4.625
+            ],
+            "size_m": [
+              1.85,
+              0.22,
+              0.231
+            ]
+          },
+          {
+            "center_m": [
+              2.9152500000000003,
+              2.37,
+              -2.98
+            ],
+            "size_m": [
+              0.9194999999999998,
+              4.26,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              2.0655,
+              0.6849999999999999,
+              -2.98
+            ],
+            "size_m": [
+              0.7800000000000002,
+              0.8899999999999999,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              2.0655,
+              3.3,
+              -2.98
+            ],
+            "size_m": [
+              0.7800000000000002,
+              2.4,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              1.20525,
+              2.37,
+              -2.98
+            ],
+            "size_m": [
+              0.9405,
+              4.26,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              3.485,
+              -2.98
+            ],
+            "size_m": [
+              1.47,
+              2.0300000000000002,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -1.20525,
+              2.37,
+              -2.98
+            ],
+            "size_m": [
+              0.9405,
+              4.26,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.0655,
+              0.6849999999999999,
+              -2.98
+            ],
+            "size_m": [
+              0.7800000000000002,
+              0.8899999999999999,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.0655,
+              3.3,
+              -2.98
+            ],
+            "size_m": [
+              0.7800000000000002,
+              2.4,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.9152500000000003,
+              2.37,
+              -2.98
+            ],
+            "size_m": [
+              0.9194999999999998,
+              4.26,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              2.37,
+              2.98
+            ],
+            "size_m": [
+              6.75,
+              4.26,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              3.285,
+              2.37,
+              -2.2699999999999996
+            ],
+            "size_m": [
+              0.18,
+              4.26,
+              1.2399999999999998
+            ]
+          },
+          {
+            "center_m": [
+              3.285,
+              0.745,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              3.285,
+              3.405,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              2.1900000000000004,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              3.285,
+              2.37,
+              0.03999999999999998
+            ],
+            "size_m": [
+              0.18,
+              4.26,
+              1.42
+            ]
+          },
+          {
+            "center_m": [
+              3.285,
+              0.745,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              3.285,
+              3.405,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              2.1900000000000004,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              3.285,
+              2.37,
+              2.3099999999999996
+            ],
+            "size_m": [
+              0.18,
+              4.26,
+              1.1599999999999997
+            ]
+          },
+          {
+            "center_m": [
+              -3.285,
+              2.37,
+              -2.2699999999999996
+            ],
+            "size_m": [
+              0.18,
+              4.26,
+              1.2399999999999998
+            ]
+          },
+          {
+            "center_m": [
+              -3.285,
+              0.745,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -3.285,
+              3.405,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              2.1900000000000004,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -3.285,
+              2.37,
+              0.03999999999999998
+            ],
+            "size_m": [
+              0.18,
+              4.26,
+              1.42
+            ]
+          },
+          {
+            "center_m": [
+              -3.285,
+              0.745,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              -3.285,
+              3.405,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              2.1900000000000004,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              -3.285,
+              2.37,
+              2.3099999999999996
+            ],
+            "size_m": [
+              0.18,
+              4.26,
+              1.1599999999999997
+            ]
+          },
+          {
+            "center_m": [
+              2.086875,
+              1.4100000000000001,
+              1.1665999999999999
+            ],
+            "size_m": [
+              2.21625,
+              2.34,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.086875,
+              1.4100000000000001,
+              1.1665999999999999
+            ],
+            "size_m": [
+              2.21625,
+              2.34,
+              0.18
+            ]
+          }
+        ]
+      },
+      "walk_test": {
+        "street": [
+          0,
+          1.19,
+          -5.57
+        ],
+        "inside": [
+          0,
+          1.19,
+          0
+        ],
+        "blocked": [
+          1.155,
+          1.19,
+          0
+        ]
+      },
+      "source_surfaces": 20,
+      "storeys": 1,
+      "upper_stair_note": null,
+      "id": "building_sheriff",
+      "category": "buildings",
+      "statistics": {
+        "triangles": 2364,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 10,
+        "surfaces": 17,
+        "meshes": 10,
+        "dimensions_m": [
+          7.155,
+          5.5,
+          8.8387
+        ],
+        "floor_m": 0.0,
+        "budget": 4600
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/building_sheriff/building_sheriff.glb",
+      "blender_source": "asset_staging/v2/production/building_sheriff/building_sheriff.blend",
+      "preview": "asset_staging/v2/production/building_sheriff/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/building_sheriff",
+      "package": "production",
+      "resource": "res://v2/production/building_sheriff/building_sheriff.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "building",
+      "floor_height_m": 0.22,
+      "footprint_m": [
+        7.02,
+        8.61
+      ],
+      "original_name": "post_office",
+      "label": "Post Office",
+      "door_node": "EntranceHinge",
+      "window_nodes": [
+        "Window00",
+        "Window01",
+        "Window02",
+        "Window03",
+        "Window04",
+        "Window05"
+      ],
+      "openings": [
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 3.495,
+          "range": [
+            1.59812,
+            2.6981200000000003
+          ],
+          "height": [
+            1.13,
+            2.1
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 3.495,
+          "range": [
+            -2.6981200000000003,
+            -1.59812
+          ],
+          "height": [
+            1.13,
+            2.1
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": 3.42,
+          "range": [
+            0.67,
+            1.65
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": 3.42,
+          "range": [
+            -1.73,
+            -0.75
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": -3.42,
+          "range": [
+            0.67,
+            1.65
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": -3.42,
+          "range": [
+            -1.73,
+            -0.75
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "door",
+          "axis": "x",
+          "offset": 3.585,
+          "range": [
+            -0.735,
+            0.735
+          ],
+          "height": [
+            0.24,
+            2.4699999999999998
+          ]
+        }
+      ],
+      "collision": {
+        "type": "compound",
+        "parts": [
+          {
+            "center_m": [
+              0,
+              0.11,
+              0
+            ],
+            "size_m": [
+              7.02,
+              0.22,
+              7.17
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.11,
+              -4.305
+            ],
+            "size_m": [
+              7.02,
+              0.22,
+              1.44
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.055,
+              -5.37
+            ],
+            "size_m": [
+              1.85,
+              0.11,
+              0.231
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.11,
+              -5.140000000000001
+            ],
+            "size_m": [
+              1.85,
+              0.22,
+              0.231
+            ]
+          },
+          {
+            "center_m": [
+              3.10406,
+              1.955,
+              -3.495
+            ],
+            "size_m": [
+              0.8118799999999995,
+              3.4299999999999997,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              2.14812,
+              0.6849999999999999,
+              -3.495
+            ],
+            "size_m": [
+              1.1000000000000003,
+              0.8899999999999999,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              2.14812,
+              2.885,
+              -3.495
+            ],
+            "size_m": [
+              1.1000000000000003,
+              1.5699999999999998,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              1.16656,
+              1.955,
+              -3.495
+            ],
+            "size_m": [
+              0.86312,
+              3.4299999999999997,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              3.07,
+              -3.495
+            ],
+            "size_m": [
+              1.47,
+              1.2000000000000002,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -1.16656,
+              1.955,
+              -3.495
+            ],
+            "size_m": [
+              0.86312,
+              3.4299999999999997,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.14812,
+              0.6849999999999999,
+              -3.495
+            ],
+            "size_m": [
+              1.1000000000000003,
+              0.8899999999999999,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.14812,
+              2.885,
+              -3.495
+            ],
+            "size_m": [
+              1.1000000000000003,
+              1.5699999999999998,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -3.10406,
+              1.955,
+              -3.495
+            ],
+            "size_m": [
+              0.8118799999999995,
+              3.4299999999999997,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              1.955,
+              3.495
+            ],
+            "size_m": [
+              7.02,
+              3.4299999999999997,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              3.42,
+              1.955,
+              -2.5275
+            ],
+            "size_m": [
+              0.18,
+              3.4299999999999997,
+              1.755
+            ]
+          },
+          {
+            "center_m": [
+              3.42,
+              0.745,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              3.42,
+              2.9899999999999998,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.3600000000000003,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              3.42,
+              1.955,
+              0.03999999999999998
+            ],
+            "size_m": [
+              0.18,
+              3.4299999999999997,
+              1.42
+            ]
+          },
+          {
+            "center_m": [
+              3.42,
+              0.745,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              3.42,
+              2.9899999999999998,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.3600000000000003,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              3.42,
+              1.955,
+              2.5675
+            ],
+            "size_m": [
+              0.18,
+              3.4299999999999997,
+              1.6749999999999998
+            ]
+          },
+          {
+            "center_m": [
+              -3.42,
+              1.955,
+              -2.5275
+            ],
+            "size_m": [
+              0.18,
+              3.4299999999999997,
+              1.755
+            ]
+          },
+          {
+            "center_m": [
+              -3.42,
+              0.745,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -3.42,
+              2.9899999999999998,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.3600000000000003,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -3.42,
+              1.955,
+              0.03999999999999998
+            ],
+            "size_m": [
+              0.18,
+              3.4299999999999997,
+              1.42
+            ]
+          },
+          {
+            "center_m": [
+              -3.42,
+              0.745,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              -3.42,
+              2.9899999999999998,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.3600000000000003,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              -3.42,
+              1.955,
+              2.5675
+            ],
+            "size_m": [
+              0.18,
+              3.4299999999999997,
+              1.6749999999999998
+            ]
+          },
+          {
+            "center_m": [
+              2.1739499999999996,
+              1.4100000000000001,
+              1.3623
+            ],
+            "size_m": [
+              2.3121,
+              2.34,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.1739499999999996,
+              1.4100000000000001,
+              1.3623
+            ],
+            "size_m": [
+              2.3121,
+              2.34,
+              0.18
+            ]
+          }
+        ]
+      },
+      "walk_test": {
+        "street": [
+          0,
+          1.19,
+          -6.085
+        ],
+        "inside": [
+          0,
+          1.19,
+          0
+        ],
+        "blocked": [
+          1.155,
+          1.19,
+          0
+        ]
+      },
+      "source_surfaces": 21,
+      "storeys": 1,
+      "upper_stair_note": null,
+      "id": "building_post_office",
+      "category": "buildings",
+      "statistics": {
+        "triangles": 2364,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 10,
+        "surfaces": 17,
+        "meshes": 10,
+        "dimensions_m": [
+          7.4412,
+          4.67,
+          10.0026
+        ],
+        "floor_m": 0.0,
+        "budget": 4600
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/building_post_office/building_post_office.glb",
+      "blender_source": "asset_staging/v2/production/building_post_office/building_post_office.blend",
+      "preview": "asset_staging/v2/production/building_post_office/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/building_post_office",
+      "package": "production",
+      "resource": "res://v2/production/building_post_office/building_post_office.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "building",
+      "floor_height_m": 0.22,
+      "footprint_m": [
+        6.75,
+        7.949999999999999
+      ],
+      "original_name": "undertaker",
+      "label": "Undertaker",
+      "door_node": "EntranceHinge",
+      "window_nodes": [
+        "Window00",
+        "Window01",
+        "Window02",
+        "Window03",
+        "Window04",
+        "Window05"
+      ],
+      "openings": [
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 3.165,
+          "range": [
+            1.6755,
+            2.4555000000000002
+          ],
+          "height": [
+            1.13,
+            2.1
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 3.165,
+          "range": [
+            -2.4555000000000002,
+            -1.6755
+          ],
+          "height": [
+            1.13,
+            2.1
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": 3.285,
+          "range": [
+            0.67,
+            1.65
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": 3.285,
+          "range": [
+            -1.73,
+            -0.75
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": -3.285,
+          "range": [
+            0.67,
+            1.65
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": -3.285,
+          "range": [
+            -1.73,
+            -0.75
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "door",
+          "axis": "x",
+          "offset": 3.255,
+          "range": [
+            -0.735,
+            0.735
+          ],
+          "height": [
+            0.24,
+            2.4699999999999998
+          ]
+        }
+      ],
+      "collision": {
+        "type": "compound",
+        "parts": [
+          {
+            "center_m": [
+              0,
+              0.11,
+              0
+            ],
+            "size_m": [
+              6.75,
+              0.22,
+              6.51
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.11,
+              -3.9749999999999996
+            ],
+            "size_m": [
+              6.75,
+              0.22,
+              1.44
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.055,
+              -5.04
+            ],
+            "size_m": [
+              1.85,
+              0.11,
+              0.231
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.11,
+              -4.8100000000000005
+            ],
+            "size_m": [
+              1.85,
+              0.22,
+              0.231
+            ]
+          },
+          {
+            "center_m": [
+              2.9152500000000003,
+              1.895,
+              -3.165
+            ],
+            "size_m": [
+              0.9194999999999998,
+              3.3099999999999996,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              2.0655,
+              0.6849999999999999,
+              -3.165
+            ],
+            "size_m": [
+              0.7800000000000002,
+              0.8899999999999999,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              2.0655,
+              2.825,
+              -3.165
+            ],
+            "size_m": [
+              0.7800000000000002,
+              1.4499999999999997,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              1.20525,
+              1.895,
+              -3.165
+            ],
+            "size_m": [
+              0.9405,
+              3.3099999999999996,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              3.01,
+              -3.165
+            ],
+            "size_m": [
+              1.47,
+              1.08,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -1.20525,
+              1.895,
+              -3.165
+            ],
+            "size_m": [
+              0.9405,
+              3.3099999999999996,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.0655,
+              0.6849999999999999,
+              -3.165
+            ],
+            "size_m": [
+              0.7800000000000002,
+              0.8899999999999999,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.0655,
+              2.825,
+              -3.165
+            ],
+            "size_m": [
+              0.7800000000000002,
+              1.4499999999999997,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.9152500000000003,
+              1.895,
+              -3.165
+            ],
+            "size_m": [
+              0.9194999999999998,
+              3.3099999999999996,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              1.895,
+              3.165
+            ],
+            "size_m": [
+              6.75,
+              3.3099999999999996,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              3.285,
+              1.895,
+              -2.3625
+            ],
+            "size_m": [
+              0.18,
+              3.3099999999999996,
+              1.4249999999999998
+            ]
+          },
+          {
+            "center_m": [
+              3.285,
+              0.745,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              3.285,
+              2.9299999999999997,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.2400000000000002,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              3.285,
+              1.895,
+              0.03999999999999998
+            ],
+            "size_m": [
+              0.18,
+              3.3099999999999996,
+              1.42
+            ]
+          },
+          {
+            "center_m": [
+              3.285,
+              0.745,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              3.285,
+              2.9299999999999997,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.2400000000000002,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              3.285,
+              1.895,
+              2.4025
+            ],
+            "size_m": [
+              0.18,
+              3.3099999999999996,
+              1.3449999999999998
+            ]
+          },
+          {
+            "center_m": [
+              -3.285,
+              1.895,
+              -2.3625
+            ],
+            "size_m": [
+              0.18,
+              3.3099999999999996,
+              1.4249999999999998
+            ]
+          },
+          {
+            "center_m": [
+              -3.285,
+              0.745,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -3.285,
+              2.9299999999999997,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.2400000000000002,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -3.285,
+              1.895,
+              0.03999999999999998
+            ],
+            "size_m": [
+              0.18,
+              3.3099999999999996,
+              1.42
+            ]
+          },
+          {
+            "center_m": [
+              -3.285,
+              0.745,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              -3.285,
+              2.9299999999999997,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.2400000000000002,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              -3.285,
+              1.895,
+              2.4025
+            ],
+            "size_m": [
+              0.18,
+              3.3099999999999996,
+              1.3449999999999998
+            ]
+          },
+          {
+            "center_m": [
+              2.086875,
+              1.4100000000000001,
+              1.2368999999999999
+            ],
+            "size_m": [
+              2.21625,
+              2.34,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.086875,
+              1.4100000000000001,
+              1.2368999999999999
+            ],
+            "size_m": [
+              2.21625,
+              2.34,
+              0.18
+            ]
+          }
+        ]
+      },
+      "walk_test": {
+        "street": [
+          0,
+          1.19,
+          -5.755
+        ],
+        "inside": [
+          0,
+          1.19,
+          0
+        ],
+        "blocked": [
+          1.155,
+          1.19,
+          0
+        ]
+      },
+      "source_surfaces": 20,
+      "storeys": 1,
+      "upper_stair_note": null,
+      "id": "building_undertaker",
+      "category": "buildings",
+      "statistics": {
+        "triangles": 2364,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 10,
+        "surfaces": 17,
+        "meshes": 10,
+        "dimensions_m": [
+          7.155,
+          4.55,
+          9.2568
+        ],
+        "floor_m": 0.0,
+        "budget": 4600
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/building_undertaker/building_undertaker.glb",
+      "blender_source": "asset_staging/v2/production/building_undertaker/building_undertaker.blend",
+      "preview": "asset_staging/v2/production/building_undertaker/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/building_undertaker",
+      "package": "production",
+      "resource": "res://v2/production/building_undertaker/building_undertaker.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "building",
+      "floor_height_m": 0.22,
+      "footprint_m": [
+        10.4,
+        8.53
+      ],
+      "original_name": "stable",
+      "label": "Stables",
+      "door_node": "EntranceHinge",
+      "window_nodes": [
+        "Window00",
+        "Window01",
+        "Window02",
+        "Window03",
+        "Window04",
+        "Window05"
+      ],
+      "openings": [
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 3.455,
+          "range": [
+            2.6323999999999996,
+            3.7324
+          ],
+          "height": [
+            1.13,
+            2.1
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 3.455,
+          "range": [
+            -3.7324,
+            -2.6323999999999996
+          ],
+          "height": [
+            1.13,
+            2.1
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": 5.11,
+          "range": [
+            0.67,
+            1.65
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": 5.11,
+          "range": [
+            -1.73,
+            -0.75
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": -5.11,
+          "range": [
+            0.67,
+            1.65
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": -5.11,
+          "range": [
+            -1.73,
+            -0.75
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "door",
+          "axis": "x",
+          "offset": 3.545,
+          "range": [
+            -1.07,
+            1.07
+          ],
+          "height": [
+            0.24,
+            2.4699999999999998
+          ]
+        }
+      ],
+      "collision": {
+        "type": "compound",
+        "parts": [
+          {
+            "center_m": [
+              0,
+              0.11,
+              0
+            ],
+            "size_m": [
+              10.4,
+              0.22,
+              7.09
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.11,
+              -4.265
+            ],
+            "size_m": [
+              10.4,
+              0.22,
+              1.44
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.055,
+              -5.329999999999999
+            ],
+            "size_m": [
+              2.52,
+              0.11,
+              0.231
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.11,
+              -5.1
+            ],
+            "size_m": [
+              2.52,
+              0.22,
+              0.231
+            ]
+          },
+          {
+            "center_m": [
+              4.466200000000001,
+              2.335,
+              -3.455
+            ],
+            "size_m": [
+              1.4676,
+              4.1899999999999995,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              3.1824,
+              0.6849999999999999,
+              -3.455
+            ],
+            "size_m": [
+              1.1000000000000005,
+              0.8899999999999999,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              3.1824,
+              3.2649999999999997,
+              -3.455
+            ],
+            "size_m": [
+              1.1000000000000005,
+              2.3299999999999996,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              1.8512,
+              2.335,
+              -3.455
+            ],
+            "size_m": [
+              1.5623999999999996,
+              4.1899999999999995,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              3.4499999999999997,
+              -3.455
+            ],
+            "size_m": [
+              2.14,
+              1.96,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -1.8512,
+              2.335,
+              -3.455
+            ],
+            "size_m": [
+              1.5623999999999996,
+              4.1899999999999995,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -3.1824,
+              0.6849999999999999,
+              -3.455
+            ],
+            "size_m": [
+              1.1000000000000005,
+              0.8899999999999999,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -3.1824,
+              3.2649999999999997,
+              -3.455
+            ],
+            "size_m": [
+              1.1000000000000005,
+              2.3299999999999996,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -4.466200000000001,
+              2.335,
+              -3.455
+            ],
+            "size_m": [
+              1.4676,
+              4.1899999999999995,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              2.335,
+              3.455
+            ],
+            "size_m": [
+              10.4,
+              4.1899999999999995,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              5.11,
+              2.335,
+              -2.5075
+            ],
+            "size_m": [
+              0.18,
+              4.1899999999999995,
+              1.7149999999999999
+            ]
+          },
+          {
+            "center_m": [
+              5.11,
+              0.745,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              5.11,
+              3.3699999999999997,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              2.12,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              5.11,
+              2.335,
+              0.03999999999999998
+            ],
+            "size_m": [
+              0.18,
+              4.1899999999999995,
+              1.42
+            ]
+          },
+          {
+            "center_m": [
+              5.11,
+              0.745,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              5.11,
+              3.3699999999999997,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              2.12,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              5.11,
+              2.335,
+              2.5475
+            ],
+            "size_m": [
+              0.18,
+              4.1899999999999995,
+              1.6349999999999998
+            ]
+          },
+          {
+            "center_m": [
+              -5.11,
+              2.335,
+              -2.5075
+            ],
+            "size_m": [
+              0.18,
+              4.1899999999999995,
+              1.7149999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -5.11,
+              0.745,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -5.11,
+              3.3699999999999997,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              2.12,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -5.11,
+              2.335,
+              0.03999999999999998
+            ],
+            "size_m": [
+              0.18,
+              4.1899999999999995,
+              1.42
+            ]
+          },
+          {
+            "center_m": [
+              -5.11,
+              0.745,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              -5.11,
+              3.3699999999999997,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              2.12,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              -5.11,
+              2.335,
+              2.5475
+            ],
+            "size_m": [
+              0.18,
+              4.1899999999999995,
+              1.6349999999999998
+            ]
+          },
+          {
+            "center_m": [
+              3.2640000000000002,
+              1.4100000000000001,
+              1.3471
+            ],
+            "size_m": [
+              3.5120000000000005,
+              2.34,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -3.2640000000000002,
+              1.4100000000000001,
+              1.3471
+            ],
+            "size_m": [
+              3.5120000000000005,
+              2.34,
+              0.18
+            ]
+          }
+        ]
+      },
+      "walk_test": {
+        "street": [
+          0,
+          1.19,
+          -6.045
+        ],
+        "inside": [
+          0,
+          1.19,
+          0
+        ],
+        "blocked": [
+          1.49,
+          1.19,
+          0
+        ]
+      },
+      "source_surfaces": 20,
+      "storeys": 1,
+      "upper_stair_note": null,
+      "id": "building_stable",
+      "category": "buildings",
+      "statistics": {
+        "triangles": 2732,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 10,
+        "surfaces": 17,
+        "meshes": 10,
+        "dimensions_m": [
+          11.024,
+          5.43,
+          9.9122
+        ],
+        "floor_m": 0.0,
+        "budget": 4600
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/building_stable/building_stable.glb",
+      "blender_source": "asset_staging/v2/production/building_stable/building_stable.blend",
+      "preview": "asset_staging/v2/production/building_stable/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/building_stable",
+      "package": "production",
+      "resource": "res://v2/production/building_stable/building_stable.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "building",
+      "floor_height_m": 0.22,
+      "footprint_m": [
+        13.88,
+        8.53
+      ],
+      "original_name": "station",
+      "label": "Station",
+      "door_node": "EntranceHinge",
+      "window_nodes": [
+        "Window00",
+        "Window01",
+        "Window02",
+        "Window03",
+        "Window04",
+        "Window05"
+      ],
+      "openings": [
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 3.455,
+          "range": [
+            3.69728,
+            4.79728
+          ],
+          "height": [
+            1.13,
+            2.1
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 3.455,
+          "range": [
+            -4.79728,
+            -3.69728
+          ],
+          "height": [
+            1.13,
+            2.1
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": 6.8500000000000005,
+          "range": [
+            0.67,
+            1.65
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": 6.8500000000000005,
+          "range": [
+            -1.73,
+            -0.75
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": -6.8500000000000005,
+          "range": [
+            0.67,
+            1.65
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": -6.8500000000000005,
+          "range": [
+            -1.73,
+            -0.75
+          ],
+          "height": [
+            1.25,
+            2.3099999999999996
+          ]
+        },
+        {
+          "kind": "door",
+          "axis": "x",
+          "offset": 3.545,
+          "range": [
+            -1.07,
+            1.07
+          ],
+          "height": [
+            0.24,
+            2.4699999999999998
+          ]
+        }
+      ],
+      "collision": {
+        "type": "compound",
+        "parts": [
+          {
+            "center_m": [
+              0,
+              0.11,
+              0
+            ],
+            "size_m": [
+              13.88,
+              0.22,
+              7.09
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.11,
+              -4.265
+            ],
+            "size_m": [
+              13.88,
+              0.22,
+              1.44
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.055,
+              -5.329999999999999
+            ],
+            "size_m": [
+              2.52,
+              0.11,
+              0.231
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.11,
+              -5.1
+            ],
+            "size_m": [
+              2.52,
+              0.22,
+              0.231
+            ]
+          },
+          {
+            "center_m": [
+              5.86864,
+              1.5350000000000001,
+              -3.455
+            ],
+            "size_m": [
+              2.1427200000000006,
+              2.59,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              4.24728,
+              0.6849999999999999,
+              -3.455
+            ],
+            "size_m": [
+              1.0999999999999996,
+              0.8899999999999999,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              4.24728,
+              2.465,
+              -3.455
+            ],
+            "size_m": [
+              1.0999999999999996,
+              0.73,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              2.38364,
+              1.5350000000000001,
+              -3.455
+            ],
+            "size_m": [
+              2.62728,
+              2.59,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              2.65,
+              -3.455
+            ],
+            "size_m": [
+              2.14,
+              0.3600000000000003,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.38364,
+              1.5350000000000001,
+              -3.455
+            ],
+            "size_m": [
+              2.62728,
+              2.59,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -4.24728,
+              0.6849999999999999,
+              -3.455
+            ],
+            "size_m": [
+              1.0999999999999996,
+              0.8899999999999999,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -4.24728,
+              2.465,
+              -3.455
+            ],
+            "size_m": [
+              1.0999999999999996,
+              0.73,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -5.86864,
+              1.5350000000000001,
+              -3.455
+            ],
+            "size_m": [
+              2.1427200000000006,
+              2.59,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              1.5350000000000001,
+              3.455
+            ],
+            "size_m": [
+              13.88,
+              2.59,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              6.8500000000000005,
+              1.5350000000000001,
+              -2.5075
+            ],
+            "size_m": [
+              0.18,
+              2.59,
+              1.7149999999999999
+            ]
+          },
+          {
+            "center_m": [
+              6.8500000000000005,
+              0.745,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              6.8500000000000005,
+              2.57,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              0.5200000000000005,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              6.8500000000000005,
+              1.5350000000000001,
+              0.03999999999999998
+            ],
+            "size_m": [
+              0.18,
+              2.59,
+              1.42
+            ]
+          },
+          {
+            "center_m": [
+              6.8500000000000005,
+              0.745,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              6.8500000000000005,
+              2.57,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              0.5200000000000005,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              6.8500000000000005,
+              1.5350000000000001,
+              2.5475
+            ],
+            "size_m": [
+              0.18,
+              2.59,
+              1.6349999999999998
+            ]
+          },
+          {
+            "center_m": [
+              -6.8500000000000005,
+              1.5350000000000001,
+              -2.5075
+            ],
+            "size_m": [
+              0.18,
+              2.59,
+              1.7149999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -6.8500000000000005,
+              0.745,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -6.8500000000000005,
+              2.57,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              0.5200000000000005,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -6.8500000000000005,
+              1.5350000000000001,
+              0.03999999999999998
+            ],
+            "size_m": [
+              0.18,
+              2.59,
+              1.42
+            ]
+          },
+          {
+            "center_m": [
+              -6.8500000000000005,
+              0.745,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.01,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              -6.8500000000000005,
+              2.57,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              0.5200000000000005,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              -6.8500000000000005,
+              1.5350000000000001,
+              2.5475
+            ],
+            "size_m": [
+              0.18,
+              2.59,
+              1.6349999999999998
+            ]
+          }
+        ]
+      },
+      "walk_test": {
+        "street": [
+          0,
+          1.19,
+          -6.045
+        ],
+        "inside": [
+          0,
+          1.19,
+          0
+        ],
+        "blocked": [
+          1.49,
+          1.19,
+          0
+        ]
+      },
+      "source_surfaces": 23,
+      "storeys": 1,
+      "upper_stair_note": null,
+      "id": "building_station",
+      "category": "buildings",
+      "statistics": {
+        "triangles": 2444,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 10,
+        "surfaces": 17,
+        "meshes": 10,
+        "dimensions_m": [
+          14.7128,
+          3.83,
+          9.9122
+        ],
+        "floor_m": 0.0,
+        "budget": 4600
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/building_station/building_station.glb",
+      "blender_source": "asset_staging/v2/production/building_station/building_station.blend",
+      "preview": "asset_staging/v2/production/building_station/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/building_station",
+      "package": "production",
+      "resource": "res://v2/production/building_station/building_station.glb",
+      "godot_validated": true
+    },
+    {
+      "pivot": "floor_center",
+      "placement": "building",
+      "floor_height_m": 0.62,
+      "footprint_m": [
+        5.2,
+        14.76
+      ],
+      "original_name": "church",
+      "label": "Church",
+      "door_node": "EntranceHinge",
+      "window_nodes": [
+        "Window00",
+        "Window01",
+        "Window02",
+        "Window03",
+        "Window04",
+        "Window05"
+      ],
+      "openings": [
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 6.57,
+          "range": [
+            1.2012,
+            1.9811999999999999
+          ],
+          "height": [
+            1.53,
+            3.0700000000000003
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "x",
+          "offset": 6.57,
+          "range": [
+            -1.9811999999999999,
+            -1.2012
+          ],
+          "height": [
+            1.53,
+            3.0700000000000003
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": 2.5100000000000002,
+          "range": [
+            0.67,
+            1.65
+          ],
+          "height": [
+            1.65,
+            2.71
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": 2.5100000000000002,
+          "range": [
+            -1.73,
+            -0.75
+          ],
+          "height": [
+            1.65,
+            2.71
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": -2.5100000000000002,
+          "range": [
+            0.67,
+            1.65
+          ],
+          "height": [
+            1.65,
+            2.71
+          ]
+        },
+        {
+          "kind": "window",
+          "axis": "y",
+          "offset": -2.5100000000000002,
+          "range": [
+            -1.73,
+            -0.75
+          ],
+          "height": [
+            1.65,
+            2.71
+          ]
+        },
+        {
+          "kind": "door",
+          "axis": "x",
+          "offset": 6.66,
+          "range": [
+            -0.735,
+            0.735
+          ],
+          "height": [
+            0.64,
+            2.87
+          ]
+        }
+      ],
+      "collision": {
+        "type": "compound",
+        "parts": [
+          {
+            "center_m": [
+              0,
+              0.31,
+              0
+            ],
+            "size_m": [
+              5.2,
+              0.62,
+              13.32
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.31,
+              -7.38
+            ],
+            "size_m": [
+              5.2,
+              0.62,
+              1.44
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.10333333333333333,
+              -8.674999999999999
+            ],
+            "size_m": [
+              1.85,
+              0.20666666666666667,
+              0.231
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.20666666666666667,
+              -8.445
+            ],
+            "size_m": [
+              1.85,
+              0.41333333333333333,
+              0.231
+            ]
+          },
+          {
+            "center_m": [
+              0,
+              0.31,
+              -8.215
+            ],
+            "size_m": [
+              1.85,
+              0.62,
+              0.231
+            ]
+          },
+          {
+            "center_m": [
+              2.2906,
+              3.63,
+              -6.57
+            ],
+            "size_m": [
+              0.6188000000000002,
+              5.98,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              1.5912,
+              1.085,
+              -6.57
+            ],
+            "size_m": [
+              0.7799999999999998,
+              0.89,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              1.5912,
+              4.845000000000001,
+              -6.57
+            ],
+            "size_m": [
+              0.7799999999999998,
+              3.55,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              0.9681,
+              3.63,
+              -6.57
+            ],
+            "size_m": [
+              0.46620000000000006,
+              5.98,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              4.745,
+              -6.57
+            ],
+            "size_m": [
+              1.47,
+              3.75,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.9681,
+              3.63,
+              -6.57
+            ],
+            "size_m": [
+              0.46620000000000006,
+              5.98,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -1.5912,
+              1.085,
+              -6.57
+            ],
+            "size_m": [
+              0.7799999999999998,
+              0.89,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -1.5912,
+              4.845000000000001,
+              -6.57
+            ],
+            "size_m": [
+              0.7799999999999998,
+              3.55,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -2.2906,
+              3.63,
+              -6.57
+            ],
+            "size_m": [
+              0.6188000000000002,
+              5.98,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              -0.0,
+              3.63,
+              6.57
+            ],
+            "size_m": [
+              5.2,
+              5.98,
+              0.18
+            ]
+          },
+          {
+            "center_m": [
+              2.5100000000000002,
+              3.63,
+              -4.065
+            ],
+            "size_m": [
+              0.18,
+              5.98,
+              4.83
+            ]
+          },
+          {
+            "center_m": [
+              2.5100000000000002,
+              1.145,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.0099999999999998,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              2.5100000000000002,
+              4.665,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              3.91,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              2.5100000000000002,
+              3.63,
+              0.03999999999999998
+            ],
+            "size_m": [
+              0.18,
+              5.98,
+              1.42
+            ]
+          },
+          {
+            "center_m": [
+              2.5100000000000002,
+              1.145,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.0099999999999998,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              2.5100000000000002,
+              4.665,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              3.91,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              2.5100000000000002,
+              3.63,
+              4.105
+            ],
+            "size_m": [
+              0.18,
+              5.98,
+              4.75
+            ]
+          },
+          {
+            "center_m": [
+              -2.5100000000000002,
+              3.63,
+              -4.065
+            ],
+            "size_m": [
+              0.18,
+              5.98,
+              4.83
+            ]
+          },
+          {
+            "center_m": [
+              -2.5100000000000002,
+              1.145,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              1.0099999999999998,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -2.5100000000000002,
+              4.665,
+              -1.16
+            ],
+            "size_m": [
+              0.18,
+              3.91,
+              0.9799999999999999
+            ]
+          },
+          {
+            "center_m": [
+              -2.5100000000000002,
+              3.63,
+              0.03999999999999998
+            ],
+            "size_m": [
+              0.18,
+              5.98,
+              1.42
+            ]
+          },
+          {
+            "center_m": [
+              -2.5100000000000002,
+              1.145,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              1.0099999999999998,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              -2.5100000000000002,
+              4.665,
+              1.24
+            ],
+            "size_m": [
+              0.18,
+              3.91,
+              0.98
+            ]
+          },
+          {
+            "center_m": [
+              -2.5100000000000002,
+              3.63,
+              4.105
+            ],
+            "size_m": [
+              0.18,
+              5.98,
+              4.75
+            ]
+          }
+        ]
+      },
+      "walk_test": {
+        "street": [
+          0,
+          1.5899999999999999,
+          -9.16
+        ],
+        "inside": [
+          0,
+          1.5899999999999999,
+          0
+        ],
+        "blocked": [
+          1.155,
+          1.5899999999999999,
+          0
+        ]
+      },
+      "source_surfaces": 22,
+      "storeys": 1,
+      "upper_stair_note": null,
+      "id": "building_church",
+      "category": "buildings",
+      "statistics": {
+        "triangles": 3572,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 10,
+        "surfaces": 18,
+        "meshes": 10,
+        "dimensions_m": [
+          5.512,
+          11.32,
+          17.1821
+        ],
+        "floor_m": 0.0,
+        "budget": 4600
+      },
+      "seed": 42,
+      "path": "asset_staging/v2/production/building_church/building_church.glb",
+      "blender_source": "asset_staging/v2/production/building_church/building_church.blend",
+      "preview": "asset_staging/v2/production/building_church/quarter.png",
+      "provenance": "original_procedural",
+      "runtime_integration": false,
+      "unique_id": "production/building_church",
+      "package": "production",
+      "resource": "res://v2/production/building_church/building_church.glb",
+      "godot_validated": true
+    }
+  ],
+  "integrated": false
+}
