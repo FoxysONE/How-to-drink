@@ -190,6 +190,9 @@ func _buildings() -> void:
 		(world.ui as CanvasLayer).visible = false
 	await _cam_shot("gazette_front", gz.to_global(Vector3(0, 3.2, -14)), gz.to_global(Vector3(0, 3.0, 0)))
 	await _cam_shot("gazette_34", gz.to_global(Vector3(-9, 4.0, -9)), gz.to_global(Vector3(0, 2.8, 0)))
+	var st: Building = world.buildings["stable"] # the stable, as on its concept sheet
+	await _cam_shot("stable_front", st.to_global(Vector3(0, 2.6, -11)), st.to_global(Vector3(0, 2.6, 0)))
+	await _cam_shot("stable_34", st.to_global(Vector3(-10, 4.5, -10)), st.to_global(Vector3(0, 2.4, 0)))
 	await _cam_shot("gazette_in", gz.to_global(gz.at(1.6, gz.depth() - 0.4, 1.7)), gz.to_global(gz.at(-1.0, 0.3, 1.0)))
 
 

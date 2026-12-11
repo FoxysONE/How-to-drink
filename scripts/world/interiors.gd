@@ -21,7 +21,7 @@ const STYLE := {
 	"barber": {"wall": ["", "f4f1ea"], "floor": "stone_tiles", "fc": "efe3c8", "wain": "a4452c", "hours": Vector2i(9, 20)},
 	"undertaker": {"wall": ["wood_dark", "6b4226"], "floor": "wood_dark", "fc": "6b4226", "wain": "2b2724", "hours": Vector2i(10, 19)},
 	"hotel": {"wall": ["", "f2dcc0"], "floor": "parquet", "fc": "b88a5a", "wain": "a4452c", "hours": Vector2i(0, 24)},
-	"stable": {"wall": ["wood_weathered", "9c6b3f"], "floor": "gravel", "fc": "c9a878", "wain": "6b4226", "hours": Vector2i(6, 21)},
+	"stable": {"wall": ["wood_weathered", "8c5f3c"], "floor": "wood_weathered", "fc": "a07850", "wain": "6b4226", "hours": Vector2i(6, 21)},
 	"church": {"wall": ["", "f4f1ea"], "floor": "stone_tiles", "fc": "e8d5b0", "wain": "6b4226", "hours": Vector2i(7, 21)},
 	"station": {"wall": ["red_bricks", "c87a5a"], "floor": "wood_weathered", "fc": "b88a5a", "wain": "4f6178", "hours": Vector2i(6, 23)},
 }
@@ -540,26 +540,46 @@ static func _slab(b: Building, lo: Vector3, hi: Vector3, mat: Material) -> void:
 	b.interior_root.add_child(body)
 
 
+## The stable (owner's concept sheet): a plank aisle from the door to the gated back opening, three
+## boxes on each side (stall fronts with half doors, dividers), four horses looking into the aisle,
+## hay in the two empty boxes, saddle, bucket, pitchfork, lasso and horseshoes. The viewer facing
+## the back wall has -u on the right. Boxes span v 0-2.5, 2.5-5 and 5-7.5.
 static func _stable(b: Building) -> void:
 	var hw := b.half_width()
-	var coats := [Color("8a5a35"), Color("4a2c1a"), Color("d9c3a0")]
-	for i in 3:
-		var u := -hw + 0.8 + i * 1.6
-		if i < 2:
-			put(b, "stall", b.at(u + 0.8, 1.3), 0.0, Vector3(0.16, 1.45, 2.7))
-		var h := put(b, "horse", b.at(u, 1.3), 0.0, Vector3(0.6, 1.8, 2.2))
-		Visuals.tint(h, {"coat": coats[i], "mane": Color("2b2724") if i != 1 else Color("efe3c8")})
-		usable(b, b.at(u, 2.3), Vector3(0.8, 1.8, 0.6), "PROMPT_HORSE", service(b, "stable"))
-	put(b, "hay_bale", b.at(hw - 0.6, 0.35), 0.1, Vector3(1.0, 0.46, 0.5))
-	put(b, "hay_bale", b.at(hw - 0.6, 0.85), -0.05, Vector3(1.0, 0.46, 0.5))
-	put(b, "hay_bale", b.at(hw - 0.6, 0.6, 0.46), 1.5)
-	put(b, "saddle_stand", b.at(hw - 0.5, 2.6), RIGHT_WALL, Vector3(0.8, 1.1, 0.4))
-	put(b, "anvil", b.at(1.4, 1.2), 0.4, Vector3(0.5, 0.9, 0.6))
-	put(b, "trough", b.at(2.2, 0.3), 0.0, Vector3(1.6, 0.6, 0.6))
-	put(b, "barrel", b.at(hw - 0.5, b.depth() - 0.5), 0.0, Vector3(0.65, 0.95, 0.65))
-	picture(b, "ui/signs/stables.png", back_wall(b, 1.4, 2.7), 0.0, Vector2(1.2, 0.8))
-	owner_at(b, 1.4, 2.0, PI)
-	visit(b, [Vector2(0.6, 3.0), Vector2(2.0, 3.2)])
+	var aisle := 1.3
+	var coats := [Color("8a5a35"), Color("6f6a66"), Color("4a2c1a"), Color("d9c3a0")]
+	var boxes := [[1, 1.25], [1, 3.75], [-1, 1.25], [-1, 3.75], [1, 6.25], [-1, 6.25]] # side (+u = left), v
+	for i in boxes.size():
+		var sd: int = boxes[i][0]
+		var v: float = boxes[i][1]
+		var rot := -PI / 2 if sd > 0 else PI / 2 # front faces the aisle
+		put(b, "stall_front", b.at(sd * aisle, v), rot, Vector3(2.5, 1.4, 0.16))
+		if i < 4:
+			var h := put(b, "horse", b.at(sd * (aisle + 1.25), v), rot, Vector3(0.6, 1.8, 2.0))
+			Visuals.tint(h, {"coat": coats[i], "mane": Color("2b2724") if i != 3 else Color("efe3c8")})
+			usable(b, b.at(sd * (aisle - 0.35), v), Vector3(0.6, 1.8, 1.2), "PROMPT_HORSE", service(b, "stable"))
+		elif i == 4: # front left box: the horse looks out over the street half door
+			var h := put(b, "horse", b.at(sd * 2.75, v + 0.05), 0.0, Vector3(0.6, 1.8, 2.0))
+			Visuals.tint(h, {"coat": Color("9a5f34"), "mane": Color("2b2724")})
+			usable(b, b.at(sd * (aisle - 0.35), v), Vector3(0.6, 1.8, 1.2), "PROMPT_HORSE", service(b, "stable"))
+		else:
+			put(b, "saddle_stand", b.at(sd * (hw - 0.9), v), rot, Vector3(0.8, 1.1, 0.4))
+			put(b, "bucket", b.at(sd * (hw - 0.5), v + 0.9), 0.3)
+			put(b, "hay_bale", b.at(sd * (hw - 0.7), v - 0.7), PI / 2 + 0.1, Vector3(0.5, 0.46, 1.0))
+			put(b, "hay_bale", b.at(sd * (hw - 0.7), v - 0.7, 0.46), PI / 2 - 0.08)
+	for v: float in [2.5, 5.0]: # dividers between boxes, along u
+		for sd: int in [-1, 1]:
+			put(b, "stall", b.at(sd * (aisle + hw) / 2, v), PI / 2, Vector3(0.16, 1.45, hw - aisle))
+	for sd: int in [-1, 1]: # lasso and horseshoe on the posts by the aisle
+		put(b, "horseshoe", b.at(sd * aisle, 2.5, 2.0) + Vector3(0, 0, 0.0), -sd * PI / 2)
+	put(b, "lasso", b.at(-aisle, 5.0, 1.4) + Vector3(0.08, 0, 0), -PI / 2)
+	var fork := put(b, "pitchfork", b.at(aisle - 0.25, 0.25), 0.4)
+	fork.rotation.x = -0.25
+	put(b, "bucket", b.at(-aisle + 0.35, 0.5), 0.0)
+	put(b, "trough", b.at(aisle - 0.45, 5.0), PI / 2, Vector3(1.6, 0.6, 0.6))
+	put(b, "hay_bale", b.at(-aisle + 0.5, 6.9), 0.2, Vector3(1.0, 0.46, 0.5))
+	owner_at(b, -0.4, 4.0, PI / 2)
+	visit(b, [Vector2(0.3, 6.0), Vector2(-0.2, 2.8)])
 
 
 static func _church(b: Building) -> void:

@@ -804,7 +804,7 @@ func _build_exterior() -> void:
 		_building(b[0], Vector3(b[1], 0, -2.2), PI, b[2])
 	_building("town_church", Vector3(46, 0, 8), PI / 2, "church")
 	_building("town_station", Vector3(-6, 0, 30), 0.0, "station")
-	_building("town_shed", Vector3(14, 0, 31), 0.0, "stable")
+	_building("town_stable", Vector3(14, 0, 30.6), 0.0, "stable")
 	_building("town_water_tower", Vector3(4, 0, 34), 0.0)
 	_build_railway()
 	_building("town_water_tower", Vector3(25, 0, -4), 0.0)

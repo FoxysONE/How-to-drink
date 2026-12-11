@@ -145,6 +145,8 @@ func _sign_label(text: String, font: Font, font_size: int, parent: Node3D) -> La
 
 
 func _window(w: Dictionary) -> void:
+	if not w.get("glass", true): # open hole (stable box fronts, gated back opening): no pane
+		return
 	var c: Array = w.center
 	var n: Array = w.normal
 	var size: Array = w.size

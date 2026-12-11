@@ -128,6 +128,7 @@ SIGN_OPEN,OPEN,OUVERT
 SIGN_CLOSED,CLOSED,FERMÉ
 SIGN_GAZETTE,"Dusty Creek\nGazette","Gazette de\nDusty Creek"
 SIGN_GAZETTE_SMALL,The,La
+SIGN_STABLE,STABLE,ÉCURIE
 PROMPT_BANK,Ask about your account,Consulter votre compte
 NOTE_BANK,"The banker checks the ledger: $%d earned in total, %d days in business.","Le banquier consulte le registre : %d $ gagnés au total, %d jours d'activité."
 PROMPT_WANTED,Wanted posters and licenses,Avis de recherche et licences

@@ -1,3 +1,8 @@
+## The stable
+
+- The horse looking out of the front left box is only visible when the player is close: far interiors are hidden (existing culling).
+- The interior has the shared flat ceiling with beams, not the concept's open roof trusses.
+
 ## The Dusty Creek Gazette
 
 - The editor (resident Lucas Brandt) still wears the merchant archetype's hat, not the concept's flat cap and suspenders.

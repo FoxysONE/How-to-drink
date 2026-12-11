@@ -1,3 +1,6 @@
+## 2026-12-11 - The stable
+- `tools/run_tests.ps1`: **1103 passed, 0 failed** (whole working tree). The building checks cover the new stable (interior reachable through the aisle, back wall solid: the back gate's top rail was raised to 1.32 m so it closes the opening at the test height, roof over the interior, doorway clear, stylized material). Captures docs/look/buildings/stable_front.png, stable_34.png, in_stable.png checked by eye.
+
 ## 2026-12-11 - The Dusty Creek Gazette
 - `tools/run_tests.ps1`: **1103 passed, 0 failed** (whole working tree, with the other session's pending work). New checks: the Gazette shows both sign lines, has its printing press; the town material check now allows one extra lantern-glow surface. Existing building checks cover it (interior reachable, back wall solid, roof over the interior, doorway clear).
 - Blender renders from the concept's angles, then `CAPTURE_ONLY=buildings`: docs/look/buildings/gazette_front.png, gazette_34.png, gazette_in.png, in_offices.png checked by eye. The first pass came out mirrored (door right of the big window, cabinets on the left); fixed and recaptured.

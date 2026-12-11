@@ -1251,6 +1251,72 @@ def news_board():
 
 
 @_kit
+def stall_front():
+    """Front of a horse box, 2.5 m wide along X: corner posts, plank lower half, a Dutch half door
+    with a Z brace in the middle, an open top with a rail at 2.4 m. Front = +Y (the aisle)."""
+    p = Part("stall_front")
+    for x in (-1.22, 1.22):
+        p.add("box", "wood", (x, 0, 1.25), (0.14, 0.14, 2.5))
+    p.add("box", "wood_dark", (0, 0, 2.42), (2.5, 0.14, 0.14))
+    for x0, x1 in ((-1.15, -0.62), (0.62, 1.15)):
+        n = 3
+        for i in range(n):
+            w = (x1 - x0) / n
+            p.add("box", "wood_light" if i % 2 else "wood", (x0 + w * (i + 0.5), 0, 0.68), (w - 0.015, 0.06, 1.3), bevel=-1)
+    for z in (0.15, 1.28):
+        p.add("box", "wood_dark", (0, 0.04, z), (2.3, 0.05, 0.1), bevel=-1)
+    for i in range(4):
+        p.add("box", "wood_pale" if i % 2 else "wood_light", (-0.45 + i * 0.3, 0.02, 0.72), (0.28, 0.05, 1.24), bevel=-1)
+    p.add("box", "wood_dark", (0, 0.06, 0.72), (1.35, 0.04, 0.1), rot=(0, -0.72, 0), bevel=-1)
+    for z in (0.3, 1.1):
+        p.add("box", "iron", (-0.62, 0.06, z), (0.16, 0.03, 0.05), bevel=-1)
+    p.add("box", "iron", (0.55, 0.07, 0.95), (0.05, 0.03, 0.12), bevel=-1)
+    p.build()
+
+
+@_kit
+def bucket():
+    p = Part("bucket")
+    p.add("cyl", "metal", (0, 0, 0.17), (0.34, 0.34, 0.34), seg=10, taper=1.18)
+    p.add("cyl", "water", (0, 0, 0.3), (0.34, 0.34, 0.02), seg=10)
+    p.add("box", "iron", (0, 0, 0.42), (0.4, 0.02, 0.02), bevel=-1)
+    p.build()
+
+
+@_kit
+def pitchfork():
+    """Leaning against a wall: lies along +Z (Godot tilts it), tines at the bottom, 1.5 m."""
+    p = Part("pitchfork")
+    p.add("cyl", "wood_light", (0, 0, 0.85), (0.04, 0.04, 1.2), seg=6)
+    p.add("box", "iron", (0, 0, 0.26), (0.26, 0.03, 0.04), bevel=-1)
+    for x in (-0.11, -0.037, 0.037, 0.11):
+        p.add("box", "iron", (x, 0, 0.13), (0.018, 0.018, 0.26), bevel=-1)
+    p.build()
+
+
+@_kit
+def lasso():
+    """Coiled rope hung on a wall: back face at y = 0, origin at the bottom of the coil."""
+    p = Part("lasso")
+    for r, dz in ((0.2, 0.0), (0.17, 0.02), (0.22, -0.02)):
+        for k in range(10):
+            a = k * math.tau / 10
+            p.add("box", "hay", (r * math.cos(a), 0.05, 0.25 + dz + r * math.sin(a)), (0.045, 0.045, 0.14), rot=(0, -a, 0), bevel=-1)
+    p.add("box", "iron", (0, 0.02, 0.47), (0.04, 0.04, 0.08), bevel=-1)
+    p.build()
+
+
+@_kit
+def horseshoe():
+    """Horseshoe nailed on a wall, open end up for luck: back face at y = 0."""
+    p = Part("horseshoe")
+    for k in range(7):
+        a = math.pi * (0.1 + 0.8 * k / 6) + math.pi
+        p.add("box", "iron", (0.12 * math.cos(a), 0.015, 0.15 - 0.12 * math.sin(a)), (0.07, 0.03, 0.045), rot=(0, a + math.pi / 2, 0), bevel=-1)
+    p.build()
+
+
+@_kit
 def candle_stand():
     p = Part("candle_stand")
     p.add("cyl", "gold", (0, 0, 0.03), (0.35, 0.35, 0.06), seg=8)

@@ -388,6 +388,22 @@
   ],
   "within_budget": true
  },
+ "bucket": {
+  "family": "building_kit",
+  "tris": 84,
+  "budget": 3000,
+  "size_m": [
+   0.4,
+   0.43,
+   0.401
+  ],
+  "materials": [
+   "iron",
+   "metal",
+   "water"
+  ],
+  "within_budget": true
+ },
  "cactus": {
   "family": "legacy",
   "tris": 376,
@@ -1022,6 +1038,20 @@
   ],
   "within_budget": true
  },
+ "horseshoe": {
+  "family": "building_kit",
+  "tris": 84,
+  "budget": 3000,
+  "size_m": [
+   0.293,
+   0.148,
+   0.03
+  ],
+  "materials": [
+   "iron"
+  ],
+  "within_budget": true
+ },
  "ice_box": {
   "family": "equipment",
   "tris": 308,
@@ -1116,6 +1146,21 @@
   "materials": [
    "lamp_glow",
    "metal"
+  ],
+  "within_budget": true
+ },
+ "lasso": {
+  "family": "building_kit",
+  "tris": 372,
+  "budget": 3000,
+  "size_m": [
+   0.485,
+   0.532,
+   0.073
+  ],
+  "materials": [
+   "hay",
+   "iron"
   ],
   "within_budget": true
  },
@@ -1380,6 +1425,21 @@
   "materials": [
    "gold",
    "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "pitchfork": {
+  "family": "building_kit",
+  "tris": 80,
+  "budget": 3000,
+  "size_m": [
+   0.26,
+   1.45,
+   0.04
+  ],
+  "materials": [
+   "iron",
+   "wood_light"
   ],
   "within_budget": true
  },
@@ -1859,6 +1919,24 @@
   ],
   "within_budget": true
  },
+ "stall_front": {
+  "family": "building_kit",
+  "tris": 324,
+  "budget": 3000,
+  "size_m": [
+   2.58,
+   2.5,
+   0.155
+  ],
+  "materials": [
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
  "stool": {
   "family": "legacy",
   "tris": 152,
@@ -2082,6 +2160,21 @@
    8.273,
    6.465,
    9.81
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "town_stable": {
+  "family": "town",
+  "tris": 4780,
+  "budget": 9000,
+  "size_m": [
+   10.879,
+   6.45,
+   10.297
   ],
   "materials": [
    "ForgePalette_town",
