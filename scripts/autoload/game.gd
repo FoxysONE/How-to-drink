@@ -56,6 +56,8 @@ const EVENTS := {
 	"love_letter": {}, # find the recipient (deliver_letter): a wedding festival tomorrow
 	"raiders": {}, # Mondays (Story.raid_due): Mortimer's gang at 15:00 (Raid)
 	"tornado": {"spawn": 1.3}, # day 14 + weighted (Story): prep from 14:00, then the passage (Tornado)
+	"train_robbery": {}, # day 16 + weighted (Story): fake ladies on the 15:30 platform (TrainRobbery)
+	"bank_robbery": {}, # day 23 + weighted (Story): the Gentleman scouts in the morning, robs the bank at 17:00 (BankRobbery)
 }
 
 var event := "" ## today's event id, "" = an ordinary day
@@ -67,7 +69,7 @@ func roll_event() -> void:
 	var prev := event
 	if money < 0 or reputation < Story.HELP_REP:
 		story.help = Story.HELP_DAYS
-	event = Story.roll_event(day, level(), prev, story.help > 0)
+	event = Story.roll_event(day, level(), prev, story.help > 0, story)
 	story.help = maxi(0, story.help - 1)
 	if story_flag("wedding") and day >= 2 and not Story.blocks_random(day):
 		story.flags.erase("wedding")
@@ -140,6 +142,7 @@ var reserved := {}   # drink id -> customers waiting for it (runtime only)
 var _rested_day := 0
 var total_stats := {"customers": 0, "earned": 0}
 var ui_blocking := false # a menu owns the mouse: player input is ignored
+var clock_hold := false ## the town clock waits (the 15:30 stays at the platform during the train robbery)
 var story := Story.fresh() ## act progress: signatures, evidence, flags, Ezra's payments (see Story)
 
 var _sfx_cache := {}
@@ -165,7 +168,9 @@ func _process(delta: float) -> void:
 			brewing.erase(id)
 			inventory[id] = stock(id) + Catalog.BATCH
 			notify(tr("NOTE_BREWED") % [Catalog.BATCH, tr(DRINKS[id].name)])
-	if phase == Phase.PREP:
+	if clock_hold:
+		pass
+	elif phase == Phase.PREP:
 		prep_time = minf(prep_time + delta, PREP_LENGTH)
 	elif phase == Phase.OPEN:
 		day_time += delta
@@ -210,6 +215,7 @@ func reset_new_game() -> void:
 
 func _begin_prep() -> void:
 	phase = Phase.PREP
+	clock_hold = false
 	day_time = 0.0
 	prep_time = 0.0
 	_force_event()
@@ -528,7 +534,7 @@ func has_buff(name: String) -> bool:
 
 
 func tip_mult() -> float:
-	return (1.3 if has_buff("tonic") else 1.0) * skill_mult("style") * (1.0 + comfort() * Furniture.COMFORT_STEP) * event_mult("tips")
+	return (1.3 if has_buff("tonic") else 1.0) * (Story.POOR_TIPS if day <= int(story.poor_until) else 1.0) * skill_mult("style") * (1.0 + comfort() * Furniture.COMFORT_STEP) * event_mult("tips")
 
 
 func buy_buff(name: String, price: int) -> bool:
@@ -899,13 +905,18 @@ func _story_morning() -> void:
 	if day == Story.LOAN_OFFER_DAY + 1 and story.payments.is_empty():
 		_grant_plan()
 	_tonic_morning()
+	if day <= int(story.ghost_until):
+		change_reputation(Story.GHOST_REP)
+		notify(tr("NOTE_GHOST_TALK"))
+	if day == int(story.loco_day):
+		notify(tr("NOTE_LOCO_CHURCH"))
 	if Story.debris_expired(day, story):
 		story.debris = []
 		notify(tr("NOTE_DEBRIS_GONE"))
 	for i: int in Story.missed_payments(day, story.payments):
 		story.payments[i] = Story.Pay.MISSED
 		set_story_flag("missed_payment_%d" % (i + 1))
-		notify(tr("NOTE_PAYMENT_MISSED") % Story.PAYMENTS[i][1])
+		notify(tr("NOTE_PAYMENT_MISSED") % Story.payment_due(i, story))
 
 
 ## Ezra hands over the cash and the plan. Saves that skipped the day-6 morning (older builds) get it on load,
@@ -1029,7 +1040,7 @@ func raid_lost() -> int:
 ## Predicts tomorrow's roll with the catch-up test the morning will run.
 func tornado_tomorrow() -> bool:
 	var help: bool = int(story.help) > 0 or money < 0 or reputation < Story.HELP_REP
-	return Story.roll_event(day + 1, level(), event, help) == "tornado"
+	return Story.roll_event(day + 1, level(), event, help, story) == "tornado"
 
 
 ## The funnel has crossed the street (Tornado): unfinished prep breaks tables, debris lands around town.
@@ -1066,6 +1077,98 @@ func repair_table() -> bool:
 	return true
 
 
+## A piece of evidence against Vandermolen (GDD 2); false when already in the journal.
+func add_evidence(id: String) -> bool:
+	if story.evidence.has(id) or story.evidence.size() >= Story.EVIDENCE_MAX:
+		return false
+	story.evidence.append(id)
+	notify(tr("NOTE_EVIDENCE") % [tr("EVIDENCE_" + id.to_upper()), story.evidence.size(), Story.EVIDENCE_MAX])
+	return true
+
+
+## "You're no lady!" (TrainRobbery): true when the passenger was one of Mortimer's men; a real lady is outraged.
+func accuse_passenger(fake: bool) -> bool:
+	if not fake:
+		change_reputation(-Story.ACCUSE_REP)
+	return fake
+
+
+## Every fake lady unmasked: the safe opens (evidence 1 the first time), bounty and reputation.
+func train_robbery_won() -> int:
+	set_story_flag("train_%d" % day)
+	story.train_retry = 0
+	earn(0, Story.TRAIN_BOUNTY)
+	change_reputation(Story.TRAIN_REP)
+	notify(tr("NOTE_TRAIN_WON") % Story.TRAIN_BOUNTY)
+	add_evidence(Story.EVIDENCE_MAP)
+	return Story.TRAIN_BOUNTY
+
+
+## The fakes stayed aboard and stole the locomotive (by the church tomorrow). Evidence 1 still missing: they try again.
+func train_robbery_lost() -> void:
+	set_story_flag("train_%d" % day)
+	story.loco_day = day + 1
+	if not story.evidence.has(Story.EVIDENCE_MAP):
+		story.train_retry = day + Story.RETRY_AFTER
+	notify(tr("NOTE_TRAIN_LOST"))
+
+
+## The Gentleman's preparations, reset on each robbery day.
+func bank_preps() -> Array:
+	if int(story.bank_day) != day:
+		story.bank_day = day
+		story.bank_drinks = 0
+		story.bank_prep = []
+	return story.bank_prep
+
+
+## One more drink for the Gentleman at the bar; returns the count (BANK_SLEEP = asleep over his notebook).
+func bank_serve() -> int:
+	bank_preps()
+	story.bank_drinks = mini(int(story.bank_drinks) + 1, Story.BANK_SLEEP)
+	return story.bank_drinks
+
+
+## A preparation (Story.BANK_PREPS): the notebook needs him asleep, everything else needs the notebook read
+## (Amos believes nothing without it). False when refused or already done.
+func bank_prepare(id: String) -> bool:
+	var p := bank_preps()
+	if p.has(id) or not id in Story.BANK_PREPS or story_flag("bank_%d" % day):
+		return false
+	if id == "notebook" and int(story.bank_drinks) < Story.BANK_SLEEP:
+		return false
+	if id != "notebook" and not p.has("notebook"):
+		return false
+	p.append(id)
+	return true
+
+
+## 17:00 is over (BankRobbery). Stopped: bounty by outcome; the first time also evidence 3, Ezra's confession (signature 4)
+## and his gratitude (next payment -30 %). Gold gone: low tips for POOR_DAYS days, and (evidence missing) he comes back.
+func bank_robbery_end(outcome: String) -> int:
+	set_story_flag("bank_%d" % day)
+	var bounty: int = Story.BANK_BOUNTY[outcome]
+	change_reputation(Story.BANK_REP[outcome])
+	if outcome == "nothing":
+		story.poor_until = day + Story.POOR_DAYS
+		if not story.evidence.has(Story.EVIDENCE_CONTRACT):
+			story.bank_retry = day + Story.RETRY_AFTER
+		notify(tr("NOTE_BANK_LOST"))
+		return 0
+	story.bank_retry = 0
+	earn(0, bounty)
+	if outcome == "flour":
+		story.ghost_until = day + Story.GHOST_DAYS
+	notify(tr("NOTE_BANK_WON_" + outcome.to_upper()) % bounty)
+	if add_evidence(Story.EVIDENCE_CONTRACT):
+		add_signature("ezra")
+		var i := Story.next_payment(story.payments)
+		if i >= 0:
+			set_story_flag("ezra_discount_%d" % i)
+			notify(tr("NOTE_EZRA_DISCOUNT") % Story.payment_due(i, story))
+	return bounty
+
+
 ## Running gag: the line Amos arrives with, a new food excuse each call.
 func amos_excuse() -> String:
 	story.amos += 1
@@ -1074,7 +1177,7 @@ func amos_excuse() -> String:
 
 func pay_installment() -> bool:
 	var i := Story.next_payment(story.payments)
-	if i < 0 or not _pay(int(Story.PAYMENTS[i][1])):
+	if i < 0 or not _pay(Story.payment_due(i, story)):
 		return false
 	story.payments[i] = Story.Pay.PAID
 	notify(tr("NOTE_PAYMENT_DONE") % [i + 1, Story.PAYMENTS.size()])

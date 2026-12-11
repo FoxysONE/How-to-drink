@@ -1,3 +1,11 @@
+## Slice 6 Robberies
+
+- Passengers, the Gentleman and Amos move by tween (no avoidance); the trap-to-trough arc goes through nothing solid only because the spots are hand-placed.
+- The Gentleman stays at the bar only while the saloon is closed; if the morning ends before he is served 3 times, the notebook is lost for that day (the duel at 17:00 is still possible).
+- While the train robbery runs the whole town clock holds (prep and open day), so a robbery during opening hours lengthens that day by up to 90 s.
+- The stolen locomotive is decor only: the next day's trains still run with a locomotive.
+- Robberies have no own SFX (whoosh, thud, paper, door creak, whistle reused).
+
 ## Slice 5 Tornado
 
 - Shutters, debris and the funnel have no collider (interact-only). Barrels brought inside are solid (fixed).

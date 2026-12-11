@@ -81,6 +81,10 @@ func _ready() -> void:
 		await _tornado()
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "robbery": # just the slice 6 shots
+		await _robbery()
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "tornado_movie": # with --write-movie: docs/look/tornado clip
 		await _tornado_movie()
 		get_tree().quit()
@@ -112,6 +116,7 @@ func _ready() -> void:
 	await _raid()
 	await _tonic()
 	await _tornado()
+	await _robbery()
 	var c: Customer = world.customers.get_child(0) if world.customers.get_child_count() > 0 else null
 	if c:
 		var f := c.global_position + c.global_transform.basis.z * -1.6
@@ -535,3 +540,43 @@ func _tornado() -> void:
 	await _cam_shot("49_tornado_after", Vector3(-9, 3.2, 4.5), Vector3(1.5, 3.0, 15))
 	t.queue_free()
 	world.day_night.storm = 0.0
+
+
+## The robberies (slice 6): the fake ladies on the platform, the Gentleman and his notebook at the bar, the floured
+## robber in the trough.
+func _robbery() -> void:
+	Game.forced_hour = 15.7 # the 15:30 at the platform
+	Game.day = 16
+	var t := world.story.start_train_robbery()
+	await _wait(1.0)
+	t.accuse(t.passengers.filter(func(p: TrainRobbery.Passenger) -> bool: return p.data.fake)[0])
+	Game.event = "train_robbery" # the HUD countdown line
+	await _cam_shot("50_train_platform", TrainRobbery.PLATFORM + Vector3(5.0, 6.5, -6.0), TrainRobbery.PLATFORM + Vector3(5.0, 0.8, 0.5))
+	Game.event = ""
+	t.queue_free()
+	Game.clock_hold = false
+	Game.day = 23
+	Game.forced_hour = 9.0
+	Game.phase = Game.Phase.PREP # he only scouts in the morning
+	for c: Node in world.customers.get_children():
+		c.queue_free()
+	var b := world.story.start_bank_robbery()
+	await _wait(0.5)
+	await _shot("51_gentleman_bar", BankRobbery.BAR_SPOT + Vector3(2.4, 0, 1.6), BankRobbery.BAR_SPOT + Vector3(0, 1.4, 0))
+	for i in Story.BANK_SLEEP:
+		b.serve()
+	b.read_notebook()
+	await _wait(0.4)
+	await _png("52_gentleman_notebook")
+	world.ui.close_modal()
+	b.place_trap("banana")
+	b.place_trap("molasses")
+	b.swap_gold()
+	Game.phase = Game.Phase.OPEN
+	Game.forced_hour = 17.1
+	await _wait(1.0)
+	b._wait = 0.0
+	await _wait(5.0)
+	await _shot("53_bank_trough", BankRobbery.TROUGH + Vector3(-3.5, -0.45, 4.0), BankRobbery.TROUGH + Vector3(0, 0.8, 0))
+	b.queue_free()
+	Game.forced_hour = -1.0

@@ -99,6 +99,9 @@ func _process(_delta: float) -> void:
 		_event_label.text = tr("EVTS_" + Game.event.to_upper())
 		if tor and tor.hud_text() != "": # countdown + prep checklist
 			_event_label.text = tor.hud_text()
+		var rob: TrainRobbery = world.story.train_rob if world and world.story else null
+		if rob and rob.hud_text() != "": # fakes unmasked + departure countdown
+			_event_label.text = rob.hud_text()
 	for i in mini(goals.size(), 4):
 		var g: Dictionary = goals[i]
 		var row: HBoxContainer = _goals.get_child(i + 1)
@@ -611,6 +614,50 @@ func open_raid(boss: Node3D) -> void:
 		close_modal())
 	sheriff.disabled = raid.sheriff_in >= 0.0
 	box.add_child(sheriff)
+	box.add_child(UITheme.button(tr("DLG_BYE"), close_modal, "ghost"))
+
+
+## A passenger on the platform (TrainRobbery): "Good day, madam" (her answer may give a fake away), then accuse.
+func open_passenger(p: TrainRobbery.Passenger) -> void:
+	var box := _open_modal("incident")
+	box.add_child(UITheme.overline(tr("TRAIN_ROB_TITLE"), UITheme.GOLD))
+	box.add_child(UITheme.title(p.display_name(), UITheme.FS_H2))
+	var look := UITheme.label(tr(Story.passenger_caption(p.data)), UITheme.FS_BODY, UITheme.MUTED)
+	look.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(look)
+	var line := UITheme.label("", UITheme.FS_LEAD)
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD
+	line.custom_minimum_size = Vector2(520, 70)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(line)
+	var answer := func() -> void:
+		p.talked = true
+		line.text = "\"" + tr(Story.passenger_answer(p.data)) + "\""
+	if p.talked:
+		answer.call()
+	if p.out == "outraged":
+		line.text = "\"" + tr("LADY_OUTRAGED") + "\""
+	box.add_child(HSeparator.new())
+	box.add_child(UITheme.button(tr("OPT_GOOD_DAY"), answer))
+	var acc := UITheme.button(tr("OPT_NO_LADY"), func() -> void:
+		p.rob.accuse(p)
+		close_modal())
+	acc.disabled = p.out != ""
+	box.add_child(acc)
+	box.add_child(UITheme.button(tr("DLG_BYE"), close_modal, "ghost"))
+
+
+## The Gentleman's notebook, read while he sleeps on the bar (BankRobbery): the time and the plan.
+func open_notebook() -> void:
+	var box := _open_modal("incident")
+	box.add_child(UITheme.overline(tr("GENT_NAME"), UITheme.GOLD))
+	box.add_child(UITheme.title(tr("GENT_BOOK"), UITheme.FS_H2))
+	for i in 4:
+		var l := UITheme.label(tr("BANK_PLAN_%d" % (i + 1)), UITheme.FS_LEAD if i == 0 else UITheme.FS_BODY, UITheme.BRICK if i == 0 else UITheme.CREAM)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD
+		l.custom_minimum_size.x = 520
+		box.add_child(l)
+	box.add_child(HSeparator.new())
 	box.add_child(UITheme.button(tr("DLG_BYE"), close_modal, "ghost"))
 
 

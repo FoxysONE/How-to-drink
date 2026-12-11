@@ -15,6 +15,16 @@ static func open(ui: GameUI) -> void:
 	box.add_child(obj)
 	box.add_child(UITheme.label(_t("JOURNAL_SIGNATURES") % [Game.story.signatures.size(), Story.SIGNATURES_MAX], UITheme.FS_BODY, UITheme.SAGE))
 	box.add_child(UITheme.label(_t("JOURNAL_EVIDENCE") % [Game.story.evidence.size(), Story.EVIDENCE_MAX], UITheme.FS_BODY, UITheme.SAGE))
+	for id: String in Game.story.evidence:
+		_line(box, "- " + _t("EVIDENCE_" + id.to_upper()), UITheme.CREAM)
+	if Game.event == "bank_robbery" and not Game.story_flag("bank_%d" % Game.day): # the Gentleman's day: the plan, step by step
+		var p := Story.bank_preps(Game.story, Game.day)
+		box.add_child(UITheme.overline(_t("BANK_ROB_TITLE"), UITheme.GOLD))
+		var traps := Story.BANK_TRAPS.filter(func(t: String) -> bool: return p.has(t)).size()
+		for st: Array in [["BANK_STEP_NOTEBOOK", p.has("notebook")], ["BANK_STEP_TRAPS", traps == Story.BANK_TRAPS.size()],
+				["BANK_STEP_FLOUR", p.has("flour")], ["BANK_STEP_SHERIFF", p.has("sheriff")]]:
+			var text := _t(st[0]) % [traps, Story.BANK_TRAPS.size()] if st[0] == "BANK_STEP_TRAPS" else _t(st[0])
+			_line(box, ("[x] " if st[1] else "[ ] ") + text, UITheme.SAGE if st[1] else UITheme.CREAM)
 	if Game.event == "love_letter" and not Game.story_flag("letter_%d" % Game.day):
 		var clue := UITheme.label(_t("JOURNAL_LETTER") % _t(Story.letter_clue(Game.day)[1]), UITheme.FS_BODY, UITheme.GOLD)
 		clue.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -38,10 +48,10 @@ static func open(ui: GameUI) -> void:
 static func objective_text() -> String:
 	var key := Story.objective(Game.day, Game.story, Game.event)
 	if key == "OBJ_SEIZED":
-		return _t(key) % Story.PAYMENTS[Story.next_payment(Game.story.payments)][1]
+		return _t(key) % Story.payment_due(Story.next_payment(Game.story.payments), Game.story)
 	if key == "OBJ_PAYMENT":
 		var p: Array = Story.PAYMENTS[Story.next_payment(Game.story.payments)]
-		return _t(key) % [p[1], p[0]]
+		return _t(key) % [Story.payment_due(Story.next_payment(Game.story.payments), Game.story), p[0]]
 	return _t(key)
 
 
@@ -51,7 +61,14 @@ static func add_payments(list: Control) -> void:
 	var colors := [UITheme.CREAM, UITheme.SAGE, UITheme.BRICK]
 	for i in Story.PAYMENTS.size():
 		var s := int(Game.story.payments[i])
-		list.add_child(UITheme.label(_t("PAY_LINE") % [Story.PAYMENTS[i][0], Story.PAYMENTS[i][1], _t(status[s])], UITheme.FS_BODY, colors[s]))
+		list.add_child(UITheme.label(_t("PAY_LINE") % [Story.PAYMENTS[i][0], Story.payment_due(i, Game.story), _t(status[s])], UITheme.FS_BODY, colors[s]))
+
+
+static func _line(box: Control, text: String, color: Color) -> void:
+	var l := UITheme.label(text, UITheme.FS_BODY, color)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 480
+	box.add_child(l)
 
 
 static func _t(k: String) -> String:

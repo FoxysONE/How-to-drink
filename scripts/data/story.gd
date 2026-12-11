@@ -4,7 +4,10 @@ class_name Story
 ## "payments": [] or one status per PAYMENTS entry, "help": catch-up days left, "amos": sheriff calls so far,
 ## "raids_won": Monday raids repelled (WANTED poster), "tonic": Quackenbush quest step (Tonic), "tonic_path":
 ## "" or a Tonic.PATHS choice, "tonic_day": day of the choice, "quack_days": days left as the free dishwasher,
-## "tornado_day": day of the last tornado, "debris": DEBRIS ids still lying around town, "broken": tables to repair}.
+## "tornado_day": day of the last tornado, "debris": DEBRIS ids still lying around town, "broken": tables to repair,
+## "train_retry" / "bank_retry": day a failed robbery comes back (0 = none), "loco_day": day the stolen locomotive sits by
+## the church, "bank_day" + "bank_drinks" + "bank_prep": the Gentleman's day, drinks served and BANK_PREPS done that day,
+## "poor_until": last day of low tips (gold stolen), "ghost_until": last day of the ghost's reputation bonus}.
 ## Calendar entries with behaviour: Act I (StoryDirector) and the Act II tonic quest (Tonic, from day 6 or level 5).
 
 ## Each act opens at the first of its conditions met: day OR level (level -1 = day only).
@@ -27,7 +30,9 @@ const CALENDAR := {
 	28: ["fair_prep"], 29: ["fair_eve"], 30: ["fair", "payment_3"],
 }
 ## Entries implemented today: on their day the random event roll is skipped.
-const ACTIVE := ["sheriff_visit", "first_trouble", "bessie", "inspection", "loan_offer", "tornado"]
+const ACTIVE := ["sheriff_visit", "first_trouble", "bessie", "inspection", "loan_offer", "tornado", "train_robbery", "bank_robbery"]
+## Calendar entries that are also today's event (Game.event) on their day, whatever the roll.
+const MANDATORY := ["tornado", "train_robbery", "bank_robbery"]
 
 const FIRST_TROUBLE_DAY := 2
 const BESSIE_DAYS := Vector2i(3, 5) ## Bessie waits on the bank porch from day 3 until roped (Act I only)
@@ -51,6 +56,8 @@ const EVENT_TABLE := [
 	[["famous_guest", "big_order"], [10, 10, 10, 10, 10]],
 	[["gold_rush", "photographer", "love_letter"], [10, 15, 15, 10, 20]], # comic events (4.9)
 	[["tornado"], [0, 0, 15, 10, 8]], # GDD 4.2, mandatory on day 14 (CALENDAR)
+	[["train_robbery"], [0, 0, 5, 5, 5]], # GDD 4.4, mandatory on day 16
+	[["bank_robbery"], [0, 0, 0, 5, 5]], # GDD 4.3, mandatory on day 23
 ]
 ## Catch-up (GDD 5.1): money < 0 or reputation < HELP_REP gives a help event for HELP_DAYS days.
 const HELP_EVENTS := ["festival", "thirsty_miners"]
@@ -115,10 +122,108 @@ const DEBRIS_DAYS := 3 ## what landed stays this many days, then the town tidies
 ## id -> cash when taken (sold or handed back); "longhorn" goes to the build inventory instead (a decor item).
 const DEBRIS := {"piano": 30, "tub": 15, "cow": 5, "longhorn": 0, "purse": 20}
 
+## The train robbery (GDD 4.4): on the 15:30 (TRAIN_SLOT) 4-6 passengers wait on the platform, 2-3 of them Mortimer's
+## men dressed as ladies. Each fake has one tell: in the caption over his head (moustache, spurs) or in his answer
+## (deep voice, "WHAT?"). Unmask every fake before TRAIN_TIME runs out: the safe gives evidence 1 and a bounty.
+## Failed: they steal the locomotive (by the church tomorrow); without evidence 1 the robbery comes back in RETRY_AFTER days.
+const TRAIN_SLOT := 2 ## Game.TRAINS index of the 15:30
+const TRAIN_TIME := 90.0 ## real seconds of the stop (the town clock holds meanwhile)
+const TRAIN_PASSENGERS := Vector2i(4, 6)
+const TRAIN_FAKES := Vector2i(2, 3)
+const TRAIN_TELLS := ["moustache", "spurs", "voice", "what"]
+const CAPTION_TELLS := ["moustache", "spurs"] ## seen over the head; the others are heard (talk)
+const LADY_NAMES := 8 ## LADY_NAME_n, LADY_LINE_n (innocent answers), LADY_LOOK_n (innocent captions)
+const LADY_LINES := 8
+const LADY_LOOKS := 6
+const TRAIN_BOUNTY := 60
+const TRAIN_REP := 0.2
+const ACCUSE_REP := 0.1 ## accusing a real lady
+const RETRY_AFTER := 2
+const EVIDENCE_MAP := "railway_map" ## evidence 1
+## The bank robbery (GDD 4.3): the Gentleman scouts from the saloon bar in the morning; BANK_SLEEP drinks and he
+## dozes off over his notebook. Reading it unlocks the preparations (traps in front of the bank, the flour sack swap,
+## Amos). At BANK_HOUR he walks out of the bank with the gold; the best preparation decides (bank_outcome).
+const BANK_HOUR := 17.0
+const BANK_SLEEP := 3
+const BANK_PREPS := ["notebook", "banana", "molasses", "flour", "sheriff"]
+const BANK_TRAPS := ["banana", "molasses"]
+const BANK_BOUNTY := {"flour": 100, "traps": 80, "duel": 50, "nothing": 0} ## the clever way pays most
+const BANK_REP := {"flour": 0.1, "traps": 0.2, "duel": 0.1, "nothing": -0.1}
+const POOR_DAYS := 3 ## gold gone: the town tips less...
+const POOR_TIPS := 0.75
+const GHOST_DAYS := 7 ## floured: "the ghost of Main Street", a little reputation every morning for a week
+const GHOST_REP := 0.05
+const EZRA_DISCOUNT := 0.3 ## Ezra's gratitude: the next payment of his plan
+const EVIDENCE_CONTRACT := "ezra_contract" ## evidence 3 (with Ezra's signature, the 4th)
+
 
 static func fresh() -> Dictionary:
 	return {"signatures": [], "evidence": [], "flags": {}, "payments": [], "help": 0, "amos": 0, "raids_won": 0,
-		"tonic": Tonic.NONE, "tonic_path": "", "tonic_day": 0, "quack_days": 0, "tornado_day": 0, "debris": [], "broken": 0}
+		"tonic": Tonic.NONE, "tonic_path": "", "tonic_day": 0, "quack_days": 0, "tornado_day": 0, "debris": [], "broken": 0,
+		"train_retry": 0, "loco_day": 0, "bank_retry": 0, "bank_day": 0, "bank_drinks": 0, "bank_prep": [], "poor_until": 0, "ghost_until": 0}
+
+
+## Today's passengers on the platform (deterministic per day): [{fake, tell, name, line, look}], tell "" when real.
+static func train_passengers(day: int) -> Array:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash("train%d" % day)
+	var n := r.randi_range(TRAIN_PASSENGERS.x, TRAIN_PASSENGERS.y)
+	var fakes := mini(r.randi_range(TRAIN_FAKES.x, TRAIN_FAKES.y), n - 2)
+	var names := _deal(LADY_NAMES, r)
+	var lines := _deal(LADY_LINES, r)
+	var looks := _deal(LADY_LOOKS, r)
+	var tells := TRAIN_TELLS.duplicate()
+	_shuffle(tells, r)
+	var seats := range(n)
+	_shuffle(seats, r)
+	var out := []
+	for i in n:
+		var k: int = seats.find(i) # the first `fakes` shuffled seats are the fakes
+		out.append({"fake": k < fakes, "tell": tells[k] if k < fakes else "", "name": names[i], "line": lines[i], "look": looks[i % looks.size()]})
+	return out
+
+
+## Caption over a passenger's head and her answer to "Good day, madam": localization keys.
+static func passenger_caption(p: Dictionary) -> String:
+	return "TELL_" + String(p.tell).to_upper() if p.tell in CAPTION_TELLS else "LADY_LOOK_%d" % p.look
+
+
+static func passenger_answer(p: Dictionary) -> String:
+	return "TELL_" + String(p.tell).to_upper() if p.fake and not p.tell in CAPTION_TELLS else "LADY_LINE_%d" % p.line
+
+
+## The Gentleman's preparations done today (empty on another day).
+static func bank_preps(s: Dictionary, day: int) -> Array:
+	return s.bank_prep if int(s.bank_day) == day else []
+
+
+## What happens at 17:00: the best of what was prepared (flour beats traps beats a won duel).
+static func bank_outcome(preps: Array, duel_won: bool) -> String:
+	if preps.has("flour"):
+		return "flour"
+	if BANK_TRAPS.all(func(t: String) -> bool: return preps.has(t)):
+		return "traps"
+	return "duel" if duel_won else "nothing"
+
+
+## Amount of payment `i` of Ezra's plan (30 % off once he is grateful).
+static func payment_due(i: int, s: Dictionary) -> int:
+	var full: int = PAYMENTS[i][1]
+	return roundi(full * (1.0 - EZRA_DISCOUNT)) if s.flags.has("ezra_discount_%d" % i) else full
+
+
+static func _deal(n: int, r: RandomNumberGenerator) -> Array:
+	var a := range(1, n + 1)
+	_shuffle(a, r)
+	return a
+
+
+static func _shuffle(a: Array, r: RandomNumberGenerator) -> void: # Array.shuffle() ignores our seed
+	for i in range(a.size() - 1, 0, -1):
+		var j := r.randi_range(0, i)
+		var t = a[i]
+		a[i] = a[j]
+		a[j] = t
 
 
 ## Tables the tornado breaks: half a table per window left open, one if barrels stayed out, one if Bessie
@@ -240,14 +345,20 @@ static func event_weights(col: int) -> Dictionary:
 
 
 ## The random event of `day` (deterministic per day): none on day 1 or on implemented story days, never
-## yesterday's event again, only help events while catching up.
-static func roll_event(day: int, level: int, prev: String, help: bool) -> String:
-	if events(day).has("tornado"): # GDD 5.2: day 14, before the Monday raid it falls on
-		return "tornado"
+## yesterday's event again, only help events while catching up. `s` (Game.story) brings back a failed robbery
+## whose evidence is still missing (train_retry / bank_retry), never while catching up.
+static func roll_event(day: int, level: int, prev: String, help: bool, s := {}) -> String:
+	for e: String in MANDATORY: # GDD 5.2: day 14 / 16 / 23, before the Monday raid it may fall on
+		if events(day).has(e):
+			return e
 	if day < 2 or blocks_random(day):
 		return ""
 	if raid_due(day, level, help): # GDD 5.3: Mondays override the weighted roll
 		return "raiders"
+	for e: String in ["train_robbery", "bank_robbery"]:
+		var retry := int(s.get(e.trim_suffix("_robbery") + "_retry", 0))
+		if not help and retry > 0 and day >= retry:
+			return e
 	var w := {}
 	if help:
 		for id: String in HELP_EVENTS:
@@ -336,6 +447,10 @@ static func objective(day: int, s: Dictionary, event := "") -> String:
 	var flags: Dictionary = s.flags
 	if event == "tornado" and not flags.has("tornado_%d" % day):
 		return "OBJ_TORNADO"
+	if event == "train_robbery" and not flags.has("train_%d" % day):
+		return "OBJ_TRAIN"
+	if event == "bank_robbery" and not flags.has("bank_%d" % day):
+		return "OBJ_BANK_PREP" if bank_preps(s, day).has("notebook") else "OBJ_BANK"
 	if int(s.broken) > 0:
 		return "OBJ_REPAIR"
 	if day <= 1:
@@ -383,7 +498,8 @@ static func sanitize(src) -> Dictionary:
 	if p is Array and p.size() == PAYMENTS.size():
 		for v in p:
 			s.payments.append(clampi(int(v), Pay.PENDING, Pay.MISSED))
-	for key: String in ["help", "amos", "raids_won", "tonic_day", "quack_days", "tornado_day", "broken"]:
+	for key: String in ["help", "amos", "raids_won", "tonic_day", "quack_days", "tornado_day", "broken",
+			"train_retry", "loco_day", "bank_retry", "bank_day", "bank_drinks", "poor_until", "ghost_until"]:
 		var n = src.get(key, 0)
 		if n is int or n is float:
 			s[key] = clampi(int(n), 0, 100000)
@@ -402,4 +518,10 @@ static func sanitize(src) -> Dictionary:
 		for v in deb:
 			if v is String and DEBRIS.has(v) and not s.debris.has(v):
 				s.debris.append(v)
+	s.bank_drinks = mini(s.bank_drinks, BANK_SLEEP)
+	var bp = src.get("bank_prep", [])
+	if bp is Array:
+		for v in bp:
+			if v is String and v in BANK_PREPS and not s.bank_prep.has(v):
+				s.bank_prep.append(v)
 	return s

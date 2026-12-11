@@ -455,7 +455,7 @@ static func _bank(ui: GameUI, box: VBoxContainer, again: Callable) -> void:
 		Journal.add_payments(list)
 		var i := Story.next_payment(Game.story.payments)
 		if i >= 0:
-			var amount: int = Story.PAYMENTS[i][1]
+			var amount := Story.payment_due(i, Game.story)
 			_row(list, "", _t("BANK_PAY_PLAN") % amount, "", "%d $" % amount, Game.money >= amount, func() -> void:
 				if Game.pay_installment():
 					Game.sfx("coin")
@@ -526,6 +526,10 @@ static func _sheriff(ui: GameUI, box: VBoxContainer, again: Callable) -> void:
 				Game.buy_license(id)
 				Game.sfx("coin")
 				again.call())
+	if Game.event == "bank_robbery" and not Game.story_flag("bank_%d" % Game.day) and not Story.bank_preps(Game.story, Game.day).has("sheriff"):
+		box.add_child(UITheme.button(_t("SHERIFF_WARN"), func() -> void: # Amos believes nothing without the notebook
+			Game.notify(_t("NOTE_AMOS_WARNED") if Game.bank_prepare("sheriff") else _t("NOTE_AMOS_NO_PROOF"))
+			ui.close_modal()))
 
 
 # ------------------------------------------------------------------ chapel

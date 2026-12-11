@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_story, test_tonic, test_tornado, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause]
+		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -525,7 +525,7 @@ func test_story() -> void:
 		if d < 1 or d > 30:
 			bad += 1
 	for id: String in Story.ACTIVE:
-		if not Story.CALENDAR.keys().any(func(d: int) -> bool: return (d <= 5 or id == "tornado") and Story.events(d).has(id)):
+		if not Story.CALENDAR.keys().any(func(d: int) -> bool: return (d <= 5 or id in Story.MANDATORY) and Story.events(d).has(id)):
 			bad += 1
 	check(bad == 0 and Story.CALENDAR.size() == 20, "calendar: 20 days within 1..30, implemented events in Act I (and the day-14 tornado)")
 	check(Story.blocks_random(2) and Story.blocks_random(3) and Story.blocks_random(5) and not Story.blocks_random(4) and not Story.blocks_random(7),
@@ -798,6 +798,132 @@ func test_tornado() -> void:
 			"NOTE_TORNADO_DAMAGE", "PROMPT_DEBRIS_PIANO", "PROMPT_DEBRIS_TUB", "PROMPT_DEBRIS_COW", "PROMPT_DEBRIS_PURSE", "PROMPT_DEBRIS_LONGHORN",
 			"NOTE_DEBRIS_PIANO", "NOTE_DEBRIS_TUB", "NOTE_DEBRIS_COW", "NOTE_DEBRIS_PURSE", "OBJ_TORNADO", "OBJ_REPAIR", "SILAS_BARREL"]:
 		check(tr(k) != k, "tornado string %s exists" % k)
+	Game.reset_new_game()
+
+
+## The train and bank robberies (GDD 4.3, 4.4): triggers, retry, passengers, the Gentleman, outcomes, save.
+func test_robberies() -> void:
+	check(Story.roll_event(16, 1, "", false) == "train_robbery" and Story.roll_event(16, 9, "", true) == "train_robbery"
+		and Story.roll_event(23, 1, "", false) == "bank_robbery" and Story.roll_event(23, 15, "", true) == "bank_robbery",
+		"day 16: the train robbery, day 23: the bank robbery, mandatory (even while catching up)")
+	check(not Story.event_weights(1).has("train_robbery") and Story.event_weights(2).train_robbery == 5.0 and Story.event_weights(3).train_robbery == 5.0
+		and Story.event_weights(4).train_robbery == 5.0 and not Story.event_weights(2).has("bank_robbery") and Story.event_weights(3).bank_robbery == 5.0
+		and Story.event_weights(4).bank_robbery == 5.0, "weights: train 0/0/5/5/5, bank 0/0/0/5/5 (GDD 5.3)")
+	var n_train := 0
+	var n_bank := 0
+	var n_help := 0
+	var days := 0
+	for d in range(31, 1031):
+		if Story.weekday(d) == 0:
+			continue
+		days += 1
+		var e := Story.roll_event(d, 1, "", false)
+		n_train += 1 if e == "train_robbery" else 0
+		n_bank += 1 if e == "bank_robbery" else 0
+		n_help += 1 if Story.roll_event(d, 1, "", true, {"train_retry": d, "bank_retry": d}) in ["train_robbery", "bank_robbery"] else 0
+	check(n_train > days * 0.02 and n_train < days * 0.09 and n_bank > days * 0.02 and n_bank < days * 0.09 and n_help == 0,
+		"free play: about 5 / 96 each (%d, %d / %d), none while catching up" % [n_train, n_bank, days])
+	var early := 0
+	for d in range(2, 13):
+		early += 1 if Story.roll_event(d, 1, "", false) in ["train_robbery", "bank_robbery"] else 0
+	check(early == 0, "no robbery in Acts I-II")
+	var rd := 33 # not a Monday, not a story day
+	check(Story.roll_event(rd, 1, "", false, {"train_retry": rd}) == "train_robbery" and Story.roll_event(rd, 1, "", false, {"bank_retry": rd - 1}) == "bank_robbery"
+		and Story.roll_event(rd, 1, "", true, {"train_retry": rd}) != "train_robbery", "a pending retry comes back on its day (not while catching up)")
+	# passengers
+	var ok := true
+	for d in range(1, 200):
+		var ps := Story.train_passengers(d)
+		var fakes := ps.filter(func(p: Dictionary) -> bool: return p.fake)
+		var tells := fakes.map(func(p: Dictionary) -> String: return p.tell)
+		var names := ps.map(func(p: Dictionary) -> int: return p.name)
+		var uniq := {}
+		for x: int in names:
+			uniq[x] = true
+		ok = ok and ps.size() >= 4 and ps.size() <= 6 and fakes.size() >= 2 and fakes.size() <= 3 and uniq.size() == names.size()
+		for t: String in tells:
+			ok = ok and t in Story.TRAIN_TELLS and tells.count(t) == 1
+		for p: Dictionary in ps:
+			var seen := Story.passenger_caption(p).begins_with("TELL_")
+			var heard := Story.passenger_answer(p).begins_with("TELL_")
+			ok = ok and (seen != heard if p.fake else not seen and not heard)
+	check(ok, "4-6 passengers, 2-3 fakes, each fake exactly one tell (seen or heard), real ladies none")
+	check(Story.train_passengers(16) == Story.train_passengers(16), "same day, same passengers")
+	# Game: the train
+	Game.reset_new_game()
+	Game.day = 16
+	Game.money = 100
+	Game.reputation = 2.0
+	check(Game.accuse_passenger(true) and is_equal_approx(Game.reputation, 2.0) and not Game.accuse_passenger(false)
+		and is_equal_approx(Game.reputation, 2.0 - Story.ACCUSE_REP), "accusing a real lady costs a little reputation")
+	Game.train_robbery_lost()
+	check(Game.story.train_retry == 16 + Story.RETRY_AFTER and Game.story.loco_day == 17 and Game.story_flag("train_16"), "lost: locomotive by the church tomorrow, retry in 2 days")
+	var notes := []
+	var grab := func(t: String) -> void: notes.append(t)
+	Game.notified.connect(grab)
+	Game.day = 17
+	Game._story_morning()
+	Game.notified.disconnect(grab)
+	check(notes.has(tr("NOTE_LOCO_CHURCH")), "the Reverend's sermon the next morning")
+	Game.day = 18
+	Game.reputation = 3.0
+	Game.roll_event()
+	check(Game.event == "train_robbery", "evidence 1 still missing: the robbery comes back on day 18")
+	check(Game.train_robbery_won() == Story.TRAIN_BOUNTY and Game.money == 100 + Story.TRAIN_BOUNTY and Game.story.evidence == [Story.EVIDENCE_MAP]
+		and Game.story.train_retry == 0, "won: bounty and evidence 1, no more retry")
+	Game.day = 40
+	Game.train_robbery_won()
+	Game.train_robbery_lost()
+	check(Game.story.evidence.size() == 1 and Game.story.train_retry == 0, "later robberies: no second map, no retry once the map is found")
+	check(Story.objective(16, Story.fresh(), "train_robbery") == "OBJ_TRAIN", "journal objective on the platform day")
+	# Game: the Gentleman
+	Game.reset_new_game()
+	Game.day = 23
+	Game._grant_plan()
+	Game.money = 100
+	check(not Game.bank_prepare("notebook") and not Game.bank_prepare("sheriff") and not Game.bank_prepare("banana"), "nothing before he sleeps (Amos believes nothing without the notebook)")
+	check(Game.bank_serve() == 1 and Game.bank_serve() == 2 and Game.bank_serve() == 3 and Game.bank_serve() == 3, "3 drinks and he sleeps")
+	check(Story.objective(23, Game.story, "bank_robbery") == "OBJ_BANK" and Game.bank_prepare("notebook") and Story.objective(23, Game.story, "bank_robbery") == "OBJ_BANK_PREP",
+		"the notebook read: the plan is in the journal")
+	check(Game.bank_prepare("sheriff") and not Game.bank_prepare("sheriff") and not Game.bank_prepare("nope"), "Amos warned once")
+	check(Story.bank_outcome([], false) == "nothing" and Story.bank_outcome(["banana"], false) == "nothing" and Story.bank_outcome(["banana", "molasses"], false) == "traps"
+		and Story.bank_outcome(["banana", "molasses", "flour"], true) == "flour" and Story.bank_outcome(["sheriff"], true) == "duel", "outcome: flour, then both traps, then a won duel")
+	var nxt := Story.next_payment(Game.story.payments)
+	var due := Story.payment_due(nxt, Game.story)
+	check(Game.bank_robbery_end("flour") == 100 and Game.money == 200 and Game.story.evidence == [Story.EVIDENCE_CONTRACT] and Game.story.signatures.has("ezra")
+		and Story.payment_due(nxt, Game.story) == roundi(due * 0.7) and Game.story.ghost_until == 30, "flour: best bounty, evidence 3, Ezra's confession, next payment -30 %")
+	var rep := Game.reputation
+	Game.day = 24
+	Game._story_morning()
+	check(is_equal_approx(Game.reputation, rep + Story.GHOST_REP), "the ghost of Main Street: reputation every morning for a week")
+	Game.money = 1000
+	check(Game.pay_installment() and Game.money == 1000 - roundi(due * 0.7), "pays the discounted amount at the bank")
+	Game.day = 40
+	Game.money = 0
+	check(Game.bank_robbery_end("traps") == 80 and Game.bank_robbery_end("duel") == 50 and Game.money == 130 and Game.story.signatures.count("ezra") == 1,
+		"free play: bounty only (traps 80, duel 50: violence pays least)")
+	var tips := Game.tip_mult()
+	check(Game.bank_robbery_end("nothing") == 0 and Game.money == 130 and is_equal_approx(Game.tip_mult(), tips * Story.POOR_TIPS) and Game.story.bank_retry == 0,
+		"gold stolen: smaller tips (evidence already found: no retry)")
+	Game.day = 44
+	check(is_equal_approx(Game.tip_mult(), tips), "tips back to normal after 3 days")
+	Game.reset_new_game()
+	Game.day = 23
+	Game._grant_plan()
+	Game.bank_robbery_end("nothing")
+	check(Game.story.bank_retry == 25 and Game.story.evidence.is_empty(), "day 23 lost: the Gentleman comes back")
+	Game.story.merge({"loco_day": 17, "train_retry": 18, "bank_day": 23, "bank_drinks": 3, "bank_prep": ["notebook", "flour"], "poor_until": 26, "ghost_until": 30}, true)
+	Game.save_game("test")
+	var snap: Dictionary = Game.story.duplicate(true)
+	Game.reset_new_game()
+	check(Game.load_game("test") and Game.story == snap, "robbery state survives save/load")
+	var bad := Story.sanitize({"bank_prep": ["flour", "gold", 3, "flour"], "bank_drinks": 99, "train_retry": -3})
+	check(bad.bank_prep == ["flour"] and bad.bank_drinks == Story.BANK_SLEEP and bad.train_retry == 0, "bad robbery data sanitised")
+	for k: String in ["EVT_TRAIN_ROBBERY", "EVTS_TRAIN_ROBBERY", "EVT_BANK_ROBBERY", "EVTS_BANK_ROBBERY", "OBJ_TRAIN", "OBJ_BANK", "OBJ_BANK_PREP", "TELL_MOUSTACHE",
+			"TELL_SPURS", "TELL_VOICE", "TELL_WHAT", "OPT_NO_LADY", "TRAIN_HUD", "LOCO_SERMON", "NOTE_EVIDENCE", "EVIDENCE_RAILWAY_MAP", "EVIDENCE_EZRA_CONTRACT",
+			"GENT_BOOK", "BANK_PLAN_4", "SACK_FLOUR", "NOTE_BANK_WON_FLOUR", "NOTE_BANK_WON_TRAPS", "NOTE_BANK_WON_DUEL", "NOTE_BANK_LOST", "NOTE_EZRA_DISCOUNT",
+			"SHERIFF_WARN", "BANK_STEP_TRAPS", "LADY_NAME_8", "LADY_LINE_8", "LADY_LOOK_6", "GENT_SAY_3", "GENT_THANKS_2"]:
+		check(tr(k) != k, "robbery string %s exists" % k)
 	Game.reset_new_game()
 
 
@@ -1104,6 +1230,80 @@ func test_raid_world() -> void:
 		d.spot_bandit(b)
 	d.sync_ambush()
 	check(d.bandits.is_empty() and not Game.orders[0].has("ambush"), "all bandits spotted: the delivery is safe")
+	Game.reset_new_game()
+	await _frames(2)
+
+
+## The robberies in the world: the platform passengers, the Gentleman at the bar, traps, flour, 17:00, the duel.
+func test_robbery_world() -> void:
+	Game.reset_new_game()
+	var d: StoryDirector = world.story
+	Game.day = 16
+	Game.money = 100
+	var t := d.start_train_robbery()
+	var fakes := t.passengers.filter(func(p: TrainRobbery.Passenger) -> bool: return p.data.fake)
+	check(t.passengers.size() == Story.train_passengers(16).size() and Game.clock_hold and t.hud_text() != "", "the 15:30: passengers on the platform, the clock holds")
+	var real: TrainRobbery.Passenger = t.passengers.filter(func(p: TrainRobbery.Passenger) -> bool: return not p.data.fake)[0]
+	check(not t.accuse(real) and real.out == "outraged" and not t.accuse(real) and real.prompt(world.player) != "", "a real lady: outraged, once")
+	world.ui.open_passenger(fakes[0])
+	check(world.ui.is_modal_open(), "the talk window opens")
+	world.ui.close_modal()
+	for p: TrainRobbery.Passenger in fakes:
+		t.accuse(p)
+	check(t.done and fakes.all(func(p: TrainRobbery.Passenger) -> bool: return p.out == "unmasked") and Game.money == 100 + Story.TRAIN_BOUNTY
+		and Game.story.evidence.has(Story.EVIDENCE_MAP) and not Game.clock_hold, "every fake unmasked: the safe opens, the clock runs again")
+	t.queue_free()
+	Game.day = 30
+	t = d.start_train_robbery()
+	t.time_left = 0.01
+	await _until(func() -> bool: return t.done, 300)
+	check(t.done and Game.story_flag("train_30") and Game.story.loco_day == 31 and not Game.clock_hold, "departure: they keep the locomotive")
+	t.queue_free()
+	Game.day = 31
+	d.sync_loco()
+	check(d._loco != null, "the locomotive in the churchyard")
+	Game.day = 32
+	d.sync_loco()
+	check(d._loco == null, "gone the day after")
+	# the bank
+	Game.reset_new_game()
+	Game.day = 23
+	Game.money = 100
+	Game.phase = Game.Phase.PREP
+	var b := d.start_bank_robbery()
+	var pl := world.player
+	check(b.gent.prompt(pl) == tr("PROMPT_GENT_TALK"), "the Gentleman at the bar: talk")
+	b.gent.use(pl)
+	for i in Story.BANK_SLEEP:
+		pl.set_held("beer_classic")
+		check(b.gent.prompt(pl).contains("%d / %d" % [i + 1, Story.BANK_SLEEP]), "serve prompt shows the count")
+		b.gent.use(pl)
+	check(b.asleep() and b.gent.prompt(pl) == tr("PROMPT_GENT_READ"), "3 drinks: asleep over the notebook")
+	b.gent.use(pl)
+	check(world.ui.is_modal_open() and Story.bank_preps(Game.story, 23).has("notebook") and b._spots.size() == 2 and b._sack != null, "notebook read: trap spots and the gold bag appear")
+	world.ui.close_modal()
+	check(b.place_trap("banana") and b.place_trap("molasses") and not b.place_trap("banana") and b.swap_gold(), "both traps and the flour swap")
+	Game.phase = Game.Phase.OPEN
+	await _until(func() -> bool: return b.step != BankRobbery.Step.SCOUT, 300)
+	check(b.step == BankRobbery.Step.GONE and not b.gent.visible, "the saloon opens: he leaves")
+	Game.forced_hour = 17.05
+	await _until(func() -> bool: return b.step != BankRobbery.Step.GONE, 300)
+	check(b.step == BankRobbery.Step.EXIT and b.gent.prompt(pl) == tr("PROMPT_GENT_DUEL"), "17:00: out of the bank, the duel window")
+	b._wait = 0.01
+	Engine.time_scale = 8.0
+	check(await _until(func() -> bool: return b.step == BankRobbery.Step.DONE), "he runs into the traps")
+	Engine.time_scale = 1.0
+	check(b.outcome == "flour" and Game.money == 100 + Story.BANK_BOUNTY.flour and Game.story.evidence.has(Story.EVIDENCE_CONTRACT), "trough and flour: the best bounty")
+	b.queue_free()
+	Game.day = 40
+	Game.phase = Game.Phase.OPEN
+	b = d.start_bank_robbery()
+	await _until(func() -> bool: return b.step == BankRobbery.Step.EXIT, 300)
+	check(b.step == BankRobbery.Step.EXIT, "forced late: straight to the bank")
+	var cash := Game.money
+	check(b.gent.resolve_incident("duel_won") != "" and b.outcome == "duel" and Game.money == cash + Story.BANK_BOUNTY.duel, "duel at the exit: he faints, smaller bounty")
+	b.queue_free()
+	Game.forced_hour = -1.0
 	Game.reset_new_game()
 	await _frames(2)
 

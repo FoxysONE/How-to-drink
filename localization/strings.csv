@@ -1093,3 +1093,112 @@ NOTE_DEBRIS_DECOR,"Longhorn mount added to your decor (build mode, B).","Trophé
 NOTE_DEBRIS_GONE,The town has tidied up what the tornado left.,La ville a rangé ce que la tornade avait laissé.
 CONVO_EVENT_TORNADO_A,Tobias says his hens laid upside down.,Tobias dit que ses poules ont pondu à l'envers.
 CONVO_EVENT_TORNADO_B,Then I'm tying my hat to my head.,Alors j'attache mon chapeau à ma tête.
+EVT_TRAIN_ROBBERY,"Jasper: ""The 15:30 carries the mine payroll... and God knows what else."" Be on the platform when it stops.","Jasper : ""Le 15 h 30 transporte la paie de la mine... et Dieu sait quoi d'autre."" Soyez sur le quai à son arrêt."
+EVTS_TRAIN_ROBBERY,"Today: the 15:30 (platform, behind the station)","Aujourd'hui : le train de 15 h 30 (quai, derrière la gare)"
+EVT_BANK_ROBBERY,A gentleman in an impeccable suit has been drinking at your bar since dawn. He keeps looking at the bank.,Un gentleman au costume impeccable boit à votre comptoir depuis l'aube. Il ne quitte pas la banque des yeux.
+EVTS_BANK_ROBBERY,Today: the Gentleman (at your bar),Aujourd'hui : le Gentleman (à votre comptoir)
+CONVO_EVENT_TRAIN_ROBBERY_A,Lots of ladies on the 15:30 today.,Beaucoup de dames dans le 15 h 30 aujourd'hui.
+CONVO_EVENT_TRAIN_ROBBERY_B,Big ladies. With big boots.,Des grandes dames. Avec de grandes bottes.
+CONVO_EVENT_BANK_ROBBERY_A,Such a polite man at the saloon.,"Quel homme poli, au saloon."
+CONVO_EVENT_BANK_ROBBERY_B,He asked me where the bank keeps its gold. Charming.,Il m'a demandé où la banque range son or. Charmant.
+OBJ_TRAIN,Be on the platform when the 15:30 stops. Talk to the ladies and unmask Mortimer's men before departure.,Soyez sur le quai à l'arrêt du 15 h 30. Parlez aux dames et démasquez les hommes de Mortimer avant le départ.
+OBJ_BANK,"Serve the Gentleman at your bar 3 drinks, then read his notebook while he sleeps.","Servez 3 verres au Gentleman à votre comptoir, puis lisez son carnet pendant qu'il dort."
+OBJ_BANK_PREP,"Robbery at 17:00. Place the traps in front of the bank, swap the gold for flour, warn Amos, or wait for him at the bank door.","Braquage à 17 h. Posez les pièges devant la banque, échangez l'or contre la farine, prévenez Amos, ou attendez-le à la porte de la banque."
+LADY_NAME_1,Mrs. Pennywhistle,Mme Pennywhistle
+LADY_NAME_2,Miss Abernathy,Mlle Abernathy
+LADY_NAME_3,Mrs. Thistlewood,Mme Thistlewood
+LADY_NAME_4,Widow McGillicuddy,Veuve McGillicuddy
+LADY_NAME_5,Miss Honeysett,Mlle Honeysett
+LADY_NAME_6,Mrs. Crumplehorn,Mme Crumplehorn
+LADY_NAME_7,Lady Featherstone,Lady Featherstone
+LADY_NAME_8,Miss Dumbleton,Mlle Dumbleton
+LADY_LINE_1,Good day to you. I am visiting my sister. She does not know yet.,Bonjour à vous. Je rends visite à ma soeur. Elle ne le sait pas encore.
+LADY_LINE_2,Good day. Is it always this dusty? I brought the wrong hat.,Bonjour. Il y a toujours autant de poussière ? J'ai pris le mauvais chapeau.
+LADY_LINE_3,"Good day, young man. I knit socks for the whole railway company.","Bonjour, jeune homme. Je tricote des chaussettes pour toute la compagnie."
+LADY_LINE_4,Good day. My husband is the conductor. He waves at me every station.,Bonjour. Mon mari est le contrôleur. Il me fait signe à chaque gare.
+LADY_LINE_5,Good day! I collect timetables. This one has a typo. Delicious.,Bonjour ! Je collectionne les horaires. Celui-ci a une coquille. Délicieux.
+LADY_LINE_6,Good day. I am a schoolteacher. Stand up straight.,Bonjour. Je suis institutrice. Tenez-vous droit.
+LADY_LINE_7,Good day. The tea on this train is a crime. Someone should be hanged.,Bonjour. Le thé de ce train est un crime. Il faudrait pendre quelqu'un.
+LADY_LINE_8,Good day. My cat is in the hatbox. Do not tell the conductor.,Bonjour. Mon chat est dans le carton à chapeau. Ne le dites pas au contrôleur.
+LADY_LOOK_1,(a veil and a very large hatbox),(une voilette et un très grand carton à chapeau)
+LADY_LOOK_2,(knitting extremely fast),(tricote extrêmement vite)
+LADY_LOOK_3,"(a lace parasol, closed)","(une ombrelle en dentelle, fermée)"
+LADY_LOOK_4,(fans herself with a timetable),(s'évente avec un horaire)
+LADY_LOOK_5,(a bonnet with three cherries on it),(un bonnet orné de trois cerises)
+LADY_LOOK_6,"(dainty gloves, a small purse)","(gants délicats, petite bourse)"
+TELL_MOUSTACHE,(a thick moustache pokes out under the veil),(une grosse moustache dépasse de la voilette)
+TELL_SPURS,(her boots jingle: spurs),(ses bottes tintent : des éperons)
+TELL_VOICE,(in a very deep voice) GOOD DAY TO YOU TOO... MADAM.,(d'une voix très grave) BONJOUR À VOUS AUSSI... MADAME.
+TELL_WHAT,"WHAT? ...I mean: good day, sir. Madam. Ma'am. Whatever.",QUOI ? ...Je veux dire : bonjour monsieur. Madame. Enfin bref.
+LADY_OUTRAGED,I have never been so insulted. Not even by my husband.,Je n'ai jamais été aussi insultée. Même pas par mon mari.
+PROMPT_PASSENGER,Talk to %s,Parler à %s
+TRAIN_ROB_TITLE,THE 15:30,LE 15 H 30
+OPT_GOOD_DAY,"""Good day, madam.""","""Bonjour, madame."""
+OPT_NO_LADY,"""You're no lady!""","""Vous n'êtes pas une dame !"""
+TRAIN_TAG_UNMASKED,UNMASKED! (Mortimer's man),DÉMASQUÉ ! (homme de Mortimer)
+TRAIN_TAG_OUTRAGED,(outraged),(outrée)
+TRAIN_TAG_ABOARD,ALL ABOARD!,EN VOITURE !
+NOTE_TRAIN_ROB_START,The 15:30 is in. %d ladies on the platform... some of them very big. Unmask the fakes before departure (%d s).,Le 15 h 30 est en gare. %d dames sur le quai... certaines très costaudes. Démasquez les fausses avant le départ (%d s).
+NOTE_TRAIN_UNMASKED,"One of Mortimer's men, in a dress! Still to find: %d.","Un homme de Mortimer, en robe ! Encore à trouver : %d."
+NOTE_TRAIN_WRONG,"A real lady. She is outraged, and so is the town (reputation down).","Une vraie dame. Elle est outrée, la ville aussi (réputation en baisse)."
+TRAIN_HUD,THE 15:30 - unmasked %d / %d - departure in %d s,LE 15 H 30 - démasqués %d / %d - départ dans %d s
+NOTE_TRAIN_WON,The fakes are caught. The safe opens: bounty $%d.,Les faux voyageurs sont pris. Le coffre s'ouvre : prime de %d $.
+NOTE_TRAIN_LOST,All aboard... The fakes stayed on the train. And then they stole the locomotive.,En voiture... Les faux voyageurs sont restés à bord. Puis ils ont volé la locomotive.
+NOTE_LOCO_CHURCH,The stolen locomotive was found in the churchyard. The Reverend is preaching about it.,La locomotive volée a été retrouvée dans le cimetière de l'église. Le révérend en fait un sermon.
+LOCO_SERMON,"Reverend Ambrose: ""Thou shalt not park thy locomotive in the Lord's garden.""","Révérend Ambrose : ""Tu ne gareras point ta locomotive dans le jardin du Seigneur."""
+NOTE_EVIDENCE,Evidence found: %s (%d / %d). See the journal.,Preuve trouvée : %s (%d / %d). Voir le journal.
+EVIDENCE_RAILWAY_MAP,"Map of the future railway, with your saloon crossed out","Carte du futur tracé, avec votre saloon barré"
+EVIDENCE_EZRA_CONTRACT,Secret contract between Ezra and Vandermolen,Contrat secret entre Ezra et Vandermolen
+GENT_NAME,THE GENTLEMAN,LE GENTLEMAN
+GENT_BOOK,ROBBERY PLAN,PLAN DU BRAQUAGE
+GENT_BOOK_READ,(notebook: read),(carnet : lu)
+GENT_SAY_1,Splendid weather for... banking.,Un temps splendide pour... la banque.
+GENT_SAY_2,"Do forgive me, I am counting windows. A hobby.","Pardonnez-moi, je compte les fenêtres. Un passe-temps."
+GENT_SAY_3,Your bar has a lovely view of the bank. Purely a coincidence.,Votre comptoir a une vue charmante sur la banque. Pure coïncidence.
+GENT_THANKS_1,Most kind. Just the one.,"Très aimable. Un seul, alors."
+GENT_THANKS_2,Well... one more cannot hurt a gentleman.,Bon... un de plus ne fera pas de mal à un gentleman.
+GENT_ASLEEP,Zzz... (the notebook lies open),Zzz... (le carnet est ouvert)
+NOTE_GENT_ASLEEP,The Gentleman fell asleep on your bar. His notebook is open.,Le Gentleman s'est endormi sur votre comptoir. Son carnet est ouvert.
+NOTE_GENT_PLAN,"The plan is in the journal: the bank, 17:00. Traps, flour or Amos?","Le plan est dans le journal : la banque, 17 h. Pièges, farine ou Amos ?"
+PROMPT_GENT_READ,Read the Gentleman's notebook,Lire le carnet du Gentleman
+PROMPT_GENT_SERVE,Serve the Gentleman %s (%d / %d),Servir %s au Gentleman (%d / %d)
+PROMPT_GENT_TALK,Talk to the Gentleman (bring him a drink),Parler au Gentleman (apportez-lui un verre)
+PROMPT_GENT_DUEL,Challenge the Gentleman (duel),Défier le Gentleman (duel)
+BANK_PLAN_1,17:00 sharp. Bank. Gold.,17 h précises. Banque. Or.
+BANK_PLAN_2,1. Walk in. Say please. Take the gold bag from the counter.,1. Entrer. Dire s'il vous plaît. Prendre le sac d'or sur le comptoir.
+BANK_PLAN_3,2. Walk out. Say thank you. Run down Main Street.,2. Sortir. Dire merci. Courir dans la grande rue.
+BANK_PLAN_4,3. Report to Mr. V. Do NOT stop for a drink. (underlined twice),3. Rendre compte à M. V. Ne PAS s'arrêter boire un verre. (souligné deux fois)
+TRAP_TAG_BANANA,[ banana peel here ],[ peau de banane ici ]
+TRAP_TAG_MOLASSES,[ molasses barrel here ],[ tonneau de mélasse ici ]
+PROMPT_TRAP_BANANA,Drop a banana peel,Poser une peau de banane
+PROMPT_TRAP_MOLASSES,Tip over a molasses barrel,Renverser un tonneau de mélasse
+NOTE_TRAP_BANANA,Banana peel in place. Very professional.,Peau de banane en place. Très professionnel.
+NOTE_TRAP_MOLASSES,Molasses everywhere. The street is sticky.,De la mélasse partout. La rue colle.
+SACK_GOLD,GOLD,OR
+SACK_FLOUR,FLOUR,FARINE
+PROMPT_SWAP_FLOUR,Swap the gold bag for a flour sack,Échanger le sac d'or contre un sac de farine
+NOTE_FLOUR_SWAPPED,The gold is safe in the vault. The bag on the counter now says FLOUR. He will never notice.,L'or est à l'abri dans le coffre. Le sac du comptoir dit maintenant FARINE. Il n'y verra que du feu.
+GENT_EXIT,Good afternoon. Nothing to see.,Bon après-midi. Rien à voir.
+NOTE_BANK_ROBBING,17:00: the Gentleman walks out of the bank with the bag. He stops on the porch for %d s to adjust his hat.,17 h : le Gentleman sort de la banque avec le sac. Il s'arrête %d s sur le perron pour ajuster son chapeau.
+GENT_FAINTED,"(fainted, politely)","(évanoui, poliment)"
+BANK_DUEL_WON,The Gentleman faints with great dignity. The bag stays at the bank.,Le Gentleman s'évanouit avec beaucoup de dignité. Le sac reste à la banque.
+GENT_SLIP,Oh dear.,"Oh, mon Dieu."
+GENT_SPLASH,SPLASH! (in the trough),PLOUF ! (dans l'abreuvoir)
+GENT_OPENS,Let us admire the loot...,Admirons le butin...
+GENT_GHOST,A GHOST! (say the children),UN FANTÔME ! (crient les enfants)
+AMOS_BANK_GONE,He went thataway. Probably.,Il est parti par là. Sans doute.
+AMOS_BANK_ARREST,You're under arrest. After my lunch.,Vous êtes en état d'arrestation. Après mon repas.
+NOTE_BANK_LOST,The Gentleman got away with the gold. The town is poorer: smaller tips for 3 days.,Le Gentleman est parti avec l'or. La ville est plus pauvre : moins de pourboires pendant 3 jours.
+NOTE_BANK_WON_FLOUR,He opened the sack in the middle of the street. The ghost of Main Street is the talk of the town. Bounty $%d.,Il a ouvert le sac en pleine rue. Le fantôme de la grande rue fait parler toute la ville. Prime de %d $.
+NOTE_BANK_WON_TRAPS,"Banana, molasses, trough. The gold is safe. Bounty $%d.","Banane, mélasse, abreuvoir. L'or est sauvé. Prime de %d $."
+NOTE_BANK_WON_DUEL,The gold is safe. Bounty $%d.,L'or est sauvé. Prime de %d $.
+NOTE_EZRA_DISCOUNT,"Ezra, grateful (and very nervous), confesses everything. Your next payment is now $%d.","Ezra, reconnaissant (et très nerveux), avoue tout. Votre prochaine traite passe à %d $."
+NOTE_GHOST_TALK,The children still talk about the ghost of Main Street (reputation up).,Les enfants parlent encore du fantôme de la grande rue (réputation en hausse).
+SHERIFF_WARN,Warn Amos about the bank robbery,Prévenir Amos du braquage de la banque
+NOTE_AMOS_WARNED,Amos read the notebook twice. He will be at the bank at 17:00. Roughly.,Amos a lu le carnet deux fois. Il sera à la banque à 17 h. À peu près.
+NOTE_AMOS_NO_PROOF,"Amos: ""A robbery? A polite gentleman? No proof, no posse.""","Amos : ""Un braquage ? Un gentleman poli ? Pas de preuve, pas de shérif."""
+BANK_ROB_TITLE,The Gentleman's plan,Le plan du Gentleman
+BANK_STEP_NOTEBOOK,Read his notebook (3 drinks and he sleeps),Lire son carnet (3 verres et il dort)
+BANK_STEP_TRAPS,Traps in front of the bank: %d / %d,Pièges devant la banque : %d / %d
+BANK_STEP_FLOUR,Swap the gold for flour at the bank counter,Échanger l'or contre la farine au comptoir de la banque
+BANK_STEP_SHERIFF,Warn Amos at the sheriff's office (optional),Prévenir Amos au bureau du shérif (facultatif)

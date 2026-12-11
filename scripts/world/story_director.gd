@@ -6,7 +6,8 @@ extends Node
 ## SEIZED tables, Bessie's encores, the photographer, Old Gus's gold rush, the Monday raid (Raid) with
 ## Mortimer's WANTED poster, the ambush bandits on the west road, and Dr Quackenbush's tonic quest (Act II:
 ## a green customer to follow, the crate of flasks behind the stable, the offer, the chase), the tornado (Tornado)
-## with its broken tables and the debris it leaves around town. State goes through Game.
+## with its broken tables and the debris it leaves around town, the train robbery (TrainRobbery) with the stolen
+## locomotive by the church, and the bank robbery (BankRobbery). State goes through Game.
 
 const INSPECTOR_SPOT := Vector3(0.6, 0, -2.7) ## just inside the saloon doors, facing the room
 const INSPECTION_AFTER := 20.0 ## seconds after opening
@@ -45,6 +46,10 @@ var _guide_tag: Label3D
 var tornado: Tornado
 var debris := {} ## Story.DEBRIS id -> its node in town
 ## Where each piece lands: [x, z] searched for a roof (the first collider above 2.5 m from z on), or a street spot.
+var train_rob: TrainRobbery
+var bank_rob: BankRobbery
+var _loco: Node3D
+const LOCO_SPOT := Vector3(40.0, 0, 15.5) ## parked in the churchyard, nose against the church
 const DEBRIS_ROOF := {"piano": Vector2(1.6, 11.0), "cow": Vector2(11.4, 11.0)}
 const DEBRIS_STREET := {"tub": Vector3(-4.6, 0, 10.2), "longhorn": Vector3(3.2, 0, 6.0), "purse": Vector3(3.2, 0, 6.0)}
 const DEBRIS_MODEL := {"piano": "piano", "cow": "cow", "tub": "washtub", "longhorn": "longhorn_mount", "purse": "sack"}
@@ -94,6 +99,13 @@ func _process(delta: float) -> void:
 	if Game.phase == Game.Phase.OPEN and Game.event == "photographer" and photographer == null \
 			and not Game.story_flag("photo_%d" % Game.day) and Game.hour() >= Story.PHOTO_HOUR:
 		start_photo()
+	if train_rob == null and Game.event == "train_robbery" and not Game.story_flag("train_%d" % Game.day) \
+			and TrainRobbery.due(Game.hour()) and not world.ui.is_modal_open() and not Game.build_active \
+			and not world.get_children().any(func(n: Node) -> bool: return n is Cutscene):
+		start_train_robbery()
+	if bank_rob == null and Game.event == "bank_robbery" and not Game.story_flag("bank_%d" % Game.day) \
+			and (Game.phase == Game.Phase.PREP or Game.phase == Game.Phase.OPEN):
+		start_bank_robbery()
 	if photo_left >= 0.0:
 		photo_left -= delta
 		_photo_tag.text = tr("PHOTO_TAG") % ceili(maxf(photo_left, 0.0))
@@ -162,6 +174,12 @@ func _morning() -> void:
 	if bessie:
 		bessie.queue_free()
 		bessie = null
+	for n: Variant in [train_rob, bank_rob]: # they free themselves after the scene: the reference may be stale
+		if is_instance_valid(n):
+			n.queue_free()
+	train_rob = null
+	bank_rob = null
+	sync_loco()
 	var due := Game.day >= Story.BESSIE_DAYS.x and Game.day <= Story.BESSIE_DAYS.y and not Game.story_flag("bessie")
 	var encore := Story.bessie_encore(Game.day, Game.story.flags)
 	var spot: String = "bank" if due else (Story.BESSIE_SPOTS[encore] if encore >= 0 else "")
@@ -230,6 +248,44 @@ func sync_wanted() -> void:
 # ------------------------------------------------------------------ the tornado (GDD 4.2)
 static func tornado_hour() -> float:
 	return Story.TORNADO_HOUR_FORCED if Game.forced_event() == "tornado" else Story.TORNADO_HOUR
+# ------------------------------------------------------------------ robberies (GDD 4.3, 4.4)
+func start_train_robbery() -> TrainRobbery:
+	train_rob = TrainRobbery.new()
+	train_rob.world = world
+	world.add_child(train_rob)
+	train_rob.start()
+	return train_rob
+
+
+func start_bank_robbery() -> BankRobbery:
+	bank_rob = BankRobbery.new()
+	bank_rob.world = world
+	world.add_child(bank_rob)
+	bank_rob.start()
+	return bank_rob
+
+
+## The morning after a lost train robbery: the locomotive sits in the churchyard and the Reverend preaches about it.
+func sync_loco() -> void:
+	var want := Game.day == int(Game.story.loco_day)
+	if not want and _loco:
+		_loco.queue_free()
+		_loco = null
+	if not want or _loco:
+		return
+	_loco = Node3D.new()
+	_loco.name = "StolenLoco"
+	world.add_child(_loco)
+	_loco.global_position = LOCO_SPOT
+	var m: Node3D = load("res://assets/models/train_loco.glb").instantiate()
+	Visuals.texture(m)
+	m.rotation = Vector3(0, -PI / 2.0 + 0.35, 0.06) # front towards the church door, a little askew
+	_loco.add_child(m)
+	var tag := _label3d(tr("LOCO_SERMON"), _loco, 5.4)
+	tag.modulate = UITheme.CREAM
+	tag.font_size = 34
+
+
 
 
 func start_tornado(cinematic: bool) -> Tornado:
