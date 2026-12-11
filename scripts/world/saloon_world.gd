@@ -776,7 +776,7 @@ const PLAY_MAX := Vector2(54, 40)
 const NORTH_ROW := [["town_undertaker", -27.0, "undertaker"], ["town_bank", -18.0, "bank"],
 	["town_post_office", -9.0, "post_office"], ["town_store", 1.0, "general_store"],
 	["town_sheriff", 11.0, "sheriff"], ["town_hotel", 21.0, "hotel"]]
-const SOUTH_ROW := [["town_offices", -13.0, "offices"], ["town_store", 13.5, "barber"]]
+const SOUTH_ROW := [["town_gazette", -13.0, "offices"], ["town_store", 13.5, "barber"]]
 
 
 func _build_exterior() -> void:

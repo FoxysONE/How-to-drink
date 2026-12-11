@@ -1193,6 +1193,64 @@ def stove():
 
 
 @_kit
+def printing_press():
+    """Flatbed hand press (the Gazette): oak bed on a cabinet, iron frame and platen, side flywheel,
+    a fresh sheet on the feed board. About 1.6 x 0.9 x 1.75 m, front = +Y (the operator's side)."""
+    p = Part("printing_press")
+    p.add("box", "wood_dark", (0, 0, 0.36), (1.5, 0.85, 0.72))
+    for x in (-0.7, 0.7):
+        for y in (-0.38, 0.38):
+            p.add("box", "wood", (x, y, 0.06), (0.14, 0.14, 0.12))
+    p.add("box", "wood", (0, 0, 0.75), (1.6, 0.9, 0.06))                       # bed
+    p.add("box", "iron", (-0.1, 0, 0.8), (0.9, 0.62, 0.05), bevel=-1)           # type forme
+    for x in (-0.62, 0.42):                                                     # frame uprights
+        p.add("box", "iron", (x, 0, 1.2), (0.12, 0.7, 0.85))
+    p.add("box", "iron", (-0.1, 0, 1.66), (1.2, 0.72, 0.16))                    # head
+    p.add("cyl", "iron", (-0.1, 0, 1.42), (0.12, 0.12, 0.34), seg=8)            # screw
+    p.add("box", "iron", (-0.1, 0, 1.2), (0.86, 0.6, 0.1))                      # platen
+    p.add("box", "metal", (-0.1, 0.38, 1.47), (0.06, 0.5, 0.06), rot=(0, 0, 0.6), bevel=-1)  # bar
+    p.add("cyl", "iron", (0.82, 0, 1.05), (0.9, 0.9, 0.07), seg=12, rot=(0, math.pi / 2, 0))  # flywheel
+    p.add("cyl", "metal", (0.82, 0, 1.05), (0.82, 0.82, 0.08), seg=12, rot=(0, math.pi / 2, 0))
+    for k in range(4):
+        p.add("box", "iron", (0.85, 0, 1.05), (0.05, 0.8, 0.06), rot=(k * math.pi / 4, 0, 0), bevel=-1)
+    p.add("cyl", "iron", (0.62, 0, 1.05), (0.12, 0.12, 0.42), seg=8, rot=(0, math.pi / 2, 0))   # axle
+    p.add("box", "wood_light", (-0.1, 0.62, 0.78), (0.9, 0.42, 0.04), rot=(-0.2, 0, 0))        # feed board
+    p.add("box", "paper", (-0.1, 0.64, 0.81), (0.62, 0.36, 0.01), rot=(-0.2, 0, 0), bevel=-1)
+    for i in range(4):
+        p.add("box", "charcoal", (-0.1, 0.56 + i * 0.06, 0.835 - i * 0.012), (0.5 if i else 0.56, 0.02, 0.004), rot=(-0.2, 0, 0), bevel=-1)
+    p.add("box", "paper", (-0.1, -0.5, 0.95), (0.6, 0.02, 0.4), rot=(0.25, 0, 0), bevel=-1)   # printed sheet out the back
+    p.build()
+
+
+@_kit
+def newspaper():
+    """Folded copy of the Gazette lying flat (about 0.42 x 0.3 m): masthead, photo, columns."""
+    p = Part("newspaper")
+    p.add("box", "paper", (0, 0, 0.006), (0.42, 0.3, 0.012), bevel=-1)
+    p.add("box", "cream", (0.01, -0.01, 0.016), (0.4, 0.28, 0.006), rot=(0, 0, 0.04), bevel=-1)
+    p.add("box", "charcoal", (0.01, 0.09, 0.021), (0.32, 0.05, 0.003), rot=(0, 0, 0.04), bevel=-1)
+    p.add("box", "wood_pale", (-0.08, -0.03, 0.021), (0.14, 0.11, 0.003), rot=(0, 0, 0.04), bevel=-1)
+    for i in range(4):
+        p.add("box", "charcoal", (0.1, 0.02 - i * 0.03, 0.021), (0.14, 0.012, 0.003), rot=(0, 0, 0.04), bevel=-1)
+    p.build()
+
+
+@_kit
+def news_board():
+    """Wall board of pinned clippings, 1.0 x 0.7 m; back face at y = 0, origin at the bottom centre."""
+    p = Part("news_board")
+    rnd = random.Random(7)
+    p.add("box", "wood_dark", (0, 0.015, 0.35), (1.0, 0.03, 0.7))
+    p.add("box", "rock", (0, 0.032, 0.35), (0.9, 0.01, 0.6), bevel=-1)
+    for i, (x, z) in enumerate(((-0.28, 0.48), (0.08, 0.5), (0.32, 0.4), (-0.22, 0.2), (0.16, 0.18))):
+        w, h, r = rnd.uniform(0.18, 0.26), rnd.uniform(0.18, 0.28), rnd.uniform(-0.15, 0.15)
+        p.add("box", "paper" if i % 2 else "cream", (x, 0.042, z), (w, 0.006, h), rot=(0, r, 0), bevel=-1)
+        p.add("box", "charcoal", (x, 0.047, z + h * 0.3), (w * 0.7, 0.004, 0.03), rot=(0, r, 0), bevel=-1)
+        p.add("cyl", "brick", (x, 0.05, z + h / 2 - 0.02), (0.02, 0.02, 0.01), seg=6, rot=(math.pi / 2, 0, 0))
+    p.build()
+
+
+@_kit
 def candle_stand():
     p = Part("candle_stand")
     p.add("cyl", "gold", (0, 0, 0.03), (0.35, 0.35, 0.06), seg=8)

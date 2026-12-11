@@ -1481,9 +1481,16 @@ func test_buildings() -> void:
 		if not b is Building:
 			continue
 		for mi: MeshInstance3D in b.get_child(0).find_children("*", "MeshInstance3D", true, false):
-			var m := mi.mesh.surface_get_material(0) as BaseMaterial3D
-			check(mi.mesh.get_surface_count() == 1 and m != null and m.resource_name == "ForgePalette_town"
-				and m.vertex_color_use_as_albedo, "%s/%s uses the stylized town material" % [b.name, mi.name])
+			var m := mi.mesh.surface_get_material(0) as BaseMaterial3D # extra surfaces: lantern glow only
+			check(m != null and m.resource_name == "ForgePalette_town" and m.vertex_color_use_as_albedo
+				and mi.mesh.get_surface_count() <= 2, "%s/%s uses the stylized town material" % [b.name, mi.name])
+	var gazette: Building = world.buildings.get("offices")
+	if gazette:
+		var labels := gazette.find_children("*", "Label3D", true, false).map(func(l: Label3D) -> String: return l.text)
+		check(labels.has(tr("SIGN_GAZETTE")) and labels.has(tr("SIGN_GAZETTE_SMALL")), "the Gazette shows its sign (%s)" % [labels])
+		var press := gazette.interior_root.get_children().filter(func(n: Node) -> bool:
+			return n.get_child_count() > 0 and String(n.get_child(n.get_child_count() - 1).scene_file_path).ends_with("printing_press.glb"))
+		check(press.size() == 1, "the Gazette has its printing press")
 	var mill := world.level.get_node_or_null("town_windmill") as Building
 	check(mill != null and mill.rotors.size() == 1 and mill.day_night != null, "the windmill has a rotor driven by the wind")
 	if mill and not mill.rotors.is_empty():

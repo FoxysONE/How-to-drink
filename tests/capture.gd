@@ -182,9 +182,15 @@ func _buildings() -> void:
 	await _cam_shot("saloon", Vector3(9, 4, 13), Vector3(0, 3, 0))
 	if world.ui is CanvasLayer:
 		(world.ui as CanvasLayer).visible = true
-	for kind: String in ["stable", "general_store"]: # interiors whose shell the style pass fixed
+	for kind: String in ["stable", "general_store", "offices"]: # interiors whose shell changed
 		var b: Building = world.buildings[kind]
 		await _shot("in_%s" % kind, b.to_global(b.at(0.0, b.depth() - 0.5)), b.to_global(b.at(0.0, 0.2, 1.1)))
+	var gz: Building = world.buildings["offices"] # the Gazette: front, as on the concept sheet
+	if world.ui is CanvasLayer:
+		(world.ui as CanvasLayer).visible = false
+	await _cam_shot("gazette_front", gz.to_global(Vector3(0, 3.2, -14)), gz.to_global(Vector3(0, 3.0, 0)))
+	await _cam_shot("gazette_34", gz.to_global(Vector3(-9, 4.0, -9)), gz.to_global(Vector3(0, 2.8, 0)))
+	await _cam_shot("gazette_in", gz.to_global(gz.at(1.6, gz.depth() - 0.4, 1.7)), gz.to_global(gz.at(-1.0, 0.3, 1.0)))
 
 
 ## Free camera shot (elevated views the walking player cannot reach).

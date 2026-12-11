@@ -73,6 +73,8 @@ func _ready() -> void:
 	add_child(interior_root)
 	for w: Dictionary in info.windows:
 		_window(w)
+	if info.has("sign"):
+		_sign(info.sign)
 	Interiors.furnish(self)
 
 
@@ -106,6 +108,40 @@ func _ramp(from: Vector3, to: Vector3, width: float) -> void:
 	s.rotation.x = -atan2(dy, dz)
 	s.position = (from + to) / 2 - Vector3(0, 0.03 / cos(s.rotation.x), 0)
 	add_child(s)
+
+
+## Painted shop sign on the model's board (the JSON gives centre, size and normal): dark Rye letters
+## on cream, a small line ("The") above the main text, both translated.
+func _sign(sg: Dictionary) -> void:
+	var c: Array = sg.center
+	var n: Array = sg.normal
+	var size: Array = sg.size
+	var root := Node3D.new()
+	root.name = "Sign"
+	root.position = Vector3(c[0], c[1], c[2]) + Vector3(n[0], 0, n[2]) * 0.02
+	root.rotation.y = atan2(n[0], n[2])
+	add_child(root)
+	var font: Font = load("res://assets/fonts/Rye-Regular.ttf")
+	var main := _sign_label(tr(sg.text), font, 84, root)
+	main.position.y = -0.08
+	if sg.has("small"):
+		var small := _sign_label(tr(sg.small), font, 40, root)
+		small.position = Vector3(-size[0] * 0.3, size[1] * 0.36, 0)
+
+
+func _sign_label(text: String, font: Font, font_size: int, parent: Node3D) -> Label3D:
+	var l := Label3D.new()
+	l.text = text
+	l.font = font
+	l.font_size = font_size
+	l.pixel_size = 0.0055
+	l.line_spacing = -18.0
+	l.modulate = Color("3b2416")
+	l.outline_size = 6
+	l.outline_modulate = Color("e8d8b4")
+	l.double_sided = false
+	parent.add_child(l)
+	return l
 
 
 func _window(w: Dictionary) -> void:

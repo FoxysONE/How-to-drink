@@ -1234,6 +1234,42 @@
   ],
   "within_budget": true
  },
+ "news_board": {
+  "family": "building_kit",
+  "tris": 244,
+  "budget": 3000,
+  "size_m": [
+   1.0,
+   0.7,
+   0.055
+  ],
+  "materials": [
+   "brick",
+   "charcoal",
+   "cream",
+   "paper",
+   "rock",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "newspaper": {
+  "family": "building_kit",
+  "tris": 96,
+  "budget": 3000,
+  "size_m": [
+   0.425,
+   0.022,
+   0.308
+  ],
+  "materials": [
+   "charcoal",
+   "cream",
+   "paper",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
  "nightstand": {
   "family": "building_kit",
   "tris": 114,
@@ -1410,6 +1446,26 @@
   "materials": [
    "cactus",
    "gold"
+  ],
+  "within_budget": true
+ },
+ "printing_press": {
+  "family": "building_kit",
+  "tris": 772,
+  "budget": 3000,
+  "size_m": [
+   1.675,
+   1.74,
+   1.388
+  ],
+  "materials": [
+   "charcoal",
+   "iron",
+   "metal",
+   "paper",
+   "wood",
+   "wood_dark",
+   "wood_light"
   ],
   "within_budget": true
  },
@@ -2015,6 +2071,21 @@
   "materials": [
    "liquid",
    "water"
+  ],
+  "within_budget": true
+ },
+ "town_gazette": {
+  "family": "town",
+  "tris": 5110,
+  "budget": 9000,
+  "size_m": [
+   8.273,
+   6.465,
+   9.81
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow"
   ],
   "within_budget": true
  },

@@ -8,7 +8,8 @@
 - [x] Sky, lighting, palette, horizon rocks; before/after boards (docs/look/).
 - [x] Building material coherence pass (style sheet palette, per-face AO, one material; shed and store shells fixed; windmill spins).
 - [ ] Owner review on real hardware; close-range low-poly boulders tinted to match.
-- [ ] Owner decision: redesign the offices, stables, station and sheriff (see HANDOFF); flat colour for the saloon facade and furniture too?
+- [x] Offices redesigned as The Dusty Creek Gazette (owner concept).
+- [ ] Owner decision: redesign the stables, station and sheriff (see HANDOFF); flat colour for the saloon facade and furniture too?
 
 ## RAW WESTERN UI
 

@@ -6,8 +6,8 @@ Each entry: isolate objects -> join -> drop on ground, centre, face +Y (= Godot 
 import bpy, bmesh, sys, os, zipfile, importlib, addon_utils, json, math
 from mathutils import Vector, Matrix
 
-ROOT = sys.argv[sys.argv.index("--") + 1]
-ONLY = sys.argv[sys.argv.index("--") + 2:]
+ROOT = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "."
+ONLY = sys.argv[sys.argv.index("--") + 2:] if "--" in sys.argv else []
 CACHE = os.path.join(ROOT, "builds", "refcache")
 OUT = os.path.join(ROOT, "assets", "models")
 CITY = ("wild-west-town-low-poly", "source/CITY.fbx")
@@ -192,7 +192,8 @@ STYLE = {
     "town_wagon": {"Wheels": WOOD_L, "WheelsDark": WOOD_D, "Seat": "a4452c", "DarkWood": WOOD},
     "town_water_tower": {}, "town_windmill": {}, "town_fence_broken": {},
 }
-MAX_SAT, MIN_VAL, MAX_VAL = 0.58, 0.10, 0.93  # "flat, muted earthy colours": no candy, no pure white
+MAX_SAT, MIN_VAL, MAX_VAL = 0.58, 0.10, 0.93
+KEEP_LIT = ("lamp_glow",)  # "flat, muted earthy colours": no candy, no pure white
 
 
 def _srgb_to_lin(c):
@@ -247,8 +248,13 @@ def stylize(ob, name):
         dirs.append(Vector((r * math.cos(a), r * math.sin(a), z)))
     reach = 1.4
     cols = []
+    keep = {}  # emissive palette materials (lanterns) stay their own glowing surface
     for p in me.polygons:
         m = me.materials[p.material_index] if me.materials else None
+        if m is not None and m.name in KEEP_LIT:
+            keep[p.index] = m
+            cols.append([1.0, 1.0, 1.0])
+            continue
         rgb, img = _material_colour(m, overrides)
         if img is not None:
             if img.name not in pixels:
@@ -295,10 +301,14 @@ def stylize(ob, name):
     nt.links.new(vc.outputs["Color"], bsdf.inputs["Base Color"])
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     nt.links.new(bsdf.outputs[0], out.inputs[0])
+    lit = sorted({m.name for m in keep.values()})
+    lit_mats = [bpy.data.materials[n] for n in lit]
     me.materials.clear()
     me.materials.append(mat)
+    for m in lit_mats:
+        me.materials.append(m)
     for p in me.polygons:
-        p.material_index = 0
+        p.material_index = 1 + lit.index(keep[p.index].name) if p.index in keep else 0
     me.update()
 
 
@@ -621,6 +631,7 @@ def hollow(objs, body, height, floors=1, floor=None, ramp_in=False, drop=(), ban
     return objs, info
 
 
-for n, spec in ASSETS.items():
-    if not ONLY or n in ONLY:
-        convert(n, *spec)
+if __name__ == "__main__":  # importable: tools/forge/families/gazette.py reuses stylize
+    for n, spec in ASSETS.items():
+        if not ONLY or n in ONLY:
+            convert(n, *spec)

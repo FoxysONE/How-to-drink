@@ -1,3 +1,9 @@
+## The Dusty Creek Gazette
+
+- The editor (resident Lucas Brandt) still wears the merchant archetype's hat, not the concept's flat cap and suspenders.
+- The windows show plain glass, not the concept's warm lit panes in daytime.
+- The printing press is decor only (no interaction).
+
 ## Slice 7 Nation, Vandermolen, sabotages
 
 - The barricade, the golden train and the stalls have no collider (decor); the golden train stands on the sand next to the rails.

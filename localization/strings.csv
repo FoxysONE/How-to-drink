@@ -126,6 +126,8 @@ SUM_INCIDENTS,Incidents resolved,Incidents résolus
 SUM_NEXT,Next day (autosave),Jour suivant (sauvegarde auto)
 SIGN_OPEN,OPEN,OUVERT
 SIGN_CLOSED,CLOSED,FERMÉ
+SIGN_GAZETTE,"Dusty Creek\nGazette","Gazette de\nDusty Creek"
+SIGN_GAZETTE_SMALL,The,La
 PROMPT_BANK,Ask about your account,Consulter votre compte
 NOTE_BANK,"The banker checks the ledger: $%d earned in total, %d days in business.","Le banquier consulte le registre : %d $ gagnés au total, %d jours d'activité."
 PROMPT_WANTED,Wanted posters and licenses,Avis de recherche et licences
@@ -214,8 +216,8 @@ JOB_STABLE,Stable keeper,Palefrenier
 HINT_STABLE,Horses eat more than the whole town drinks.,Les chevaux mangent plus que toute la ville ne boit.
 JOB_CHURCH,Reverend,Révérend
 HINT_CHURCH,"Come as you are. The pews are free, the sermons are not short.","Venez comme vous êtes. Les bancs sont libres, les sermons pas courts."
-JOB_OFFICES,Lawyer,Avocat
-HINT_OFFICES,Contracts and disputes. Everything has a price in writing.,"Contrats et litiges. Tout a un prix, par écrit."
+JOB_OFFICES,Editor,Rédacteur en chef
+HINT_OFFICES,"News, notices and gossip. If it happened, it is in print.","Nouvelles, avis et ragots. Si c'est arrivé, c'est imprimé."
 JOB_NONE,Resident,Habitant
 HINT_NONE,"I get around town. Ask the shops, they know more than me.","Je traîne en ville. Demandez aux commerçants, ils en savent plus que moi."
 DLG_AMOS_1,Keep it peaceful in that saloon of yours and we'll get along.,Gardez votre saloon paisible et nous nous entendrons.
@@ -418,7 +420,7 @@ BLD_GENERAL_STORE,General store,Magasin général
 BLD_CHURCH,Chapel,Chapelle
 BLD_STATION,Train station,Gare
 BLD_STABLE,Stable,Écurie
-BLD_OFFICES,Offices,Bureaux
+BLD_OFFICES,Gazette,Gazette
 INV_TITLE,Inventory,Inventaire
 INV_DRINKS,Drinks on the shelf,Boissons en stock
 INV_PANTRY,Pantry,Garde-manger

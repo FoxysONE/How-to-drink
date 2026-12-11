@@ -15,7 +15,7 @@ const OUTLAWS := ["Dusty Pete", "Two-Spoon Sally", "Cactus Jack", "Nell 'Nine Li
 const STYLE := {
 	"bank": {"wall": ["", "efe3c8"], "floor": "parquet", "fc": "9c6b3f", "wain": "4a2c1a", "hours": Vector2i(9, 18)},
 	"sheriff": {"wall": ["wood_weathered", "b88a5a"], "floor": "wood_weathered", "fc": "b88a5a", "wain": "6b4226", "hours": Vector2i(0, 24)},
-	"offices": {"wall": ["", "e8d5b0"], "floor": "wood_medium", "fc": "9c6b3f", "wain": "4a2c1a", "hours": Vector2i(9, 18)},
+	"offices": {"wall": ["wood_dark", "7a5236"], "floor": "wood_medium", "fc": "9c6b3f", "wain": "4a2c1a", "hours": Vector2i(9, 18)}, # the Gazette
 	"post_office": {"wall": ["wood_light", "c8a070"], "floor": "wood_light", "fc": "b88a5a", "wain": "6b4226", "hours": Vector2i(8, 18)},
 	"general_store": {"wall": ["wood_medium", "b07a48"], "floor": "wood_medium", "fc": "9c6b3f", "wain": "6b4226", "hours": Vector2i(8, 20)},
 	"barber": {"wall": ["", "f4f1ea"], "floor": "stone_tiles", "fc": "efe3c8", "wain": "a4452c", "hours": Vector2i(9, 20)},
@@ -370,22 +370,30 @@ static func _sheriff(b: Building) -> void:
 	visit(b, [Vector2(hw - 1.3, 3.3), Vector2(0.2, 3.4)])
 
 
+## The Dusty Creek Gazette (owner's concept sheet): the press against the back wall, the town map
+## beside it, the stove in the corner, two desks facing the door over a rug, books on the left,
+## filing cabinets on the right, clippings pinned up. Side windows are at v = 1.65 and 4.35.
 static func _offices(b: Building) -> void:
-	var hw := b.half_width()
-	for u: float in [-1.6, 1.6]:
-		put(b, "desk", b.at(u, 1.9), 0.0, Vector3(1.5, 0.85, 0.75))
-		put(b, "chair", b.at(u, 1.2), 0.0, Vector3(0.46, 0.5, 0.46))
-	put(b, "bookcase", b.at(-hw + 0.7, 0.25), 0.0, Vector3(1.2, 2.0, 0.4))
-	for i in 3:
-		put(b, "filing_cabinet", b.at(hw - 0.35 - i * 0.6, 0.35), 0.0, Vector3(0.55, 1.3, 0.6))
-	put(b, "stove", b.at(hw - 0.5, b.depth() - 0.6), 0.0, Vector3(0.6, 1.0, 0.6))
-	picture(b, "ui/map/world_map.png", back_wall(b, -0.1, 2.0), 0.0, Vector2(1.7, 1.13))
-	usable(b, back_wall(b, -0.1, 1.2) - Vector3(0, 0, 0.3), Vector3(1.8, 1.6, 0.4), "PROMPT_MAP", func(_p: Node) -> void:
+	var hw := b.half_width() # facing the back wall, the viewer's right is -u (left wall helper)
+	put(b, "printing_press", b.at(0.9, 0.75), 0.0, Vector3(1.75, 1.75, 0.9))
+	put(b, "news_board", back_wall(b, hw - 0.65, 1.2), 0.0)
+	put(b, "stove", b.at(-hw + 0.55, 0.6), 0.0, Vector3(0.6, 1.0, 0.6))
+	picture(b, "ui/map/world_map.png", back_wall(b, -1.45, 1.75), 0.0, Vector2(1.5, 1.0))
+	usable(b, back_wall(b, -1.45, 1.0) - Vector3(0, 0, 0.3), Vector3(1.6, 1.5, 0.4), "PROMPT_MAP", func(_p: Node) -> void:
 		var ui := b.get_tree().get_first_node_in_group("game_ui")
 		if ui and ui.has_method("open_map"):
 			ui.open_map())
-	owner_at(b, -1.6, 1.2)
-	visit(b, [Vector2(1.6, 2.9), Vector2(0.0, 3.2)])
+	for d: Array in [[1.9, 3.4], [-1.5, 3.3]]: # desks facing the door, chair behind
+		put(b, "desk", b.at(d[0], d[1]), 0.0, Vector3(1.5, 0.85, 0.75))
+		put(b, "chair", b.at(d[0], d[1] - 0.65), 0.0, Vector3(0.46, 0.5, 0.46))
+		put(b, "newspaper", b.at(d[0] - 0.3, d[1] + 0.12, 0.8), -0.2)
+	put(b, "rug", b.at(0.2, 4.4), PI / 2)
+	put(b, "bookcase", side_wall(b, true, 3.0) - Vector3(0.22, 0, 0), RIGHT_WALL, Vector3(1.2, 2.0, 0.4))
+	put(b, "news_board", side_wall(b, true, 5.6, 1.15), RIGHT_WALL)
+	for v: float in [2.6, 3.2, 5.55]:
+		put(b, "filing_cabinet", side_wall(b, false, v) + Vector3(0.32, 0, 0), LEFT_WALL, Vector3(0.55, 1.3, 0.6))
+	owner_at(b, 1.9, 2.75)
+	visit(b, [Vector2(0.0, 5.3), Vector2(-0.4, 4.6)])
 
 
 static func _post_office(b: Building) -> void:
