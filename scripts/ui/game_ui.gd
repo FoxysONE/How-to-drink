@@ -552,8 +552,12 @@ func open_incident(c: Customer) -> void:
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(line)
 	box.add_child(HSeparator.new())
-	for opt: String in ["calm", "escort", "sheriff"]:
+	for opt: String in ["calm", "escort", "sheriff", "duel"]:
 		var b := UITheme.button(tr("OPT_" + opt.to_upper()), func() -> void:
+			if opt == "duel": # settled outside, in the street (Duel reports the result)
+				close_modal()
+				Duel.start(world, c)
+				return
 			var result := c.resolve_incident(opt)
 			if c.state == Customer.State.ROWDY:
 				line.text = result

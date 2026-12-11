@@ -22,6 +22,9 @@ var table: SaloonTable
 var seat := -1
 var timer := 0.0
 var seated_time := 0.0
+const DUEL_REP := 0.25
+const DUEL_BOUNTY := 20
+const DUEL_DOCTOR := 25
 var trouble_at := -1.0
 var rowdy_time := 0.0
 var calm_attempts := 0
@@ -252,7 +255,7 @@ func _go_rowdy() -> void:
 	Game.sfx("grumble", global_position)
 
 
-## option: "calm" | "escort" | "sheriff". Returns the localized outcome text.
+## option: "calm" | "escort" | "sheriff" | "duel_won" | "duel_lost" (Duel). Returns the localized outcome text.
 func resolve_incident(option: String) -> String:
 	if state != State.ROWDY:
 		return ""
@@ -278,6 +281,18 @@ func resolve_incident(option: String) -> String:
 			Game.pay(15)
 			leave(false, false)
 			return tr("INC_SHERIFF")
+		"duel_won": # the town saw it: reputation and a bounty
+			Game.record_incident(false)
+			Game.change_reputation(DUEL_REP)
+			Game.earn(0, DUEL_BOUNTY)
+			leave(false, false)
+			return tr("INC_DUEL_WON") % DUEL_BOUNTY
+		"duel_lost": # the doctor's bill and the town's laughter
+			Game.record_incident(false)
+			Game.change_reputation(-DUEL_REP)
+			Game.pay(DUEL_DOCTOR)
+			leave(false, false)
+			return tr("INC_DUEL_LOST") % DUEL_DOCTOR
 	return ""
 
 

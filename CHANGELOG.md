@@ -22,6 +22,15 @@
 
 # CHANGELOG
 
+## 2026-12-11 - Owner's sounds, duels, intro, weapons, clouds (assets/sound/SOUND.md)
+- `tools/audio/import_owner_sounds.py` converts the owner's recordings (WAV/AIFF, stdlib) into assets/audio: music_lonely_cowboy (main menu loop), music_intro, music_duel, voice_best_shot, gun_unholster, lasso, boot_1..6 (cut from the boot-steps recording). assets/sound/ is now ignored by Godot (.gdignore). Synthesized `gunshot`.
+- Street duels (`scripts/world/duel.gd`): new incident option. The challenger's taunt ("come on, get your best shot", player only), standoff on music_duel, DRAW!, interact draws (unholster) and fires; drawing early is a foul; music stops at the first shot. Win: +reputation and a $20 bounty; loss: $25 doctor's bill and -reputation.
+- New-game intro (`scripts/world/cutscene.gd`): the stranger walks into town at sunrise on music_intro and is shown his saloon; Escape skips.
+- Weapons and clouds converted from assets/models/weapons/*.zip by tools/refs/convert_refs.py: 6 revolvers (weapon_*.glb, the challenger draws one at random, the player uses the Schofield), 4 sky clouds replacing the old cloud.
+- Townsfolk: duel and aim animations; `CharacterVisual.hold()`.
+- Lasso on cows and donkeys (interact): rope sound, the animal stops and turns to protest.
+- Player footsteps use the owner's cowboy boots (plus a sand scuff outdoors).
+
 ## 2026-12-11 - Townsfolk in the prototype D style
 - `tools/forge/families/townsfolk.py` replaces the legacy townsfolk generator (`characters.townsfolk_legacy`, no longer exported): D-style modular parts (3 morphs, vest/jacket/apron/overalls/skirt/poncho, 4 hair, 3 beards, 3 mustaches, 8 hats, 7 accessories incl. holster), per-part AO bake, 7198 tris.
 - New animations: contrapposto idle in three variants (hand on hip, mirrored, slouch), walk with pelvis twist/knee flex/foot roll/counter-rotating chest, gestures (drink, cheer, angry) that clear the poncho; the poncho is skinned to the upper arms (`drape_weights`).

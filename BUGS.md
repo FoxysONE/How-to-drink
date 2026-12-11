@@ -1,3 +1,8 @@
+## Duels and intro
+
+- Toast notifications stay visible during cutscenes.
+- The duel moves the player to the street; customers in the saloon keep waiting meanwhile.
+
 ## Warm environment look
 
 - Forge boulders and cacti keep their vertex colours (not tinted to the new terracotta palette).

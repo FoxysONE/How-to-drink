@@ -1,0 +1,239 @@
+class_name Cutscene
+extends Node
+## Scripted sequence that takes the screen: its own camera, black bars, captions and fades. The player and
+## the HUD are frozen meanwhile and given back by `finish()`. `play_intro()` is the new-game cinematic
+## (the stranger reaching town at sunrise, music_intro); Duel extends this for the street duels.
+## Pause/Escape skips a skippable sequence: `wait()` returns at once and the script jumps to its end.
+
+var world: SaloonWorld
+var cam: Camera3D
+var skippable := true
+var skipping := false
+var caption: Label
+var big: Label
+var _layer: CanvasLayer
+var _bars: Array[ColorRect] = []
+var _fade: ColorRect
+var _cam_tw: Tween
+
+
+func _init(w: SaloonWorld) -> void:
+	world = w
+
+
+func _ready() -> void:
+	cam = Camera3D.new()
+	cam.fov = 50.0
+	world.add_child(cam)
+	cam.make_current()
+	world.player.process_mode = Node.PROCESS_MODE_DISABLED
+	world.ui.visible = false
+	world.ui.process_mode = Node.PROCESS_MODE_DISABLED
+	Game.ui_blocking = true
+	_layer = CanvasLayer.new()
+	_layer.layer = 50
+	add_child(_layer)
+	for top: bool in [true, false]:
+		var b := ColorRect.new()
+		b.color = Color.BLACK
+		b.set_anchors_preset(Control.PRESET_TOP_WIDE if top else Control.PRESET_BOTTOM_WIDE)
+		b.custom_minimum_size.y = 0.0
+		if not top:
+			b.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_layer.add_child(b)
+		_bars.append(b)
+	caption = _label(UITheme.FS_H3, Control.PRESET_CENTER_BOTTOM, -150.0)
+	big = _label(UITheme.FS_DISPLAY, Control.PRESET_CENTER, 0.0)
+	_fade = ColorRect.new()
+	_fade.color = Color.BLACK
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_layer.add_child(_fade)
+
+
+func _label(size: int, preset: int, dy: float) -> Label:
+	var l := UITheme.heading("", size, UITheme.CREAM)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_constant_override("outline_size", 10)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	l.set_anchors_and_offsets_preset(preset, Control.PRESET_MODE_KEEP_SIZE)
+	l.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	l.position.y += dy
+	l.modulate.a = 0.0
+	_layer.add_child(l)
+	return l
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if skippable and not skipping and event.is_action_pressed("pause"):
+		get_viewport().set_input_as_handled()
+		skipping = true
+
+
+## Waits `sec` seconds of game time, or returns at once when the sequence is being skipped.
+func wait(sec: float) -> void:
+	var end := Time.get_ticks_msec() + int(sec * 1000.0)
+	while Time.get_ticks_msec() < end and not skipping:
+		await get_tree().process_frame
+
+
+func bars(on: bool, sec := 0.6) -> void:
+	for b in _bars:
+		b.create_tween().tween_property(b, "custom_minimum_size:y", 96.0 if on else 0.0, sec)
+
+
+func fade(to_black: bool, sec := 0.8) -> void:
+	var tw := _fade.create_tween()
+	tw.tween_property(_fade, "color:a", 1.0 if to_black else 0.0, sec)
+	await tw.finished
+
+
+## Caption under the picture; empty text hides it.
+func say(text: String) -> void:
+	var tw := caption.create_tween()
+	tw.tween_property(caption, "modulate:a", 0.0, 0.25)
+	if text != "":
+		tw.tween_callback(func() -> void: caption.text = text)
+		tw.tween_property(caption, "modulate:a", 1.0, 0.5)
+
+
+func shout(text: String, color := UITheme.CREAM) -> void:
+	big.text = text
+	big.add_theme_color_override("font_color", color)
+	big.modulate.a = 1.0
+	big.scale = Vector2.ONE * 1.4
+	big.pivot_offset = big.size / 2.0
+	big.create_tween().tween_property(big, "scale", Vector2.ONE, 0.18)
+
+
+## Camera move from (pos, look) to (pos2, look2) over `sec`; a still shot when pos2 is omitted.
+func shot(pos: Vector3, look: Vector3, sec := 0.0, pos2 := Vector3.INF, look2 := Vector3.INF) -> void:
+	if _cam_tw:
+		_cam_tw.kill()
+	_aim(pos, look)
+	if pos2 == Vector3.INF:
+		return
+	var a := cam.global_transform
+	_aim(pos2, look2 if look2 != Vector3.INF else look)
+	var b := cam.global_transform
+	cam.global_transform = a
+	_cam_tw = cam.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_cam_tw.tween_property(cam, "global_transform", b, sec)
+
+
+func _aim(pos: Vector3, look: Vector3) -> void:
+	cam.global_position = pos
+	cam.look_at(look)
+
+
+## Gives the screen back to the player.
+func finish() -> void:
+	if _cam_tw:
+		_cam_tw.kill()
+	Game.forced_hour = -1.0
+	world.player.process_mode = Node.PROCESS_MODE_INHERIT
+	world.player.camera.make_current()
+	world.ui.visible = true
+	world.ui.process_mode = Node.PROCESS_MODE_INHERIT
+	Game.ui_blocking = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	cam.queue_free()
+	queue_free()
+
+
+static func music(parent: Node, sound: String, loop: bool, volume_db := -4.0) -> AudioStreamPlayer:
+	var m := AudioStreamPlayer.new()
+	m.bus = "Music"
+	m.stream = Game.looping_stream(sound) if loop else load("res://assets/audio/%s.wav" % sound)
+	m.volume_db = volume_db
+	parent.add_child(m)
+	m.play()
+	return m
+
+
+static func fade_out(m: AudioStreamPlayer, sec: float) -> void:
+	if m == null or not is_instance_valid(m):
+		return
+	var tw := m.create_tween()
+	tw.tween_property(m, "volume_db", -60.0, sec)
+	tw.tween_callback(m.queue_free)
+
+
+# ------------------------------------------------------------------ new-game intro
+## The stranger walks into town at sunrise (from the west, towards the sun), stops in front of the
+## saloon and looks up: it is his now. ~32 s on music_intro (40 s); Escape skips.
+func play_intro() -> void:
+	var m := music(world, "music_intro", false, -2.0)
+	Game.forced_hour = 5.3
+	var sky := create_tween()
+	sky.tween_property(Game, "forced_hour", 6.9, 28.0)
+	var hero := CharacterVisual.make("cowboy", 1881)
+	if not hero.look.parts.has("Poncho"): # the hero always wears the poncho of the style sheet
+		hero.look.parts.append("Poncho")
+		hero.look.colors.poncho = Color("a9493a")
+		hero.look.colors.poncho_band = Color("e2c9a0")
+		hero.apply_look(hero.look)
+	world.add_child(hero)
+	hero.global_position = Vector3(-26, 0, 8)
+	hero.rotation.y = -PI / 2.0 # walking east (+X)
+	hero.pose = CharacterVisual.Pose.WALK
+	hero.walk_speed = 2.0
+	if hero.face:
+		hero.face.blink = true
+	bars(true, 0.01)
+	# A: the town at dawn, from the west end of the street
+	shot(Vector3(-40, 9, 9), Vector3(20, 3, 5), 9.0, Vector3(-31, 5.5, 10), Vector3(20, 3, 6))
+	fade(false, 2.5)
+	await wait(1.5)
+	say(tr("INTRO_1"))
+	await wait(6.5)
+	# B: tracking the stranger down the street, the sun rising ahead of him
+	var walk := hero.create_tween()
+	walk.tween_property(hero, "global_position", Vector3(-6, 0, 8), 10.0)
+	say(tr("INTRO_2"))
+	var t := 0.0
+	while t < 10.0 and not skipping:
+		var p := hero.global_position
+		_aim(p + Vector3(-2.2, 1.5, 4.2), p + Vector3(1.8, 1.3, 0))
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	# C: he turns to the saloon; over the shoulder towards the facade
+	if not skipping:
+		walk = hero.create_tween()
+		walk.tween_property(hero, "rotation:y", 0.0, 0.6)
+		walk.tween_property(hero, "global_position", Vector3(0, 0, 3.6), 4.5)
+		walk.tween_callback(func() -> void: hero.pose = CharacterVisual.Pose.STAND)
+		shot(Vector3(-3.5, 2.0, 13.5), Vector3(0, 3.6, -1), 7.0, Vector3(-0.8, 2.3, 9.5), Vector3(0, 4.0, -1))
+		say(tr("INTRO_3"))
+	await wait(7.0)
+	# D: his face as he looks up at it
+	if not skipping:
+		if hero.face:
+			hero.face.expression = "surprised"
+		shot(Vector3(0.7, 1.75, 1.9), Vector3(0, 1.85, 3.6), 5.0, Vector3(0.5, 1.7, 2.3), Vector3(0, 1.85, 3.6))
+		say(tr("INTRO_4"))
+	await wait(5.0)
+	skippable = false
+	say("")
+	fade_out(m, 1.5)
+	await fade(true, 1.2)
+	sky.kill()
+	hero.queue_free()
+	bars(false, 0.01)
+	finish_with_fade()
+
+
+## finish() behind a black screen that then fades in on the player's view.
+func finish_with_fade() -> void:
+	var cover := CanvasLayer.new()
+	cover.layer = 49
+	var r := ColorRect.new()
+	r.color = Color.BLACK
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cover.add_child(r)
+	world.add_child(cover)
+	var tw := r.create_tween()
+	tw.tween_property(r, "color:a", 0.0, 0.8)
+	tw.tween_callback(cover.queue_free)
+	finish()

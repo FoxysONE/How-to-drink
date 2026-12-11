@@ -131,6 +131,11 @@ func _ready() -> void:
 		ui = GameUI.new()
 		ui.world = self
 		add_child(ui)
+		if Game.intro_pending:
+			Game.intro_pending = false
+			var intro := Cutscene.new(self)
+			add_child.call_deferred(intro)
+			intro.play_intro.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -878,8 +883,9 @@ func _build_landscape() -> void:
 			var m := _inst("town_mountain_%d" % (1 + int(absf(p[0].x)) % 4), p[0], r.randf() * TAU, self)
 			m.scale = Vector3.ONE * float(p[1])
 			Visuals.tint(m, rock_tint)
-	for i in 6:
-		var c := _inst("town_cloud", Vector3(r.randf_range(-120, 120), r.randf_range(45, 70), r.randf_range(-120, 120)), r.randf() * TAU, self)
+	for i in 8: # owner's low-poly cloud pack (tools/refs/convert_refs.py sky_cloud_*)
+		var c := _inst("sky_cloud_%d" % (1 + i % 4), Vector3(r.randf_range(-240, 240), r.randf_range(120, 165), r.randf_range(-240, 240)), r.randf() * TAU, self)
+		c.scale = Vector3.ONE * r.randf_range(2.0, 2.8) # high and big: reads as sky, not as props over the roofs
 		Visuals.set_shadows(c, false)
 
 

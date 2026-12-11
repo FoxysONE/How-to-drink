@@ -162,6 +162,21 @@ def thud():
     return [(math.sin(TAU * 62 * i / SR) + 0.5 * rnd.uniform(-1, 1) * math.exp(-i / SR / 0.012)) * exp_env(i, 0.002, 0.09) for i in range(n)]
 
 
+def gunshot():
+    """Revolver shot: hard crack, low boom, long desert echo (two quieter repeats)."""
+    n = int(SR * 2.2)
+    crack = highpass(noise(n), 0.5)
+    body = lowpass(noise(n), 0.08)
+    out = [crack[i] * exp_env(i, 0.0005, 0.012) + body[i] * 2.2 * exp_env(i, 0.001, 0.12)
+           + 0.9 * math.sin(TAU * (55 + 40 * math.exp(-i / SR / 0.05)) * i / SR) * exp_env(i, 0.001, 0.18) for i in range(n)]
+    for delay, g in ((0.42, 0.28), (0.95, 0.12)):  # echo off the street fronts
+        d = int(SR * delay)
+        echo = lowpass(out[: n - d], 0.15)
+        for i, v in enumerate(echo):
+            out[i + d] += v * g
+    return out
+
+
 def paper():
     n = int(SR * 0.5)
     h = highpass(noise(n), 0.2)
@@ -247,3 +262,4 @@ write("donkey_bray", bray(), 0.5)
 write("rooster_crow", crow(), 0.45)
 write("night_wind_loop", wind_night(), 0.5)
 write("wind_gust", gust(), 0.6)
+write("gunshot", gunshot(), 0.95)  # last: it draws from rnd, earlier sounds stay identical

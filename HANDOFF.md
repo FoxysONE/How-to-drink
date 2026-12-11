@@ -12,6 +12,8 @@ Three furniture models from Forge commit `71211c0` are active in the separate `a
 
 # HANDOFF — read this first in a new session
 
+**Owner sounds, duels, intro (2026-12-11):** owner files in assets/sound (SOUND.md) -> `tools/audio/import_owner_sounds.py` -> assets/audio. Cutscenes: `Cutscene` (camera, bars, captions, skip; `play_intro`, triggered by `Game.intro_pending` from the menu's New game) and `Duel` (extends Cutscene, started from the incident modal, result via `Customer.resolve_incident("duel_won"/"duel_lost")`). Weapons/clouds: `tools/refs/convert_refs.py` entries `weapon_*`, `sky_cloud_*`. Bench: `tools/cutscene_bench.ps1`.
+
 **Townsfolk in the D style (2026-12-11, branch `characters-ugly-proto`):** the owner validated prototype D; generator `tools/forge/families/townsfolk.py` (parts, AO bake, animations), part names in `Archetypes.roll`, FaceRig wired in `CharacterVisual` (FACE per pose, blink, FACE_RANGE). Animation sheet: `blender -b --factory-startup --python tools/forge/render_anims.py -- <root> [out.png] [actions...]`. Prototype boards: docs/characters_proto/. The legacy generator is `characters.townsfolk_legacy` (unregistered).
 
 **Characters restyled (2026-12-10):** deadpan absurd look (thumb head, bulging pin-pupil eyes, teeth grimace, adult body, mottled facets) in `tools/forge/families/characters.py` (`_head_sections`, `_head`, `_mottle`). The owner rejected the chibi version as childish: keep adult proportions. Bench: `tools/capture_cast.ps1 <tag>` (pose row included). Awaiting owner approval.

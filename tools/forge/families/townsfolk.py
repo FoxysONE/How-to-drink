@@ -462,6 +462,20 @@ def _anims(arm):
                                                "chest": (0.08, 0, 0), "head": (0.25, 0, 0),
                                                "leg_lo_l": (-abs(S(t * TAU)) * 0.25, 0, 0), "leg_lo_r": (-abs(S(t * TAU)) * 0.25, 0, 0)},
                                               {"hips": (0, abs(S(t * TAU)) * 0.07, 0)}))
+    # duel: gunslinger crouch, right hand hovering over the holster (fingers twitch), then the aim
+    _action(arm, "duel_loop", 48, lambda t: ({"hips": (0, 0, 0), "spine": (-0.06, 0, 0), "chest": (-0.04, 0, 0), "neck": (-0.12, 0, 0),
+                                             "head": (0.16, 0, 0),
+                                             "leg_up_l": (0.18, 0, -0.14), "leg_lo_l": (-0.36, 0, 0), "foot_l": (0.18, 0, 0.1),
+                                             "leg_up_r": (0.18, 0, 0.14), "leg_lo_r": (-0.36, 0, 0), "foot_r": (0.18, 0, -0.1),
+                                             "arm_up_r": (0.05, 0, 0.28), "arm_lo_r": (0.35, 0, 0), "hand_r": (0.35 + S(t * TAU * 4) * 0.12, 0, 0),
+                                             "arm_up_l": (0.1, 0, 0.3 + S(t * TAU) * 0.02), "arm_lo_l": (0.3, 0, 0)},
+                                            {"hips": (0, -0.04 + S(t * TAU) * 0.004, 0)}), step=3)
+    _action(arm, "aim_loop", 24, lambda t: ({"spine": (0.02, -0.12, 0), "chest": (0.0, -0.1, 0), "neck": (-0.05, 0.1, 0), "head": (0.02, 0.08, 0.06),
+                                            "leg_up_l": (0.12, 0, -0.12), "leg_lo_l": (-0.24, 0, 0), "foot_l": (0.12, 0, 0.08),
+                                            "leg_up_r": (-0.08, 0, 0.12), "leg_lo_r": (-0.1, 0, 0), "foot_r": (0.15, 0, -0.08),
+                                            "arm_up_r": (1.5 + S(t * TAU) * 0.015, 0, -0.08), "arm_lo_r": (0.06, 0, 0), "hand_r": (-0.1, 0, 0),
+                                            "arm_up_l": (0.08, 0, 0.12), "arm_lo_l": (0.3, 0, 0)},
+                                           {"hips": (0, -0.025, 0)}), step=3)
     _action(arm, "work_loop", 40, lambda t: ({"spine": (-0.12, 0, 0), "chest": (-0.12, S(t * TAU) * 0.08, 0), "neck": (-0.1, 0, 0),
                                               "head": (-0.15, 0, 0), "arm_up_l": (0.6, 0.2, -0.05), "arm_lo_l": (0.9, 0, 0),
                                               "arm_up_r": (0.75 + S(t * TAU) * 0.15, 0.2 + C(t * TAU) * 0.2, 0.05), "arm_lo_r": (0.9 - C(t * TAU) * 0.25, 0, 0),

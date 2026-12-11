@@ -80,6 +80,7 @@ var upgrades := {}
 var phase := Phase.PREP
 var day_time := 0.0
 var prep_time := 0.0
+var intro_pending := false ## set by the main menu's New game: SaloonWorld plays the arrival cinematic
 var forced_hour := -1.0 ## debug / capture: freezes the town clock when >= 0
 var stats := {}
 var friendship := {}  # resident id -> 0..1, grows with daily conversations

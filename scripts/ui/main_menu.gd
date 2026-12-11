@@ -26,7 +26,7 @@ func _ready() -> void:
 	_cam.make_current()
 	var music := AudioStreamPlayer.new()
 	music.bus = "Music"
-	music.stream = Game.looping_stream("piano_loop")
+	music.stream = Game.looping_stream("music_lonely_cowboy") # the owner's welcome theme
 	music.volume_db = -15.0
 	add_child(music)
 	music.play()
@@ -98,6 +98,7 @@ func _build() -> void:
 	box.add_child(cont)
 	box.add_child(UITheme.button(tr("MENU_NEW_GAME"), func() -> void:
 		Game.reset_new_game()
+		Game.intro_pending = true # SaloonWorld plays the arrival cinematic
 		_start_game(), "secondary" if has_save else "primary"))
 	box.add_child(UITheme.button(tr("MENU_SETTINGS"), _open_settings))
 	box.add_child(UITheme.button(tr("MENU_QUIT"), Game.request_quit, "ghost"))

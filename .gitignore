@@ -8,3 +8,6 @@ docs/demo/*.mp4
 asset_review/
 tools/ffmpeg/
 *.blend1
+
+# owner pack not used in game (89 MB desert scene)
+assets/models/weapons/low-poly-desert.zip

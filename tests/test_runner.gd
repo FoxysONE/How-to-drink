@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_ui_panels, test_warm_look]
+		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_ui_panels, test_warm_look]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -710,6 +710,8 @@ func test_character_protos() -> void:
 		for bone: String in ["hips", "neck", "head", "hand_l", "foot_r", "eye_l", "eye_r", "lid_l", "lid_r", "jaw"]:
 			check(sk.find_bone(bone) >= 0, "proto %s has bone %s" % [k, bone])
 		for a: String in CharacterVisual.ANIM.values():
+			if a in ["duel", "aim"]:
+				continue # duel poses came after the prototypes (townsfolk only)
 			check(v.anim.has_animation(a + "_loop") or v.anim.has_animation(a), "proto %s has action %s" % [k, a])
 		check(v.find_children("Body", "MeshInstance3D", true, false).size() == 1, "proto %s merges into one body" % k)
 		var fr: FaceRig = load("res://tests/proto_bench.gd").face(v)
@@ -718,6 +720,25 @@ func test_character_protos() -> void:
 		# modifier results are not stored in the pose (Godot 4.3+): check the rig ran and blended toward the preset
 		check(float(fr._cur.get("jaw", 0.0)) > 0.5, "proto %s face rig opens the jaw" % k)
 		v.queue_free()
+
+
+func test_duel() -> void:
+	# draw signal at 4 s; DRAW_TIME is the click-to-shot delay
+	var d := Duel.DRAW_TIME
+	check(Duel.outcome(4.0 + 0.3 + d, 4.0, 4.0 + 0.6) == "win", "duel: faster than the challenger wins")
+	check(Duel.outcome(4.0 + 0.5 + d, 4.0, 4.0 + 0.45) == "lose", "duel: slower than the challenger loses")
+	check(Duel.outcome(3.5 + d, 4.0, 4.6) == "foul", "duel: drawing before the signal is a foul")
+	check(Duel.outcome(-1.0, 4.0, 4.6) == "lose", "duel: never drawing loses")
+	for k: String in ["OPT_DUEL", "DUEL_DRAW", "INTRO_1", "PROMPT_LASSO"]:
+		check(TranslationServer.translate(k) != k, "string %s exists" % k)
+	for snd: String in ["music_lonely_cowboy", "music_duel", "music_intro", "voice_best_shot", "gun_unholster", "gunshot", "lasso", "boot_1", "boot_6"]:
+		check(ResourceLoader.exists("res://assets/audio/%s.wav" % snd), "sound %s imported" % snd)
+	for m: String in Duel.WEAPONS + ["sky_cloud_1", "sky_cloud_4"]:
+		check(ResourceLoader.exists("res://assets/models/%s.glb" % m), "model %s imported" % m)
+	var v := CharacterVisual.make("outlaw", 3)
+	add_child(v)
+	check(v.anim.has_animation("duel") and v.anim.has_animation("aim"), "townsfolk have the duel and aim poses")
+	v.queue_free()
 
 
 func test_characters() -> void:

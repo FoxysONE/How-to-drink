@@ -34,6 +34,11 @@
 - NOT tested by a human: feel of build mode, gamepad (no pad was connected: bindings are only checked in the InputMap), subjective quality of grading, domino pacing, audio mix.
 # TEST REPORT
 
+## 2026-12-11 - Sounds, duels, intro
+- `tools/run_tests.ps1`: 571 passed, 0 failed (new `test_duel`: outcome rule, strings, imported sounds and models, duel poses).
+- `tools/cutscene_bench.ps1`: intro and duel frames in docs/screenshots/42_* to 44_*; win +$20, loss -$25 checked.
+- Not tested by a human: duel timing/fun, audio levels, intro pacing.
+
 ## 2026-12-11 - D-style townsfolk
 - `tools/run_tests.ps1`: 520 passed, 0 failed.
 - Visual: cast bench (docs/compare/models/cast_v11_*.png), animation sheet (docs/characters_proto/anim_sheet.png), full `tools/capture.ps1` run checked on 06_customer and 17_town_morning.

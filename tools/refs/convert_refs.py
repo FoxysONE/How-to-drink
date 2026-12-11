@@ -14,7 +14,7 @@ CITY = ("wild-west-town-low-poly", "source/CITY.fbx")
 WEST = ("low-poly-western", "source/LowPolyWestern.fbx")
 FORT = ("old-west-fort-asset-pack", "source/Sketchfab_2022_02_27_13_30_30.blend")
 
-# name: (pack, file, selector, rot_z_deg, scale or ("h", target_height), flat_materials)
+# name: (pack, file, selector, rot_z_deg or (rx, ry, rz) degrees, scale or ("h", height) or ("len", longest side), flat_materials)
 # selector: list of object names, or ("cluster", seed_object) = every object touching the seed (CITY).
 S = 0.75  # CITY units -> metres
 ASSETS = {
@@ -47,6 +47,15 @@ ASSETS = {
     "town_rock_2": (*WEST, ["Rock2"], 0, ("h", 0.9), True),
     "town_rock_3": (*WEST, ["BrownRock3"], 0, ("h", 1.2), True),
     "town_cloud": (*WEST, ["Cloud"], 0, 1.0, True),
+    # owner's cloud pack (assets/models/weapons/low-poly-clouds.zip), sized for the sky ring (45-70 m up)
+    **{f"sky_cloud_{i}": ("low-poly-clouds", "source/LowPolyClouds.blend", [f"Cloud_{i}"], 0, ("len", 26.0), False) for i in range(1, 5)},
+    # owner's duel weapons (assets/models/weapons/*.zip): barrel along +Y (Godot -Z), origin under the grip
+    "weapon_schofield": ("low-poly-model-3", "source/Schofield Model 3.blend", None, 90, ("len", 0.31), False),
+    "weapon_double_eagle": ("low-poly-chiappa-double-eagle", "source/Chiappa Double Eagle.fbx", None, 90, ("len", 0.25), False),
+    "weapon_model_29": ("low-poly-model-29", "source/S&W Model 29.blend", None, 90, ("len", 0.35), False),
+    "weapon_super_redhawk": ("low-poly-super-redhawk", "source/Super Redhawk.fbx", None, 90, ("len", 0.33), False),
+    "weapon_raging_judge": ("low-poly-taurus-raging-judge", "source/Taurus Raging Judge.fbx", None, 90, ("len", 0.26), False),
+    "weapon_desert_eagle": ("low-poly-desert-eagle", "source/Deagle.fbx", None, 90, ("len", 0.27), False),
 }
 
 
@@ -69,7 +78,10 @@ WALL = 0.15  # wall thickness kept by the hollowing cut
 def source(pack: str, inner: str) -> str:
     d = os.path.join(CACHE, pack)
     if not os.path.isdir(d):
-        with zipfile.ZipFile(os.path.join(ROOT, "assets", "ref-models", pack + ".zip")) as z:
+        z = os.path.join(ROOT, "assets", "ref-models", pack + ".zip")
+        if not os.path.exists(z):  # the owner's weapon and cloud packs
+            z = os.path.join(ROOT, "assets", "models", "weapons", pack + ".zip")
+        with zipfile.ZipFile(z) as z:
             z.extractall(d)
     return os.path.join(d, inner)
 
@@ -200,8 +212,13 @@ def convert(name: str, pack: str, inner: str, sel, rot: float, scale, flat: bool
         o.matrix_world = Matrix.Identity(4)
     if flat:
         flatten_materials(objs)
+    if isinstance(rot, tuple):  # pre-rotate about X then Y, leave Z to the common step
+        pre = Matrix.Rotation(math.radians(rot[1]), 4, "Y") @ Matrix.Rotation(math.radians(rot[0]), 4, "X")
+        for o in objs:
+            o.data.transform(pre)
+        rot = rot[2]
     lo, hi = bounds(objs)
-    k = scale if not isinstance(scale, tuple) else scale[1] / (hi.z - lo.z)
+    k = scale if not isinstance(scale, tuple) else scale[1] / (max(hi - lo) if scale[0] == "len" else hi.z - lo.z)
     t = (Matrix.Rotation(math.radians(rot), 4, "Z") @ Matrix.Scale(k, 4)
          @ Matrix.Translation(Vector(((lo.x + hi.x) / -2, (lo.y + hi.y) / -2, -lo.z))))
     for o in objs:

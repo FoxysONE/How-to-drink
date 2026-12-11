@@ -4,11 +4,12 @@ extends Node3D
 ## one shared skeleton and one set of animations; each person keeps only the parts of their `look`
 ## (Archetypes.roll). Customers, townsfolk and later staff and co-op avatars all use it.
 
-enum Pose { STAND, WALK, SIT, ANGRY, CHEER, RUN, TALK, SIT_DRINK, DRUNK, SERVE, PICKUP, DRINK, LAUGH, WORK }
+enum Pose { STAND, WALK, SIT, ANGRY, CHEER, RUN, TALK, SIT_DRINK, DRUNK, SERVE, PICKUP, DRINK, LAUGH, WORK, DUEL, AIM }
 
 const ANIM := {Pose.STAND: "idle", Pose.WALK: "walk", Pose.SIT: "sit", Pose.ANGRY: "angry", Pose.CHEER: "cheer",
 	Pose.RUN: "run", Pose.TALK: "talk", Pose.SIT_DRINK: "sit_drink", Pose.DRUNK: "drunk", Pose.SERVE: "serve",
-	Pose.PICKUP: "pickup", Pose.DRINK: "drink", Pose.LAUGH: "laugh", Pose.WORK: "work"}
+	Pose.PICKUP: "pickup", Pose.DRINK: "drink", Pose.LAUGH: "laugh", Pose.WORK: "work",
+	Pose.DUEL: "duel", Pose.AIM: "aim"}
 const ONE_SHOT := [Pose.SERVE, Pose.PICKUP]
 const WALK_SPEED := 1.7 ## ground speed (m/s) of the walk cycle at animation speed 1
 const RUN_SPEED := 4.2
@@ -27,7 +28,7 @@ var _gaze_t := randf() * 0.3
 const GAZE_RANGE := 5.5
 const NO_GAZE := [Pose.WALK, Pose.RUN, Pose.DRUNK]
 const FACE := {Pose.ANGRY: "annoyed", Pose.CHEER: "surprised", Pose.DRUNK: "drunk", Pose.LAUGH: "satisfied",
-	Pose.DRINK: "satisfied", Pose.SIT_DRINK: "satisfied", Pose.WORK: "tired"} ## expression per pose, else neutral
+	Pose.DRINK: "satisfied", Pose.SIT_DRINK: "satisfied", Pose.WORK: "tired", Pose.DUEL: "annoyed", Pose.AIM: "annoyed"} ## expression per pose, else neutral
 const FACE_RANGE := 14.0 ## beyond this the face rig sleeps (expressions are not readable anyway)
 var face: FaceRig
 var _idle_anim := "idle" ## one of three idle stances, fixed per person so a crowd does not move in step
@@ -131,6 +132,15 @@ static func _arrays(mi: MeshInstance3D, i: int) -> Array:
 	if not _arrays_cache.has(key):
 		_arrays_cache[key] = mi.mesh.surface_get_arrays(i)
 	return (_arrays_cache[key] as Array).duplicate() # the caller replaces the colour array
+
+
+## Puts `item` in the right hand (follows the hand bone; a weapon model's barrel is its -Z).
+func hold(item: Node3D) -> void:
+	var skel: Skeleton3D = _model.find_children("*", "Skeleton3D", true, false)[0]
+	var at := BoneAttachment3D.new()
+	at.bone_name = "hand_r"
+	skel.add_child(at)
+	at.add_child(item)
 
 
 ## Convenience: a random person of an archetype.

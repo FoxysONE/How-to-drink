@@ -56,6 +56,12 @@ func _ready() -> void:
 			_head = n
 		elif n.name == "Tail":
 			_tail = n
+	if kind in LASSO_KINDS:
+		var it := Interactable.make(Vector3(0.9, 1.3, 1.8), Vector3(0, 0.8, 0))
+		it.collision_layer = 8 # interact-only: the lasso does not block anyone
+		it.prompt_key = "PROMPT_LASSO"
+		it.interacted.connect(func(_p: Node) -> void: lasso())
+		add_child(it)
 	rotation.y = rng.randf() * TAU
 	_phase = rng.randf() * TAU
 	_idle = rng.randf_range(0.5, 3.0)
@@ -72,6 +78,21 @@ func _process(delta: float) -> void:
 		_rest_pose(delta)
 		if _idle <= 0.0:
 			_pick_target()
+
+
+const LASSO_KINDS := ["cow", "donkey"] ## big enough to rope
+
+
+## Roped by the player: whoosh of the rope, the animal stops dead, turns to face them and protests.
+func lasso() -> void:
+	Game.sfx("lasso", global_position, -2.0)
+	_walking = false
+	_idle = 6.0
+	if player:
+		var to := player.global_position - global_position
+		create_tween().tween_property(self, "rotation:y", rotation.y + wrapf(atan2(-to.x, -to.z) - rotation.y, -PI, PI), 0.6).set_delay(1.6)
+	if VOICE.has(kind):
+		get_tree().create_timer(2.0).timeout.connect(func() -> void: Game.sfx(VOICE[kind], global_position, -4.0))
 
 
 const VOICE := {"dog": "dog_bark", "cat": "cat_meow", "chicken": "chicken_cluck", "cow": "cow_moo", "rooster": "rooster_crow", "donkey": "donkey_bray"}

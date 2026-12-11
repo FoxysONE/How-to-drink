@@ -851,3 +851,17 @@ CONVO_EVENT_THIRSTY_MINERS_A,Payday at the mine.,Jour de paie à la mine.
 CONVO_EVENT_THIRSTY_MINERS_B,Keep your glass close tonight.,Garde ton verre près de toi ce soir.
 DEMO_STAFF,"Hire staff: the waiter serves, the cleaner clears tables, the musician plays","Embauchez : le serveur sert, l'agent d'entretien débarrasse, le musicien joue"
 DEMO_SUMMARY,The day summary explains what went well and what to fix,Le bilan du jour explique ce qui a marché et quoi améliorer
+OPT_DUEL,Settle it outside. A duel in the street.,On règle ça dehors. Un duel dans la rue.
+INC_DUEL_WON,"You won the duel. The town talks about it: +reputation, $%d bounty.","Duel gagné. Toute la ville en parle : +réputation, prime de %d $."
+INC_DUEL_LOST,"You lost the duel. Doctor's bill: $%d, and the town laughs.","Duel perdu. Note du docteur : %d $, et la ville rit."
+DUEL_TAUNT,"""Come on... get your best shot.""","« Allez... montre-moi ton meilleur tir. »"
+DUEL_HINT,Wait for DRAW! then click (or Interact) to draw and fire,Attendez DÉGAINEZ ! puis cliquez (ou Interagir) pour dégainer et tirer
+DUEL_DRAW,DRAW!,DÉGAINEZ !
+DUEL_WIN,FASTEST GUN IN TOWN,LE PLUS RAPIDE DE LA VILLE
+DUEL_LOSE,TOO SLOW,TROP LENT
+DUEL_FOUL,FOUL! YOU DREW TOO EARLY,FAUTE ! VOUS AVEZ DÉGAINÉ TROP TÔT
+INTRO_1,"Dawn, somewhere out West.","L'aube, quelque part dans l'Ouest."
+INTRO_2,A stranger walks into town.,Un étranger arrive en ville.
+INTRO_3,The old saloon at the end of the street is his now.,Le vieux saloon au bout de la rue est à lui maintenant.
+INTRO_4,Time to pour some drinks.,Il est temps de servir à boire.
+PROMPT_LASSO,Throw the lasso,Lancer le lasso
