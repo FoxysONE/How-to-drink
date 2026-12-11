@@ -164,6 +164,8 @@ func _process(delta: float) -> void:
 				if rush:
 					Game.sfx("shop_bell", null, -6.0)
 					_spawn_timer = minf(_spawn_timer, 1.0)
+			if gold_rush_out():
+				_spawn_timer = 1.0 # the whole town is out digging: nobody comes in
 			_spawn_timer -= delta
 			if _spawn_timer <= 0.0:
 				_spawn_timer = _spawn_interval()
@@ -224,7 +226,12 @@ func _spawn_interval() -> float:
 
 
 func can_admit_resident() -> bool:
-	return Game.phase == Game.Phase.OPEN and customers.get_child_count() < seat_count() + 1
+	return Game.phase == Game.Phase.OPEN and customers.get_child_count() < seat_count() + 1 and not gold_rush_out()
+
+
+## Old Gus's fake gold rush (GDD 4.9): the saloon stays empty until 18:00.
+func gold_rush_out() -> bool:
+	return Game.event == "gold_rush" and Game.hour() < Story.GOLD_RUSH_HOUR
 
 
 ## A resident enters the saloon as a customer with their own look, name and favourite drink.
@@ -255,7 +262,7 @@ func claim_seat(c: Node) -> Dictionary:
 	var free := []
 	for t in tables:
 		for i in t.seats.size():
-			if t.seats[i].occupant == null and not t.dirty:
+			if t.seats[i].occupant == null and not t.dirty and not t.seized:
 				free.append({"table": t, "index": i})
 	if free.is_empty():
 		return {}

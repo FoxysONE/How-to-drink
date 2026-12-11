@@ -1,3 +1,8 @@
+## 2026-12-11 - Slice 2
+- `tools/run_tests.ps1`: **659 passed, 0 failed** (was 612). New checks in test_story (weekdays, GDD 5.3 weights, weighted roll over 2000 days, catch-up, love letter wedding, Amos rotation, late payment, save migration) and test_story_world (Bessie encore + tip, SEIZED tables refused by claim_seat, gold rush, photographer). Log still ends with "1 resources still in use at exit" (#22 family).
+- `tests/econ_sim.tscn` ran headless (4 profiles, 30 days, Ezra's plan): all pay, see docs/ECONOMY.md.
+- No screenshots taken. Not tested by hand: Bessie's encore spots seen in game (porch offsets reused from the bank), the photo on the east wall, navmesh walks of Cornelius/inspector, the photographer's timing, fun of the three comic events.
+
 ## 2026-12-11 - Slice 1 Act I
 - `tools/run_tests.ps1`: **612 passed, 0 failed** (was 578; new: test_story, test_story_world). One of three runs ended with "1 resources still in use at exit" (#22 family).
 - `tools/capture.ps1` ran; only the new docs/screenshots/42_journal.png was kept (checked by eye, French locale). Other re-rendered shots were reverted.

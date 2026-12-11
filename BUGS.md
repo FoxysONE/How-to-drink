@@ -1,7 +1,9 @@
 ## Slice 1 Act I
 
-- Saves already past the morning of day 6 when loaded never get Ezra's payment plan (by design, keeps old saves fair); they keep the free loan only.
-- Cornelius and the leaving inspector walk in straight lines (tweens, no navmesh): they can clip through a table or a door frame.
+- Fixed in slice 2: saves past day 6 without Ezra's plan now get it on load; Cornelius and the inspector follow the navmesh.
+- Cornelius and the inspector still move by tween along navmesh points: no avoidance, they can pass through a customer.
+- Bessie's encore spots reuse the bank porch offset on other buildings: not checked by eye, she may float or sink a little.
+- The love letter's "Is this love letter for you?" button stays in the talk window after delivery (answers "Not mine").
 
 ## Duels and intro
 

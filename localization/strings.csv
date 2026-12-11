@@ -891,7 +891,7 @@ OBJ_SOON,"Ezra Pennington, the banker, has a proposal for you tomorrow.","Ezra P
 OBJ_LATER,Keep the saloon thriving. The story goes on soon.,Faites prospérer le saloon. La suite de l'histoire arrive bientôt.
 NOTE_SIGNATURE,Act of support signed! (%d / %d),Acte de soutien signé ! (%d / %d)
 NOTE_LOAN_PLAN,Ezra grants you a loan with an odd smile: +$%d. First payment: $%d on day %d.,Ezra vous accorde un prêt avec un sourire bizarre : +%d $. Première traite : %d $ au jour %d.
-NOTE_PAYMENT_MISSED,Missed payment to Ezra ($%d). He wrote it down.,Traite impayée à Ezra (%d $). Il l'a noté.
+NOTE_PAYMENT_MISSED,Missed payment to Ezra ($%d). His bailiff puts SEIZED labels on two tables.,Traite impayée à Ezra (%d $). Son huissier colle des étiquettes SAISI sur deux tables.
 NOTE_PAYMENT_DONE,Payment %d / %d made. Ezra counts it twice.,Traite %d / %d payée. Ezra recompte deux fois.
 NOTE_STORY_TROUBLE,Word in town: a troublemaker is heading for your saloon.,On dit en ville qu'un fauteur de troubles vient vers votre saloon.
 STORY_SHERIFF_1,"Amos Calloway, sheriff: ""Evening. The last owner lasted three days.""","Amos Calloway, shérif : « Bonsoir. Le dernier patron a tenu trois jours. »"
@@ -908,3 +908,50 @@ GAG_MEASURE,*measures*,*prend des mesures*
 GAG_DISAPPOINTED,...disappointed.,...déçu.
 GAG_CORNELIUS,"Cornelius Graves, undertaker, takes his measurements. He leaves disappointed.","Cornelius Graves, croque-mort, prend ses mesures. Il repart déçu."
 GAG_CORNELIUS_YOU,"You faint, stiff as a plank. Cornelius measures you, disappointed.","Vous vous évanouissez, raide comme une planche. Cornelius vous mesure, déçu."
+SEIZED,SEIZED,SAISI
+OBJ_SEIZED,Ezra's bailiff seized two tables. Pay the late $%d at the bank to get them back.,L'huissier d'Ezra a saisi deux tables. Payez les %d $ en retard à la banque pour les récupérer.
+JOURNAL_EVIDENCE,Evidence: %d / %d,Preuves : %d / %d
+JOURNAL_LETTER,Love letter to deliver. The clue: %s,Lettre d'amour à remettre. L'indice : %s
+WEEKDAY_0,Monday,Lundi
+WEEKDAY_1,Tuesday,Mardi
+WEEKDAY_2,Wednesday,Mercredi
+WEEKDAY_3,Thursday,Jeudi
+WEEKDAY_4,Friday,Vendredi
+WEEKDAY_5,Saturday,Samedi
+WEEKDAY_6,Sunday,Dimanche
+EVT_GOLD_RUSH,Old Gus has struck gold! The whole town is out digging: the saloon will be empty until 18:00.,Old Gus a trouvé de l'or ! Toute la ville est partie creuser : le saloon restera vide jusqu'à 18 h.
+EVT_PHOTOGRAPHER,A travelling photographer comes by at 19:00. He demands total stillness.,Un photographe ambulant passe vers 19 h. Il exige une immobilité totale.
+EVT_LOVE_LETTER,"Wendell dropped off a love letter at the saloon, for someone else. The clue: %s Find them in town and talk to them.",Wendell a livré au saloon une lettre d'amour destinée à quelqu'un d'autre. L'indice : %s Trouvez cette personne en ville et parlez-lui.
+INS_EVENT_GOLD_RUSH,Old Gus's gold rush emptied the town until 18:00.,La ruée vers l'or d'Old Gus a vidé la ville jusqu'à 18 h.
+INS_EVENT_PHOTOGRAPHER,The photographer came for his picture.,Le photographe est venu prendre sa photo.
+INS_EVENT_LOVE_LETTER,A lost love letter went around town.,Une lettre d'amour égarée a fait le tour de la ville.
+NOTE_GOLD_RUSH_BACK,"It was a jacket button. Here come the diggers, dirty and disappointed.","C'était un bouton de veste. Voici les chercheurs d'or, sales et déçus."
+NOTE_PHOTO_START,"The photographer: ""Nobody moves for %d seconds!"" Stand still.",Le photographe : « Personne ne bouge pendant %d secondes ! » Restez immobile.
+PHOTO_TAG,HOLD STILL! %d,PAS UN GESTE ! %d
+PHOTO_OK_TAG,Perfect.,Parfait.
+PHOTO_BLUR_TAG,Blurry. Again blurry.,Floue. Encore floue.
+NOTE_PHOTO_OK,A sharp photo! It now hangs on the saloon wall.,Une photo nette ! Elle est accrochée au mur du saloon.
+NOTE_PHOTO_BLUR,You moved. The photo is blurry and the photographer is deeply offended.,Vous avez bougé. La photo est floue et le photographe est profondément vexé.
+DLG_LETTER,Is this love letter for you?,Cette lettre d'amour est-elle pour vous ?
+LETTER_YES,For me? ...Tell everyone. There will be a wedding tomorrow.,Pour moi ? ...Dites-le à tout le monde. Il y aura un mariage demain.
+LETTER_NO,Not mine. I would remember.,Pas à moi. Je m'en souviendrais.
+LETTER_CLUE_HATTIE,"""To the lady who weighs the beans twice.""",« À la dame qui pèse les haricots deux fois. »
+LETTER_CLUE_MABEL,"""To the one who keeps everyone's beds but never sleeps.""",« À celle qui garde les lits de tout le monde mais ne dort jamais. »
+LETTER_CLUE_JASPER,"""To the one who knows exactly how late every train is.""",« À celui qui sait exactement quel retard a chaque train. »
+LETTER_CLUE_SILAS,"""To the gentleman with the steadiest razor in town.""",« Au monsieur qui a le rasoir le plus sûr de la ville. »
+NOTE_LETTER_DONE,The letter found its owner. A wedding tomorrow: the whole town will celebrate.,La lettre a trouvé son destinataire. Un mariage demain : toute la ville fera la fête.
+NOTE_WEDDING,Wedding day! The whole town celebrates at your saloon.,Jour de mariage ! Toute la ville fait la fête dans votre saloon.
+NOTE_BESSIE_AGAIN_STATION,"Bessie is on the station platform. Waiting for a train, apparently.","Bessie est sur le quai de la gare. Elle attend un train, apparemment."
+NOTE_BESSIE_AGAIN_CHURCH,Bessie is on the chapel steps. The Reverend calls it a sign.,Bessie est sur les marches de la chapelle. Le révérend y voit un signe.
+NOTE_BESSIE_AGAIN_HOTEL,Bessie is on the hotel porch. She did not book a room.,Bessie est sur le perron de l'hôtel. Elle n'a pas réservé de chambre.
+NOTE_BESSIE_TIP,Bessie is roped again. The Reverend tips you $%d.,Bessie est encore ramenée. Le révérend vous donne %d $ de pourboire.
+AMOS_SANDWICH,"Amos arrives late: ""Was finishing my sandwich.""",Amos arrive en retard : « Je finissais mon sandwich. »
+AMOS_PIE,"Amos arrives late: ""Hattie's pie. Could not leave it.""",Amos arrive en retard : « La tarte de Hattie. Impossible de la laisser. »
+AMOS_STEW,"Amos arrives late: ""The stew was still hot.""",Amos arrive en retard : « Le ragoût était encore chaud. »
+AMOS_SANDWICH_2,"Amos arrives late: ""A second sandwich.""",Amos arrive en retard : « Un deuxième sandwich. »
+CONVO_EVENT_GOLD_RUSH_A,Gus found gold! Grab a shovel!,Gus a trouvé de l'or ! Prends une pelle !
+CONVO_EVENT_GOLD_RUSH_B,I'm bringing two. And a sandwich.,J'en prends deux. Et un sandwich.
+CONVO_EVENT_PHOTOGRAPHER_A,A photographer! Do I blink or not?,Un photographe ! Je cligne des yeux ou pas ?
+CONVO_EVENT_PHOTOGRAPHER_B,Don't breathe either. Just in case.,Ne respire pas non plus. Au cas où.
+CONVO_EVENT_LOVE_LETTER_A,They say there's a love letter going around.,Il paraît qu'une lettre d'amour circule.
+CONVO_EVENT_LOVE_LETTER_B,"If it's for me, I'm not ready.","Si c'est pour moi, je ne suis pas prêt."

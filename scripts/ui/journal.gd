@@ -1,6 +1,6 @@
 class_name Journal
 ## Quest journal (action "journal", J): the act in progress, the current objective, the notables'
-## signatures and Ezra's payments. Read-only: everything comes from Game.story through Story.
+## signatures, the evidence and Ezra's payments. Read-only: everything comes from Game.story through Story.
 
 
 static func open(ui: GameUI) -> void:
@@ -14,6 +14,12 @@ static func open(ui: GameUI) -> void:
 	obj.custom_minimum_size.x = 480
 	box.add_child(obj)
 	box.add_child(UITheme.label(_t("JOURNAL_SIGNATURES") % [Game.story.signatures.size(), Story.SIGNATURES_MAX], UITheme.FS_BODY, UITheme.SAGE))
+	box.add_child(UITheme.label(_t("JOURNAL_EVIDENCE") % [Game.story.evidence.size(), Story.EVIDENCE_MAX], UITheme.FS_BODY, UITheme.SAGE))
+	if Game.event == "love_letter" and not Game.story_flag("letter_%d" % Game.day):
+		var clue := UITheme.label(_t("JOURNAL_LETTER") % _t(Story.letter_clue(Game.day)[1]), UITheme.FS_BODY, UITheme.GOLD)
+		clue.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		clue.custom_minimum_size.x = 480
+		box.add_child(clue)
 	if not Game.story.payments.is_empty():
 		box.add_child(UITheme.overline(_t("JOURNAL_PAYMENTS"), UITheme.GOLD))
 		add_payments(box)
@@ -22,6 +28,8 @@ static func open(ui: GameUI) -> void:
 
 static func objective_text() -> String:
 	var key := Story.objective(Game.day, Game.story)
+	if key == "OBJ_SEIZED":
+		return _t(key) % Story.PAYMENTS[Story.next_payment(Game.story.payments)][1]
 	if key == "OBJ_PAYMENT":
 		var p: Array = Story.PAYMENTS[Story.next_payment(Game.story.payments)]
 		return _t(key) % [p[1], p[0]]

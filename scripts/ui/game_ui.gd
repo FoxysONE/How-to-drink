@@ -87,7 +87,7 @@ func _process(_delta: float) -> void:
 	_guide_card.visible = g_text != "" and not Game.build_active
 	_goals.get_parent().visible = not Game.build_active
 	_guide.text = g_text
-	_day.text = "%s  -  %s" % [tr("HUD_DAY") % Game.day, Game.clock_text()]
+	_day.text = "%s %s  -  %s" % [tr("WEEKDAY_%d" % Story.weekday(Game.day)), tr("HUD_DAY") % Game.day, Game.clock_text()]
 	_level.text = tr("PROG_LEVEL") % Game.level()
 	var goals := Game.day_goals()
 	for i in 4:
@@ -542,6 +542,9 @@ func open_dialogue(r: Resident, on_close: Callable) -> void:
 			say.call(tr(keys[idx[0]]))))
 	box.add_child(UITheme.button(tr("DLG_ASK"), func() -> void:
 		say.call(tr("HINT_" + (String(d.job).to_upper() if d.job != "" else "NONE")))))
+	if Game.event == "love_letter" and not d.get("visitor", false) and not Game.story_flag("letter_%d" % Game.day):
+		box.add_child(UITheme.button(tr("DLG_LETTER"), func() -> void:
+			say.call(tr("LETTER_YES") if Game.deliver_letter(d.id) else tr("LETTER_NO"))))
 	box.add_child(UITheme.button(tr("DLG_BYE"), close_modal, "ghost"))
 
 

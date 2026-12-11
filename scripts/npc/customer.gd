@@ -280,7 +280,7 @@ func resolve_incident(option: String) -> String:
 			Game.record_incident(false)
 			Game.pay(15)
 			leave(false, false)
-			return tr("INC_SHERIFF")
+			return Game.amos_excuse() + " " + tr("INC_SHERIFF")
 		"duel_won": # the town saw it: reputation and a bounty
 			Game.record_incident(false)
 			Game.change_reputation(DUEL_REP)

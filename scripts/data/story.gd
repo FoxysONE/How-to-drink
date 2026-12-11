@@ -1,7 +1,8 @@
 class_name Story
 ## Story data (docs/GAME_SCRIPT.md sections 2, 3, 5.2) and pure rules. The state itself lives in
 ## `Game.story` (saved, v3): {"signatures": [resident ids], "evidence": [ids], "flags": {id: true},
-## "payments": [] or one status per PAYMENTS entry}. Only Act I calendar entries have behaviour (StoryDirector).
+## "payments": [] or one status per PAYMENTS entry, "help": catch-up days left, "amos": sheriff calls so far}.
+## Only Act I calendar entries have behaviour (StoryDirector).
 
 ## Each act opens at the first of its conditions met: day OR level (level -1 = day only).
 const ACTS := [
@@ -31,14 +32,102 @@ const INSPECTION_DAY := 5
 const INSPECTION_TIME := 60.0
 const INSPECTION_REP := 0.3 ## gained when spotless, lost when he faints
 const LOAN_OFFER_DAY := 5 ## Ezra's plan is granted the morning after this day
-const LOAN_GRANT := 150 ## cash Ezra hands over with the plan (shortcut: balance value, owner playtest)
-## Ezra's plan: [due day, amount]. Status per payment: PENDING, PAID, MISSED.
-const PAYMENTS := [[10, 80], [20, 200], [30, 350]]
+const LOAN_GRANT := 150 ## cash Ezra hands over with the plan (calibration: docs/ECONOMY.md)
+## Ezra's plan: [due day, amount]. Status per payment: PENDING, PAID, MISSED (a missed one can still be paid late).
+const PAYMENTS := [[10, 150], [20, 450], [30, 900]]
 enum Pay { PENDING, PAID, MISSED }
+const SEIZED_TABLES := 2 ## tables the bailiff labels while a payment is late (customers will not sit there)
+
+## Random event of the day (GDD 5.3): [event ids sharing the weight, weight per column [I, II, III, IV, V / free]].
+## "" = an ordinary day. Later slices add rows (raiders on Mondays, tornado, robberies, sabotage, the Nation).
+const EVENT_TABLE := [
+	[[""], [50, 35, 25, 20, 30]],
+	[["festival", "thirsty_miners", "musician_visit"], [30, 20, 15, 10, 15]],
+	[["sandstorm"], [10, 10, 10, 5, 8]],
+	[["famous_guest", "big_order"], [10, 10, 10, 10, 10]],
+	[["gold_rush", "photographer", "love_letter"], [10, 15, 15, 10, 20]], # comic events (4.9)
+]
+## Catch-up (GDD 5.1): money < 0 or reputation < HELP_REP gives a help event for HELP_DAYS days.
+const HELP_EVENTS := ["festival", "thirsty_miners"]
+const HELP_REP := 1.5
+const HELP_DAYS := 2
+const GOLD_RUSH_HOUR := 18.0 ## the town digs for Old Gus's gold until then
+const PHOTO_HOUR := 19.0
+const PHOTO_TIME := 30.0 ## seconds the player must stand still
+## The misaddressed love letter: [recipient resident id, clue key]; one per day, by day number.
+const LETTER_CLUES := [["hattie", "LETTER_CLUE_HATTIE"], ["mabel", "LETTER_CLUE_MABEL"], ["jasper", "LETTER_CLUE_JASPER"], ["silas", "LETTER_CLUE_SILAS"]]
+## Bessie's encores after big (calendar) days: decorative, roped again for a small tip.
+const BESSIE_SPOTS := ["station", "church", "hotel"]
+const BESSIE_TIP := 5
+## Running gag (GDD 6): Amos's excuse each time the sheriff is called.
+const AMOS_EXCUSES := ["AMOS_SANDWICH", "AMOS_PIE", "AMOS_STEW", "AMOS_SANDWICH_2"]
 
 
 static func fresh() -> Dictionary:
-	return {"signatures": [], "evidence": [], "flags": {}, "payments": []}
+	return {"signatures": [], "evidence": [], "flags": {}, "payments": [], "help": 0, "amos": 0}
+
+
+## Weekday index (0 = Monday ... 6 = Sunday): day 7 and every 7 days is a Monday (GDD 4.1).
+static func weekday(day: int) -> int:
+	return posmod(day - 7, 7)
+
+
+## Event id -> weight for a column of EVENT_TABLE (act index; 4 = Act V / free play).
+static func event_weights(col: int) -> Dictionary:
+	var w := {}
+	for row: Array in EVENT_TABLE:
+		var share: float = float(row[1][col]) / row[0].size()
+		if share > 0.0:
+			for id: String in row[0]:
+				w[id] = share
+	return w
+
+
+## The random event of `day` (deterministic per day): none on day 1 or on implemented story days, never
+## yesterday's event again, only help events while catching up.
+static func roll_event(day: int, level: int, prev: String, help: bool) -> String:
+	if day < 2 or blocks_random(day):
+		return ""
+	var w := {}
+	if help:
+		for id: String in HELP_EVENTS:
+			w[id] = 1.0
+	else:
+		w = event_weights(act_index(day, level))
+	if prev != "" and w.size() > 1:
+		w.erase(prev)
+	var r := RandomNumberGenerator.new()
+	r.seed = hash("event%d" % day)
+	var total := 0.0
+	for k: String in w:
+		total += w[k]
+	var x := r.randf() * total
+	for k: String in w:
+		x -= w[k]
+		if x < 0.0:
+			return k
+	return w.keys().back()
+
+
+static func letter_clue(day: int) -> Array:
+	return LETTER_CLUES[day % LETTER_CLUES.size()]
+
+
+static func amos_excuse(n: int) -> String:
+	return AMOS_EXCUSES[n % AMOS_EXCUSES.size()]
+
+
+## Index into BESSIE_SPOTS where Bessie shows up this morning, -1 when she stays home: only once she
+## was roped, the day after a calendar (big) event.
+static func bessie_encore(day: int, flags: Dictionary) -> int:
+	if not flags.has("bessie") or day <= BESSIE_DAYS.y or events(day - 1).is_empty():
+		return -1
+	return CALENDAR.keys().filter(func(d: int) -> bool: return d < day).size() % BESSIE_SPOTS.size()
+
+
+## True while a payment is late: the bailiff's SEIZED labels stay until it is paid at the bank.
+static func seized(payments: Array) -> bool:
+	return payments.has(Pay.MISSED)
 
 
 ## Index into ACTS of the act in progress (0 = Act I).
@@ -69,10 +158,10 @@ static func missed_payments(day: int, payments: Array) -> Array:
 	return out
 
 
-## Index of the next payment to make, -1 when none (no plan, or all settled).
+## Index of the next payment to make (a late one first), -1 when none (no plan, or all settled).
 static func next_payment(payments: Array) -> int:
 	for i in payments.size():
-		if int(payments[i]) == Pay.PENDING:
+		if int(payments[i]) != Pay.PAID:
 			return i
 	return -1
 
@@ -95,6 +184,8 @@ static func objective(day: int, s: Dictionary) -> String:
 		return "OBJ_DAY4"
 	if day == INSPECTION_DAY and not flags.has("inspection"):
 		return "OBJ_INSPECTION"
+	if seized(s.payments):
+		return "OBJ_SEIZED"
 	if next_payment(s.payments) >= 0:
 		return "OBJ_PAYMENT"
 	return "OBJ_SOON" if day <= LOAN_OFFER_DAY else "OBJ_LATER"
@@ -122,4 +213,8 @@ static func sanitize(src) -> Dictionary:
 	if p is Array and p.size() == PAYMENTS.size():
 		for v in p:
 			s.payments.append(clampi(int(v), Pay.PENDING, Pay.MISSED))
+	for key: String in ["help", "amos"]:
+		var n = src.get(key, 0)
+		if n is int or n is float:
+			s[key] = clampi(int(n), 0, 100000)
 	return s

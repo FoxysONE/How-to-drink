@@ -52,6 +52,8 @@ func _until(cond: Callable, max_frames := 4000) -> bool:
 
 # ------------------------------------------------------------------ pure logic
 func test_economy() -> void:
+	Game.reset_new_game()
+	Game.reputation = 3.0 # no catch-up help: the plain weighted roll
 	var seen := {}
 	var prev := ""
 	var repeats := 0
@@ -530,7 +532,45 @@ func test_story() -> void:
 		"implemented story days skip the random event")
 	check(Story.missed_payments(10, [0, 0, 0]).is_empty() and Story.missed_payments(11, [0, 0, 0]) == [0] and Story.missed_payments(31, [1, 0, 2]) == [1],
 		"a payment is missed the day after it falls due")
-	check(Story.next_payment([]) == -1 and Story.next_payment([1, 2, 0]) == 2 and Story.next_payment([1, 1, 1]) == -1, "next payment")
+	check(Story.next_payment([]) == -1 and Story.next_payment([1, 0, 0]) == 1 and Story.next_payment([1, 2, 0]) == 1 and Story.next_payment([1, 1, 1]) == -1,
+		"next payment: a late one first")
+	check(Story.seized([1, 2, 0]) and not Story.seized([1, 0, 0]) and not Story.seized([]), "a late payment means seized tables")
+	check(Story.weekday(7) == 0 and Story.weekday(14) == 0 and Story.weekday(28) == 0 and Story.weekday(1) == 1 and Story.weekday(6) == 6,
+		"day 7 and every 7 days is a Monday")
+	var w0 := Story.event_weights(0)
+	var tot := 0.0
+	for k: String in w0:
+		tot += w0[k]
+	check(is_equal_approx(w0[""], 50.0) and is_equal_approx(tot, 110.0) and is_equal_approx(w0.gold_rush + w0.photographer + w0.love_letter, 10.0)
+		and is_equal_approx(w0.sandstorm, 10.0), "act I weights follow GDD 5.3")
+	var unknown := 0
+	for col in 5:
+		for k: String in Story.event_weights(col):
+			if k != "" and not Game.EVENTS.has(k):
+				unknown += 1
+	check(unknown == 0 and Story.EVENT_TABLE.all(func(r: Array) -> bool: return r[1].size() == 5), "every weighted event exists, 5 columns per row")
+	var counts := {}
+	var prev := ""
+	var repeats := 0
+	for d in range(31, 2031): # free-play column
+		var e := Story.roll_event(d, 1, prev, false)
+		counts[e] = int(counts.get(e, 0)) + 1
+		if e != "" and e == prev:
+			repeats += 1
+		prev = e
+	# 30 % base share; excluding yesterday's event lifts ordinary days a little
+	check(repeats == 0 and counts[""] > 500 and counts[""] < 840 and counts.has("love_letter") and counts.has("gold_rush") and counts.has("photographer"),
+		"weighted roll: no repeat, about a third of ordinary days in free play (%d)" % counts[""])
+	check(Story.roll_event(1, 1, "", false) == "" and Story.roll_event(3, 1, "", true) == "" and Story.roll_event(9, 1, "sandstorm", false) == Story.roll_event(9, 1, "sandstorm", false),
+		"no roll on day 1 and story days; same day, same event")
+	var help_ok := true
+	for d in range(6, 60):
+		var e := Story.roll_event(d, 1, "festival", true)
+		help_ok = help_ok and (e == "thirsty_miners" or Story.blocks_random(d))
+	check(help_ok, "catch-up: only help events, never yesterday's")
+	var flags := {"bessie": true}
+	check(Story.bessie_encore(6, flags) >= 0 and Story.bessie_encore(6, {}) == -1 and Story.bessie_encore(4, flags) == -1 and Story.bessie_encore(9, flags) == -1,
+		"Bessie shows up again only the day after a big event")
 	check(Story.inspection_passed(0, false) and not Story.inspection_passed(1, false) and not Story.inspection_passed(0, true), "inspection: zero dirty mugs")
 	var s := Story.fresh()
 	check(Story.objective(1, s) == "OBJ_DAY1" and Story.objective(2, s) == "OBJ_TROUBLE" and Story.objective(3, s) == "OBJ_BESSIE"
@@ -541,11 +581,15 @@ func test_story() -> void:
 	var soon := Story.objective(5, s)
 	s.payments = [1, 0, 0]
 	check(soon == "OBJ_SOON" and Story.objective(12, s) == "OBJ_PAYMENT", "payment objective after Act I")
+	s.payments = [2, 0, 0]
+	check(Story.objective(12, s) == "OBJ_SEIZED", "seized objective while a payment is late")
 	var clean := Story.sanitize({"signatures": ["ambrose", "ambrose", 3, "a", "b", "c", "d", "e"], "flags": {"x": 1}, "payments": [1, 0, 9]})
 	check(clean.signatures.size() == 5 and clean.signatures[0] == "ambrose" and clean.flags.has("x") and clean.payments == [1, 0, 2],
 		"story save data sanitised")
 	check(Story.sanitize(null) == Story.fresh() and Story.sanitize({"payments": [0]}).payments.is_empty(), "bad story data falls back to defaults")
-	for k: String in ["JOURNAL_TITLE", "ACT_1_NAME", "ACT_5_NAME", "OBJ_PAYMENT", "STORY_SHERIFF_2", "GAG_CORNELIUS", "ACT_JOURNAL"]:
+	for k: String in ["JOURNAL_TITLE", "ACT_1_NAME", "ACT_5_NAME", "OBJ_PAYMENT", "STORY_SHERIFF_2", "GAG_CORNELIUS", "ACT_JOURNAL", "SEIZED", "OBJ_SEIZED",
+			"JOURNAL_EVIDENCE", "WEEKDAY_0", "WEEKDAY_6", "PHOTO_TAG", "DLG_LETTER", "NOTE_BESSIE_TIP", "NOTE_WEDDING", "NOTE_GOLD_RUSH_BACK"] + Story.AMOS_EXCUSES \
+			+ Story.LETTER_CLUES.map(func(c: Array) -> String: return c[1]) + Story.BESSIE_SPOTS.map(func(b: String) -> String: return "NOTE_BESSIE_AGAIN_" + b.to_upper()):
 		check(tr(k) != k, "story string %s exists" % k)
 	# Game side: signatures, Ezra's plan, payments, roll skip, save v3
 	Game.reset_new_game()
@@ -557,8 +601,8 @@ func test_story() -> void:
 	var money := Game.money
 	Game.next_day("test")
 	check(Game.day == 6 and Game.story.payments == [0, 0, 0] and Game.money == money + Story.LOAN_GRANT, "after day 5 Ezra grants the 3-payment loan")
-	Game.money = 100
-	check(Game.pay_installment() and Game.story.payments[0] == Story.Pay.PAID and Game.money == 20, "first payment made at the bank")
+	Game.money = 200
+	check(Game.pay_installment() and Game.story.payments[0] == Story.Pay.PAID and Game.money == 200 - Story.PAYMENTS[0][1], "first payment made at the bank")
 	check(Game.borrow() and Game.loan == Game.LOAN_STEP, "the free emergency loan stays available")
 	Game.day = 20
 	Game.next_day("test")
@@ -567,7 +611,36 @@ func test_story() -> void:
 	var snap: Dictionary = Game.story.duplicate(true)
 	Game.reset_new_game()
 	check(Game.load_game("test") and Game.story == snap and Game.to_dict().version == 3, "story survives a v3 save/load")
-	check(Game.from_dict({"version": 2, "money": 5, "day": 9}) and Game.story == Story.fresh() and Game.day == 9, "v2 saves load with a fresh story")
+	Game.story.payments = [1, 2, 0]
+	Game.money = 1000
+	check(Game.pay_installment() and Game.story.payments == [1, 1, 0] and not Story.seized(Game.story.payments), "a late payment can still be paid: seizure lifted")
+	check(Game.from_dict({"version": 2, "money": 5, "day": 4}) and Game.story == Story.fresh() and Game.day == 4, "v2 saves load with a fresh story")
+	check(Game.from_dict({"version": 3, "money": 5, "day": 12, "story": {"flags": {"bessie": true}}}) and Game.story.payments == [1, 0, 0]
+		and Game.money == 5 + Story.LOAN_GRANT and Game.story_flag("bessie"), "a save past day 6 without Ezra's plan gets it on load (past due waived)")
+	check(Game.from_dict({"version": 3, "money": 5, "day": 12, "story": {"payments": [1, 2, 0]}}) and Game.story.payments == [1, 2, 0] and Game.money == 5,
+		"a save with the plan keeps it")
+	# catch-up, the love letter's wedding, Amos's excuses
+	Game.reset_new_game()
+	Game.reputation = 3.0
+	Game.money = -5
+	Game.day = 8
+	Game.roll_event()
+	var e1 := Game.event
+	Game.money = 100
+	Game.day = 9
+	Game.roll_event()
+	var e2 := Game.event
+	check(e1 in Story.HELP_EVENTS and e2 in Story.HELP_EVENTS and e1 != e2 and Game.story.help == 0, "catch-up: 2 days of help events after money < 0")
+	Game.event = "love_letter"
+	var to: String = Story.letter_clue(Game.day)[0]
+	check(not Game.deliver_letter("amos" if to != "amos" else "ezra") and Game.deliver_letter(to) and not Game.deliver_letter(to), "the love letter has one recipient")
+	Game.day = 10
+	Game.roll_event()
+	check(Game.event == "festival" and not Game.story_flag("wedding"), "a delivered letter: wedding festival the next day")
+	var ex: Array = []
+	for i in 5:
+		ex.append(Game.amos_excuse())
+	check(ex[0] != ex[1] and ex[1] != ex[2] and ex[2] != ex[3] and ex[4] == ex[0] and ex[3] == tr("AMOS_SANDWICH_2"), "Amos rotates his food excuses")
 	Game.reset_new_game()
 
 
@@ -584,6 +657,47 @@ func test_story_world() -> void:
 	if d.bessie:
 		d.bessie.lasso()
 	check(Game.story_flag("bessie") and Game.story.signatures == ["ambrose"], "roping Bessie gives the Reverend's signature")
+	Game.day = 6
+	Game._begin_prep()
+	check(d.bessie != null and d.bessie.global_position.distance_to(world.buildings[Story.BESSIE_SPOTS[Story.bessie_encore(6, Game.story.flags)]].global_position) < 6.0,
+		"day 6: Bessie shows up somewhere silly")
+	var cash := Game.money
+	if d.bessie:
+		d.bessie.lasso()
+	check(Game.money == cash + Story.BESSIE_TIP and Game.story.signatures.size() == 1, "roping her again: a small tip, no new signature")
+	# Ezra's bailiff: SEIZED tables refused by customers until the late payment is made
+	Game.story.payments = [Story.Pay.MISSED, 0, 0]
+	d.sync_seized()
+	check(world.tables[0].seized and world.tables[1].seized and not world.tables[2].seized, "a missed payment: 2 tables labelled SEIZED")
+	for t: SaloonTable in world.tables:
+		t.set_dirty(false)
+		for st: Dictionary in t.seats:
+			st.occupant = null
+	var dummy := Node.new()
+	var picks := {}
+	for i in 12:
+		var seat := world.claim_seat(dummy)
+		if not seat.is_empty():
+			picks[seat.table] = true
+		world.release_seat(dummy)
+	dummy.free()
+	check(picks.size() == 1 and picks.has(world.tables[2]), "customers only sit at unseized tables")
+	Game.story.payments = [Story.Pay.PAID, 0, 0]
+	d.sync_seized()
+	check(not world.tables.any(func(t: SaloonTable) -> bool: return t.seized), "paid at the bank: labels removed")
+	# comic events
+	Game.event = "gold_rush"
+	Game.open_saloon()
+	world._spawn_timer = 99999.0
+	world._trouble_sent = true
+	check(world.gold_rush_out() and not world.can_admit_resident(), "gold rush: nobody comes in before 18:00")
+	Game.event = "photographer"
+	d.start_photo()
+	d.photo_left = 0.01
+	await _frames(3)
+	check(Game.story_flag("photo") and d._photo_hung, "standing still: the photo hangs on the saloon wall")
+	Game.event = ""
+	Game.story.flags.erase("photo")
 	Game.day = Story.INSPECTION_DAY
 	Game._begin_prep()
 	Game.open_saloon()

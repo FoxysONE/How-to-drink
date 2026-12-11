@@ -1,10 +1,12 @@
 class_name SaloonTable
 extends Interactable
-## A table with two chairs. Gets dirty when a customer leaves; dirty tables seat no one.
+## A table with two chairs. Gets dirty when a customer leaves; dirty or seized (Ezra's bailiff) tables seat no one.
 
 var seats: Array[Dictionary] = [] # {pos: Vector3 (seat), approach: Vector3, facing: float, occupant: Node}
 var dirty := false
+var seized := false
 var _mugs: Node3D
+var _seized_tag: Label3D
 
 
 func _ready() -> void:
@@ -30,8 +32,19 @@ func set_dirty(value: bool) -> void:
 		_mugs = null
 
 
+## The bailiff's SEIZED label: the player may still use the table, customers refuse to sit there.
+func set_seized(value: bool) -> void:
+	seized = value
+	if seized and _seized_tag == null:
+		_seized_tag = StoryDirector._label3d(tr("SEIZED"), self, 1.25)
+		_seized_tag.modulate = UITheme.BRICK
+	elif not seized and _seized_tag:
+		_seized_tag.queue_free()
+		_seized_tag = null
+
+
 func free_seat() -> int:
-	if dirty:
+	if dirty or seized:
 		return -1
 	for i in seats.size():
 		if seats[i].occupant == null:

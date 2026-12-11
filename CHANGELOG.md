@@ -1,3 +1,16 @@
+## 2026-12-11 - Slice 2: Act I finished, weighted events, comic events (branch story/act1)
+
+- Ezra's plan calibrated with tests/econ_sim.gd over 30 days: +150 $ on day 6, payments 150 $ (day 10), 450 $ (day 20), 900 $ (day 30). See docs/ECONOMY.md.
+- Missed payment: the bailiff puts a SEIZED / SAISI label on 2 saloon tables; customers refuse them (claim_seat) until the late payment is paid at the bank (a missed payment can now be paid late). Journal objective "seized".
+- Saves loaded past day 6 without Ezra's plan get it on load (payments already past due are waived).
+- Journal: evidence x/3, the love letter's clue.
+- Bessie's encores: the day after each calendar (big) event she stands on the station, chapel or hotel porch; lasso = 5 $ tip.
+- Cornelius and the leaving inspector follow the navmesh (StoryDirector.walk_tween) instead of straight tweens.
+- Weekdays (`Story.weekday`, day 7 = first Monday) shown in the HUD day sign.
+- Random event roll per act (`Story.EVENT_TABLE`, GDD 5.3 weights incl. "nothing"); EVENT_CHANCE removed. Catch-up: money < 0 or reputation < 1.5 gives 2 days of festival / thirsty miners. Never yesterday's event, deterministic per day.
+- Comic events (GDD 4.9): Old Gus's fake gold rush (empty saloon until 18:00, then a wave of disappointed diggers), the photographer (stand still 30 s at 19:00, a sharp photo hangs on the east wall for good), the misaddressed love letter (find the recipient from a clue, "Is this love letter for you?" in the talk window; success = wedding festival tomorrow).
+- Running gag: Amos arrives with a food excuse when the sheriff is called (sandwich, pie, stew, "a second sandwich").
+
 ## 2026-12-11 - Slice 1: Act I playable (branch story/act1)
 
 - Story core `scripts/data/story.gd` (`Story`): acts I-V opening by day OR level, the GDD 5.2 mandatory calendar as data (only Act I entries active), objectives, Ezra's payments, inspection rule, save sanitising. State in `Game.story` (signatures, evidence, flags, payments); save v3, v2 saves load with a fresh story.

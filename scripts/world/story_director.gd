@@ -2,11 +2,14 @@ class_name StoryDirector
 extends Node
 ## Plays the day's mandatory story event (Story.CALENDAR, Act I) in the world: the sheriff's visit on
 ## day 1, Bessie on the bank porch from day 3, the hygiene inspection on day 5. Game.roll_event skips
-## the random event on those days; the day-2 troublemaker is timed by SaloonWorld. State goes through Game.
+## the random event on those days; the day-2 troublemaker is timed by SaloonWorld. Also: the bailiff's
+## SEIZED tables, Bessie's encores, the photographer, Old Gus's gold rush. State goes through Game.
 
 const INSPECTOR_SPOT := Vector3(0.6, 0, -2.7) ## just inside the saloon doors, facing the room
 const INSPECTION_AFTER := 20.0 ## seconds after opening
 const FAINT_TIME := 7.0
+const WALK_SPEED := 1.4
+const PHOTO_WALL := Vector3(5.84, 2.2, -5.2) ## east wall, near the doors
 
 var world: SaloonWorld
 var enabled := true ## tests switch the scripted scenes off
@@ -15,6 +18,11 @@ var inspector: CharacterVisual
 var inspect_left := -1.0 ## seconds left on the inspection, < 0 = none running
 var _tag: Label3D
 var _sheriff_due := false
+var photographer: CharacterVisual
+var photo_left := -1.0 ## seconds left holding still, < 0 = no photo running
+var _photo_tag: Label3D
+var _photo_hung := false
+var _gus_told := false
 
 
 func _ready() -> void:
@@ -28,6 +36,7 @@ func _on_phase(phase: int) -> void:
 	match phase:
 		Game.Phase.PREP:
 			_sheriff_due = false
+			_gus_told = false
 			_morning()
 		Game.Phase.OPEN:
 			if Game.day == Story.FIRST_TROUBLE_DAY:
@@ -39,6 +48,20 @@ func _on_phase(phase: int) -> void:
 func _process(delta: float) -> void:
 	if not enabled:
 		return
+	sync_seized()
+	if Game.phase == Game.Phase.OPEN and Game.event == "photographer" and photographer == null \
+			and not Game.story_flag("photo_%d" % Game.day) and Game.hour() >= Story.PHOTO_HOUR:
+		start_photo()
+	if photo_left >= 0.0:
+		photo_left -= delta
+		_photo_tag.text = tr("PHOTO_TAG") % ceili(maxf(photo_left, 0.0))
+		if Vector2(world.player.velocity.x, world.player.velocity.z).length() > 0.3:
+			_end_photo(false)
+		elif photo_left < 0.0:
+			_end_photo(true)
+	if Game.event == "gold_rush" and not _gus_told and Game.phase == Game.Phase.OPEN and not world.gold_rush_out():
+		_gus_told = true
+		Game.notify(tr("NOTE_GOLD_RUSH_BACK"))
 	if _sheriff_due and not world.ui.is_modal_open() and not Game.build_active \
 			and not world.get_children().any(func(n: Node) -> bool: return n is Cutscene):
 		_sheriff_due = false
@@ -83,39 +106,58 @@ func sheriff_visit() -> void:
 
 # ------------------------------------------------------------------ day 3: the Reverend's cow
 func _morning() -> void:
-	var due := Game.day >= Story.BESSIE_DAYS.x and Game.day <= Story.BESSIE_DAYS.y and not Game.story_flag("bessie")
-	if due and bessie == null and world.buildings.has("bank"):
-		_spawn_bessie()
-		Game.notify(tr("NOTE_BESSIE"))
-	elif not due and bessie:
+	if Game.story_flag("photo"):
+		hang_photo()
+	if bessie:
 		bessie.queue_free()
 		bessie = null
+	var due := Game.day >= Story.BESSIE_DAYS.x and Game.day <= Story.BESSIE_DAYS.y and not Game.story_flag("bessie")
+	var encore := Story.bessie_encore(Game.day, Game.story.flags)
+	var spot: String = "bank" if due else (Story.BESSIE_SPOTS[encore] if encore >= 0 else "")
+	if spot != "" and world.buildings.has(spot):
+		_spawn_bessie(world.buildings[spot], not due)
+		Game.notify(tr("NOTE_BESSIE") if due else tr("NOTE_BESSIE_AGAIN_" + spot.to_upper()))
 
 
-## Bessie stands on the bank porch (nobody knows how): a cow on a tiny patch, roped with the lasso.
-func _spawn_bessie() -> void:
-	var bank: Building = world.buildings.bank
-	var pos := bank.to_global(Vector3(2.2, float(bank.info.get("porch_y", 0.5)), -2.4))
+## Bessie stands on a porch (nobody knows how): a cow on a tiny patch, roped with the lasso. The first time
+## (bank, Act I) she brings the Reverend's signature; her later encores only a small tip.
+func _spawn_bessie(at: Building, encore: bool) -> void:
+	var pos := at.to_global(Vector3(2.2, float(at.info.get("porch_y", 0.5)), -2.4))
 	bessie = Animal.make("cow", pos, Rect2(pos.x - 0.3, pos.z - 0.15, 0.6, 0.3), 1883)
 	bessie.name = "Bessie"
 	bessie.player = world.player
 	world.add_child(bessie)
-	bessie.rotation.y = bank.rotation.y + PI / 2.0 # along the facade
+	bessie.rotation.y = at.rotation.y + PI / 2.0 # along the facade
 	var tag := _label3d(tr("BESSIE_NAME"), bessie, 2.0)
 	tag.modulate = UITheme.GOLD
-	bessie.lassoed.connect(_on_bessie_roped, CONNECT_ONE_SHOT)
+	bessie.lassoed.connect(_on_bessie_roped.bind(encore), CONNECT_ONE_SHOT)
 
 
-func _on_bessie_roped() -> void:
-	Game.set_story_flag("bessie")
-	Game.notify(tr("NOTE_BESSIE_DONE"))
-	Game.add_signature("ambrose")
+func _on_bessie_roped(encore: bool) -> void:
+	if encore:
+		Game.earn(0, Story.BESSIE_TIP)
+		Game.notify(tr("NOTE_BESSIE_TIP") % Story.BESSIE_TIP)
+	else:
+		Game.set_story_flag("bessie")
+		Game.notify(tr("NOTE_BESSIE_DONE"))
+		Game.add_signature("ambrose")
 	Game.sfx("success")
 	var b := bessie
 	bessie = null
 	get_tree().create_timer(4.0).timeout.connect(func() -> void:
 		if is_instance_valid(b):
 			b.queue_free())
+
+
+# ------------------------------------------------------------------ Ezra's bailiff
+## While a payment is late the first SEIZED_TABLES tables carry a SEIZED label (customers refuse them).
+func sync_seized() -> void:
+	var on := Story.seized(Game.story.payments)
+	for i in world.tables.size():
+		var t: SaloonTable = world.tables[i]
+		var want := on and i < Story.SEIZED_TABLES
+		if t.seized != want:
+			t.set_seized(want)
 
 
 # ------------------------------------------------------------------ day 5: hygiene inspection
@@ -162,17 +204,46 @@ func _end_inspection() -> void:
 	_leave(guy, FAINT_TIME + 0.6)
 
 
-## Walks out of the saloon and disappears.
+## Walks out of the saloon along the navmesh and disappears.
 func _leave(v: CharacterVisual, delay: float) -> void:
 	var tw := v.create_tween()
 	tw.tween_interval(delay)
 	tw.tween_callback(func() -> void:
-		v.rotation.y = PI
 		v.pose = CharacterVisual.Pose.WALK
-		v.walk_speed = 1.4)
-	tw.tween_property(v, "global_position", world.entry_point(), 0.6)
-	tw.tween_property(v, "global_position", world.exit_point(), 4.0)
+		v.walk_speed = WALK_SPEED)
+	var from := walk_tween(tw, v, v.global_position, world.entry_point())
+	walk_tween(tw, v, from, world.exit_point())
 	tw.tween_callback(v.queue_free)
+
+
+# ------------------------------------------------------------------ comic event: the photographer
+## "Nobody moves for thirty seconds." The player must stand still; moving blurs the photo.
+func start_photo() -> void:
+	photographer = CharacterVisual.make("traveler", 1888)
+	world.add_child(photographer)
+	photographer.global_position = INSPECTOR_SPOT
+	photographer.pose = CharacterVisual.Pose.WORK
+	_photo_tag = _label3d("", photographer, 2.25)
+	photo_left = Story.PHOTO_TIME
+	Game.notify(tr("NOTE_PHOTO_START") % int(Story.PHOTO_TIME))
+	Game.sfx("shop_bell")
+
+
+func _end_photo(sharp: bool) -> void:
+	photo_left = -1.0
+	Game.photo_result(sharp)
+	_photo_tag.text = tr("PHOTO_OK_TAG" if sharp else "PHOTO_BLUR_TAG")
+	if sharp:
+		Game.sfx("success")
+		hang_photo()
+	_leave(photographer, 2.0)
+
+
+## Hangs the photographer's sharp photo on the east wall (once per world).
+func hang_photo() -> void:
+	if not _photo_hung:
+		_photo_hung = true
+		world._wall_picture("ui/illustrations/saloon_night.png", PHOTO_WALL, PI / 2, Vector2(0.9, 0.6))
 
 
 # ------------------------------------------------------------------ running gag (GDD 6)
@@ -188,13 +259,11 @@ static func undertaker_measures(parent: Node3D, path: Array, target: Vector3) ->
 	var legs: Array = path.slice(1) + [spot]
 	var tag := _label3d("", c, 2.2)
 	c.pose = CharacterVisual.Pose.WALK
-	c.walk_speed = 1.4
+	c.walk_speed = WALK_SPEED
 	var tw := c.create_tween()
 	var from: Vector3 = path[0]
 	for p: Vector3 in legs:
-		tw.tween_callback(_face.bind(c, p))
-		tw.tween_property(c, "global_position", p, from.distance_to(p) / 1.4)
-		from = p
+		from = walk_tween(tw, c, from, p)
 	tw.tween_callback(func() -> void:
 		_face(c, target)
 		c.pose = CharacterVisual.Pose.WORK
@@ -206,11 +275,23 @@ static func undertaker_measures(parent: Node3D, path: Array, target: Vector3) ->
 	legs.reverse()
 	legs = legs.slice(1) + [path[0]]
 	for p: Vector3 in legs:
-		tw.tween_callback(_face.bind(c, p))
-		tw.tween_property(c, "global_position", p, from.distance_to(p) / 1.4)
-		from = p
+		from = walk_tween(tw, c, from, p)
 	tw.tween_callback(c.queue_free)
 	return c
+
+
+## Appends a walk from `from` to `to` along the navmesh (around tables and door frames, like the
+## customers) to `tw`; straight line when the navmesh has no path. Returns the end point.
+static func walk_tween(tw: Tween, v: Node3D, from: Vector3, to: Vector3) -> Vector3:
+	var pts: Array = Array(NavigationServer3D.map_get_path(v.get_world_3d().navigation_map, from, to, true)).slice(1)
+	if pts.is_empty() or Vector2(pts.back().x - to.x, pts.back().z - to.z).length() > 0.8:
+		pts.append(to)
+	for p: Vector3 in pts:
+		p.y = to.y
+		tw.tween_callback(_face.bind(v, p))
+		tw.tween_property(v, "global_position", p, maxf(from.distance_to(p), 0.01) / WALK_SPEED)
+		from = p
+	return from
 
 
 static func _face(v: Node3D, p: Vector3) -> void:

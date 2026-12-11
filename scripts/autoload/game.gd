@@ -41,6 +41,7 @@ const STAFF := {
 
 ## Daily events (V0.8): at most one per day, announced in the morning, never twice in a row, none on day 1.
 ## spawn: arrival interval multiplier, tips / patience multipliers; "goal": extra day goal [drink, count, bonus $].
+## Weights per act: Story.EVENT_TABLE (GDD 5.3).
 const EVENTS := {
 	"festival": {"spawn": 0.7, "tips": 1.2},
 	"sandstorm": {"spawn": 1.6, "patience": 1.3},
@@ -48,23 +49,31 @@ const EVENTS := {
 	"famous_guest": {}, # a famous guest (VIP) arrives at 19:00
 	"big_order": {"goal": ["golden_dust", 3, 40]},
 	"thirsty_miners": {"spawn": 0.85, "tips": 1.1},
+	"gold_rush": {"spawn": 0.5, "tips": 0.8}, # empty saloon until 18:00 (SaloonWorld), then dirty, disappointed diggers
+	"photographer": {}, # StoryDirector: stand still 30 s at 19:00
+	"love_letter": {}, # find the recipient (deliver_letter): a wedding festival tomorrow
 }
-const EVENT_CHANCE := 0.6
 
 var event := "" ## today's event id, "" = an ordinary day
 
 
-## Picks the event of the day (deterministic per day so a reload keeps it).
+## Picks the event of the day (deterministic per day so a reload keeps it). A delivered love letter
+## forces tomorrow's festival (the wedding); a struggling player gets help events (catch-up, GDD 5.1).
 func roll_event() -> void:
-	var r := RandomNumberGenerator.new()
-	r.seed = hash("event%d" % day)
 	var prev := event
-	event = ""
-	if day < 2 or Story.blocks_random(day) or r.randf() > EVENT_CHANCE: # story days keep the stage
+	if money < 0 or reputation < Story.HELP_REP:
+		story.help = Story.HELP_DAYS
+	event = Story.roll_event(day, level(), prev, story.help > 0)
+	story.help = maxi(0, story.help - 1)
+	if story_flag("wedding") and day >= 2 and not Story.blocks_random(day):
+		story.flags.erase("wedding")
+		event = "festival"
+		notify(tr("NOTE_WEDDING"))
 		return
-	var ids := EVENTS.keys().filter(func(k: String) -> bool: return k != prev)
-	event = ids[r.randi() % ids.size()]
-	notify(tr("EVT_%s" % event.to_upper()))
+	if event == "love_letter":
+		notify(tr("EVT_LOVE_LETTER") % tr(Story.letter_clue(day)[1]))
+	elif event != "":
+		notify(tr("EVT_%s" % event.to_upper()))
 
 
 func event_mult(key: String) -> float:
@@ -845,17 +854,54 @@ func add_signature(id: String) -> bool:
 	return true
 
 
-## End of Act I: Ezra's plan (3 fixed payments) on the morning after day 5; late payments are recorded.
-## Saves loaded past that morning never get the plan (they keep the free loan only).
+## End of Act I: Ezra's plan (3 fixed payments) on the morning after day 5; late payments are recorded
+## (StoryDirector puts SEIZED labels on tables until they are paid).
 func _story_morning() -> void:
 	if day == Story.LOAN_OFFER_DAY + 1 and story.payments.is_empty():
-		story.payments = [Story.Pay.PENDING, Story.Pay.PENDING, Story.Pay.PENDING]
-		money += Story.LOAN_GRANT
-		notify(tr("NOTE_LOAN_PLAN") % [Story.LOAN_GRANT, Story.PAYMENTS[0][1], Story.PAYMENTS[0][0]])
+		_grant_plan()
 	for i: int in Story.missed_payments(day, story.payments):
 		story.payments[i] = Story.Pay.MISSED
-		set_story_flag("missed_payment_%d" % (i + 1)) # consequences (SEIZED labels) come with Act II
+		set_story_flag("missed_payment_%d" % (i + 1))
 		notify(tr("NOTE_PAYMENT_MISSED") % Story.PAYMENTS[i][1])
+
+
+## Ezra hands over the cash and the plan. Saves that skipped the day-6 morning (older builds) get it on load,
+## with the payments already past due waived (marked paid) rather than missed.
+func _grant_plan() -> void:
+	story.payments = []
+	for p: Array in Story.PAYMENTS:
+		story.payments.append(Story.Pay.PAID if int(p[0]) < day else Story.Pay.PENDING)
+	money += Story.LOAN_GRANT
+	var i := Story.next_payment(story.payments)
+	if i >= 0:
+		notify(tr("NOTE_LOAN_PLAN") % [Story.LOAN_GRANT, Story.PAYMENTS[i][1], Story.PAYMENTS[i][0]])
+
+
+## The misaddressed love letter (GDD 4.9): true when `id` is today's recipient (tomorrow: the wedding festival).
+func deliver_letter(id: String) -> bool:
+	var flag := "letter_%d" % day
+	if event != "love_letter" or story_flag(flag) or id != Story.letter_clue(day)[0]:
+		return false
+	set_story_flag(flag)
+	set_story_flag("wedding")
+	change_reputation(0.1)
+	notify(tr("NOTE_LETTER_DONE"))
+	return true
+
+
+## The photographer's verdict (StoryDirector): a sharp photo is hung in the saloon for good.
+func photo_result(sharp: bool) -> void:
+	set_story_flag("photo_%d" % day)
+	if sharp:
+		set_story_flag("photo")
+		change_reputation(0.1)
+	notify(tr("NOTE_PHOTO_OK" if sharp else "NOTE_PHOTO_BLUR"))
+
+
+## Running gag: the line Amos arrives with, a new food excuse each call.
+func amos_excuse() -> String:
+	story.amos += 1
+	return tr(Story.amos_excuse(story.amos - 1))
 
 
 func pay_installment() -> bool:
@@ -964,6 +1010,8 @@ func from_dict(d: Dictionary) -> bool:
 				achievements[k] = true
 	collection = _ids(d.get("collection"), DRINKS)
 	story = Story.sanitize(d.get("story")) # v2 saves: fresh story
+	if day > Story.LOAN_OFFER_DAY and story.payments.is_empty(): # saved past day 6 without Ezra's plan
+		_grant_plan()
 	orders = _crates(d.get("orders"), true)
 	parcels = _crates(d.get("parcels"), false)
 	_begin_prep()
