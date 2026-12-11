@@ -33,10 +33,7 @@ static func make_proto(key: String) -> CharacterVisual:
 	var v := CharacterVisual.new()
 	v.apply_look({"arch": "proto_" + key, "morph": "", "scale": 1.0, "parts": parts, "colors": cols})
 	CharacterVisual.model_path = old
-	var skel: Skeleton3D = v.find_children("*", "Skeleton3D", true, false)[0]
-	var face := FaceRig.new()
-	face.name = "FaceRig"
-	skel.add_child(face)
+	v.face.blink = false # CharacterVisual adds the rig to any model with face bones
 	return v
 
 

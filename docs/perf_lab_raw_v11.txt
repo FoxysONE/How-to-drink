@@ -1,0 +1,49 @@
+﻿PERFLAB load_ms 1030
+PERFLAB q0 npc 10 (34) street avg  3.99 ms ( 250 fps)  1%low  93.1 fps  cpu  0.88 gpu  0.82 ms  phys  6.69 nav 0.00 ms  draws  1046  tris  302166  vram  213 MB  ram  156 MB
+PERFLAB percentiles npc=10 view=street p50=2.820 p95=8.928 p99=10.301
+PERFLAB q0 npc 10 (34) saloon avg  2.88 ms ( 347 fps)  1%low 105.9 fps  cpu  0.44 gpu  0.61 ms  phys  6.91 nav 0.00 ms  draws   450  tris   81075  vram  213 MB  ram  156 MB
+PERFLAB percentiles npc=10 view=saloon p50=1.872 p95=8.260 p99=9.174
+PERFLAB q1 npc 10 (34) street avg  4.92 ms ( 203 fps)  1%low  52.2 fps  cpu  1.53 gpu  1.39 ms  phys 12.82 nav 0.01 ms  draws  2128  tris  730932  vram  277 MB  ram  157 MB
+PERFLAB percentiles npc=10 view=street p50=4.350 p95=7.532 p99=18.227
+PERFLAB q1 npc 10 (34) saloon avg  2.31 ms ( 432 fps)  1%low 191.4 fps  cpu  0.49 gpu  0.95 ms  phys  6.21 nav 0.01 ms  draws   595  tris  109678  vram  277 MB  ram  157 MB
+PERFLAB percentiles npc=10 view=saloon p50=2.010 p95=4.332 p99=5.051
+PERFLAB q2 npc 10 (34) street avg  4.67 ms ( 214 fps)  1%low 101.5 fps  cpu  1.56 gpu  1.53 ms  phys  3.51 nav 0.00 ms  draws  2149  tris  729288  vram  397 MB  ram  158 MB
+PERFLAB percentiles npc=10 view=street p50=4.465 p95=6.833 p99=7.937
+PERFLAB q2 npc 10 (34) saloon avg  2.65 ms ( 378 fps)  1%low 144.3 fps  cpu  0.52 gpu  1.45 ms  phys  3.67 nav 0.01 ms  draws   611  tris  137378  vram  399 MB  ram  158 MB
+PERFLAB percentiles npc=10 view=saloon p50=2.042 p95=5.868 p99=6.831
+PERFLAB q3 npc 10 (34) street avg  4.68 ms ( 214 fps)  1%low  62.4 fps  cpu  1.46 gpu  1.65 ms  phys  4.20 nav 0.01 ms  draws  2103  tris  726332  vram  420 MB  ram  158 MB
+PERFLAB percentiles npc=10 view=street p50=4.125 p95=7.857 p99=10.928
+PERFLAB q3 npc 10 (34) saloon avg  3.42 ms ( 292 fps)  1%low 121.3 fps  cpu  0.82 gpu  1.78 ms  phys 17.25 nav 0.01 ms  draws   929  tris  207930  vram  420 MB  ram  158 MB
+PERFLAB percentiles npc=10 view=saloon p50=2.789 p95=7.239 p99=8.141
+PERFLAB q0 npc 20 (35) street avg  3.60 ms ( 277 fps)  1%low  58.9 fps  cpu  0.98 gpu  0.84 ms  phys 10.91 nav 0.01 ms  draws  1087  tris  336882  vram  258 MB  ram  159 MB
+PERFLAB percentiles npc=20 view=street p50=3.106 p95=5.672 p99=16.441
+PERFLAB q0 npc 20 (35) saloon avg  2.65 ms ( 378 fps)  1%low 180.0 fps  cpu  0.51 gpu  0.81 ms  phys 12.29 nav 0.01 ms  draws   497  tris  111939  vram  259 MB  ram  159 MB
+PERFLAB percentiles npc=20 view=saloon p50=2.380 p95=4.321 p99=5.467
+PERFLAB q1 npc 20 (35) street avg  4.42 ms ( 226 fps)  1%low  90.1 fps  cpu  1.54 gpu  1.24 ms  phys 12.15 nav 0.02 ms  draws  2185  tris  722998  vram  320 MB  ram  159 MB
+PERFLAB percentiles npc=20 view=street p50=4.197 p95=6.156 p99=7.843
+PERFLAB q1 npc 20 (35) saloon avg  2.56 ms ( 391 fps)  1%low 187.5 fps  cpu  0.56 gpu  1.19 ms  phys  7.84 nav 0.02 ms  draws   655  tris  161158  vram  320 MB  ram  159 MB
+PERFLAB percentiles npc=20 view=saloon p50=2.270 p95=4.552 p99=5.082
+PERFLAB q2 npc 20 (35) street avg  3.91 ms ( 256 fps)  1%low 151.0 fps  cpu  1.38 gpu  1.52 ms  phys  2.40 nav 0.00 ms  draws  2200  tris  720900  vram  401 MB  ram  160 MB
+PERFLAB percentiles npc=20 view=street p50=3.548 p95=5.920 p99=6.515
+PERFLAB q2 npc 20 (35) saloon avg  3.68 ms ( 272 fps)  1%low 112.7 fps  cpu  1.09 gpu  1.76 ms  phys  2.87 nav 0.00 ms  draws  1247  tris  285326  vram  401 MB  ram  160 MB
+PERFLAB percentiles npc=20 view=saloon p50=3.296 p95=6.744 p99=8.351
+PERFLAB q3 npc 20 (35) street avg  3.96 ms ( 253 fps)  1%low 120.5 fps  cpu  1.40 gpu  1.59 ms  phys  2.82 nav 0.01 ms  draws  2172  tris  727350  vram  422 MB  ram  160 MB
+PERFLAB percentiles npc=20 view=street p50=3.666 p95=5.939 p99=7.572
+PERFLAB q3 npc 20 (35) saloon avg  3.73 ms ( 268 fps)  1%low 160.0 fps  cpu  1.11 gpu  1.89 ms  phys  2.35 nav 0.01 ms  draws  1245  tris  281354  vram  422 MB  ram  160 MB
+PERFLAB percentiles npc=20 view=saloon p50=3.550 p95=5.328 p99=5.940
+PERFLAB q0 npc 50 (50) street avg  4.04 ms ( 248 fps)  1%low 123.2 fps  cpu  1.05 gpu  0.87 ms  phys  5.86 nav 0.01 ms  draws  1123  tris  394766  vram  263 MB  ram  162 MB
+PERFLAB percentiles npc=50 view=street p50=3.519 p95=7.247 p99=7.753
+PERFLAB q0 npc 50 (50) saloon avg  2.80 ms ( 357 fps)  1%low 136.4 fps  cpu  0.45 gpu  0.81 ms  phys  5.19 nav 0.01 ms  draws   513  tris  140631  vram  263 MB  ram  162 MB
+PERFLAB percentiles npc=50 view=saloon p50=2.193 p95=6.034 p99=6.719
+PERFLAB q1 npc 50 (50) street avg  4.49 ms ( 223 fps)  1%low 121.9 fps  cpu  1.53 gpu  1.25 ms  phys  4.22 nav 0.01 ms  draws  2231  tris  836710  vram  325 MB  ram  162 MB
+PERFLAB percentiles npc=50 view=street p50=4.278 p95=6.526 p99=7.918
+PERFLAB q1 npc 50 (50) saloon avg  3.12 ms ( 320 fps)  1%low  92.2 fps  cpu  0.53 gpu  1.18 ms  phys  6.15 nav 0.01 ms  draws   663  tris  174250  vram  325 MB  ram  162 MB
+PERFLAB percentiles npc=50 view=saloon p50=2.340 p95=8.273 p99=10.248
+PERFLAB q2 npc 50 (50) street avg  4.42 ms ( 226 fps)  1%low 108.9 fps  cpu  1.48 gpu  1.56 ms  phys  6.15 nav 0.00 ms  draws  2231  tris  834444  vram  406 MB  ram  162 MB
+PERFLAB percentiles npc=50 view=street p50=4.060 p95=7.158 p99=8.180
+PERFLAB q2 npc 50 (50) saloon avg  3.59 ms ( 279 fps)  1%low 135.5 fps  cpu  0.97 gpu  1.72 ms  phys  3.34 nav 0.00 ms  draws  1247  tris  285658  vram  406 MB  ram  162 MB
+PERFLAB percentiles npc=50 view=saloon p50=3.264 p95=5.472 p99=6.109
+PERFLAB q3 npc 50 (50) street avg  5.29 ms ( 189 fps)  1%low  92.9 fps  cpu  1.59 gpu  1.70 ms  phys  2.57 nav 0.01 ms  draws  2260  tris  841730  vram  427 MB  ram  162 MB
+PERFLAB percentiles npc=50 view=street p50=4.505 p95=9.168 p99=9.992
+PERFLAB q3 npc 50 (50) saloon avg  4.06 ms ( 246 fps)  1%low 137.4 fps  cpu  1.06 gpu  1.90 ms  phys  4.73 nav 0.01 ms  draws  1247  tris  285658  vram  427 MB  ram  162 MB
+PERFLAB percentiles npc=50 view=saloon p50=3.780 p95=6.170 p99=7.031

@@ -2020,12 +2020,12 @@
  },
  "townsfolk": {
   "family": "characters",
-  "tris": 6162,
-  "budget": 12000,
+  "tris": 7198,
+  "budget": 40000,
   "size_m": [
-   0.72,
-   2.201,
-   0.685
+   0.722,
+   2.164,
+   0.693
   ],
   "materials": [
    "accent",
@@ -2039,17 +2039,19 @@
    "hair",
    "hat",
    "hay",
+   "iron",
    "jacket",
    "lamp_glow",
    "leather",
-   "lips",
+   "mouth",
    "pants",
+   "poncho",
+   "poncho_band",
    "shirt",
    "skin",
    "sleeve",
    "vest",
-   "white",
-   "wood_dark"
+   "white"
   ],
   "within_budget": true
  },

@@ -8,7 +8,7 @@ Three furniture models from Forge commit `71211c0` are active in the separate `a
 
 # HANDOFF — read this first in a new session
 
-**Character overhaul phase 1 (2026-12-10, branch `characters-ugly-proto`):** prototypes A/B/C (rejected as rigid) and D (sheet match, docs/characters_proto/boards/board_d_vs_sheet.png) waiting for the owner's choice; report docs/characters_proto/REPORT.md, boards docs/characters_proto/boards/. The game still uses townsfolk.glb. Do not rebuild the 18 archetypes before the owner validates a variant.
+**Townsfolk in the D style (2026-12-11, branch `characters-ugly-proto`):** the owner validated prototype D; generator `tools/forge/families/townsfolk.py` (parts, AO bake, animations), part names in `Archetypes.roll`, FaceRig wired in `CharacterVisual` (FACE per pose, blink, FACE_RANGE). Animation sheet: `blender -b --factory-startup --python tools/forge/render_anims.py -- <root> [out.png] [actions...]`. Prototype boards: docs/characters_proto/. The legacy generator is `characters.townsfolk_legacy` (unregistered).
 
 **Characters restyled (2026-12-10):** deadpan absurd look (thumb head, bulging pin-pupil eyes, teeth grimace, adult body, mottled facets) in `tools/forge/families/characters.py` (`_head_sections`, `_head`, `_mottle`). The owner rejected the chibi version as childish: keep adult proportions. Bench: `tools/capture_cast.ps1 <tag>` (pose row included). Awaiting owner approval.
 

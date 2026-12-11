@@ -24,6 +24,11 @@
 - NOT tested by a human: feel of build mode, gamepad (no pad was connected: bindings are only checked in the InputMap), subjective quality of grading, domino pacing, audio mix.
 # TEST REPORT
 
+## 2026-12-11 - D-style townsfolk
+- `tools/run_tests.ps1`: 520 passed, 0 failed.
+- Visual: cast bench (docs/compare/models/cast_v11_*.png), animation sheet (docs/characters_proto/anim_sheet.png), full `tools/capture.ps1` run checked on 06_customer and 17_town_morning.
+- Perf (`tools/perf_lab.ps1`, docs/perf_lab_raw_v11.txt, this PC): q1 street 50 NPC 4.87 ms avg (was 5.79 ms), saloon 2.77 ms (was 1.94 ms); triangles up ~17%, draws down. Real-hardware FPS still needs a human test.
+
 ## 2026-12-10 - Prototype D
 - `tools/run_tests.ps1`: **520 passed, 0 failed** (test_character_protos now covers D). Visual: Blender and Godot studio/world/expression captures, animation video. Not measured: 26/35/50 NPC perf. Not tested by a human.
 

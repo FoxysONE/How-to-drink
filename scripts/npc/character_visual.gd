@@ -1,6 +1,6 @@
 class_name CharacterVisual
 extends Node3D
-## Skinned low-poly character built from assets/models/townsfolk.glb (tools/forge/families/characters.py):
+## Skinned low-poly character built from assets/models/townsfolk.glb (tools/forge/families/townsfolk.py):
 ## one shared skeleton and one set of animations; each person keeps only the parts of their `look`
 ## (Archetypes.roll). Customers, townsfolk and later staff and co-op avatars all use it.
 
@@ -26,6 +26,11 @@ var _gaze: HeadLook
 var _gaze_t := randf() * 0.3
 const GAZE_RANGE := 5.5
 const NO_GAZE := [Pose.WALK, Pose.RUN, Pose.DRUNK]
+const FACE := {Pose.ANGRY: "annoyed", Pose.CHEER: "surprised", Pose.DRUNK: "drunk", Pose.LAUGH: "satisfied",
+	Pose.DRINK: "satisfied", Pose.SIT_DRINK: "satisfied", Pose.WORK: "tired"} ## expression per pose, else neutral
+const FACE_RANGE := 14.0 ## beyond this the face rig sleeps (expressions are not readable anyway)
+var face: FaceRig
+var _idle_anim := "idle" ## one of three idle stances, fixed per person so a crowd does not move in step
 
 
 ## Builds the person: instantiates the model, frees the parts that are not in the look, tints it.
@@ -47,8 +52,14 @@ func apply_look(l: Dictionary) -> void:
 	_gaze = HeadLook.new() # the head follows the player when they are close
 	_gaze.active = false
 	skel.add_child(_gaze)
+	if skel.find_bone("jaw") >= 0:
+		face = FaceRig.new()
+		face.name = "FaceRig"
+		skel.add_child(face)
 	anim = _model.find_children("*", "AnimationPlayer", true, false)[0]
 	anim.animation_finished.connect(_on_anim_finished)
+	var idle: String = ["idle", "idle_b", "idle_c"][absi(hash(l.parts)) % 3]
+	_idle_anim = idle if anim.has_animation(idle) else "idle"
 	add_child(_model)
 	_play()
 
@@ -137,6 +148,8 @@ func _process(delta: float) -> void:
 		return
 	_gaze_t = 0.25
 	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if face and player:
+		face.active = global_position.distance_squared_to(player.global_position) < FACE_RANGE * FACE_RANGE
 	var want := false
 	if player and is_visible_in_tree() and not (pose in NO_GAZE) and global_position.distance_squared_to(player.global_position) < GAZE_RANGE * GAZE_RANGE:
 		var cam: Node3D = player.get("camera")
@@ -176,7 +189,12 @@ func _play() -> void:
 	if anim == null:
 		return
 	_scale_anim()
-	anim.play(ANIM[pose], 0.2)
+	var a: String = _idle_anim if pose == Pose.STAND else ANIM[pose]
+	anim.play(a, 0.2)
+	if not (pose in ONE_SHOT):
+		anim.seek(randf() * anim.current_animation_length) # loops start out of phase across people
+	if face:
+		face.expression = FACE.get(pose, "neutral")
 
 
 func _on_anim_finished(_name: StringName) -> void:

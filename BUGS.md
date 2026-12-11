@@ -1,3 +1,8 @@
+## D-style townsfolk
+
+- Under the saloon's blue fill light the big white eyes read bluish up close (06_customer.png).
+- UI portraits still show the old faces.
+
 ## Asset Integration V3
 
 - The normal quit flow stops WAV playbacks before freeing the scene. The direct headless suite still reports a resource at exit.

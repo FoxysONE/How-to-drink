@@ -5,19 +5,20 @@ class_name Archetypes
 ##
 ## Entries: name (tr key), portrait (assets/ui/portraits, V6 GPT pack, only where the model matches),
 ## morph / hair / beard / mustache / hat / acc: weighted option lists [[value, weight], ...] ("" = none),
-## colours as hex lists, vest / jacket / apron / overalls / skirt: probability.
+## colours as hex lists, vest / jacket / apron / overalls / skirt / poncho: probability.
 
 const SKIN := ["f1c9a5", "e0b08a", "c98f66", "a86b4c", "7a4a30"]
 const HAIR := ["4a3426", "2b2724", "6b4226", "b88a5a", "8a8a86", "d8d4cc", "8a3a22"]
 const WARM_DARK := ["4a2c1a", "6b4226", "3a2a20", "2b2724"]
 const TONES := ["a4452c", "5f7a4e", "4f6178", "c8892e", "8a5a35", "6b3a52"]
+const PONCHO := ["a9493a", "8a5a35", "5f7a4e", "6b3a52", "a4452c"]
 
 const TYPES := {
 	"sheriff": {"name": "ARCH_SHERIFF", "portrait": "sheriff", "height": [1.02, 1.07], "morph": [["Medium", 2], ["Large", 1]],
 		"hat": [["Sheriff", 1]], "hat_col": ["6b4226", "4a2c1a"], "hair": [["Short", 1], ["Slick", 1]], "hair_col": ["8a8a86", "d8d4cc", "4a3426"],
 		"mustache": [["Walrus", 3], ["Handlebar", 1]], "beard": [["", 1]],
 		"shirt": ["efe3c8"], "pants": ["4a2c1a", "3a2a20"], "jacket": 0.8, "jacket_col": ["6b4226", "5a4636"], "vest": 0.3,
-		"acc": ["Star"]},
+		"acc": ["Star", "Holster"], "acc_all": true},
 	"banker": {"name": "ARCH_BANKER", "portrait": "gentleman", "height": [1.0, 1.06], "morph": [["Medium", 1], ["Slim", 1]],
 		"hat": [["Top", 3], ["Bowler", 1]], "hat_col": ["2b2724", "3a2a20"], "hair": [["Slick", 1], ["Short", 1]], "hair_col": ["d8d4cc", "8a8a86"],
 		"mustache": [["Thin", 1], ["", 1]], "beard": [["Full", 2], ["Goatee", 1], ["", 1]],
@@ -46,19 +47,19 @@ const TYPES := {
 	"farmer": {"name": "ARCH_FARMER", "height": [0.98, 1.06], "morph": [["Large", 1], ["Medium", 2]],
 		"hat": [["Straw", 3], ["Cap", 1]], "hat_col": ["c8892e"], "hair": [["Short", 1]], "hair_col": ["6b4226", "b88a5a", "8a8a86"],
 		"mustache": [["", 2], ["Walrus", 1]], "beard": [["Chops", 1], ["", 2]],
-		"shirt": ["a4452c", "efe3c8", "8fa37e"], "pants": ["4f6178"], "overalls": 0.9,
+		"shirt": ["a4452c", "efe3c8", "8fa37e"], "pants": ["4f6178"], "overalls": 0.9, "poncho": 0.1,
 		"acc": []},
 	"traveler": {"name": "ARCH_TRAVELER", "height": [0.94, 1.06], "morph": [["Slim", 1], ["Medium", 2], ["Large", 1]],
 		"hat": [["Cowboy", 2], ["Bowler", 1], ["Cap", 1]], "hat_col": ["6b4226", "8a5a35", "5a4636"],
 		"hair": [["Short", 1], ["Long", 1], ["Slick", 1]], "hair_col": HAIR,
 		"mustache": [["", 3], ["Thin", 1]], "beard": [["", 3], ["Chops", 1]],
 		"shirt": ["efe3c8", "8fa37e", "c8892e"], "pants": ["4f6178", "4a2c1a"], "jacket": 0.5, "jacket_col": ["5a4636", "4f6178"], "vest": 0.3,
-		"acc": ["Satchel", "Scarf"], "acc_chance": 0.7, "skirt": 0.15},
+		"acc": ["Satchel", "Scarf"], "acc_chance": 0.7, "skirt": 0.15, "poncho": 0.25},
 	"cowboy": {"name": "ARCH_COWBOY", "portrait": "cowboy", "height": [1.0, 1.08], "morph": [["Slim", 1], ["Medium", 2]],
 		"hat": [["Cowboy", 1]], "hat_col": ["c8892e", "b88a5a", "8a5a35"], "hair": [["Short", 2], ["Long", 1]], "hair_col": ["4a3426", "6b4226", "b88a5a"],
 		"mustache": [["Thin", 1], ["Handlebar", 1], ["", 1]], "beard": [["", 2], ["Chops", 1]],
 		"shirt": ["efe3c8", "c8892e"], "pants": ["4f6178", "4a2c1a"], "vest": 0.6, "vest_col": ["a4452c", "5f7a4e"],
-		"acc": ["Scarf"], "acc_all": true, "acc_col": ["a4452c"]},
+		"acc": ["Scarf", "Holster"], "acc_all": true, "acc_col": ["a4452c"], "poncho": 0.5},
 	"undertaker": {"name": "ARCH_UNDERTAKER", "height": [1.06, 1.12], "morph": [["Slim", 1]],
 		"hat": [["Top", 1]], "hat_col": ["2b2724"], "hair": [["Slick", 1]], "hair_col": ["2b2724", "8a8a86"],
 		"mustache": [["Thin", 1]], "beard": [["Goatee", 1], ["", 1]],
@@ -93,7 +94,7 @@ const TYPES := {
 		"hat": [["Cowboy", 1]], "hat_col": ["3a2a30", "2b2724", "4a2c1a"], "hair": [["Short", 1], ["Long", 1]], "hair_col": ["2b2724", "4a3426"],
 		"mustache": [["Thin", 1], ["", 1]], "beard": [["Chops", 1], ["", 1]],
 		"shirt": ["2b2724", "5a4636"], "pants": ["2b2724", "3a2a20"], "jacket": 0.7, "jacket_col": ["3a2a30", "2b2724"], "vest": 0.5, "vest_col": ["a4452c"],
-		"acc": ["Scarf"], "acc_all": true, "acc_col": ["a4452c"]},
+		"acc": ["Scarf", "Holster"], "acc_all": true, "acc_col": ["a4452c"], "poncho": 0.4},
 	"preacher": {"name": "ARCH_PREACHER", "height": [1.0, 1.06], "morph": [["Slim", 1], ["Medium", 1]],
 		"hat": [["Bowler", 1], ["", 1]], "hat_col": ["2b2724"], "hair": [["Short", 1]], "hair_col": ["d8d4cc", "8a8a86"],
 		"mustache": [["", 1]], "beard": [["Chops", 1], ["Goatee", 1]],
@@ -115,8 +116,8 @@ static func roll(id: String, rng: RandomNumberGenerator) -> Dictionary:
 	var a: Dictionary = TYPES[id]
 	var morph: String = _pick(a.morph, rng)
 	var skirt: bool = rng.randf() < float(a.get("skirt", 0.0))
-	var parts: Array[String] = ["Head", "Neck", "Pelvis", "Torso_" + morph, "Nose_" + ["Round", "Long", "Big"][rng.randi() % 3]]
-	for l: String in ["ArmUp", "ArmLo", "Hand", "LegUp", "LegLo", "Foot"]:
+	var parts: Array[String] = ["Head", "Jaw", "Eye_L", "Eye_R", "Lid_L", "Lid_R", "Torso_" + morph, "Nose_" + ["Round", "Long", "Big"][rng.randi() % 3]]
+	for l: String in ["Arm", "Hand", "Leg", "Boot", "Foot"]:
 		parts.append(l + "_L")
 		parts.append(l + "_R")
 	var cols := {"skin": Color(SKIN[rng.randi() % SKIN.size()]), "boots": Color(WARM_DARK[rng.randi() % WARM_DARK.size()]),
@@ -138,6 +139,10 @@ static func roll(id: String, rng: RandomNumberGenerator) -> Dictionary:
 		parts.append("Overalls_" + morph)
 	if skirt:
 		parts.append("Skirt")
+	if rng.randf() < float(a.get("poncho", 0.0)):
+		parts.append("Poncho")
+		cols.poncho = Color(_color(PONCHO, rng))
+		cols.poncho_band = Color(_color(["e2c9a0", "d8c49a", "c8892e"], rng))
 	for key: String in ["hair", "beard", "mustache", "hat"]:
 		var v: String = _pick(a[key], rng)
 		if v != "":

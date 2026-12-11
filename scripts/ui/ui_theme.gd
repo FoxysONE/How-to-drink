@@ -1,25 +1,27 @@
 class_name UITheme
-## How to Drink design system (docs/UI_DESIGN_SYSTEM.md): tokens + reusable components.
-## Sober dark-ink base, cream text, one gold accent; western flavour only in the display face (Rye),
-## the slab headings (Bitter) and thin brass hairlines. Every screen builds from these helpers.
+## How to Drink design system: tokens + reusable components. RAW WESTERN direction (Figma mockups,
+## docs/ui_figma/): hand-cut wood planks and paper scraps (assets/ui/skin, tools/ui/generate_ui_skin.py),
+## cream slab type (Bitter), hard shadows, no rounded corners. Every screen builds from these helpers.
 
 # ---------------------------------------------------------------- colour tokens
-const INK := Color("1d1916")          ## deepest background (shades, HUD panels)
-const SURFACE := Color("27211d")      ## modal / card background
-const SURFACE_HI := Color("342c26")   ## raised rows, hovered rows
-const SURFACE_LO := Color("1a1613")   ## inset (inputs, tracks)
-const LINE := Color(0.94, 0.89, 0.78, 0.12) ## hairlines, separators
-const BRASS := Color("b8924a")        ## western accent: panel rims
-const CREAM := Color("f1e6cf")        ## primary text
-const MUTED := Color(0.94, 0.89, 0.78, 0.66)
-const FAINT := Color(0.94, 0.89, 0.78, 0.42)
-const GOLD := Color("e6b84c")         ## primary accent (money, primary actions, focus)
-const GOLD_HI := Color("f3cd6a")
-const GOLD_LO := Color("b8892e")
-const SAGE := Color("94b583")         ## success / open
-const BRICK := Color("d4694c")        ## danger / errors
-const SKY := Color("8fb6cc")          ## information
-const AMBER := Color("e8b38a")        ## warning / closed
+# RAW WESTERN palette (Figma "How to Drink - UI RAW WESTERN", docs/ui_figma/): earthy, desaturated.
+const INK := Color("2b1d16")          ## deepest background (shades), outlines, hard shadows
+const SURFACE := Color("4b3024")      ## dark plank
+const SURFACE_HI := Color("76503a")   ## plank
+const SURFACE_LO := Color("2b1d16")   ## inset (inputs, tracks)
+const LINE := Color(0.95, 0.9, 0.81, 0.16) ## hairlines, separators
+const BRASS := Color("c29a4b")        ## money, sparing accents
+const CREAM := Color("f2e6cf")        ## primary text on wood
+const MUTED := Color(0.95, 0.9, 0.81, 0.72)
+const FAINT := Color(0.95, 0.9, 0.81, 0.46)
+const GOLD := Color("dcb465")         ## primary accent (titles, money, focus)
+const GOLD_HI := Color("ecca82")
+const GOLD_LO := Color("a8843e")
+const SAGE := Color("a3ad7c")         ## success / open (olive, lifted for text on wood)
+const BRICK := Color("cf6a50")        ## danger / errors (earth red, lifted for text on wood)
+const SKY := Color("9aa8b4")          ## information (dust blue)
+const AMBER := Color("dba878")        ## warning / closed
+const PAPER := Color("d8c29b")        ## paper scraps (key caps, open tab, tooltips)
 
 # legacy aliases (older call sites)
 const CHARCOAL := SURFACE
@@ -56,17 +58,18 @@ static var _fonts := {}
 
 
 # ---------------------------------------------------------------- fonts
+## Chunky slab for titles and big numbers (Bitter Black).
 static func title_font() -> Font:
-	return _font("res://assets/fonts/Rye-Regular.ttf", 0)
+	return _font("res://assets/fonts/Bitter-Variable.ttf", 900)
 
 
 ## Slab serif for headings and numbers (Bitter, weight 600).
 static func heading_font() -> Font:
-	return _font("res://assets/fonts/Bitter-Variable.ttf", 600)
+	return _font("res://assets/fonts/Bitter-Variable.ttf", 700)
 
 
 static func body_font(weight := 400) -> Font:
-	return _font("res://assets/fonts/SourceSans3-Variable.ttf", weight)
+	return _font("res://assets/fonts/Bitter-Variable.ttf", weight + 100)
 
 
 static func _font(path: String, weight: int) -> Font:
@@ -116,90 +119,126 @@ static func _button_boxes(t: Theme, type: String, normal: Color, hover: Color, p
 		t.set_stylebox(st, type, b)
 
 
+## Hand-cut plank / paper 9-slice from assets/ui/skin (tools/ui/generate_ui_skin.py).
+## `shadow` is the baked hard shadow at the bottom of the texture, kept out of the content area.
+static func _tex(name: String, slice: int, margin := 14.0, h_margin := -1.0, shadow := 4) -> StyleBoxTexture:
+	var s := StyleBoxTexture.new()
+	s.texture = load("res://assets/ui/skin/%s.png" % name)
+	s.set_texture_margin_all(slice)
+	s.set_content_margin_all(margin)
+	if h_margin >= 0.0:
+		s.content_margin_left = h_margin
+		s.content_margin_right = h_margin
+	s.content_margin_bottom = margin + shadow
+	return s
+
+
+static func _focus_box() -> StyleBoxFlat:
+	var b := _box(Color.TRANSPARENT, CREAM, 0, 0.0, 2)
+	b.set_expand_margin_all(3)
+	return b
+
+
+## Normal / hover / pressed plank textures for one button type (`base` = skin name prefix).
+static func _tex_buttons(t: Theme, type: String, base: String, h_margin := 22.0) -> void:
+	var normal := _tex(base, 20, 9.0, h_margin)
+	t.set_stylebox("normal", type, normal)
+	var has := func(suffix: String) -> bool: return ResourceLoader.exists("res://assets/ui/skin/%s_%s.png" % [base, suffix])
+	t.set_stylebox("hover", type, _tex(base + "_hover", 20, 9.0, h_margin) if has.call("hover") else normal)
+	var pressed := _tex(base + "_pressed", 20, 9.0, h_margin, 2) if has.call("pressed") else normal.duplicate() as StyleBoxTexture
+	pressed.content_margin_top = 11.0 # the plank sinks into its shadow
+	t.set_stylebox("pressed", type, pressed)
+	var dis := normal.duplicate() as StyleBoxTexture
+	dis.modulate_color = Color(1, 1, 1, 0.4)
+	t.set_stylebox("disabled", type, dis)
+	t.set_stylebox("focus", type, _focus_box())
+
+
 static func get_theme() -> Theme:
 	if _theme:
 		return _theme
 	var t := Theme.new()
 	t.default_font = body_font()
 	t.default_font_size = FS_BODY
-	# panels
-	var panel := _panel_box(Color(SURFACE, 0.97), Color(BRASS, 0.55), R_L, 28.0)
-	t.set_stylebox("panel", "PanelContainer", panel)
-	t.set_stylebox("panel", "Panel", panel)
+	# panels: hand-cut planks
+	t.set_stylebox("panel", "PanelContainer", _tex("panel", 40, 30.0, -1.0, 6))
+	t.set_stylebox("panel", "Panel", _tex("panel", 40, 30.0, -1.0, 6))
 	t.set_type_variation("Card", "PanelContainer")
-	t.set_stylebox("panel", "Card", _box(SURFACE_HI, Color.TRANSPARENT, R_M, 14.0))
+	t.set_stylebox("panel", "Card", _tex("card", 20, 14.0))
 	t.set_type_variation("HudPanel", "PanelContainer")
-	t.set_stylebox("panel", "HudPanel", _box(Color(INK, 0.78), LINE, R_L, 14.0))
+	t.set_stylebox("panel", "HudPanel", _tex("hud", 22, 14.0))
 	t.set_type_variation("Toast", "PanelContainer")
-	var toast := _panel_box(Color(INK, 0.94), LINE, R_M, 12.0, 10)
-	toast.border_width_left = 4
-	toast.border_color = GOLD
-	t.set_stylebox("panel", "Toast", toast)
+	t.set_stylebox("panel", "Toast", _tex("toast", 24, 13.0, 18.0))
 	t.set_type_variation("Chip", "PanelContainer")
-	var chip := _box(Color(CREAM, 0.08), Color.TRANSPARENT, 20, 4.0)
+	var chip := _box(Color(CREAM, 0.08), Color.TRANSPARENT, 0, 4.0) # flat tag; callers recolour bg_color
 	chip.content_margin_left = 10
 	chip.content_margin_right = 10
+	chip.shadow_color = Color(INK, 0.55)
+	chip.shadow_size = 1
+	chip.shadow_offset = Vector2(0, 2)
+	chip.skew = Vector2(-0.06, 0)
 	t.set_stylebox("panel", "Chip", chip)
 	t.set_type_variation("KeyCap", "PanelContainer")
-	var key := _box(Color(CREAM, 0.92), Color.TRANSPARENT, R_S, 2.0)
-	key.content_margin_left = 7
-	key.content_margin_right = 7
-	key.border_width_bottom = 3
-	key.border_color = Color(0.55, 0.48, 0.38)
-	t.set_stylebox("panel", "KeyCap", key)
+	t.set_stylebox("panel", "KeyCap", _tex("keycap", 12, 3.0, 8.0, 3))
 	t.set_type_variation("Row", "PanelContainer")
-	t.set_stylebox("panel", "Row", _box(Color(CREAM, 0.035), Color.TRANSPARENT, R_M, 10.0))
-	# buttons: secondary (default), primary, ghost, danger, tab
-	_button_boxes(t, "Button", SURFACE_HI, Color("43392f"), SURFACE_LO, LINE)
+	t.set_stylebox("panel", "Row", _tex("row", 16, 10.0, -1.0, 0))
+	# buttons: secondary (wood plank, default), primary (earth red), ghost, danger, tab
+	_tex_buttons(t, "Button", "btn")
 	t.set_color("font_color", "Button", CREAM)
 	t.set_color("font_hover_color", "Button", Color.WHITE)
 	t.set_color("font_focus_color", "Button", Color.WHITE)
-	t.set_color("font_pressed_color", "Button", GOLD)
+	t.set_color("font_pressed_color", "Button", GOLD_HI)
 	t.set_color("font_disabled_color", "Button", FAINT)
-	t.set_font("font", "Button", body_font(600))
+	t.set_color("font_outline_color", "Button", Color(INK, 0.55))
+	t.set_constant("outline_size", "Button", 3)
+	t.set_font("font", "Button", heading_font())
 	t.set_type_variation("PrimaryButton", "Button")
-	_button_boxes(t, "PrimaryButton", GOLD, GOLD_HI, GOLD_LO)
+	_tex_buttons(t, "PrimaryButton", "btn_primary")
 	for c: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
-		t.set_color(c, "PrimaryButton", Color("231a10"))
-	t.set_color("font_disabled_color", "PrimaryButton", Color(INK, 0.6))
+		t.set_color(c, "PrimaryButton", CREAM)
+	t.set_color("font_disabled_color", "PrimaryButton", Color(CREAM, 0.5))
 	t.set_type_variation("GhostButton", "Button")
-	_button_boxes(t, "GhostButton", Color.TRANSPARENT, Color(CREAM, 0.07), Color(CREAM, 0.12), Color.TRANSPARENT, 12.0)
+	_button_boxes(t, "GhostButton", Color.TRANSPARENT, Color(CREAM, 0.08), Color(CREAM, 0.14), Color.TRANSPARENT, 12.0)
 	t.set_color("font_color", "GhostButton", MUTED)
+	t.set_constant("outline_size", "GhostButton", 0)
 	t.set_type_variation("DangerButton", "Button")
-	_button_boxes(t, "DangerButton", Color(BRICK, 0.18), Color(BRICK, 0.32), Color(BRICK, 0.45), Color(BRICK, 0.6))
+	_tex_buttons(t, "DangerButton", "btn_danger")
 	t.set_type_variation("TabButton", "Button")
-	for st: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+	for st: String in ["normal", "hover", "pressed", "focus"]:
 		var b := _box(Color.TRANSPARENT, Color.TRANSPARENT, 0, 8.0)
 		b.content_margin_left = 14
 		b.content_margin_right = 14
-		b.border_width_bottom = 3
-		b.border_color = {"normal": Color.TRANSPARENT, "hover": Color(CREAM, 0.25), "pressed": GOLD, "disabled": GOLD, "focus": Color.TRANSPARENT}[st]
-		if st == "focus": # keyboard / pad focus: a soft plate, never mistaken for the open tab's gold underline
-			b.bg_color = Color(CREAM, 0.08)
-			b.set_corner_radius_all(R_S)
+		if st == "hover" or st == "focus": # keyboard / pad focus: a dark plate, never mistaken for the open tab
+			b.bg_color = Color(INK, 0.45)
 		t.set_stylebox(st, "TabButton", b)
-	t.set_color("font_color", "TabButton", MUTED)
-	t.set_color("font_disabled_color", "TabButton", GOLD) # the current tab is disabled (already open)
+	t.set_stylebox("disabled", "TabButton", _tex("tab_on", 14, 8.0, 16.0, 3)) # the open tab is a paper tag
+	t.set_color("font_color", "TabButton", Color("c9a77a"))
+	t.set_color("font_disabled_color", "TabButton", INK) # the current tab is disabled (already open)
 	t.set_color("font_hover_color", "TabButton", CREAM)
 	t.set_color("font_focus_color", "TabButton", CREAM)
+	t.set_constant("outline_size", "TabButton", 0)
 	# other controls
 	for c: String in ["OptionButton", "CheckBox", "CheckButton"]:
 		t.set_color("font_color", c, CREAM)
-	_button_boxes(t, "OptionButton", SURFACE_LO, SURFACE_HI, SURFACE_LO, LINE, 14.0)
+	_tex_buttons(t, "OptionButton", "btn_input", 14.0)
 	t.set_color("font_color", "Label", CREAM)
 	for st: String in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]: # do not inherit Button plates
-		t.set_stylebox(st, "CheckBox", StyleBoxEmpty.new() if st != "focus" else _box(Color.TRANSPARENT, GOLD, R_S, 2.0, 2))
-	t.set_stylebox("slider", "HSlider", _box(SURFACE_LO, LINE, R_S, 3.0))
-	t.set_stylebox("grabber_area", "HSlider", _box(GOLD, Color.TRANSPARENT, R_S, 3.0))
-	t.set_stylebox("grabber_area_highlight", "HSlider", _box(GOLD_HI, Color.TRANSPARENT, R_S, 3.0))
-	t.set_stylebox("background", "ProgressBar", _box(Color(0, 0, 0, 0.4), Color.TRANSPARENT, R_S, 0.0))
-	t.set_stylebox("fill", "ProgressBar", _box(GOLD, Color.TRANSPARENT, R_S, 0.0))
+		t.set_stylebox(st, "CheckBox", StyleBoxEmpty.new() if st != "focus" else _box(Color.TRANSPARENT, CREAM, 0, 2.0, 2))
+	t.set_stylebox("slider", "HSlider", _tex("track", 8, 4.0, -1.0, 2))
+	t.set_stylebox("grabber_area", "HSlider", _tex("fill", 7, 3.0, -1.0, 0))
+	t.set_stylebox("grabber_area_highlight", "HSlider", _tex("fill", 7, 3.0, -1.0, 0))
+	var knob: Texture2D = load("res://assets/ui/skin/grabber.png")
+	for ic: String in ["grabber", "grabber_highlight"]:
+		t.set_icon(ic, "HSlider", knob)
+	t.set_stylebox("background", "ProgressBar", _tex("track", 8, 0.0, -1.0, 2))
+	t.set_stylebox("fill", "ProgressBar", _tex("fill", 7, 0.0, -1.0, 0))
 	var sep := StyleBoxLine.new()
-	sep.color = LINE
-	sep.thickness = 1
+	sep.color = Color(INK, 0.55)
+	sep.thickness = 2
 	t.set_stylebox("separator", "HSeparator", sep)
 	t.set_constant("separation", "HSeparator", SP_M)
-	t.set_stylebox("panel", "TooltipPanel", _box(INK, LINE, R_S, 8.0))
+	t.set_stylebox("panel", "TooltipPanel", _tex("paper", 20, 8.0, 12.0))
+	t.set_color("font_color", "TooltipLabel", INK)
 	# scrollbars: thin, quiet
 	t.set_stylebox("scroll", "VScrollBar", _box(Color(CREAM, 0.05), Color.TRANSPARENT, 3, 0.0))
 	for g: String in ["grabber", "grabber_highlight", "grabber_pressed"]:

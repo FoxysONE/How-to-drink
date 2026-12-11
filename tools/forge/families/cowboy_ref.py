@@ -94,8 +94,9 @@ def _bones():
 # ------------------------------------------------------------------ parts
 
 
-def _head(arm, rng):
-    p = Part("SM_Head")
+def _head(arm, rng, pre="SM_", nose=True):
+    """Returns a BVH of the bare head tube, for parts that sit on its surface (moustaches, beards)."""
+    p = Part(pre + "Head")
     rings = [sec(z, rx, yf, yb, n=10, p=2.3, cy=cy, rng=rng, aj=0.18) for z, rx, yf, yb, cy in HEAD]
     rings.append([(0.004, 0.028, TOP)])
     shell(p, "skin", rings, rng=rng, jit=0.03)
@@ -103,8 +104,9 @@ def _head(arm, rng):
     tree = BVHTree.FromBMesh(p.bm)
     # nose: small angular wedge between the eyes, pointing down
     f = 0.118
-    hull(p, "skin", [(0.0, f - 0.01, 1.745), (-0.016, f - 0.008, 1.69), (0.017, f - 0.008, 1.692), (0.002, f + 0.026, 1.69),
-                     (0.0, f + 0.004, 1.678), (0.0, f - 0.012, 1.72)], rng, 0.002)
+    if nose:
+        hull(p, "skin", [(0.0, f - 0.01, 1.745), (-0.016, f - 0.008, 1.69), (0.017, f - 0.008, 1.692), (0.002, f + 0.026, 1.69),
+                         (0.0, f + 0.004, 1.678), (0.0, f - 0.012, 1.72)], rng, 0.002)
     for sx in (-1, 1):  # small flat ears, set low on the tube
         x0 = 0.088
         hull(p, "skin", mirror_x([(x0, -0.004, 1.765), (x0, 0.016, 1.72), (x0, -0.026, 1.712),
@@ -122,19 +124,19 @@ def _head(arm, rng):
     strip(p, "mouth", -0.045, 0.045, MOUTH_Z - 0.02, MOUTH_Z + 0.013, 0.0012, 0.03)
     strip(p, "white", -0.035, 0.035, MOUTH_Z - 0.001, MOUTH_Z + 0.011, 0.003, 0.006)
     skin(p, arm, zblend([(1.66, "head"), (1.58, "neck"), (1.44, "neck"), (1.39, "chest")]))
-    p = Part("SM_Jaw")  # lower lip plate + lower teeth, rotated open by the face rig
+    p = Part(pre + "Jaw")  # lower lip plate + lower teeth, rotated open by the face rig
     strip(p, "skin", -0.048, 0.048, MOUTH_Z - 0.026, MOUTH_Z - 0.0055, 0.0045, 0.008)
     strip(p, "white", -0.03, 0.03, MOUTH_Z - 0.0058, MOUTH_Z - 0.0012, 0.0052, 0.004)
     skin(p, arm, "jaw")
     for s, sx in (("l", 1), ("r", -1)):  # bulging faceted eyes, well past the face; pin pupils
         ex, ez, d = EYE[s]
         c = Vector((ex * sx, EYE_Y, ez))
-        p = Part("SM_Eye_" + s.upper())
+        p = Part(pre + "Eye_" + s.upper())
         blob(p, "white", c, (d, d * 0.95, d * 1.02), rng, 0.04, sub=2)
         g = Vector((0.03 * sx, 1.0, 0.02 if s == "l" else -0.01)).normalized()
         blob(p, "eyes", c + g * d * 0.475, (PUPIL, PUPIL * 0.35, PUPIL * 1.05), rng, 0.08, rot=Vector((0, 1, 0)).rotation_difference(g).to_matrix())
         skin(p, arm, "eye_" + s)
-        p = Part("SM_Lid_" + s.upper())  # upper lid: a half shell cut clean by a plane, folded back into the skull at rest
+        p = Part(pre + "Lid_" + s.upper())  # upper lid: a half shell cut clean by a plane, folded back into the skull at rest
         t = bmesh.new()
         bmesh.ops.create_icosphere(t, subdivisions=2, radius=0.5)
         bmesh.ops.bisect_plane(t, geom=t.verts[:] + t.edges[:] + t.faces[:], plane_co=(0, 0, 0), plane_no=(0, 0, 1), clear_inner=True)
@@ -151,30 +153,30 @@ def _head(arm, rng):
         for f in p.bm.faces:
             f.material_index = mi
         skin(p, arm, "lid_" + s)
+    return tree
 
 
-def _hat(arm, rng):
-    p = Part("SM_Hat")
+def _hat(arm, rng, name="SM_Hat", ro=(0.29, 0.305), h=0.2, curl=0.085, tilt=(-0.07, -0.06, 0.05), extra=None, mats=("hat", "leather")):
+    p = Part(name)
     zb, cy = 1.85, 0.03
     n = 16
-    ri, ro = (0.112, 0.124), (0.29, 0.305)
+    ri = (0.112, 0.124)
     wob = [rng.uniform(-0.012, 0.012) for _ in range(n)]
     idx = lambda a: int(round((a - math.pi / n) / TAU * n)) % n
 
     def lift(f):  # brim height at radius fraction f: sides curl up hard, front dips, back kicks up
-        return lambda a: f * f * (0.085 * abs(math.sin(a)) ** 1.8 - 0.028 * max(0.0, math.cos(a)) ** 2
+        return lambda a: f * f * (curl * abs(math.sin(a)) ** 1.8 - 0.028 * max(0.0, math.cos(a)) ** 2
                                   + 0.022 * max(0.0, -math.cos(a)) ** 2 + wob[idx(a)])
 
     def br(f, dz):
         rx, ry = ri[0] + (ro[0] - ri[0]) * f, ri[1] + (ro[1] - ri[1]) * f
         return sec(zb + dz, rx, ry, n=n, p=2.0, cy=cy, zf=lift(f))
     loop = [br(0, -0.016), br(0.55, -0.017), br(1, -0.012), br(1, 0.0), br(0.55, 0.0), br(0, 0.0)]
-    shell(p, "hat", loop + [loop[0]], cap0=False, cap1=False)
+    shell(p, mats[0], loop + [loop[0]], cap0=False, cap1=False)
     # crown: tall, pinched at the front, dented sides, deep crease on top
     m = 10
     pinch = lambda a: 1.0 - 0.2 * max(0.0, math.cos(a)) * abs(math.sin(a)) * 2
     dent = lambda a: 1.0 - 0.06 * abs(math.sin(a)) ** 4
-    h = 0.2
     cr = [sec(zb - 0.006, ri[0], ri[1], n=m, p=2.2, cy=cy),
           sec(zb + h * 0.4, ri[0] * 1.0, ri[1] * 0.98, n=m, p=2.2, cy=cy - 0.002),
           sec(zb + h * 0.78, ri[0] * 0.93, ri[1] * 0.94, n=m, p=2.2, cy=cy - 0.006, zf=lambda a: -0.01 * max(0.0, math.cos(a))),
@@ -184,10 +186,12 @@ def _hat(arm, rng):
         for i, (x, y, z) in enumerate(r):
             k = pinch(math.atan2(x, y - cy)) * dent(math.atan2(x, y - cy))
             r[i] = (x * k, cy + (y - cy) * (1 if y < cy else k), z)
-    shell(p, "hat", cr, cap0=False, rng=rng, jit=0.03)
-    shell(p, "leather", [sec(zb + 0.001, ri[0] * 1.03, ri[1] * 1.03, n=m, p=2.2, cy=cy),
+    shell(p, mats[0], cr, cap0=False, rng=rng, jit=0.03)
+    shell(p, mats[1], [sec(zb + 0.001, ri[0] * 1.03, ri[1] * 1.03, n=m, p=2.2, cy=cy),
                          sec(zb + 0.034, ri[0] * 1.025, ri[1] * 1.02, n=m, p=2.2, cy=cy - 0.001)], cap0=False, cap1=False)
-    bmesh.ops.rotate(p.bm, cent=Vector((0, cy, zb)), matrix=Euler((-0.07, -0.06, 0.05)).to_matrix(), verts=p.bm.verts)
+    if extra:
+        extra(p, zb, cy)
+    bmesh.ops.rotate(p.bm, cent=Vector((0, cy, zb)), matrix=Euler(tilt).to_matrix(), verts=p.bm.verts)
     skin(p, arm, "head")
 
 
@@ -229,8 +233,19 @@ def _torso(arm, rng):
     shell(p, "vest", rs, closed=False)
     shell(p, "vest", rs, closed=False, flip=True)
     skin(p, arm, body)
-    # poncho: deep point front and back, short over the arms, zigzag chevron band, jagged fringe
-    p = Part("SM_Poncho")
+    _poncho(arm, rng)
+
+
+def drape_weights(co):
+    """Cloth over the shoulders follows the upper arm on its side: raised arms lift the poncho instead of piercing it."""
+    side = "l" if co.x > 0 else "r"
+    w = min(1.0, max(0.0, (abs(co.x) - 0.12) / 0.17)) * min(1.0, max(0.0, (1.47 - co.z) / 0.07)) * 0.75
+    return [("chest", 1.0 - w), ("arm_up_" + side, w)] if w > 0.0 else [("chest", 1.0)]
+
+
+def _poncho(arm, rng, name="SM_Poncho"):
+    """Deep point front and back, short over the arms, zigzag chevron band, jagged fringe; two-sided."""
+    p = Part(name)
     n = 20
     hem = lambda a: 0.97 + 0.2 * abs(math.sin(a)) ** 1.3 + 0.03 * max(0.0, -math.cos(a))
     top = lambda a: 1.4 - 0.05 * abs(math.sin(a)) ** 1.5
@@ -250,12 +265,12 @@ def _torso(arm, rng):
     mats = ["poncho"] * 5 + ["poncho_band"] + ["poncho"]
     shell(p, "poncho", rings, mats=mats, cap0=False, cap1=False, rng=rng, jit=0.03)
     shell(p, "poncho", rings, mats=mats, cap0=False, cap1=False, flip=True)
-    skin(p, arm, zblend([(1.3, "chest"), (1.1, "spine")]))
+    skin(p, arm, drape_weights)
 
 
-def _arms(arm, rng):
+def _arms(arm, rng, pre="SM_", sleeve="shirt"):
     for s, sx in (("l", 1), ("r", -1)):
-        p = Part("SM_Arm_" + s.upper())
+        p = Part(pre + "Arm_" + s.upper())
         rs = []
         for z, rx, ry, mat in ((1.405, 0.04, 0.04, 0), (1.385, 0.068, 0.066, 0), (1.3, 0.07, 0.066, 0), (1.18, 0.064, 0.062, 0),
                                (1.12, 0.062, 0.068, 0), (1.02, 0.06, 0.06, 0), (0.925, 0.054, 0.054, 0),
@@ -263,12 +278,12 @@ def _arms(arm, rng):
             x, y = along(z, ARM)
             yb = ry + (0.012 if abs(z - 1.12) < 0.01 else 0.0)  # elbow point at the back
             rs.append(sec(z, rx, ry, yb, n=8, p=2.8, cx=x * sx, cy=y, rng=rng, aj=0.12))
-        shell(p, "shirt", rs, rng=rng, jit=0.04)
+        shell(p, sleeve, rs, rng=rng, jit=0.04)
         skin(p, arm, zblend([(1.16, "arm_up_" + s), (1.08, "arm_lo_" + s), (0.9, "arm_lo_" + s), (0.87, "hand_" + s)]))
         # big blocky fist: palm, curled finger block with a knuckle step, thumb wedge on the front
         hx, hy, hz = ARM[3][0], ARM[3][1] + 0.01, 0.875
         P = lambda pts: [((hx + lx) * sx, hy + y, hz + z) for lx, y, z in pts]  # lx > 0: away from the body
-        p = Part("SM_Hand_" + s.upper())
+        p = Part(pre + "Hand_" + s.upper())
         hull(p, "skin", P([(-0.03, -0.042, 0.0), (0.03, -0.042, 0.0), (-0.03, 0.045, 0.0), (0.03, 0.045, 0.0),
                            (-0.034, -0.05, -0.075), (0.032, -0.05, -0.072), (-0.034, 0.055, -0.078), (0.032, 0.055, -0.075)]), rng, 0.003)
         hull(p, "skin", P([(-0.036, -0.04, -0.07), (0.03, -0.04, -0.066), (-0.036, 0.058, -0.072), (0.03, 0.058, -0.07),
@@ -279,16 +294,16 @@ def _arms(arm, rng):
         skin(p, arm, "hand_" + s)
 
 
-def _legs(arm, rng):
+def _legs(arm, rng, pre="SM_"):
     for s, sx in (("l", 1), ("r", -1)):
         cx = LEG_X * sx
-        p = Part("SM_Leg_" + s.upper())
+        p = Part(pre + "Leg_" + s.upper())
         shell(p, "pants", [sec(0.95, 0.086, 0.09, 0.092, n=8, cx=cx * 0.95), sec(0.8, 0.082, 0.086, 0.086, n=8, cx=cx, rng=rng, aj=0.12),
                            sec(0.66, 0.072, 0.076, 0.072, n=8, cx=cx, cy=0.006, rng=rng, aj=0.12),
                            sec(0.53, 0.07, 0.08, 0.066, n=8, cx=cx, cy=0.012),  # knee
                            sec(0.42, 0.064, 0.068, 0.064, n=8, cx=cx, cy=0.008)], rng=rng, jit=0.035)
         skin(p, arm, zblend([(0.58, "leg_up_" + s), (0.48, "leg_lo_" + s)]))
-        p = Part("SM_Boot_" + s.upper())  # flared shaft, top cut higher at the front
+        p = Part(pre + "Boot_" + s.upper())  # flared shaft, top cut higher at the front
         shell(p, "boots", [sec(0.535, 0.092, 0.1, 0.092, n=8, p=2.4, cx=cx, cy=0.008, zf=lambda a: 0.035 * math.cos(a)),
                            sec(0.47, 0.08, 0.086, 0.08, n=8, p=2.4, cx=cx, cy=0.008, zf=lambda a: 0.02 * math.cos(a)),
                            sec(0.3, 0.07, 0.074, 0.07, n=8, p=2.4, cx=cx, rng=rng, aj=0.1),
@@ -298,7 +313,7 @@ def _legs(arm, rng):
                            sec(0.47, 0.08, 0.086, 0.08, n=8, p=2.4, cx=cx, cy=0.008, zf=lambda a: 0.02 * math.cos(a))],
               cap0=False, cap1=False, flip=True)  # inside of the flare
         skin(p, arm, "leg_lo_" + s)
-        p = Part("SM_Foot_" + s.upper())  # heavy foot, long pointed toe turned up a little
+        p = Part(pre + "Foot_" + s.upper())  # heavy foot, long pointed toe turned up a little
         hull(p, "boots", mirror_x([(0.045, -0.08, 0.035), (0.155, -0.08, 0.035), (0.042, -0.075, 0.13), (0.158, -0.075, 0.13),
                                    (0.035, 0.03, 0.02), (0.165, 0.03, 0.02), (0.04, 0.04, 0.125), (0.16, 0.04, 0.125),
                                    (0.055, 0.14, 0.014), (0.148, 0.14, 0.014), (0.065, 0.14, 0.075), (0.14, 0.14, 0.075),
@@ -325,7 +340,7 @@ def _idle(arm):
     arm.animation_data.action = None
 
 
-def _shade():
+def _shade(groups=None):
     """Bake ambient occlusion per face into the 'Col' attribute, times a per-face tone jitter (Godot multiplies it
     into the tint). Lids skip the bake (they live inside the skull at rest and would bake black) and get a mid value."""
     sc = bpy.context.scene
@@ -336,20 +351,27 @@ def _shade():
         sc.world = bpy.data.worlds.new("w")
     sc.world.light_settings.distance = 0.22
     meshes = [o for o in sc.objects if o.type == "MESH"]
-    bpy.ops.object.select_all(action="DESELECT")
     for o in meshes:
-        ca = o.data.color_attributes.new("Col", "BYTE_COLOR", "CORNER")
-        o.data.color_attributes.active_color = ca
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = meshes[0]
+        o.data.color_attributes.active_color = o.data.color_attributes.new("Col", "BYTE_COLOR", "CORNER")
     sc.render.bake.target = "VERTEX_COLORS"
-    bpy.ops.object.bake(type="AO")
+    # groups: [(targets, occluders)]: a modular set bakes each part against a plausible body only, so parts
+    # that are never worn together (three torsos, eight hats) do not darken each other
+    for targets, ctx in (groups or [(meshes, meshes)]):
+        for o in meshes:
+            o.hide_render = o not in ctx and o not in targets
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in targets:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = targets[0]
+        bpy.ops.object.bake(type="AO")
+    for o in meshes:
+        o.hide_render = False
     for o in meshes:
         rng = random.Random(o.name)
         ca = o.data.color_attributes["Col"]
         names = [m.name.split(".")[0] if m else "" for m in o.data.materials]
         for poly in o.data.polygons:
-            ao = 0.55 if o.name.startswith("SM_Lid") else sum(ca.data[li].color[0] for li in poly.loop_indices) / len(poly.loop_indices)
+            ao = 0.55 if "Lid_" in o.name else sum(ca.data[li].color[0] for li in poly.loop_indices) / len(poly.loop_indices)
             floor = 0.92 if names and names[poly.material_index] == "white" else 0.5
             k = max(floor, 0.42 + 0.58 * ao) * rng.uniform(0.9, 1.0)
             for li in poly.loop_indices:

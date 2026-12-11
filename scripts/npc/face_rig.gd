@@ -1,8 +1,8 @@
-﻿class_name FaceRig
+class_name FaceRig
 extends SkeletonModifier3D
-## Cheap facial expressions for the prototype characters (tools/forge/families/cowboy_proto.py):
+## Cheap facial expressions for every character (tools/forge/families/townsfolk.py and the prototypes):
 ## pupils (eye_l/eye_r rotate the eyeball), upper lids (lid_l/lid_r, folded inside the skull at rest),
-## jaw (mouth opening) and a head tilt on the neck. Runs after the animation, like HeadLook.
+## jaw (mouth opening), a head tilt on the neck and random blinks. Runs after the animation, like HeadLook.
 ## Values are semantic and expressed in character space; `expression` blends to a preset.
 
 ## The lids are folded back 118 degrees inside the skull in the model (cowboy_proto.py).
@@ -19,7 +19,9 @@ const PRESETS := {
 }
 
 var expression := "neutral"
+var blink := true ## benches turn it off for stable captures
 var _cur := {}
+var _blink_t := randf_range(1.0, 5.0)
 
 
 func _target() -> Dictionary:
@@ -47,14 +49,21 @@ func _process_modification() -> void:
 	var sk := get_skeleton()
 	if sk == null:
 		return
-	step(minf(get_process_delta_time() * 8.0, 1.0))
+	var dt := get_process_delta_time()
+	step(minf(dt * 8.0, 1.0))
+	_blink_t -= dt
+	var shut := blink and _blink_t < 0.0
+	if _blink_t < -0.13:
+		_blink_t = randf_range(2.0, 6.0)
+	if not shut and _neutral():
+		return # a settled neutral face is the rest pose: nothing to write (most people, most of the time)
 	for i in 2:
 		var s := "lr"[i]
 		var side := 1.0 if i == 0 else -1.0
 		var g: Vector2 = _cur.gaze[i]
 		# yaw +left: around +Y a positive angle turns -Z (front) toward -X (the character's right)
 		_rotate(sk, "eye_" + s, Basis(Vector3.UP, -g.x) * Basis(Vector3.RIGHT, g.y), _cur.eye)
-		var lid: float = _cur.lid[i]
+		var lid: float = 1.0 if shut else _cur.lid[i]
 		# rest fold is 118 degrees; 0.5 brings the edge down to the pupil, 1 nearly shuts the eye
 		var close := 0.0 if lid < 0.01 else -deg_to_rad(55.0 + 110.0 * clampf(lid, 0.0, 1.0))
 		_rotate(sk, "lid_" + s, Basis(Vector3.BACK, side * _cur.lid_tilt * minf(lid * 3.0, 1.0)) * Basis(Vector3.RIGHT, close), _cur.eye)
@@ -70,5 +79,10 @@ func _rotate(sk: Skeleton3D, bone_name: String, r: Basis, scale_k: float) -> voi
 	var g := sk.get_bone_global_rest(b).basis.orthonormalized()
 	var local := g.inverse() * r * g
 	sk.set_bone_pose_rotation(b, sk.get_bone_pose_rotation(b) * local.get_rotation_quaternion())
-	if not is_equal_approx(scale_k, 1.0):
-		sk.set_bone_pose_scale(b, Vector3.ONE * scale_k)
+	sk.set_bone_pose_scale(b, Vector3.ONE * scale_k) # always: animations do not key scale, a stale 1.14 would stick
+
+
+func _neutral() -> bool:
+	var c := _cur
+	var m: float = absf(c.jaw) + absf(c.tilt) + absf(c.eye - 1.0) + absf(c.lid_tilt) + c.lid[0] + c.lid[1]
+	return m < 0.003 and (c.gaze[0] as Vector2).length_squared() < 1e-5 and (c.gaze[1] as Vector2).length_squared() < 1e-5

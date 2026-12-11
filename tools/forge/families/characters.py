@@ -445,8 +445,8 @@ def _townsfolk(face):
     return True  # carries animations
 
 
-@asset(family="characters", budget=12000)
-def townsfolk():
+def townsfolk_legacy():
+    """The pre-overhaul townsfolk (thumb heads), superseded by tools/forge/families/townsfolk.py; not exported."""
     return _townsfolk("a")
 
 

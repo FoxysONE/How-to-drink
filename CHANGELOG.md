@@ -9,6 +9,13 @@
 
 # CHANGELOG
 
+## 2026-12-11 - Townsfolk in the prototype D style
+- `tools/forge/families/townsfolk.py` replaces the legacy townsfolk generator (`characters.townsfolk_legacy`, no longer exported): D-style modular parts (3 morphs, vest/jacket/apron/overalls/skirt/poncho, 4 hair, 3 beards, 3 mustaches, 8 hats, 7 accessories incl. holster), per-part AO bake, 7198 tris.
+- New animations: contrapposto idle in three variants (hand on hip, mirrored, slouch), walk with pelvis twist/knee flex/foot roll/counter-rotating chest, gestures (drink, cheer, angry) that clear the poncho; the poncho is skinned to the upper arms (`drape_weights`).
+- `Archetypes.roll` uses the new part names, adds the poncho (cowboy, outlaw, drifter, farmer) and holsters.
+- `CharacterVisual` adds a FaceRig on models with face bones: expression per pose, random blinks, asleep beyond 14 m; each person gets a fixed idle variant and loops start out of phase.
+- `tools/forge/render_anims.py`: animation contact sheet (docs/characters_proto/anim_sheet.png).
+
 ## 2026-12-10 - Prototype D (sheet match)
 - `tools/forge/families/cowboy_ref.py`: chunky blocky cowboy matching the owner's sheet (draped zigzag poncho, sausage head-neck, contrapposto idle, AO baked per face). Boards `board_d.png`, `board_d_vs_sheet.png`, video `proto_cowboy_d_animations.mp4`.
 - Fix: character vertex colours were treated as sRGB twice (too dark); FaceRig lid range widened.
