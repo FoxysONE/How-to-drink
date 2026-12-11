@@ -20,16 +20,17 @@ const DEFAULT_KEYS := {
 	"inventory": [KEY_I],
 	"progress": [KEY_P],
 	"layout": [KEY_B],
+	"journal": [KEY_J],
 	"build_rotate": [KEY_R], "build_snap": [KEY_V], "build_variant": [KEY_F], "build_next": [KEY_TAB],
 	"build_grab": [KEY_Q], "build_store": [KEY_X], "build_undo": [KEY_Z], "build_redo": [KEY_Y],
 	"pause": [KEY_ESCAPE],
 }
-const REBINDABLE := ["move_forward", "move_back", "move_left", "move_right", "jump", "sprint", "crouch", "interact", "drop", "map", "inventory", "progress", "layout",
+const REBINDABLE := ["move_forward", "move_back", "move_left", "move_right", "jump", "sprint", "crouch", "interact", "drop", "map", "inventory", "progress", "layout", "journal",
 	"build_rotate", "build_snap", "build_variant", "build_next", "build_grab", "build_store", "build_undo", "build_redo"]
 const ACTION_LABELS := {
 	"move_forward": "ACT_MOVE_FORWARD", "move_back": "ACT_MOVE_BACK", "move_left": "ACT_MOVE_LEFT",
 	"move_right": "ACT_MOVE_RIGHT", "jump": "ACT_JUMP", "sprint": "ACT_SPRINT", "crouch": "ACT_CROUCH",
-	"interact": "ACT_INTERACT", "drop": "ACT_DROP", "map": "ACT_MAP", "inventory": "ACT_INVENTORY", "progress": "ACT_PROGRESS", "layout": "ACT_LAYOUT",
+	"interact": "ACT_INTERACT", "drop": "ACT_DROP", "map": "ACT_MAP", "inventory": "ACT_INVENTORY", "progress": "ACT_PROGRESS", "layout": "ACT_LAYOUT", "journal": "ACT_JOURNAL",
 	"build_rotate": "ACT_BUILD_ROTATE", "build_snap": "ACT_BUILD_SNAP", "build_variant": "ACT_BUILD_VARIANT", "build_next": "ACT_BUILD_NEXT",
 	"build_grab": "ACT_BUILD_GRAB", "build_store": "ACT_BUILD_STORE", "build_undo": "ACT_BUILD_UNDO", "build_redo": "ACT_BUILD_REDO",
 }

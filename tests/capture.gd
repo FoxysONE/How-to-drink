@@ -215,6 +215,16 @@ func _services() -> void:
 	Game.collection = {"cactus_fizz": 4, "beer_classic": 2, "whiskey_cowboy": 1, "cocktail_mint": 1}
 	Game.brewing = {"beer_frost": 6.0}
 	world.player.global_position = Vector3(0, 0.05, 5)
+	Game.story = {"signatures": ["ambrose"], "evidence": [], "flags": {"bessie": true, "inspection": true}, "payments": [Story.Pay.PAID, Story.Pay.PENDING, Story.Pay.PENDING]}
+	var day := Game.day
+	Game.day = 12
+	Journal.open(world.ui)
+	await _wait(0.4)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "42_journal.png"))
+	print("SHOT 42_journal")
+	world.ui.close_modal()
+	Game.day = day
 	for shot: Array in [["20_store_ing", "general_store", "ing"], ["21_store_drinks", "general_store", "drinks"], ["21_store_furniture", "general_store", "furniture"], ["22_bar_menu", "bar", ""],
 			["23_bank", "bank", ""], ["24_post", "post", ""], ["25_station", "station", ""], ["26_sheriff", "sheriff", ""], ["27_inventory", "inventory", ""], ["29_progress", "progress", ""]]:
 		Services.open(world.ui, shot[1], shot[2])

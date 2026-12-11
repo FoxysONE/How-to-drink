@@ -1,3 +1,8 @@
+## 2026-12-11 - Slice 1 Act I
+- `tools/run_tests.ps1`: **612 passed, 0 failed** (was 578; new: test_story, test_story_world). One of three runs ended with "1 resources still in use at exit" (#22 family).
+- `tools/capture.ps1` ran; only the new docs/screenshots/42_journal.png was kept (checked by eye, French locale). Other re-rendered shots were reverted.
+- Not tested: playing days 1-5 by hand, the Bessie porch spot and the inspector/Cornelius staging seen in game, balance of the loan (150 $ vs 80/200/350 $), fun.
+
 ## 2026-12-11 - Escape freeze fix
 - Reproduced in a windowed run (new game with intro, Escape every 2 s): paused stayed true forever. After the fix pause toggles every press.
 - `tools/run_tests.ps1`: **578 passed, 0 failed**.

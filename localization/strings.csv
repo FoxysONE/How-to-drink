@@ -865,3 +865,46 @@ INTRO_2,A stranger walks into town.,Un étranger arrive en ville.
 INTRO_3,The old saloon at the end of the street is his now.,Le vieux saloon au bout de la rue est à lui maintenant.
 INTRO_4,Time to pour some drinks.,Il est temps de servir à boire.
 PROMPT_LASSO,Throw the lasso,Lancer le lasso
+ACT_JOURNAL,Journal,Journal
+ACT_1_NAME,It Smells Like Old Horse,Ça sent le vieux cheval
+ACT_2_NAME,The Town Wakes Up,La ville se réveille
+ACT_3_NAME,The Wild West,L'Ouest sauvage
+ACT_4_NAME,The Baron,Le Baron
+ACT_5_NAME,The Great Centennial Fair,La Grande Foire du Centenaire
+JOURNAL_TITLE,Journal,Journal
+JOURNAL_ACT,Act %d,Acte %d
+JOURNAL_OBJECTIVE,Current objective,Objectif en cours
+JOURNAL_SIGNATURES,Acts of support: %d / %d,Actes de soutien : %d / %d
+JOURNAL_PAYMENTS,Ezra's loan: payments,Prêt d'Ezra : traites
+PAY_LINE,Day %d - $%d - %s,Jour %d - %d $ - %s
+PAY_DUE,due,à payer
+PAY_PAID,paid,payée
+PAY_MISSED,MISSED,EN RETARD
+BANK_PAY_PLAN,Pay the next instalment ($%d),Payer la prochaine traite (%d $)
+OBJ_DAY1,Get through your first day: open the saloon and serve your first customers.,Tenez votre premier jour : ouvrez le saloon et servez vos premiers clients.
+OBJ_TROUBLE,"A troublemaker is coming tonight. Calm him, escort him out, call the sheriff... or duel.","Un fauteur de troubles arrive ce soir. Calmez-le, raccompagnez-le, appelez le shérif... ou provoquez-le en duel."
+OBJ_BESSIE,"Bessie, the Reverend's cow, has escaped. She was seen on the bank porch. Rope her with the lasso.","Bessie, la vache du révérend, s'est échappée. On l'a vue sur le perron de la banque. Ramenez-la au lasso."
+OBJ_DAY4,Keep the saloon running. The record is four days.,Faites tourner le saloon. Le record est de quatre jours.
+OBJ_INSPECTION,The hygiene inspector comes tonight. Not one dirty mug.,L'inspecteur sanitaire passe ce soir. Pas une seule chope sale.
+OBJ_PAYMENT,Pay Ezra at the bank: $%d by day %d.,Payez Ezra à la banque : %d $ avant la fin du jour %d.
+OBJ_SOON,"Ezra Pennington, the banker, has a proposal for you tomorrow.","Ezra Pennington, le banquier, a une proposition pour vous demain."
+OBJ_LATER,Keep the saloon thriving. The story goes on soon.,Faites prospérer le saloon. La suite de l'histoire arrive bientôt.
+NOTE_SIGNATURE,Act of support signed! (%d / %d),Acte de soutien signé ! (%d / %d)
+NOTE_LOAN_PLAN,Ezra grants you a loan with an odd smile: +$%d. First payment: $%d on day %d.,Ezra vous accorde un prêt avec un sourire bizarre : +%d $. Première traite : %d $ au jour %d.
+NOTE_PAYMENT_MISSED,Missed payment to Ezra ($%d). He wrote it down.,Traite impayée à Ezra (%d $). Il l'a noté.
+NOTE_PAYMENT_DONE,Payment %d / %d made. Ezra counts it twice.,Traite %d / %d payée. Ezra recompte deux fois.
+NOTE_STORY_TROUBLE,Word in town: a troublemaker is heading for your saloon.,On dit en ville qu'un fauteur de troubles vient vers votre saloon.
+STORY_SHERIFF_1,"Amos Calloway, sheriff: ""Evening. The last owner lasted three days.""","Amos Calloway, shérif : « Bonsoir. Le dernier patron a tenu trois jours. »"
+STORY_SHERIFF_2,"""The record is four.""",« Le record est de quatre. »
+BESSIE_NAME,Bessie,Bessie
+NOTE_BESSIE,"Reverend Ambrose: ""My cow Bessie has escaped! She is on the bank porch. Nobody knows how.""",Révérend Ambrose : « Ma vache Bessie s'est échappée ! Elle est sur le perron de la banque. Personne ne sait comment. »
+NOTE_BESSIE_DONE,Bessie is roped. The Reverend signs his act of support.,Bessie est ramenée. Le révérend signe son acte de soutien.
+NOTE_INSPECTOR,The hygiene inspector is here! %d seconds to clean every dirty mug.,L'inspecteur sanitaire est là ! %d secondes pour laver toutes les chopes sales.
+INSPECT_TAG,INSPECTION %d,INSPECTION %d
+INSPECT_OK_TAG,Spotless.,Impeccable.
+NOTE_INSPECT_OK,The inspector found nothing. Reputation up.,L'inspecteur n'a rien trouvé. La réputation monte.
+NOTE_INSPECT_FAIL,A dirty mug! The inspector faints with horror. Reputation down.,Une chope sale ! L'inspecteur s'évanouit d'horreur. La réputation baisse.
+GAG_MEASURE,*measures*,*prend des mesures*
+GAG_DISAPPOINTED,...disappointed.,...déçu.
+GAG_CORNELIUS,"Cornelius Graves, undertaker, takes his measurements. He leaves disappointed.","Cornelius Graves, croque-mort, prend ses mesures. Il repart déçu."
+GAG_CORNELIUS_YOU,"You faint, stiff as a plank. Cornelius measures you, disappointed.","Vous vous évanouissez, raide comme une planche. Cornelius vous mesure, déçu."

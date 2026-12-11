@@ -1,3 +1,8 @@
+## Slice 1 Act I
+
+- Saves already past the morning of day 6 when loaded never get Ezra's payment plan (by design, keeps old saves fair); they keep the free loan only.
+- Cornelius and the leaving inspector walk in straight lines (tweens, no navmesh): they can clip through a table or a door frame.
+
 ## Duels and intro
 
 - Toast notifications stay visible during cutscenes.

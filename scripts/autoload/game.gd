@@ -14,7 +14,7 @@ signal leveled_up(level: int)
 signal layout_changed
 signal staff_changed
 
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3 ## v3: story state (Story)
 const SAVE_DIR := "user://saves/"
 const DAY_LENGTH := 240.0 ## real seconds of the open saloon (16:00 -> 24:00)
 const PREP_LENGTH := 150.0 ## real seconds of the morning (06:00 -> 16:00)
@@ -60,7 +60,7 @@ func roll_event() -> void:
 	r.seed = hash("event%d" % day)
 	var prev := event
 	event = ""
-	if day < 2 or r.randf() > EVENT_CHANCE:
+	if day < 2 or Story.blocks_random(day) or r.randf() > EVENT_CHANCE: # story days keep the stage
 		return
 	var ids := EVENTS.keys().filter(func(k: String) -> bool: return k != prev)
 	event = ids[r.randi() % ids.size()]
@@ -110,6 +110,7 @@ var reserved := {}   # drink id -> customers waiting for it (runtime only)
 var _rested_day := 0
 var total_stats := {"customers": 0, "earned": 0}
 var ui_blocking := false # a menu owns the mouse: player input is ignored
+var story := Story.fresh() ## act progress: signatures, evidence, flags, Ezra's payments (see Story)
 
 var _sfx_cache := {}
 var _sfx_playing := 0
@@ -169,6 +170,7 @@ func reset_new_game() -> void:
 	licenses = []
 	bank = 0
 	loan = 0
+	story = Story.fresh()
 	brewing = {}
 	orders = []
 	parcels = []
@@ -242,6 +244,7 @@ func finish_day() -> Dictionary:
 
 func next_day(slot := "slot1") -> void:
 	day += 1
+	_story_morning()
 	_begin_prep()
 	roll_event()
 	if save_game(slot):
@@ -824,6 +827,46 @@ func donate() -> bool:
 	return true
 
 
+# ------------------------------------------------------------------ story
+func story_flag(id: String) -> bool:
+	return story.flags.has(id)
+
+
+func set_story_flag(id: String) -> void:
+	story.flags[id] = true
+
+
+## A notable's "act of support" (GDD section 2); false when already given or the 5 are in.
+func add_signature(id: String) -> bool:
+	if story.signatures.has(id) or story.signatures.size() >= Story.SIGNATURES_MAX:
+		return false
+	story.signatures.append(id)
+	notify(tr("NOTE_SIGNATURE") % [story.signatures.size(), Story.SIGNATURES_MAX])
+	return true
+
+
+## End of Act I: Ezra's plan (3 fixed payments) on the morning after day 5; late payments are recorded.
+## Saves loaded past that morning never get the plan (they keep the free loan only).
+func _story_morning() -> void:
+	if day == Story.LOAN_OFFER_DAY + 1 and story.payments.is_empty():
+		story.payments = [Story.Pay.PENDING, Story.Pay.PENDING, Story.Pay.PENDING]
+		money += Story.LOAN_GRANT
+		notify(tr("NOTE_LOAN_PLAN") % [Story.LOAN_GRANT, Story.PAYMENTS[0][1], Story.PAYMENTS[0][0]])
+	for i: int in Story.missed_payments(day, story.payments):
+		story.payments[i] = Story.Pay.MISSED
+		set_story_flag("missed_payment_%d" % (i + 1)) # consequences (SEIZED labels) come with Act II
+		notify(tr("NOTE_PAYMENT_MISSED") % Story.PAYMENTS[i][1])
+
+
+func pay_installment() -> bool:
+	var i := Story.next_payment(story.payments)
+	if i < 0 or not _pay(int(Story.PAYMENTS[i][1])):
+		return false
+	story.payments[i] = Story.Pay.PAID
+	notify(tr("NOTE_PAYMENT_DONE") % [i + 1, Story.PAYMENTS.size()])
+	return true
+
+
 func notify(text: String) -> void:
 	notified.emit(text)
 
@@ -834,7 +877,7 @@ func to_dict() -> Dictionary:
 		"upgrades": upgrades, "total_stats": total_stats, "friendship": friendship,
 		"inventory": inventory, "pantry": pantry, "containers": containers, "licenses": licenses, "bank": bank, "loan": loan,
 		"brewing": brewing, "orders": orders, "parcels": parcels,
-		"furniture": furniture, "staff": staff, "event": event, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "saved_at": Time.get_datetime_string_from_system()}
+		"furniture": furniture, "staff": staff, "event": event, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "story": story, "saved_at": Time.get_datetime_string_from_system()}
 
 
 func from_dict(d: Dictionary) -> bool:
@@ -920,6 +963,7 @@ func from_dict(d: Dictionary) -> bool:
 			if Progression.ACHIEVEMENTS.has(k):
 				achievements[k] = true
 	collection = _ids(d.get("collection"), DRINKS)
+	story = Story.sanitize(d.get("story")) # v2 saves: fresh story
 	orders = _crates(d.get("orders"), true)
 	parcels = _crates(d.get("parcels"), false)
 	_begin_prep()

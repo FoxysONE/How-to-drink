@@ -142,8 +142,13 @@ func _resolve(result: String) -> void:
 		var fall := opponent.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		fall.tween_interval(0.15)
 		fall.tween_property(opponent, "rotation:x", -PI / 2.0, 0.55) # stiff as a plank, backwards
+		StoryDirector.undertaker_measures(world, [O_SPOT + Vector3(3.2, 0, -2.4)], O_SPOT) # running gag (GDD 6)
 		await wait(0.9)
 		shout(tr("DUEL_WIN"), UITheme.GOLD)
+		await wait(1.4)
+		big.modulate.a = 0.0
+		say(tr("GAG_CORNELIUS"))
+		await wait(2.4)
 	else:
 		opponent.find_child("Gun", true, false).visible = true
 		opponent.pose = CharacterVisual.Pose.AIM
@@ -157,6 +162,7 @@ func _resolve(result: String) -> void:
 		down.parallel().tween_property(cam, "rotation:z", 0.5, 0.7)
 		await wait(0.9)
 		shout(tr("DUEL_FOUL") if result == "foul" else tr("DUEL_LOSE"), UITheme.BRICK)
+		say(tr("GAG_CORNELIUS_YOU"))
 	await wait(2.2)
 	await fade(true, 0.8)
 	big.modulate.a = 0.0

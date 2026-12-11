@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause]
+		test_day_cycle, test_story, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -512,11 +512,109 @@ func test_day_cycle() -> void:
 	check(Game.day == 2 and Game.phase == Game.Phase.PREP, "next day")
 
 
+## Story core (Act I slice): acts, calendar, payments, objectives, save v3 + v2 migration.
+func test_story() -> void:
+	check(Story.act_index(1, 1) == 0 and Story.act_index(5, 4) == 0 and Story.act_index(6, 1) == 1 and Story.act_index(3, 5) == 1,
+		"act II opens on day 6 or at level 5")
+	check(Story.act_index(13, 1) == 2 and Story.act_index(2, 15) == 3 and Story.act_index(28, 1) == 4 and Story.act_index(2, 30) == 3,
+		"later acts by day or level; act V only by day")
+	var bad := 0
+	for d: int in Story.CALENDAR:
+		if d < 1 or d > 30:
+			bad += 1
+	for id: String in Story.ACTIVE:
+		if not Story.CALENDAR.keys().any(func(d: int) -> bool: return d <= 5 and Story.events(d).has(id)):
+			bad += 1
+	check(bad == 0 and Story.CALENDAR.size() == 20, "calendar: 20 days within 1..30, implemented events all in Act I")
+	check(Story.blocks_random(2) and Story.blocks_random(3) and Story.blocks_random(5) and not Story.blocks_random(4) and not Story.blocks_random(7),
+		"implemented story days skip the random event")
+	check(Story.missed_payments(10, [0, 0, 0]).is_empty() and Story.missed_payments(11, [0, 0, 0]) == [0] and Story.missed_payments(31, [1, 0, 2]) == [1],
+		"a payment is missed the day after it falls due")
+	check(Story.next_payment([]) == -1 and Story.next_payment([1, 2, 0]) == 2 and Story.next_payment([1, 1, 1]) == -1, "next payment")
+	check(Story.inspection_passed(0, false) and not Story.inspection_passed(1, false) and not Story.inspection_passed(0, true), "inspection: zero dirty mugs")
+	var s := Story.fresh()
+	check(Story.objective(1, s) == "OBJ_DAY1" and Story.objective(2, s) == "OBJ_TROUBLE" and Story.objective(3, s) == "OBJ_BESSIE"
+		and Story.objective(5, s) == "OBJ_BESSIE", "objectives of the first days")
+	s.flags = {"bessie": true}
+	check(Story.objective(4, s) == "OBJ_DAY4" and Story.objective(5, s) == "OBJ_INSPECTION", "objectives once Bessie is home")
+	s.flags.inspection = true
+	var soon := Story.objective(5, s)
+	s.payments = [1, 0, 0]
+	check(soon == "OBJ_SOON" and Story.objective(12, s) == "OBJ_PAYMENT", "payment objective after Act I")
+	var clean := Story.sanitize({"signatures": ["ambrose", "ambrose", 3, "a", "b", "c", "d", "e"], "flags": {"x": 1}, "payments": [1, 0, 9]})
+	check(clean.signatures.size() == 5 and clean.signatures[0] == "ambrose" and clean.flags.has("x") and clean.payments == [1, 0, 2],
+		"story save data sanitised")
+	check(Story.sanitize(null) == Story.fresh() and Story.sanitize({"payments": [0]}).payments.is_empty(), "bad story data falls back to defaults")
+	for k: String in ["JOURNAL_TITLE", "ACT_1_NAME", "ACT_5_NAME", "OBJ_PAYMENT", "STORY_SHERIFF_2", "GAG_CORNELIUS", "ACT_JOURNAL"]:
+		check(tr(k) != k, "story string %s exists" % k)
+	# Game side: signatures, Ezra's plan, payments, roll skip, save v3
+	Game.reset_new_game()
+	check(Game.add_signature("ambrose") and not Game.add_signature("ambrose") and Game.story.signatures.size() == 1, "a signature counts once")
+	Game.day = 3
+	Game.roll_event()
+	check(Game.event == "", "day 3 (Bessie) has no random event")
+	Game.day = Story.LOAN_OFFER_DAY
+	var money := Game.money
+	Game.next_day("test")
+	check(Game.day == 6 and Game.story.payments == [0, 0, 0] and Game.money == money + Story.LOAN_GRANT, "after day 5 Ezra grants the 3-payment loan")
+	Game.money = 100
+	check(Game.pay_installment() and Game.story.payments[0] == Story.Pay.PAID and Game.money == 20, "first payment made at the bank")
+	check(Game.borrow() and Game.loan == Game.LOAN_STEP, "the free emergency loan stays available")
+	Game.day = 20
+	Game.next_day("test")
+	check(Game.story.payments[1] == Story.Pay.MISSED and Game.story_flag("missed_payment_2"), "an unpaid payment is recorded as missed")
+	Game.save_game("test")
+	var snap: Dictionary = Game.story.duplicate(true)
+	Game.reset_new_game()
+	check(Game.load_game("test") and Game.story == snap and Game.to_dict().version == 3, "story survives a v3 save/load")
+	check(Game.from_dict({"version": 2, "money": 5, "day": 9}) and Game.story == Story.fresh() and Game.day == 9, "v2 saves load with a fresh story")
+	Game.reset_new_game()
+
+
+## Act I scenes in the world: Bessie on the bank porch, the hygiene inspection, the sheriff's visit.
+func test_story_world() -> void:
+	Game.reset_new_game()
+	for c in world.customers.get_children():
+		c.queue_free()
+	var d: StoryDirector = world.story
+	d.enabled = true
+	Game.day = 3
+	Game._begin_prep()
+	check(d.bessie != null and d.bessie.global_position.distance_to(world.buildings.bank.global_position) < 6.0, "day 3: Bessie waits on the bank porch")
+	if d.bessie:
+		d.bessie.lasso()
+	check(Game.story_flag("bessie") and Game.story.signatures == ["ambrose"], "roping Bessie gives the Reverend's signature")
+	Game.day = Story.INSPECTION_DAY
+	Game._begin_prep()
+	Game.open_saloon()
+	world._spawn_timer = 99999.0
+	world._trouble_sent = true
+	d.start_inspection()
+	check(world.tables.any(func(t: SaloonTable) -> bool: return t.dirty), "the inspector always finds dirty mugs")
+	var rep := Game.reputation
+	d.inspect_left = 0.01
+	await _frames(3)
+	check(Game.story_flag("inspection") and Game.reputation < rep, "a dirty mug at the deadline: reputation drops")
+	check(world.get_children().filter(func(n: Node) -> bool: return n is CharacterVisual).size() >= 2, "the inspector faints and Cornelius comes to measure")
+	d.sheriff_visit()
+	var cs: Node = world.get_children().filter(func(n: Node) -> bool: return n is Cutscene).back()
+	check(cs != null and Game.story_flag("sheriff_visit") and Game.ui_blocking, "the sheriff's visit takes the screen")
+	cs.skipping = true
+	check(await _until(func() -> bool: return not world.get_children().any(func(n: Node) -> bool: return n is Cutscene), 600) and not Game.ui_blocking,
+		"the sheriff's visit gives the screen back")
+	d.enabled = false
+	Game.reset_new_game()
+	for c in world.customers.get_children():
+		c.queue_free()
+	await _frames(2)
+
+
 # ------------------------------------------------------------------ world
 func test_world_and_nav() -> void:
 	Game.reset_new_game()
 	world = load("res://scenes/game.tscn").instantiate()
 	add_child(world)
+	world.story.enabled = false # scripted story scenes only in test_story_world
 	var map := world.get_world_3d().navigation_map
 	await _until(func() -> bool: return NavigationServer3D.map_get_iteration_id(map) > 0, 120)
 	await _frames(2)

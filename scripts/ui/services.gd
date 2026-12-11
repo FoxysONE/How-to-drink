@@ -433,7 +433,7 @@ static func _inventory(ui: GameUI, box: VBoxContainer) -> void:
 # ------------------------------------------------------------------ bank
 static func _bank(ui: GameUI, box: VBoxContainer, again: Callable) -> void:
 	_header(box, "BANK_TITLE")
-	var list := _scroll(box, 300)
+	var list := _scroll(box, 300 if Game.story.payments.is_empty() else 460)
 	list.add_child(UITheme.label(_t("BANK_SAVED") % Game.bank, 20))
 	list.add_child(UITheme.label(_t("BANK_LOAN") % Game.loan, 20, UITheme.BRICK if Game.loan > 0 else UITheme.CREAM))
 	_row(list, "res://assets/ui/icons/money.png", _t("BANK_DEPOSIT"), "", "50 $", Game.money >= 50, func() -> void:
@@ -450,6 +450,16 @@ static func _bank(ui: GameUI, box: VBoxContainer, again: Callable) -> void:
 	_row(list, "", _t("BANK_REPAY"), "", "100 $", Game.loan > 0 and Game.money >= mini(100, Game.loan), func() -> void:
 		Game.repay(100)
 		again.call())
+	if not Game.story.payments.is_empty(): # Ezra's plan (end of Act I), next to the free emergency loan
+		_section(list, _t("JOURNAL_PAYMENTS"))
+		Journal.add_payments(list)
+		var i := Story.next_payment(Game.story.payments)
+		if i >= 0:
+			var amount: int = Story.PAYMENTS[i][1]
+			_row(list, "", _t("BANK_PAY_PLAN") % amount, "", "%d $" % amount, Game.money >= amount, func() -> void:
+				if Game.pay_installment():
+					Game.sfx("coin")
+				again.call())
 
 
 # ------------------------------------------------------------------ post office

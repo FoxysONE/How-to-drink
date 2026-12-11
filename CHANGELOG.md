@@ -1,3 +1,11 @@
+## 2026-12-11 - Slice 1: Act I playable (branch story/act1)
+
+- Story core `scripts/data/story.gd` (`Story`): acts I-V opening by day OR level, the GDD 5.2 mandatory calendar as data (only Act I entries active), objectives, Ezra's payments, inspection rule, save sanitising. State in `Game.story` (signatures, evidence, flags, payments); save v3, v2 saves load with a fresh story.
+- `StoryDirector` (`scripts/world/story_director.gd`, child of SaloonWorld): day 1 sheriff visit cutscene at last call ("The last owner lasted three days. The record is four."); day 2 guaranteed early troublemaker (none on day 1 any more); days 3-5 Bessie on the bank porch, lasso = Reverend's signature (1/5); day 5 hygiene inspection (60 s, he dirties 2 tables, spotless = +0.3 rep, else he faints and -0.3 rep). Random event skipped on implemented story days.
+- Running gag: Cornelius walks to the fainted inspector or the duel loser, "measures" and leaves disappointed; a lost duel gets a caption.
+- End of Act I: on the morning of day 6 Ezra grants +150 $ and 3 payments (80 $ day 10, 200 $ day 20, 350 $ day 30), paid at the bank; a late payment is recorded as MISSED (flag `missed_payment_N`, no consequence yet). The free borrow/repay stays as the emergency option.
+- Quest journal (key J, rebindable): act, objective, signatures x/5, payments. Screenshot docs/screenshots/42_journal.png.
+
 ## 2026-12-11 - Fix: Escape froze the game after the intro; calmer sky clouds
 
 - Cutscene (intro, duels) gave GameUI back PROCESS_MODE_INHERIT instead of ALWAYS, so after any cutscene the pause menu could open but never close (game frozen). It now restores the modes it found. Test: test_cutscene_gives_back_pause.

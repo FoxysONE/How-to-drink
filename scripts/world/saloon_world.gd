@@ -51,6 +51,7 @@ var _street_lamps: Array[OmniLight3D] = []
 var buildings := {} ## kind -> Building (enterable town buildings)
 const INTERIOR_VIEW := 16.0 ## interiors further than this from the player are hidden
 var _cull_t := 0.0
+var story: StoryDirector
 
 
 func _ready() -> void:
@@ -132,6 +133,10 @@ func _ready() -> void:
 		ui = GameUI.new()
 		ui.world = self
 		add_child(ui)
+		story = StoryDirector.new()
+		story.name = "StoryDirector"
+		story.world = self
+		add_child(story)
 		if Game.intro_pending:
 			Game.intro_pending = false
 			var intro := Cutscene.new(self)
@@ -301,9 +306,9 @@ func _on_phase(phase: int) -> void:
 	if phase == Game.Phase.PREP:
 		for t in tables:
 			t.set_dirty(false)
-		_trouble_sent = false
+		_trouble_sent = Game.day < Story.FIRST_TROUBLE_DAY # day 1 is the tutorial: no troublemaker yet
 		_guest_sent = false
-		_trouble_due = rng.randf_range(40.0, 120.0)
+		_trouble_due = 30.0 if Game.day == Story.FIRST_TROUBLE_DAY else rng.randf_range(40.0, 120.0)
 		_spawn_timer = 2.0
 
 

@@ -15,6 +15,8 @@ const SPECS := { # speed, step swing (rad), idle (min,max seconds), leg names, y
 	"rabbit": {"speed": 1.8, "swing": 0.9, "idle": [2.0, 6.0], "model": "forge2/animal_rabbit"},
 }
 
+signal lassoed
+
 var kind := "dog"
 var area := Rect2(-10, 4.8, 20, 6)
 var rng := RandomNumberGenerator.new()
@@ -86,6 +88,7 @@ const LASSO_KINDS := ["cow", "donkey"] ## big enough to rope
 ## Roped by the player: whoosh of the rope, the animal stops dead, turns to face them and protests.
 func lasso() -> void:
 	Game.sfx("lasso", global_position, -2.0)
+	lassoed.emit()
 	_walking = false
 	_idle = 6.0
 	if player:

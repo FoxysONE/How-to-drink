@@ -413,7 +413,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			world.build.exit()
 		elif not event.is_action_pressed("pause"):
 			return # build mode owns the keys (BuildMode); map/inventory/progress wait until it is closed
-	if event.is_action_pressed("map") or event.is_action_pressed("inventory") or event.is_action_pressed("progress") or event.is_action_pressed("layout"):
+	if event.is_action_pressed("map") or event.is_action_pressed("inventory") or event.is_action_pressed("progress") or event.is_action_pressed("layout") or event.is_action_pressed("journal"):
 		if _modal == null and Game.phase != Game.Phase.SUMMARY:
 			get_viewport().set_input_as_handled()
 			if event.is_action_pressed("map"):
@@ -422,9 +422,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				Services.open(self, "progress")
 			elif event.is_action_pressed("layout"):
 				world.build.enter()
+			elif event.is_action_pressed("journal"):
+				Journal.open(self)
 			else:
 				Services.open(self, "inventory")
-		elif _modal_kind in ["map", "services"]:
+		elif _modal_kind in ["map", "services", "journal"]:
 			get_viewport().set_input_as_handled()
 			close_modal()
 		return

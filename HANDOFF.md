@@ -12,6 +12,8 @@ Three furniture models from Forge commit `71211c0` are active in the separate `a
 
 # HANDOFF — read this first in a new session
 
+**Slice 1 Act I (2026-12-11, branch `story/act1`):** story data/rules in `scripts/data/story.gd` (`Story`), state in `Game.story` (save v3), scenes in `scripts/world/story_director.gd` (`SaloonWorld.story`, `enabled` is off in tests except test_story_world), journal `scripts/ui/journal.gd` (key J). Owner playtest: new game; day 1 at last call the sheriff visits; day 2 a troublemaker comes early (try the duel, watch Cornelius); day 3 find Bessie on the bank porch and lasso her (journal shows 1/5); day 5 the inspector comes about 20 s after opening, wash the mugs in 60 s (or not, to see him faint); day 6 Ezra's loan appears in the journal and the bank. Judge: pace, text tone, whether 150 $ + 80/200/350 $ feels fair.
+
 **Game script (2026-12-11):** docs/GAME_SCRIPT.md is the official design doc. Lot 0 audit and slice 1 plan: docs/AUDIT_LOT0.md.
 
 **Owner sounds, duels, intro (2026-12-11):** owner files in assets/sound (SOUND.md) -> `tools/audio/import_owner_sounds.py` -> assets/audio. Cutscenes: `Cutscene` (camera, bars, captions, skip; `play_intro`, triggered by `Game.intro_pending` from the menu's New game) and `Duel` (extends Cutscene, started from the incident modal, result via `Customer.resolve_incident("duel_won"/"duel_lost")`). Weapons/clouds: `tools/refs/convert_refs.py` entries `weapon_*`, `sky_cloud_*`. Bench: `tools/cutscene_bench.ps1`.
