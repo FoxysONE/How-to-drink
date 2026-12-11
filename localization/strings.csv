@@ -129,6 +129,9 @@ SIGN_CLOSED,CLOSED,FERMÉ
 SIGN_GAZETTE,"Dusty Creek\nGazette","Gazette de\nDusty Creek"
 SIGN_GAZETTE_SMALL,The,La
 SIGN_STABLE,STABLE,ÉCURIE
+SIGN_SHERIFF,"SHERIFF'S\nOFFICE","BUREAU\nDU SHÉRIF"
+SIGN_RANCH_STABLES,STABLES,ÉCURIES
+SIGN_RANCH_STABLES_SMALL,Ranch,Ranch
 SIGN_STATION,"STATION\nDUSTY SPUR","GARE\nDUSTY SPUR"
 PROMPT_BANK,Ask about your account,Consulter votre compte
 NOTE_BANK,"The banker checks the ledger: $%d earned in total, %d days in business.","Le banquier consulte le registre : %d $ gagnés au total, %d jours d'activité."
@@ -424,6 +427,7 @@ BLD_GENERAL_STORE,General store,Magasin général
 BLD_CHURCH,Chapel,Chapelle
 BLD_STATION,Train station,Gare
 BLD_STABLE,Stable,Écurie
+BLD_RANCH_STABLE,Ranch stables,Écuries du ranch
 BLD_OFFICES,Gazette,Gazette
 INV_TITLE,Inventory,Inventaire
 INV_DRINKS,Drinks on the shelf,Boissons en stock

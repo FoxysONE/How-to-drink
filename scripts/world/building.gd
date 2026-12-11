@@ -134,7 +134,8 @@ func _sign(sg: Dictionary) -> void:
 	main.position.y = sg.get("text_y", -0.08)
 	if sg.has("small"):
 		var small := _sign_label(tr(sg.small), font, 40, root)
-		small.position = Vector3(-size[0] * 0.3, size[1] * 0.36, 0)
+		var sp: Array = sg.get("small_pos", [-size[0] * 0.3, size[1] * 0.36])
+		small.position = Vector3(sp[0], sp[1], 0)
 
 
 func _sign_label(text: String, font: Font, font_size: int, parent: Node3D) -> Label3D:

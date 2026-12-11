@@ -22,6 +22,7 @@ const STYLE := {
 	"undertaker": {"wall": ["wood_dark", "6b4226"], "floor": "wood_dark", "fc": "6b4226", "wain": "2b2724", "hours": Vector2i(10, 19)},
 	"hotel": {"wall": ["", "f2dcc0"], "floor": "parquet", "fc": "b88a5a", "wain": "a4452c", "hours": Vector2i(0, 24)},
 	"stable": {"wall": ["wood_weathered", "8c5f3c"], "floor": "wood_weathered", "fc": "a07850", "wain": "6b4226", "hours": Vector2i(6, 21)},
+	"ranch_stable": {"wall": ["wood_weathered", "936440"], "floor": "wood_weathered", "fc": "a87c50", "wain": "6b4226", "hours": Vector2i(6, 21)},
 	"church": {"wall": ["", "f4f1ea"], "floor": "stone_tiles", "fc": "e8d5b0", "wain": "6b4226", "hours": Vector2i(7, 21)},
 	"station": {"wall": ["wood_weathered", "9a6a44"], "floor": "wood_weathered", "fc": "a87c52", "wain": "6b3a26", "hours": Vector2i(6, 23)},
 }
@@ -43,6 +44,7 @@ static func furnish(b: Building) -> void:
 		"undertaker": _undertaker(b)
 		"hotel": _hotel(b)
 		"stable": _stable(b)
+		"ranch_stable": _ranch_stable(b)
 		"church": _church(b)
 		"station": _station(b)
 	# far interiors: props and lights fade out (they are hidden by the shell anyway); the roof
@@ -338,21 +340,43 @@ static func _bank(b: Building) -> void:
 	visit(b, [Vector2(0.2, 3.0), Vector2(1.6, 3.1), Vector2(-1.8, 3.3)])
 
 
+## The sheriff's office (owner's concept sheet): the cage in the back right corner (bunk, straw, keys
+## beside it), the desk with its lantern before the town map and the bookcase, the gun rack under a
+## longhorn skull and the wanted board on the left wall, the stove by the front right window, a rug,
+## coat hooks by the door. Facing the back wall the viewer's right is -u.
 static func _sheriff(b: Building) -> void:
 	var hw := b.half_width()
-	put(b, "jail_cell", b.at(-hw + 1.5, 1.7), 0.0, Vector3(3.0, 2.6, 0.12))
-	put(b, "bench", b.at(-hw + 1.2, 0.45), 0.0, Vector3(1.8, 0.5, 0.45))
-	put(b, "desk", b.at(hw - 1.3, 2.3), 0.0, Vector3(1.5, 0.85, 0.75))
-	put(b, "chair", b.at(hw - 1.3, 1.6), 0.0, Vector3(0.46, 0.5, 0.46))
-	put(b, "filing_cabinet", b.at(hw - 0.35, 0.4), 0.0, Vector3(0.55, 1.3, 0.6))
-	put(b, "stove", b.at(-hw + 0.5, b.depth() - 0.6), 0.0, Vector3(0.6, 1.0, 0.6))
-	picture(b, "ui/decor/sheriff_star.png", back_wall(b, hw - 1.4, 2.4), 0.0, Vector2(0.7, 0.7))
+	var dp := b.depth()
+	var cage := put(b, "jail_cage", b.at(-hw + 1.2, 2.0), 0.0, Vector3(2.4, 2.45, 0.12))
+	var side := StaticBody3D.new() # bars on the room side of the cage
+	var cs := CollisionShape3D.new()
+	var sb := BoxShape3D.new()
+	sb.size = Vector3(0.12, 2.45, 2.0)
+	cs.shape = sb
+	cs.position = Vector3(1.2, 1.225, 1.0)
+	side.add_child(cs)
+	cage.add_child(side)
+	cage.name = "JailCage"
+	put(b, "key_ring", back_wall(b, -0.7, 1.55))
+	put(b, "desk", b.at(0.6, 1.9), 0.0, Vector3(1.5, 0.85, 0.75))
+	put(b, "chair", b.at(0.6, 1.2), 0.0, Vector3(0.46, 0.5, 0.46))
+	put(b, "lantern", b.at(1.1, 1.85, 0.8))
+	put(b, "newspaper", b.at(0.4, 1.95, 0.8), 0.2)
+	picture(b, "ui/map/world_map.png", back_wall(b, 0.6, 1.6), 0.0, Vector2(1.3, 0.85))
+	put(b, "bookcase", b.at(hw - 0.65, 0.2), 0.0, Vector3(1.2, 2.0, 0.4))
+	put(b, "gun_rack", side_wall(b, true, 1.35, 0.05), RIGHT_WALL)
+	put(b, "longhorn_skull", side_wall(b, true, 1.35, 2.1), RIGHT_WALL)
+	put(b, "stove", b.at(-hw + 0.6, dp - 0.9), 0.0, Vector3(0.6, 1.0, 0.6))
+	put(b, "rug", b.at(-0.6, 3.3, 0.025)) # the shell floor is 3 cm thick
+	put(b, "barrel", b.at(hw - 0.45, dp - 0.55), 0.4, Vector3(0.6, 0.9, 0.6))
+	var hooks := put(b, "coat_pegs", Vector3(b.interior.get_center().x - 1.0, b.interior.position.y + 1.85, b.interior.position.z + LINING + 0.02), PI)
+	hooks.name = "CoatHooks"
 	# customisable wanted board: blank GPT templates + names printed in game (the daily troublemaker first)
 	var names := OUTLAWS.duplicate()
 	var r := RandomNumberGenerator.new()
 	r.seed = Game.day * 7919
 	for i in 3:
-		var v := 1.0 + i * 0.85
+		var v := 2.45 + i * 0.7
 		var p := side_wall(b, true, v, 1.55)
 		picture(b, "ui/posters/wanted_%d.png" % (1 + (Game.day + i) % 6), p, RIGHT_WALL, Vector2(0.55, 0.78))
 		var who: String = names.pop_at(r.randi() % names.size())
@@ -365,9 +389,9 @@ static func _sheriff(b: Building) -> void:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD
 		var reward := label(b, "$%d" % (50 * (2 + r.randi() % 9)), p + Vector3(-0.07, -0.225, 0), RIGHT_WALL, 19, Color("a4452c"))
 		reward.name = "Reward"
-	usable(b, side_wall(b, true, 1.85, 0.9) - Vector3(0.3, 0, 0), Vector3(0.6, 1.4, 2.6), "PROMPT_WANTED", service(b, "sheriff"))
-	owner_at(b, hw - 1.3, 1.6)
-	visit(b, [Vector2(hw - 1.3, 3.3), Vector2(0.2, 3.4)])
+	usable(b, side_wall(b, true, 3.15, 0.9) - Vector3(0.3, 0, 0), Vector3(0.6, 1.4, 2.2), "PROMPT_WANTED", service(b, "sheriff"))
+	owner_at(b, 0.6, 1.2)
+	visit(b, [Vector2(-0.4, 3.4), Vector2(1.7, 3.6)])
 
 
 ## The Dusty Creek Gazette (owner's concept sheet): the press against the back wall, the town map
@@ -580,6 +604,58 @@ static func _stable(b: Building) -> void:
 	put(b, "hay_bale", b.at(-aisle + 0.5, 6.9), 0.2, Vector3(1.0, 0.46, 0.5))
 	owner_at(b, -0.4, 4.0, PI / 2)
 	visit(b, [Vector2(0.3, 6.0), Vector2(-0.2, 2.8)])
+
+
+## The ranch stables (owner's concept sheet): a wide plank aisle, two boxes on each side (stall
+## fronts with half doors, dividers), four horses - the front left one looks out of the street
+## opening - and at the back a tack corner (hay, saddle stand, barrel, sack) on the left and a
+## workshop on the right: workbench, tool rack, shelves, pitchfork. +u is the viewer's left when
+## facing the back wall. Boxes span v 2.7-5.2 and 5.2-7.7 (front wall at v = depth).
+static func _ranch_stable(b: Building) -> void:
+	var hw := b.half_width()
+	var d := b.depth()
+	var aisle := 2.4
+	var coats := [Color("9a5f34"), Color("6f6a66"), Color("4a2c1a"), Color("c9a578")]
+	var boxes := [[1, d - 1.25], [1, d - 3.75], [-1, d - 1.25], [-1, d - 3.75]] # side, v
+	for i in boxes.size():
+		var sd: int = boxes[i][0]
+		var v: float = boxes[i][1]
+		var rot := -PI / 2 if sd > 0 else PI / 2 # front faces the aisle
+		put(b, "stall_front", b.at(sd * aisle, v), rot, Vector3(2.5, 1.4, 0.16))
+		var h: Node3D
+		if i == 0: # front left: looks out over the street half door
+			h = put(b, "horse", b.at(sd * 3.75, v + 0.15), 0.0, Vector3(0.6, 1.8, 2.0))
+		else:
+			h = put(b, "horse", b.at(sd * (aisle + 1.2), v), rot, Vector3(0.6, 1.8, 2.0))
+		Visuals.tint(h, {"coat": coats[i], "mane": Color("efe3c8") if i == 3 else Color("2b2724")})
+		usable(b, b.at(sd * (aisle - 0.35), v), Vector3(0.6, 1.8, 1.2), "PROMPT_HORSE", service(b, "stable"))
+	for v: float in [d - 5.0, d - 2.5]: # dividers between and behind the boxes
+		for sd: int in [-1, 1]:
+			put(b, "stall", b.at(sd * (aisle + hw) / 2, v), PI / 2, Vector3(0.16, 1.45, hw - aisle))
+	# tack corner, back left
+	put(b, "hay_bale", b.at(hw - 0.35, 0.8), PI / 2 + 0.05, Vector3(0.5, 0.46, 1.0))
+	put(b, "hay_bale", b.at(hw - 0.35, 1.85), PI / 2 - 0.04, Vector3(0.5, 0.46, 1.0))
+	put(b, "hay_bale", b.at(hw - 0.35, 1.3, 0.46), PI / 2 + 0.1)
+	put(b, "hay_bale", b.at(hw - 1.0, 0.45), 0.0, Vector3(1.0, 0.46, 0.5))
+	put(b, "saddle_stand", b.at(aisle - 0.3, 1.2), -PI / 2, Vector3(0.8, 1.1, 0.4))
+	put(b, "barrel", b.at(aisle - 0.5, 2.25), 0.4, Vector3(0.65, 0.95, 0.65))
+	put(b, "sack", b.at(aisle - 0.9, 2.3), 1.2)
+	put(b, "bull_skull", back_wall(b, hw - 1.4, 2.05), 0.0)
+	put(b, "horseshoe", back_wall(b, hw - 2.4, 1.7), 0.0)
+	# workshop, back right
+	put(b, "workbench", side_wall(b, false, 1.3) + Vector3(0.4, 0, 0), LEFT_WALL, Vector3(2.0, 0.95, 0.75))
+	put(b, "tool_rack", side_wall(b, false, 1.3, 1.15), LEFT_WALL)
+	put(b, "wall_shelf", back_wall(b, -hw + 1.1, 0.0), 0.0)
+	put(b, "bucket", b.at(-hw + 0.5, 2.3), 0.2)
+	var fork := put(b, "pitchfork", b.at(-aisle + 0.3, 0.25), 0.3)
+	fork.rotation.x = -0.25
+	put(b, "lasso", back_wall(b, -0.9, 1.3), 0.0)
+	# aisle: trough by the first post, a lantern on a post, loose hay
+	put(b, "trough", b.at(aisle - 0.5, d - 5.6), PI / 2, Vector3(1.6, 0.6, 0.6))
+	put(b, "wall_lantern", b.at(-aisle + 0.1, d - 5.0, 1.8), PI / 2)
+	put(b, "hay_bale", b.at(-aisle + 0.6, d - 6.0), 0.3, Vector3(1.0, 0.46, 0.5))
+	owner_at(b, -0.6, 1.9, 0.0)
+	visit(b, [Vector2(0.4, 3.6), Vector2(-0.6, 5.4)])
 
 
 static func _church(b: Building) -> void:

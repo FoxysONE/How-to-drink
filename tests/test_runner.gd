@@ -1447,7 +1447,7 @@ func test_forge_furniture() -> void:
 func test_buildings() -> void:
 	var map := world.get_world_3d().navigation_map
 	var kinds := ["bank", "sheriff", "offices", "post_office", "general_store", "barber", "undertaker",
-		"hotel", "stable", "church", "station"]
+		"hotel", "stable", "church", "station", "ranch_stable"]
 	check(world.buildings.size() == kinds.size(), "%d enterable buildings" % world.buildings.size())
 	world.sim.set_doors_locked(false) # closed shops block their doorway; the layout test needs it clear
 	await _frames(3)
@@ -1494,6 +1494,15 @@ func test_buildings() -> void:
 		var press := gazette.interior_root.get_children().filter(func(n: Node) -> bool:
 			return n.get_child_count() > 0 and String(n.get_child(n.get_child_count() - 1).scene_file_path).ends_with("printing_press.glb"))
 		check(press.size() == 1, "the Gazette has its printing press")
+	var ranch: Building = world.buildings.get("ranch_stable") # ranch stables (owner concept)
+	check(ranch != null, "the ranch stables are an enterable building")
+	if ranch:
+		var labels := ranch.find_children("*", "Label3D", true, false).map(func(l: Label3D) -> String: return l.text)
+		check(labels.has(tr("SIGN_RANCH_STABLES")) and labels.has(tr("SIGN_RANCH_STABLES_SMALL")), "the ranch stables show their sign (%s)" % [labels])
+		var horses := ranch.interior_root.get_children().filter(func(n: Node) -> bool:
+			return n.get_child_count() > 0 and String(n.get_child(n.get_child_count() - 1).scene_file_path).ends_with("horse.glb"))
+		check(horses.size() == 4, "the ranch stables keep four horses (%d)" % horses.size())
+		check(ranch.global_position.distance_to(world.buildings["stable"].global_position) > 20.0, "ranch stables stand apart from the town stable")
 	var depot: Building = world.buildings.get("station") # Dusty Spur station (owner concept)
 	if depot:
 		var labels := depot.find_children("*", "Label3D", true, false).map(func(l: Label3D) -> String: return l.text)
@@ -1505,6 +1514,12 @@ func test_buildings() -> void:
 		var hour_hand := depot.clock_hands.filter(func(c: Node3D) -> bool: return c.name.begins_with("ClockHour"))
 		check(hour_hand.size() == 1 and absf(angle_difference(hour_hand[0].rotation.z, TAU * fposmod(Game.hour(), 12.0) / 12.0)) < 0.05,
 			"the station clock shows the game time")
+	if sheriff: # the office from the owner's concept: painted sign, the cage and its bars
+		var sl := sheriff.find_children("*", "Label3D", true, false).map(func(l: Label3D) -> String: return l.text)
+		check(sl.has(tr("SIGN_SHERIFF")), "the sheriff's office shows its sign (%s)" % [sl])
+		var cage := sheriff.interior_root.get_node_or_null("JailCage")
+		check(cage != null and cage is StaticBody3D and cage.find_children("*", "CollisionShape3D", true, false).size() >= 2,
+			"the sheriff's office has its jail cage with solid bars")
 	var mill := world.level.get_node_or_null("town_windmill") as Building
 	check(mill != null and mill.rotors.size() == 1 and mill.day_night != null, "the windmill has a rotor driven by the wind")
 	if mill and not mill.rotors.is_empty():

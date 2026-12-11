@@ -1,3 +1,6 @@
+## 2026-12-11 - Sheriff and ranch stables
+- `tools/run_tests.ps1`: **1121 passed, 0 failed** (whole working tree). New checks: ranch stables enterable (reachable, back wall, roof, doorway, material), sign labels, four horses, apart from the town stable; sheriff sign label and jail cage with solid bars. Captures sheriff_front/34/in/in_door and ranch_front/near/in/in_back checked by eye against the concepts.
+
 ## 2026-12-11 - Dusty Spur station
 - `tools/run_tests.ps1`: **1109 passed, 0 failed** (whole working tree, before the sheriff and ranch work landed). New checks: station sign and ticket board labels, timetable lists every train, two clock hands, hour hand matches the game time. Captures docs/look/buildings/station_front.png, station_34.png, station_back.png, in_station.png checked by eye against the concept.
 

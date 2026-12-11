@@ -775,7 +775,7 @@ const PLAY_MAX := Vector2(54, 40)
 ## [model, x, interior kind] (kinds: scripts/world/interiors.gd)
 const NORTH_ROW := [["town_undertaker", -27.0, "undertaker"], ["town_bank", -18.0, "bank"],
 	["town_post_office", -9.0, "post_office"], ["town_store", 1.0, "general_store"],
-	["town_sheriff", 11.0, "sheriff"], ["town_hotel", 21.0, "hotel"]]
+	["town_sheriff2", 11.0, "sheriff"], ["town_hotel", 21.0, "hotel"]]
 const SOUTH_ROW := [["town_gazette", -13.0, "offices"], ["town_store", 13.5, "barber"]]
 
 
@@ -809,7 +809,7 @@ func _build_exterior() -> void:
 	_build_railway()
 	_building("town_water_tower", Vector3(25, 0, -4), 0.0)
 	_building("town_windmill", Vector3(-24, 0, -6), 0.4)
-	_building("town_stables", Vector3(-29, 0, -14), PI / 2)
+	_building("town_ranch_stables", Vector3(-30, 0, -16), PI, "ranch_stable") # faces the street and the pens
 	_building("town_wagon", Vector3(-20.5, 0, 3.0), 0.08)
 	_building("town_tent", Vector3(28, 0, 15.5), -0.3)
 	_prop("town_campfire", Vector3(30.5, 0, 11.5), 0.0, Vector3.ZERO)

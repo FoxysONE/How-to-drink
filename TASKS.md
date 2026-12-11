@@ -15,7 +15,8 @@
 - [x] Offices redesigned as The Dusty Creek Gazette (owner concept).
 - [x] Stable rebuilt from the owner concept.
 - [x] Station rebuilt from the owner concept.
-- [ ] Ranch stables and sheriff from the owner concepts (in progress) (see HANDOFF); flat colour for the saloon facade and furniture too?
+- [x] Ranch stables and sheriff rebuilt from the owner concepts.
+- [ ] Pending: who works at the ranch stables? (see HANDOFF); flat colour for the saloon facade and furniture too?
 
 ## RAW WESTERN UI
 

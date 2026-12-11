@@ -1,3 +1,9 @@
+## Sheriff and ranch stables
+
+- Sheriff: a ceiling lamp hangs inside the jail cage (shared ceiling lamps); no brick chimney stacks behind the false front; the star sits over the door, not on it.
+- Ranch stables: no resident works there yet (work spot only); the front-left horse only shows within 16 m (far interiors hidden).
+- Pre-existing: a street bench at (12, 0, 12) stands at the foot of the sheriff porch steps; the bank, Gazette and one more rug sit at floor height 0 under the interior floor (invisible).
+
 ## Dusty Spur station
 
 - The clock only has hands on the street face; the back face (platform side) is blank.

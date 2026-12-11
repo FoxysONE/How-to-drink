@@ -8,7 +8,7 @@ const PLAY_MAX := Vector2(54, 42)
 const SALOON := Rect2(-9, -17, 18, 21)
 const MARKER := {
 	"saloon": "saloon", "bank": "money", "sheriff": "star", "hotel": "help", "post_office": "quest", "barber": "settings",
-	"undertaker": "combat", "general_store": "loc_supplies", "church": "loc_church", "station": "tracks", "stable": "loc_wagon", "offices": "pin",
+	"undertaker": "combat", "general_store": "loc_supplies", "church": "loc_church", "station": "tracks", "stable": "loc_wagon", "ranch_stable": "loc_wagon", "offices": "pin",
 }
 var world: SaloonWorld
 var _rects := {}      # kind -> Rect2 in world xz

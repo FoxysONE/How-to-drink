@@ -193,10 +193,20 @@ func _buildings() -> void:
 	var st: Building = world.buildings["stable"] # the stable, as on its concept sheet
 	await _cam_shot("stable_front", st.to_global(Vector3(0, 2.6, -11)), st.to_global(Vector3(0, 2.6, 0)))
 	await _cam_shot("stable_34", st.to_global(Vector3(-10, 4.5, -10)), st.to_global(Vector3(0, 2.4, 0)))
+	var rs: Building = world.buildings["ranch_stable"] # the ranch stables, as on their concept sheet
+	await _cam_shot("ranch_front", rs.to_global(Vector3(3, 2.8, -12)), rs.to_global(Vector3(0, 3.0, 0)))
+	await _shot("ranch_in", rs.to_global(rs.at(-1.2, rs.depth() - 0.4)), rs.to_global(rs.at(0.8, 0.0, 1.0)))
+	await _shot("ranch_in_back", rs.to_global(rs.at(-0.6, 1.2)), rs.to_global(rs.at(1.2, rs.depth(), 0.9)))
+	await _shot("ranch_near", rs.to_global(Vector3(2.5, 0, -7.5)), rs.to_global(Vector3(2.0, 1.6, 0)))
 	var dp: Building = world.buildings["station"] # the Dusty Spur station, as on its concept sheet
 	await _cam_shot("station_front", dp.to_global(Vector3(0, 4.2, -10.5)), dp.to_global(Vector3(0, 3.4, 0)))
 	await _cam_shot("station_34", dp.to_global(Vector3(9, 4.0, -9)), dp.to_global(Vector3(0, 3.0, 0)))
 	await _cam_shot("station_back", dp.to_global(Vector3(-4, 3.0, 10)), dp.to_global(Vector3(0, 2.6, 0)))
+	var sh: Building = world.buildings["sheriff"] # the sheriff's office, as on its concept sheet
+	await _cam_shot("sheriff_front", sh.to_global(Vector3(0, 2.8, -12)), sh.to_global(Vector3(0, 3.0, 0)))
+	await _cam_shot("sheriff_34", sh.to_global(Vector3(-9, 4.5, -9)), sh.to_global(Vector3(0, 2.6, 0)))
+	await _shot("sheriff_in", sh.to_global(sh.at(0.9, sh.depth() - 0.35)), sh.to_global(sh.at(-0.5, 0.0, 1.0)))
+	await _shot("sheriff_in_door", sh.to_global(sh.at(-0.9, 2.4)), sh.to_global(sh.at(sh.half_width(), sh.depth(), 0.9)))
 	await _cam_shot("gazette_in", gz.to_global(gz.at(1.6, gz.depth() - 0.4, 1.7)), gz.to_global(gz.at(-1.0, 0.3, 1.0)))
 
 
