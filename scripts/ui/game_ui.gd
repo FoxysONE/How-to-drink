@@ -95,6 +95,9 @@ func _process(_delta: float) -> void:
 	_event_label.visible = Game.event != ""
 	if Game.event != "":
 		_event_label.text = tr("EVTS_" + Game.event.to_upper())
+		var tor: Tornado = world.story.tornado if world and world.story else null
+		if tor and tor.hud_text() != "": # countdown + prep checklist
+			_event_label.text = tor.hud_text()
 	for i in mini(goals.size(), 4):
 		var g: Dictionary = goals[i]
 		var row: HBoxContainer = _goals.get_child(i + 1)

@@ -1,3 +1,12 @@
+## Slice 5 Tornado
+
+- Barrels, shutters, debris and the funnel have no collider (interact-only): the player walks through a barrel brought inside.
+- Roof debris uses a downward ray from a hand-picked x; the piano/cow interaction is a column from the street to the roof, reachable from the porch below.
+- Ezra in his bathtub is a second Ezra: the real one may still walk around town (TownSim).
+- Prep can start at 14:00 in the morning phase: the passage then happens before customers are in, and "It's not mine" falls back to a notification.
+- The tornado does not hurt the player in the street; flying props vanish into the funnel instead of landing (the debris is a fixed list).
+- No hat tilt / horizontal hair on seated customers (not cheap with the current character rig).
+
 ## Slice 4 Tonic quest
 
 - The guide, Quackenbush and Amos move by tween (no avoidance); the chase loop around the stable is hand-placed and not checked by eye for clipping.

@@ -1,3 +1,14 @@
+## 2026-12-11 - Slice 5: The Tornado (branch story/act1)
+
+- Trigger (GDD 4.2): mandatory on day 14 (it wins over the Monday raid that day, catch-up or not), then a weighted row in `Story.EVENT_TABLE` (Acts III / IV / free play 15 / 10 / 8), never twice in a row, never while catching up. Tobias warns the evening before ("My hens are laying upside down. Tornado tomorrow.") at last call and at the top of the day summary (`Game.tornado_tomorrow`).
+- `scripts/world/tornado.gd` (`Tornado`, started by `StoryDirector` at 14:00 or when the doors open): green sky (`DayNight.STORM` palette blended by `storm`, back to normal afterwards), full wind, dust at max, tumbleweeds, looped gusts, an opening shot "TORNADO!".
+- Prep, 120 s countdown + checklist in the HUD event line: nail 4 shutters (E x3 each, planks appear), bring 3 street barrels inside (E), tie up Bessie by the west trough (lasso).
+- Passage, 30 s: a funnel (two open cones with `assets/shaders/tornado.gdshader` + one capped dust skirt, 3D wind roar) crosses the main street, camera shake by distance, residents hide; loose barrels, Bessie (if not tied), a plank stack, a hay bale and the post box spiral up and away. A seated customer: "It's not mine." Silas: "(from the barrel) Nobody in here."
+- Aftermath: half a table per open window + 1 for barrels left out + 1 for a loose Bessie (max 3) tables knocked over ("BROKEN", customers avoid them, E repairs for 15 $). Debris lands from the sky for 3 days: the piano on the store roof (sell 30 $), Ezra in his bathtub (hand back 15 $; Cornelius measures him), Bessie on the sheriff's roof if loose (5 $), and a longhorn mount (to the build inventory) or a purse (20 $). Amos arrives late with his food excuse.
+- Save: `tornado_day`, `debris`, `broken` in `Game.story` (sanitised). Debug: `--force-event=tornado` (prep starts right after the New game intro).
+- Fix: the HUD event line now has text for raiders, gold rush, photographer and love letter days (EVTS_* keys were missing).
+- Tests 778 -> 836. Screenshots 47-49.
+
 ## 2026-12-11 - Slice 4: Dr Quackenbush's Miracle Tonic (branch story/act1)
 
 - Act II quest (GDD 4.5), opens on day 6 or at level 5 (`Story.tonic_due`), state in `Game.story` (`tonic` step, `tonic_path`, `tonic_day`, `quack_days`; saved, sanitised).

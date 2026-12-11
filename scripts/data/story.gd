@@ -3,7 +3,8 @@ class_name Story
 ## `Game.story` (saved, v3): {"signatures": [resident ids], "evidence": [ids], "flags": {id: true},
 ## "payments": [] or one status per PAYMENTS entry, "help": catch-up days left, "amos": sheriff calls so far,
 ## "raids_won": Monday raids repelled (WANTED poster), "tonic": Quackenbush quest step (Tonic), "tonic_path":
-## "" or a Tonic.PATHS choice, "tonic_day": day of the choice, "quack_days": days left as the free dishwasher}.
+## "" or a Tonic.PATHS choice, "tonic_day": day of the choice, "quack_days": days left as the free dishwasher,
+## "tornado_day": day of the last tornado, "debris": DEBRIS ids still lying around town, "broken": tables to repair}.
 ## Calendar entries with behaviour: Act I (StoryDirector) and the Act II tonic quest (Tonic, from day 6 or level 5).
 
 ## Each act opens at the first of its conditions met: day OR level (level -1 = day only).
@@ -26,7 +27,7 @@ const CALENDAR := {
 	28: ["fair_prep"], 29: ["fair_eve"], 30: ["fair", "payment_3"],
 }
 ## Entries implemented today: on their day the random event roll is skipped.
-const ACTIVE := ["sheriff_visit", "first_trouble", "bessie", "inspection", "loan_offer"]
+const ACTIVE := ["sheriff_visit", "first_trouble", "bessie", "inspection", "loan_offer", "tornado"]
 
 const FIRST_TROUBLE_DAY := 2
 const BESSIE_DAYS := Vector2i(3, 5) ## Bessie waits on the bank porch from day 3 until roped (Act I only)
@@ -41,7 +42,7 @@ enum Pay { PENDING, PAID, MISSED }
 const SEIZED_TABLES := 2 ## tables the bailiff labels while a payment is late (customers will not sit there)
 
 ## Random event of the day (GDD 5.3): [event ids sharing the weight, weight per column [I, II, III, IV, V / free]].
-## "" = an ordinary day. Later slices add rows (tornado, robberies, sabotage, the Nation). The Monday raiders
+## "" = an ordinary day. Later slices add rows (robberies, sabotage, the Nation). The Monday raiders
 ## are not weighted: raid_due() overrides the roll (100 % in Acts II-IV, 50 % in Act V / free play).
 const EVENT_TABLE := [
 	[[""], [50, 35, 25, 20, 30]],
@@ -49,6 +50,7 @@ const EVENT_TABLE := [
 	[["sandstorm"], [10, 10, 10, 5, 8]],
 	[["famous_guest", "big_order"], [10, 10, 10, 10, 10]],
 	[["gold_rush", "photographer", "love_letter"], [10, 15, 15, 10, 20]], # comic events (4.9)
+	[["tornado"], [0, 0, 15, 10, 8]], # GDD 4.2, mandatory on day 14 (CALENDAR)
 ]
 ## Catch-up (GDD 5.1): money < 0 or reputation < HELP_REP gives a help event for HELP_DAYS days.
 const HELP_EVENTS := ["festival", "thirsty_miners"]
@@ -97,10 +99,47 @@ const QUACK_DAYS := 5 ## the ruined doctor washes mugs for free (sabotage)
 const GREEN_DRAIN := 2.0 ## green customers lose patience twice as fast
 const GREEN_CAPTIONS := 4 ## GREEN_SAY_1..n over their heads
 
+## The tornado (GDD 4.2): mandatory on day 14, then weighted (EVENT_TABLE); Tobias warns the evening before.
+## Prep (nail the shutters, bring the barrels in, tie Bessie) from TORNADO_HOUR or when the doors open, then the
+## passage; unfinished tasks break saloon tables (repaired for REPAIR_COST each); DEBRIS lands around town.
+const TORNADO_HOUR := 14.0
+const TORNADO_HOUR_FORCED := 6.6 ## debug --force-event=tornado: right after the New game intro
+const TORNADO_PREP := 120.0 ## seconds to get ready
+const TORNADO_PASS := 30.0 ## seconds the funnel takes to cross the main street
+const TORNADO_WINDOWS := 4
+const TORNADO_BARRELS := 3
+const TORNADO_NAILS := 3 ## hammer blows per shutter
+const TORNADO_BROKEN_MAX := 3
+const REPAIR_COST := 15
+const DEBRIS_DAYS := 3 ## what landed stays this many days, then the town tidies up
+## id -> cash when taken (sold or handed back); "longhorn" goes to the build inventory instead (a decor item).
+const DEBRIS := {"piano": 30, "tub": 15, "cow": 5, "longhorn": 0, "purse": 20}
+
 
 static func fresh() -> Dictionary:
 	return {"signatures": [], "evidence": [], "flags": {}, "payments": [], "help": 0, "amos": 0, "raids_won": 0,
-		"tonic": Tonic.NONE, "tonic_path": "", "tonic_day": 0, "quack_days": 0}
+		"tonic": Tonic.NONE, "tonic_path": "", "tonic_day": 0, "quack_days": 0, "tornado_day": 0, "debris": [], "broken": 0}
+
+
+## Tables the tornado breaks: half a table per window left open, one if barrels stayed out, one if Bessie
+## was not tied (she takes the porch rail with her). 0 when every task is done.
+static func tornado_damage(open_windows: int, barrels_out: int, bessie_tied: bool) -> int:
+	return mini(TORNADO_BROKEN_MAX, ceili(open_windows / 2.0) + (1 if barrels_out > 0 else 0) + (0 if bessie_tied else 1))
+
+
+## What lands around town after the passage: the piano on a roof, Ezra in his bathtub, Bessie on a roof
+## if she was not tied, and the rare thing that fell from the sky (decor or a purse, by day).
+static func tornado_debris(day: int, bessie_tied: bool) -> Array:
+	var out := ["piano", "tub"]
+	if not bessie_tied:
+		out.append("cow")
+	out.append("longhorn" if _chance("sky%d" % day) < 0.5 else "purse")
+	return out
+
+
+## True on the mornings the debris has outstayed its welcome.
+static func debris_expired(day: int, s: Dictionary) -> bool:
+	return not s.debris.is_empty() and day > int(s.tornado_day) + DEBRIS_DAYS
 
 
 ## The tonic quest opens with Act II: day 6 or level 5, whichever comes first.
@@ -203,6 +242,8 @@ static func event_weights(col: int) -> Dictionary:
 ## The random event of `day` (deterministic per day): none on day 1 or on implemented story days, never
 ## yesterday's event again, only help events while catching up.
 static func roll_event(day: int, level: int, prev: String, help: bool) -> String:
+	if events(day).has("tornado"): # GDD 5.2: day 14, before the Monday raid it falls on
+		return "tornado"
 	if day < 2 or blocks_random(day):
 		return ""
 	if raid_due(day, level, help): # GDD 5.3: Mondays override the weighted roll
@@ -291,8 +332,12 @@ static func inspection_passed(dirty_tables: int, carrying_mugs: bool) -> bool:
 
 
 ## Localization key of the journal's current objective.
-static func objective(day: int, s: Dictionary) -> String:
+static func objective(day: int, s: Dictionary, event := "") -> String:
 	var flags: Dictionary = s.flags
+	if event == "tornado" and not flags.has("tornado_%d" % day):
+		return "OBJ_TORNADO"
+	if int(s.broken) > 0:
+		return "OBJ_REPAIR"
 	if day <= 1:
 		return "OBJ_DAY1"
 	if day == FIRST_TROUBLE_DAY:
@@ -338,7 +383,7 @@ static func sanitize(src) -> Dictionary:
 	if p is Array and p.size() == PAYMENTS.size():
 		for v in p:
 			s.payments.append(clampi(int(v), Pay.PENDING, Pay.MISSED))
-	for key: String in ["help", "amos", "raids_won", "tonic_day", "quack_days"]:
+	for key: String in ["help", "amos", "raids_won", "tonic_day", "quack_days", "tornado_day", "broken"]:
 		var n = src.get(key, 0)
 		if n is int or n is float:
 			s[key] = clampi(int(n), 0, 100000)
@@ -351,4 +396,10 @@ static func sanitize(src) -> Dictionary:
 	elif s.tonic == Tonic.DONE: # a finished quest without a valid choice: treat it as denounced
 		s.tonic_path = "denounce"
 	s.quack_days = mini(s.quack_days, QUACK_DAYS)
+	s.broken = mini(s.broken, TORNADO_BROKEN_MAX)
+	var deb = src.get("debris", [])
+	if deb is Array:
+		for v in deb:
+			if v is String and DEBRIS.has(v) and not s.debris.has(v):
+				s.debris.append(v)
 	return s

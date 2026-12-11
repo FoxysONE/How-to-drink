@@ -5,7 +5,8 @@ extends Node
 ## the random event on those days; the day-2 troublemaker is timed by SaloonWorld. Also: the bailiff's
 ## SEIZED tables, Bessie's encores, the photographer, Old Gus's gold rush, the Monday raid (Raid) with
 ## Mortimer's WANTED poster, the ambush bandits on the west road, and Dr Quackenbush's tonic quest (Act II:
-## a green customer to follow, the crate of flasks behind the stable, the offer, the chase). State goes through Game.
+## a green customer to follow, the crate of flasks behind the stable, the offer, the chase), the tornado (Tornado)
+## with its broken tables and the debris it leaves around town. State goes through Game.
 
 const INSPECTOR_SPOT := Vector3(0.6, 0, -2.7) ## just inside the saloon doors, facing the room
 const INSPECTION_AFTER := 20.0 ## seconds after opening
@@ -41,6 +42,13 @@ var guide: CharacterVisual
 var guide_walking := false
 var _guide_tw: Tween
 var _guide_tag: Label3D
+var tornado: Tornado
+var debris := {} ## Story.DEBRIS id -> its node in town
+## Where each piece lands: [x, z] searched for a roof (the first collider above 2.5 m from z on), or a street spot.
+const DEBRIS_ROOF := {"piano": Vector2(1.6, 11.0), "cow": Vector2(11.4, 11.0)}
+const DEBRIS_STREET := {"tub": Vector3(-4.6, 0, 10.2), "longhorn": Vector3(3.2, 0, 6.0), "purse": Vector3(3.2, 0, 6.0)}
+const DEBRIS_MODEL := {"piano": "piano", "cow": "cow", "tub": "washtub", "longhorn": "longhorn_mount", "purse": "sack"}
+const DEBRIS_TAG := {"piano": "DEBRIS_TAG_PIANO", "cow": "BESSIE_NAME", "tub": "DEBRIS_TAG_TUB", "longhorn": "DEBRIS_TAG_SKY", "purse": "DEBRIS_TAG_SKY"}
 
 
 func _ready() -> void:
@@ -67,8 +75,15 @@ func _process(delta: float) -> void:
 	if not enabled:
 		return
 	sync_seized()
+	sync_broken()
+	sync_debris()
 	sync_ambush()
 	sync_tonic()
+	if tornado == null and Game.event == "tornado" and not Game.story_flag("tornado_%d" % Game.day) \
+			and (Game.phase == Game.Phase.OPEN or (Game.phase == Game.Phase.PREP and Game.hour() >= tornado_hour())) \
+			and not world.ui.is_modal_open() and not Game.build_active \
+			and not world.get_children().any(func(n: Node) -> bool: return n is Cutscene):
+		start_tornado(true)
 	if guide_walking and guide.global_position.distance_to(world.player.global_position) > GUIDE_RANGE:
 		lose_guide()
 	if raid == null and Game.event == "raiders" and not Game.story_flag("raid_%d" % Game.day) \
@@ -141,6 +156,9 @@ func _morning() -> void:
 	if raid:
 		raid.queue_free()
 		raid = null
+	if tornado:
+		tornado.queue_free()
+		tornado = null
 	if bessie:
 		bessie.queue_free()
 		bessie = null
@@ -207,6 +225,106 @@ func sync_wanted() -> void:
 	var bounty := Story.wanted_bounty(won)
 	var price := tr("WANTED_PIE") if bounty == Story.WANTED_BOUNTIES.back() else "%d $" % bounty
 	_wanted.text = "%s\n\n%s\n%s" % [tr("RAID_BOSS"), price, tr("WANTED_BANDAGES") % won]
+
+
+# ------------------------------------------------------------------ the tornado (GDD 4.2)
+static func tornado_hour() -> float:
+	return Story.TORNADO_HOUR_FORCED if Game.forced_event() == "tornado" else Story.TORNADO_HOUR
+
+
+func start_tornado(cinematic: bool) -> Tornado:
+	tornado = Tornado.new()
+	tornado.world = world
+	world.add_child(tornado)
+	tornado.start(cinematic)
+	return tornado
+
+
+## Game.story.broken tables (from the last one) lie knocked over until repaired (E, Story.REPAIR_COST).
+func sync_broken() -> void:
+	var want := int(Game.story.broken)
+	var now := world.tables.filter(func(t: SaloonTable) -> bool: return t.broken).size()
+	for i in range(world.tables.size() - 1, -1, -1):
+		var t: SaloonTable = world.tables[i]
+		if now < want and not t.broken:
+			t.set_broken(true)
+			now += 1
+	for t: SaloonTable in world.tables:
+		if now > want and t.broken:
+			t.set_broken(false)
+			now -= 1
+
+
+## The debris in town follows Game.story.debris: E sells it / hands it back (Game.take_debris). `drop` (right
+## after the passage) drops each piece from the sky in turn; Cornelius comes to measure Ezra in his bathtub.
+func sync_debris(drop := false) -> void:
+	for id: String in debris.keys():
+		if not Game.story.debris.has(id):
+			debris[id].queue_free()
+			debris.erase(id)
+	var n := 0
+	for id: String in Game.story.debris:
+		if debris.has(id):
+			continue
+		var node := Node3D.new()
+		node.name = "Debris_" + id
+		world.add_child(node)
+		node.global_position = _debris_spot(id)
+		var m: Node3D = load("res://assets/models/%s.glb" % DEBRIS_MODEL[id]).instantiate()
+		Visuals.texture(m)
+		node.add_child(m)
+		match id:
+			"piano":
+				m.rotation = Vector3(0.12, 0.5, -0.18) # landed slightly askew
+			"cow":
+				m.rotation.y = 1.2
+			"longhorn":
+				m.rotation = Vector3(-PI / 2.0 + 0.2, 0.6, 0) # lying in the dust
+				m.position.y = 0.12
+			"tub":
+				m.scale = Vector3.ONE * 1.7 # the washtub, bathtub-sized
+				var ezra := CharacterVisual.make("banker", int(Residents.get_data("ezra").seed))
+				m.add_child(ezra) # falls with his tub
+				ezra.scale = Vector3.ONE / 1.7
+				ezra.position = Vector3(0, -0.12, 0) # up to his chest in the tub
+				ezra.pose = CharacterVisual.Pose.STAND
+				_label3d(tr("EZRA_TUB"), node, 2.6).modulate = UITheme.CREAM
+				if drop:
+					undertaker_measures(world, [Vector3(-27, 0, 12.5)], node.global_position)
+		var tag := _label3d(tr(DEBRIS_TAG[id]), node, 2.1 if id != "piano" else 2.4)
+		tag.modulate = UITheme.GOLD
+		var height := node.global_position.y
+		var it := Interactable.make(Vector3(1.8, height + 2.4, 1.8), Vector3(0, 1.2 - height / 2.0, 0)) # reaches the street under a roof
+		it.collision_layer = 8
+		it.prompt_fn = func(_p: Node) -> String: return tr("PROMPT_DEBRIS_" + id.to_upper()) % Story.DEBRIS[id]
+		it.interacted.connect(func(_p: Node) -> void:
+			if Game.take_debris(id):
+				Game.sfx("coin")
+				FX.burst(get_tree(), "sparkle", node.global_position + Vector3(0, 1, 0)))
+		node.add_child(it)
+		debris[id] = node
+		if drop:
+			m.position.y += 22.0
+			var tw := m.create_tween()
+			tw.tween_interval(0.7 * n)
+			tw.tween_property(m, "position:y", m.position.y - 22.0, 1.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.tween_callback(func() -> void:
+				Game.sfx("thud", node.global_position)
+				FX.burst(get_tree(), "dust", node.global_position + Vector3(0, 0.3, 0)))
+			n += 1
+
+
+func _debris_spot(id: String) -> Vector3:
+	if DEBRIS_STREET.has(id):
+		return DEBRIS_STREET[id]
+	var at: Vector2 = DEBRIS_ROOF[id]
+	var space := world.get_world_3d().direct_space_state
+	for k in 24: # walk north from the street until something roof-high is under us
+		var z := at.y + 0.5 * k
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, 40, z), Vector3(at.x, -1, z), 1))
+		if not hit.is_empty() and hit.position.y > 2.5:
+			return hit.position + Vector3(0, 0, 0.8)
+	return Vector3(at.x, 4.0, 15.0)
 
 
 # ------------------------------------------------------------------ ambushes (GDD 4.6)

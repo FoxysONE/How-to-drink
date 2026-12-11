@@ -1,16 +1,21 @@
 class_name SaloonTable
 extends Interactable
-## A table with two chairs. Gets dirty when a customer leaves; dirty or seized (Ezra's bailiff) tables seat no one.
+## A table with two chairs. Gets dirty when a customer leaves; dirty, seized (Ezra's bailiff) or broken (the
+## tornado; E repairs it for Story.REPAIR_COST) tables seat no one.
 
 var seats: Array[Dictionary] = [] # {pos: Vector3 (seat), approach: Vector3, facing: float, occupant: Node}
 var dirty := false
 var seized := false
+var broken := false
 var _mugs: Node3D
 var _seized_tag: Label3D
+var _broken_tag: Label3D
 
 
 func _ready() -> void:
 	prompt_fn = func(player: Player) -> String:
+		if broken:
+			return tr("PROMPT_REPAIR") % Story.REPAIR_COST
 		if not dirty:
 			return ""
 		return tr("PROMPT_HANDS_FULL") if player.held != "" else tr("PROMPT_CLEAN")
@@ -43,8 +48,21 @@ func set_seized(value: bool) -> void:
 		_seized_tag = null
 
 
+## Knocked over by the tornado: legs in the air, customers keep away until it is repaired.
+func set_broken(value: bool) -> void:
+	broken = value
+	if broken and _broken_tag == null:
+		_broken_tag = StoryDirector._label3d(tr("BROKEN"), self, 1.25)
+		_broken_tag.modulate = UITheme.BRICK
+		rotation.z = 0.35
+	elif not broken and _broken_tag:
+		_broken_tag.queue_free()
+		_broken_tag = null
+		rotation.z = 0.0
+
+
 func free_seat() -> int:
-	if dirty or seized:
+	if dirty or seized or broken:
 		return -1
 	for i in seats.size():
 		if seats[i].occupant == null:
@@ -53,6 +71,12 @@ func free_seat() -> int:
 
 
 func _on_interacted(player: Player) -> void:
+	if broken:
+		if Game.repair_table():
+			set_broken(false)
+			Game.sfx("thud", global_position)
+			FX.burst(get_tree(), "dust", global_position + Vector3(0, 0.6, 0))
+		return
 	if dirty and player.held == "":
 		set_dirty(false)
 		player.set_held("dirty_mugs")

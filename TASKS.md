@@ -34,6 +34,8 @@
 - [ ] Owner: playtest slice 3 (checklist in HANDOFF.md): raid fun and clock length (75 s), whether 25 % of the cash is fair, the ambush walk to the west road.
 - [x] Slice 4: Dr Quackenbush's Miracle Tonic (green customers, guided walk, crate behind the stable, 3-way dilemma, chase, cure, free dishwasher, Honest Tonic, Hattie's signature, `--force-event=tonic`).
 - [ ] Owner: playtest slice 4 (checklist in HANDOFF.md): green customer readability, guide pace, 200 $ vs the 3-day penalty, chase length. Still open in Act II: moustache contest, Sunday train party, Rosalie day 4.
+- [x] Slice 5: the Tornado (day 14 + weighted Acts III/IV/free, Tobias's warning, green sky, 2-minute prep checklist, funnel passage, flying props, broken tables, debris to sell/keep for 3 days, running gags, `--force-event=tornado`).
+- [ ] Owner: playtest slice 5 (checklist in HANDOFF.md): prep length (120 s), damage vs 15 $ repairs, funnel look, shake strength.
 - [ ] Owner: play a duel (troublemaker incident -> duel) and a new game (intro); check audio levels; confirm the licences of the sounds and the weapon/cloud packs (ASSET_LICENSES.md).
 - [ ] Owner: review the D-style townsfolk in game (docs/compare/models/cast_v11_*.png, docs/characters_proto/anim_sheet.png) and the new animations; UI portraits (`assets/ui/portraits/`) still show the old faces.
 - [ ] Owner review of the deadpan character style (docs/compare/models/cast_v10_*.png); then seated customers at every table type in game and the UI portraits (`assets/ui/portraits/` still show the old faces).

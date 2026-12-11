@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_story, test_tonic, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause]
+		test_day_cycle, test_story, test_tonic, test_tornado, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -525,9 +525,9 @@ func test_story() -> void:
 		if d < 1 or d > 30:
 			bad += 1
 	for id: String in Story.ACTIVE:
-		if not Story.CALENDAR.keys().any(func(d: int) -> bool: return d <= 5 and Story.events(d).has(id)):
+		if not Story.CALENDAR.keys().any(func(d: int) -> bool: return (d <= 5 or id == "tornado") and Story.events(d).has(id)):
 			bad += 1
-	check(bad == 0 and Story.CALENDAR.size() == 20, "calendar: 20 days within 1..30, implemented events all in Act I")
+	check(bad == 0 and Story.CALENDAR.size() == 20, "calendar: 20 days within 1..30, implemented events in Act I (and the day-14 tornado)")
 	check(Story.blocks_random(2) and Story.blocks_random(3) and Story.blocks_random(5) and not Story.blocks_random(4) and not Story.blocks_random(7),
 		"implemented story days skip the random event")
 	check(Story.missed_payments(10, [0, 0, 0]).is_empty() and Story.missed_payments(11, [0, 0, 0]) == [0] and Story.missed_payments(31, [1, 0, 2]) == [1],
@@ -713,6 +713,94 @@ func test_raid_rules() -> void:
 		check(tr(k) != k, "raid string %s exists" % k)
 
 
+## The tornado (GDD 4.2): trigger (day 14, weights, catch-up, Tobias's warning), damage, debris, save.
+func test_tornado() -> void:
+	check(Story.roll_event(14, 1, "", false) == "tornado" and Story.roll_event(14, 9, "raiders", true) == "tornado",
+		"day 14: the tornado, mandatory (even while catching up, even on a Monday)")
+	check(not Story.event_weights(0).has("tornado") and not Story.event_weights(1).has("tornado")
+		and Story.event_weights(2).tornado == 15.0 and Story.event_weights(3).tornado == 10.0 and Story.event_weights(4).tornado == 8.0,
+		"weights 0 / 0 / 15 / 10 / 8 (GDD 5.3)")
+	var early := 0
+	for d in range(2, 13):
+		if Story.roll_event(d, 1, "", false) == "tornado":
+			early += 1
+	var n_free := 0
+	var days := 0
+	var help := 0
+	var twice := 0
+	for d in range(31, 1031):
+		if Story.weekday(d) == 0:
+			continue
+		days += 1
+		if Story.roll_event(d, 1, "", false) == "tornado":
+			n_free += 1
+		if Story.roll_event(d, 1, "", true) == "tornado":
+			help += 1
+		if Story.roll_event(d, 1, "tornado", false) == "tornado":
+			twice += 1
+	check(early == 0 and n_free > days * 0.04 and n_free < days * 0.15 and help == 0 and twice == 0,
+		"free play: about 8 / 91 of the days (%d / %d), none in Acts I-II, none while catching up, never twice in a row" % [n_free, days])
+	Game.reset_new_game()
+	Game.day = 13
+	Game.money = 100
+	check(Game.tornado_tomorrow(), "day 13: Tobias warns about day 14")
+	var notes := []
+	var grab := func(t: String) -> void: notes.append(t)
+	Game.notified.connect(grab)
+	Game.phase = Game.Phase.OPEN
+	Game.last_call()
+	Game.notified.disconnect(grab)
+	check(notes.has(tr("TORNADO_WARN")), "the warning comes at closing time")
+	var agree := true
+	Game.reputation = 3.0 # not catching up
+	for d in range(31, 80):
+		Game.day = d
+		agree = agree and Game.tornado_tomorrow() == (Story.roll_event(d + 1, Game.level(), Game.event, false) == "tornado")
+	check(agree, "the warning predicts tomorrow's roll")
+	var td := 31
+	while Story.roll_event(td + 1, 1, "", false) != "tornado" or Story.weekday(td + 1) == 0:
+		td += 1
+	Game.day = td
+	Game.event = ""
+	Game.money = -5
+	check(not Game.tornado_tomorrow(), "a player in trouble gets no random tornado (and no warning)")
+	check(Story.tornado_damage(0, 0, true) == 0 and Story.tornado_damage(1, 0, true) == 1 and Story.tornado_damage(2, 0, true) == 1
+		and Story.tornado_damage(3, 0, true) == 2 and Story.tornado_damage(0, 1, true) == 1 and Story.tornado_damage(0, 0, false) == 1
+		and Story.tornado_damage(4, 3, false) == Story.TORNADO_BROKEN_MAX, "damage: half a table per open window, +1 barrels out, +1 Bessie loose, max 3")
+	var deb := Story.tornado_debris(14, true)
+	check(deb.has("piano") and deb.has("tub") and not deb.has("cow") and (deb.has("longhorn") != deb.has("purse"))
+		and Story.tornado_debris(14, false).has("cow"), "debris: piano, Ezra's tub, the sky's gift, Bessie only if loose")
+	Game.reset_new_game()
+	Game.day = 14
+	Game.money = 100
+	check(Game.tornado_passed(4, 3, false) == 3 and Game.story.broken == 3 and Game.story_flag("tornado_14") and Game.story.tornado_day == 14
+		and Game.story.debris.has("cow"), "nothing prepared: 3 tables broken, Bessie on a roof")
+	check(Story.objective(14, Game.story, "") == "OBJ_REPAIR" and Story.objective(15, Story.fresh(), "tornado") == "OBJ_TORNADO", "journal objectives")
+	check(Game.take_debris("piano") and Game.money == 130 and not Game.take_debris("piano"), "the piano sells once")
+	Game.story.debris.append("longhorn")
+	check(Game.take_debris("longhorn") and Game.furniture.get("longhorn", 0) == 1 and Game.money == 130, "the longhorn mount goes to the decor inventory")
+	check(Game.repair_table() and Game.story.broken == 2 and Game.money == 130 - Story.REPAIR_COST, "repair: one table, 15 $")
+	Game.money = 3
+	check(not Game.repair_table() and Game.story.broken == 2, "no money, no repair")
+	Game.save_game("test")
+	var snap := [Game.story.debris.duplicate(), Game.story.broken, Game.story.tornado_day]
+	Game.reset_new_game()
+	check(Game.load_game("test") and [Game.story.debris, Game.story.broken, Game.story.tornado_day] == snap, "tornado state survives save/load")
+	var bad := Story.sanitize({"debris": ["piano", "nope", 3, "piano"], "broken": 99, "tornado_day": -4})
+	check(bad.debris == ["piano"] and bad.broken == Story.TORNADO_BROKEN_MAX and bad.tornado_day == 0, "bad tornado data sanitised")
+	Game.day = 14 + Story.DEBRIS_DAYS
+	Game._story_morning()
+	check(not Game.story.debris.is_empty(), "debris stays a few days")
+	Game.day += 1
+	Game._story_morning()
+	check(Game.story.debris.is_empty() and Game.story.broken == 2, "then the town tidies up (broken tables stay until repaired)")
+	for k: String in ["EVT_TORNADO", "EVTS_TORNADO", "EVTS_RAIDERS", "TORNADO_HUD_PREP", "PROMPT_NAIL", "PROMPT_REPAIR", "TORNADO_NOT_MINE",
+			"NOTE_TORNADO_DAMAGE", "PROMPT_DEBRIS_PIANO", "PROMPT_DEBRIS_TUB", "PROMPT_DEBRIS_COW", "PROMPT_DEBRIS_PURSE", "PROMPT_DEBRIS_LONGHORN",
+			"NOTE_DEBRIS_PIANO", "NOTE_DEBRIS_TUB", "NOTE_DEBRIS_COW", "NOTE_DEBRIS_PURSE", "OBJ_TORNADO", "OBJ_REPAIR", "SILAS_BARREL"]:
+		check(tr(k) != k, "tornado string %s exists" % k)
+	Game.reset_new_game()
+
+
 ## Dr Quackenbush's Miracle Tonic (GDD 4.5): trigger, steps, the three answers, green customers, save.
 func test_tonic() -> void:
 	var s := Story.fresh()
@@ -857,6 +945,72 @@ func test_tonic_world() -> void:
 		c.queue_free()
 	Game.reset_new_game()
 	await _frames(3)
+
+
+## The tornado in the world: prep tasks, HUD, green sky, the passage, damage, debris, cleanup.
+func test_tornado_world() -> void:
+	Game.reset_new_game()
+	for c in world.customers.get_children():
+		c.queue_free()
+	var d: StoryDirector = world.story
+	Game.day = 14
+	Game.money = 100
+	var t := d.start_tornado(false)
+	check(t.step == Tornado.Step.PREP and t._shutters.size() == 4 and t._flyers.size() == 7 and t.bessie != null and t.funnel != null,
+		"prep: 4 shutters, 3 barrels + 3 street things + Bessie loose, the funnel on the plain")
+	check(t.hud_text().contains("[ ]") and t.hud_text().contains("2:00"), "HUD: countdown and checklist")
+	check(t._shutters[0].get_child(0).get_prompt(world.player) != "", "a shutter asks to be nailed")
+	for i in Story.TORNADO_NAILS:
+		t.nail(0)
+	check(t.windows_nailed() == 1 and t._shutters[0].get_child(0).get_prompt(world.player) == "", "three blows: one shutter nailed")
+	t.bring_in(t._barrels[0])
+	check(t.barrels_in == 1 and not t._flyers.has(t._barrels[0]), "one barrel brought inside")
+	t.bessie.lasso()
+	check(t.bessie_tied and not t._flyers.has(t.bessie) and t.hud_text().contains("[x]"), "Bessie tied (lasso)")
+	await _frames(20)
+	var hor: Color = DayNight.sample(Game.hour()).hor
+	world.day_night.storm = 1.0
+	world.day_night.update_now()
+	check(world.env.fog_light_color.is_equal_approx(Color(DayNight.STORM.fog)) and not hor.is_equal_approx(Color(DayNight.STORM.hor)), "storm 1: the green palette replaces the hour's")
+	world.day_night.storm = 0.0
+	await _frames(20)
+	check(world.day_night.storm > 0.0, "the sky turns green over a few seconds")
+	t.time_left = 0.01
+	await _frames(3)
+	check(t.step == Tornado.Step.PASSAGE and world.sim.hiding, "the passage: the town hides")
+	for i in 70: # step the passage by hand (no time scale: other tests' timers stay put)
+		if t.step == Tornado.Step.PASSAGE:
+			t._process(0.5)
+	check(t.step == Tornado.Step.AFTER, "the funnel crosses the street")
+	check(t._flyers.is_empty() and t._barrels[1].process_mode == Node.PROCESS_MODE_DISABLED and t._barrels[0].process_mode != Node.PROCESS_MODE_DISABLED
+		and t.bessie.process_mode != Node.PROCESS_MODE_DISABLED, "the barrels left out flew away; the tied cow and the barrel inside stayed")
+	var expect := Story.tornado_damage(3, 2, true)
+	var broken := world.tables.filter(func(x: SaloonTable) -> bool: return x.broken)
+	check(Game.story.broken == expect and broken.size() == expect and Game.story_flag("tornado_14"), "damage: %d tables broken" % expect)
+	check(d.debris.has("piano") and d.debris.has("tub") and not d.debris.has("cow") and d.debris.piano.global_position.y > 2.5,
+		"debris lands: the piano on a roof, Ezra in his tub (piano at %.1f m)" % d.debris.piano.global_position.y)
+	var dummy := Node.new()
+	var on_broken := 0
+	for i in 40:
+		var s := world.claim_seat(dummy)
+		if not s.is_empty() and s.table.broken:
+			on_broken += 1
+		world.release_seat(dummy)
+	dummy.free()
+	check(on_broken == 0 and broken.all(func(x: SaloonTable) -> bool: return x.free_seat() == -1), "nobody sits at a broken table")
+	broken[0]._on_interacted(world.player)
+	check(not broken[0].broken and Game.story.broken == expect - 1 and Game.money == 100 - Story.REPAIR_COST, "E on a broken table: repaired for 15 $")
+	Game.take_debris("tub")
+	d.sync_debris()
+	check(not d.debris.has("tub"), "Ezra's tub handed back: gone from the street")
+	d._morning()
+	await _frames(3)
+	check(d.tornado == null and world.day_night.storm == 0.0 and not world.sim.hiding, "next morning: clean sky, the tornado props are gone")
+	check(StoryDirector.tornado_hour() == Story.TORNADO_HOUR, "prep starts at 14:00 (or when the doors open)")
+	Game.reset_new_game()
+	d.sync_debris()
+	d.sync_broken()
+	await _frames(2)
 
 
 ## Monday raid and ambush in the world: each counter, the till, the poster, the bandits.

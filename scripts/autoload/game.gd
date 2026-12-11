@@ -55,6 +55,7 @@ const EVENTS := {
 	"photographer": {}, # StoryDirector: stand still 30 s at 19:00
 	"love_letter": {}, # find the recipient (deliver_letter): a wedding festival tomorrow
 	"raiders": {}, # Mondays (Story.raid_due): Mortimer's gang at 15:00 (Raid)
+	"tornado": {"spawn": 1.3}, # day 14 + weighted (Story): prep from 14:00, then the passage (Tornado)
 }
 
 var event := "" ## today's event id, "" = an ordinary day
@@ -235,6 +236,8 @@ func last_call() -> void:
 		phase = Phase.LAST_CALL
 		phase_changed.emit(phase)
 		notify(tr("NOTE_LAST_CALL"))
+		if tornado_tomorrow():
+			notify(tr("TORNADO_WARN"))
 
 
 ## Called by the world once the last customer has left after last call.
@@ -270,6 +273,8 @@ func finish_day() -> Dictionary:
 	report.insights = day_insights(report, comfort())
 	if saloon_closed():
 		report.insights.insert(0, tr("INSIGHT_TONIC_CLOSED"))
+	if tornado_tomorrow():
+		report.insights.insert(0, tr("TORNADO_WARN"))
 	phase = Phase.SUMMARY
 	phase_changed.emit(phase)
 	money_changed.emit(money)
@@ -894,6 +899,9 @@ func _story_morning() -> void:
 	if day == Story.LOAN_OFFER_DAY + 1 and story.payments.is_empty():
 		_grant_plan()
 	_tonic_morning()
+	if Story.debris_expired(day, story):
+		story.debris = []
+		notify(tr("NOTE_DEBRIS_GONE"))
 	for i: int in Story.missed_payments(day, story.payments):
 		story.payments[i] = Story.Pay.MISSED
 		set_story_flag("missed_payment_%d" % (i + 1))
@@ -1015,6 +1023,47 @@ func raid_lost() -> int:
 	change_reputation(-Story.RAID_REP / 2.0)
 	notify(tr("NOTE_RAID_LOST") % loss)
 	return loss
+
+
+## Tobias the farmer, the evening before (GDD 4.2): "My hens are laying upside down. Tornado tomorrow."
+## Predicts tomorrow's roll with the catch-up test the morning will run.
+func tornado_tomorrow() -> bool:
+	var help: bool = int(story.help) > 0 or money < 0 or reputation < Story.HELP_REP
+	return Story.roll_event(day + 1, level(), event, help) == "tornado"
+
+
+## The funnel has crossed the street (Tornado): unfinished prep breaks tables, debris lands around town.
+func tornado_passed(open_windows: int, barrels_out: int, bessie_tied: bool) -> int:
+	set_story_flag("tornado_%d" % day)
+	var dmg := Story.tornado_damage(open_windows, barrels_out, bessie_tied)
+	story.broken = mini(int(story.broken) + dmg, Story.TORNADO_BROKEN_MAX)
+	story.tornado_day = day
+	story.debris = Story.tornado_debris(day, bessie_tied)
+	notify(tr("NOTE_TORNADO_DAMAGE") % [dmg, Story.REPAIR_COST] if dmg > 0 else tr("NOTE_TORNADO_SAFE"))
+	return dmg
+
+
+## Something that landed (Story.DEBRIS): sold or handed back for cash, the longhorn mount kept as decor.
+func take_debris(id: String) -> bool:
+	if not story.debris.has(id):
+		return false
+	story.debris.erase(id)
+	var cash: int = Story.DEBRIS[id]
+	if id == "longhorn":
+		furniture["longhorn"] = int(furniture.get("longhorn", 0)) + 1
+		notify(tr("NOTE_DEBRIS_DECOR"))
+	else:
+		earn(0, cash)
+		notify(tr("NOTE_DEBRIS_" + id.to_upper()) % cash)
+	return true
+
+
+func repair_table() -> bool:
+	if int(story.broken) <= 0 or not _pay(Story.REPAIR_COST):
+		return false
+	story.broken -= 1
+	notify(tr("NOTE_REPAIRED"))
+	return true
 
 
 ## Running gag: the line Amos arrives with, a new food excuse each call.

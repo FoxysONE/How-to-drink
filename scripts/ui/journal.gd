@@ -36,7 +36,7 @@ static func open(ui: GameUI) -> void:
 
 
 static func objective_text() -> String:
-	var key := Story.objective(Game.day, Game.story)
+	var key := Story.objective(Game.day, Game.story, Game.event)
 	if key == "OBJ_SEIZED":
 		return _t(key) % Story.PAYMENTS[Story.next_payment(Game.story.payments)][1]
 	if key == "OBJ_PAYMENT":

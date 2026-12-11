@@ -262,7 +262,7 @@ func claim_seat(c: Node) -> Dictionary:
 	var free := []
 	for t in tables:
 		for i in t.seats.size():
-			if t.seats[i].occupant == null and not t.dirty and not t.seized:
+			if t.seats[i].occupant == null and not t.dirty and not t.seized and not t.broken:
 				free.append({"table": t, "index": i})
 	if free.is_empty():
 		return {}

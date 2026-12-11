@@ -34,6 +34,10 @@ const WARM_KEYS := [
 	[20.6, "101a3e", "1e2a56", "34386a", "1e2240", "8aa0e0", 0.0, "4a5a94", 0.30, "26305a", 0.0022, 1.0, 0.9, "3a4070", "1a2040", 0.4],
 	[24.0, "0c1434", "1a2650", "303466", "1c2040", "8aa0e0", 0.0, "48588f", 0.30, "222c54", 0.0022, 1.0, 1.0, "3a4070", "1a2040", 0.35],
 ]
+## Tornado sky (GDD 4.2), blended over the hour's key by `storm`: sickly green, low sun, thick haze, heavy clouds.
+const STORM := {"top": "2e4a36", "mid": "5f7a48", "hor": "a6b06a", "ghor": "6a6e46", "sun": "d2df98", "sun_e": 0.55,
+	"amb": "a4b58c", "amb_e": 0.44, "fog": "8c9c62", "fog_d": 0.0065, "lamps": 0.35, "stars": 0.0,
+	"cl_lit": "9aa874", "cl_shade": "34402c", "clouds": 1.0}
 const NAMES := ["top", "hor", "ghor", "sun", "sun_e", "amb", "amb_e", "fog", "fog_d", "lamps", "stars"]
 const WARM_NAMES := ["top", "mid", "hor", "ghor", "sun", "sun_e", "amb", "amb_e", "fog", "fog_d", "lamps", "stars",
 	"cl_lit", "cl_shade", "clouds"]
@@ -42,6 +46,7 @@ const LAMP_POSTS := [Vector3(-21, 0, 4.4), Vector3(-9, 0, 4.4), Vector3(9, 0, 4.
 
 var world: SaloonWorld
 var wind := 0.5        ## 0..1 gust strength, drives dust speed and wind volume
+var storm := 0.0       ## 0..1 tornado weather (Tornado tweens it): green sky, full wind, dust at max
 
 var _moon: DirectionalLight3D
 var _stars: MultiMeshInstance3D
@@ -272,14 +277,18 @@ func update_now() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	wind = 0.55 + 0.35 * sin(_t * 0.23) + 0.1 * sin(_t * 1.7)
+	wind = lerpf(0.55 + 0.35 * sin(_t * 0.23) + 0.1 * sin(_t * 1.7), 0.85 + 0.15 * sin(_t * 2.3), storm)
+	if storm > 0.5:
+		_tumble_t = minf(_tumble_t, 4.0) # tumbleweeds by the dozen
 	_apply(Game.hour())
 	var cam := get_viewport().get_camera_3d()
 	if cam:
 		_stars.global_position = cam.global_position
 		_moon_disc.global_position = cam.global_position + moon_dir(Game.hour()) * 380.0
 		_dust.global_position = cam.global_position + Vector3(0, 1.5, 0)
-	_dust.initial_velocity_max = 1.0 + 2.5 * wind
+	_dust.initial_velocity_max = 1.0 + 2.5 * wind + 7.0 * storm
+	_dust.initial_velocity_min = 0.8 + 4.0 * storm
+	_dust.scale_amount_max = 1.2 + 2.3 * storm
 	_cloud_off.x += delta * 0.0012 * (0.5 + wind)
 	for c in world.sky_clouds: # same wind as the dust and the painted clouds
 		c.position.x += delta * (1.0 + 2.0 * wind)
@@ -290,6 +299,10 @@ func _process(delta: float) -> void:
 
 func _apply(h: float) -> void:
 	var s := sample(h)
+	if storm > 0.001:
+		for k: String in s:
+			if STORM.has(k):
+				s[k] = Color(s[k]).lerp(Color(STORM[k]), storm) if STORM[k] is String else lerpf(s[k], STORM[k], storm)
 	var env := world.env
 	var dir := sun_dir(h)
 	var sun_up := dir.y > -0.02
@@ -355,7 +368,7 @@ func _apply(h: float) -> void:
 		if is_instance_valid(l):
 			l.light_energy = _base_lights[l] * day_mult
 	var day := clampf(sun_e / 0.8, 0.0, 1.0)
-	_dust_mat.albedo_color = Color(0.93, 0.82, 0.62, lerpf(0.12, 0.5, day)).darkened(1.0 - day * 0.9)
+	_dust_mat.albedo_color = Color(0.93, 0.82, 0.62, lerpf(lerpf(0.12, 0.5, day), 0.85, storm)).darkened(1.0 - day * 0.9)
 	if _bell == null:
 		return
 	_mix_audio(h, s)

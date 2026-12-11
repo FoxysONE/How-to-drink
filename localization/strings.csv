@@ -1041,3 +1041,54 @@ OPT_TONIC_SABOTAGE,Swap the flasks for painted sarsaparilla,Échanger les flacon
 OPT_TONIC_SABOTAGE_NEED,Swap the flasks... (come back holding a sarsaparilla),Échanger les flacons... (revenez avec une salsepareille en main)
 OPT_TONIC_LATER,Think it over,Réfléchir
 DLG_NORA_TONIC,"Green faces, opera at noon... It's the doctor, I tell you! He keeps a crate behind the stable.","Des visages verts, de l'opéra à midi... C'est le docteur, je vous dis ! Il cache une caisse derrière l'écurie."
+EVT_TORNADO,Tobias was right: a tornado is coming this afternoon. Get the saloon ready before it hits.,Tobias avait raison : une tornade arrive cet après-midi. Préparez le saloon avant qu'elle ne frappe.
+EVTS_TORNADO,Today: tornado (from 14:00),Aujourd'hui : tornade (dès 14 h)
+EVTS_RAIDERS,Today: Monday raiders (15:00),Aujourd'hui : pillards du lundi (15 h)
+EVTS_GOLD_RUSH,Today: gold rush (empty until 18:00),Aujourd'hui : ruée vers l'or (vide jusqu'à 18 h)
+EVTS_PHOTOGRAPHER,Today: the photographer (19:00),Aujourd'hui : le photographe (19 h)
+EVTS_LOVE_LETTER,Today: a misaddressed love letter,Aujourd'hui : une lettre d'amour égarée
+TORNADO_WARN,"Tobias the farmer: ""My hens are laying upside down. Tornado tomorrow.""",Tobias le fermier : « Mes poules pondent à l'envers. Tornade demain. »
+TORNADO_SHOUT,TORNADO!,TORNADE !
+TORNADO_HINT,"Nail the shutters, bring the barrels in, tie up Bessie. Two minutes.","Clouez les volets, rentrez les tonneaux, attachez Bessie. Deux minutes."
+NOTE_TORNADO_PREP,"Tornado in %d seconds! Nail the 4 shutters, bring the 3 barrels in, tie up Bessie.","Tornade dans %d secondes ! Clouez les 4 volets, rentrez les 3 tonneaux, attachez Bessie."
+NOTE_TORNADO_PASS,Here it comes. Stay inside.,La voilà. Restez à l'intérieur.
+TORNADO_HUD_PREP,TORNADO IN %s,TORNADE DANS %s
+TORNADO_HUD_PASS,TORNADO! Stay inside.,TORNADE ! Restez à l'intérieur.
+TORNADO_TASK_SHUTTERS,Shutters nailed %d/%d,Volets cloués %d/%d
+TORNADO_TASK_BARRELS,Barrels inside %d/%d,Tonneaux rentrés %d/%d
+TORNADO_TASK_BESSIE,Bessie tied up (lasso),Bessie attachée (lasso)
+PROMPT_NAIL,Nail the shutter (%d/%d),Clouer le volet (%d/%d)
+PROMPT_BARREL_IN,Bring the barrel inside,Rentrer le tonneau
+NOTE_SHUTTER,Shutter nailed (%d/%d).,Volet cloué (%d/%d).
+NOTE_BARREL_IN,Barrel inside (%d/%d).,Tonneau rentré (%d/%d).
+NOTE_BESSIE_TIED,Bessie is tied to the trough. She looks offended.,Bessie est attachée à l'abreuvoir. Elle a l'air vexée.
+BESSIE_TIED_TAG,(tied),(attachée)
+TORNADO_NOT_MINE,"""It's not mine.""",« Ce n'est pas à moi. »
+NOTE_NOT_MINE,"Somewhere, a customer watches a cow fly past: ""It's not mine.""","Quelque part, un client regarde passer une vache : « Ce n'est pas à moi. »"
+SILAS_BARREL,(from the barrel) Nobody in here.,(depuis le tonneau) Il n'y a personne ici.
+SILAS_OUT,Silas climbs out of his barrel. Same barrel as always.,Silas sort de son tonneau. Toujours le même tonneau.
+TORNADO_AMOS,Any damage? I was busy.,Des dégâts ? J'étais occupé.
+NOTE_TORNADO_DAMAGE,The tornado is gone. %d table(s) knocked over: E on a table to repair it ($%d). Things have landed around town.,La tornade est passée. %d table(s) renversée(s) : E sur une table pour la réparer (%d $). Des choses ont atterri en ville.
+NOTE_TORNADO_SAFE,The tornado is gone and the saloon is intact. Things have landed around town.,La tornade est passée et le saloon est intact. Des choses ont atterri en ville.
+BROKEN,BROKEN,CASSÉE
+PROMPT_REPAIR,Repair the table ($%d),Réparer la table (%d $)
+NOTE_REPAIRED,Table repaired. Customers will sit there again.,Table réparée. Les clients s'y assoiront de nouveau.
+OBJ_TORNADO,"A tornado is coming. Before it hits: nail the 4 shutters, bring the 3 barrels inside, tie up Bessie (lasso). Each task saves furniture.","Une tornade arrive. Avant qu'elle frappe : clouez les 4 volets, rentrez les 3 tonneaux, attachez Bessie (lasso). Chaque tâche épargne du mobilier."
+OBJ_REPAIR,The tornado knocked tables over. Repair them (E on a table) so customers can sit there again.,La tornade a renversé des tables. Réparez-les (E sur une table) pour que les clients s'y assoient de nouveau.
+DEBRIS_TAG_PIANO,A piano. On a roof.,Un piano. Sur un toit.
+DEBRIS_TAG_TUB,The banker's bathtub,La baignoire du banquier
+DEBRIS_TAG_SKY,Fell from the sky,Tombé du ciel
+EZRA_TUB,"""This is not what it looks like.""",« Ce n'est pas ce que vous croyez. »
+PROMPT_DEBRIS_PIANO,Sell the piano on the roof ($%d),Vendre le piano du toit (%d $)
+PROMPT_DEBRIS_TUB,Hand the bathtub back to Ezra ($%d),Rendre sa baignoire à Ezra (%d $)
+PROMPT_DEBRIS_COW,Get Bessie off the roof ($%d),Descendre Bessie du toit (%d $)
+PROMPT_DEBRIS_PURSE,Pick up the purse ($%d),Ramasser la bourse (%d $)
+PROMPT_DEBRIS_LONGHORN,Keep the longhorn mount (decor),Garder le trophée de longhorn (déco)
+NOTE_DEBRIS_PIANO,"The piano dealer pays $%d for it, roof delivery not included.","Le marchand de pianos en donne %d $, livraison depuis le toit non comprise."
+NOTE_DEBRIS_TUB,Ezra pays $%d to forget the whole thing.,Ezra paie %d $ pour qu'on oublie toute l'affaire.
+NOTE_DEBRIS_COW,The Reverend thanks you: $%d.,Le Révérend vous remercie : %d $.
+NOTE_DEBRIS_PURSE,Nobody claims the purse: $%d.,Personne ne réclame la bourse : %d $.
+NOTE_DEBRIS_DECOR,"Longhorn mount added to your decor (build mode, B).","Trophée de longhorn ajouté à votre déco (mode construction, B)."
+NOTE_DEBRIS_GONE,The town has tidied up what the tornado left.,La ville a rangé ce que la tornade avait laissé.
+CONVO_EVENT_TORNADO_A,Tobias says his hens laid upside down.,Tobias dit que ses poules ont pondu à l'envers.
+CONVO_EVENT_TORNADO_B,Then I'm tying my hat to my head.,Alors j'attache mon chapeau à ma tête.

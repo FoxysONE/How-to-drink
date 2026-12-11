@@ -77,6 +77,10 @@ func _ready() -> void:
 		await _tonic()
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "tornado": # just the slice 5 shots
+		await _tornado()
+		get_tree().quit()
+		return
 	await _shot("01_interior", Vector3(4.5, 0, -1.2), Vector3(0, 1, -9))
 	await _shot("02_bar", Vector3(-0.5, 0, -2.5), Vector3(-4.5, 1.2, -6.5))
 	await _shot("03_stage", Vector3(-1.0, 0, -7.5), Vector3(4, 1.0, -15))
@@ -103,6 +107,7 @@ func _ready() -> void:
 	await _services()
 	await _raid()
 	await _tonic()
+	await _tornado()
 	var c: Customer = world.customers.get_child(0) if world.customers.get_child_count() > 0 else null
 	if c:
 		var f := c.global_position + c.global_transform.basis.z * -1.6
@@ -452,3 +457,40 @@ func _tonic() -> void:
 	world.story.inspect_crate()
 	await _shot("46_tonic_dilemma", StoryDirector.TONIC_CRATE + Vector3(-3.5, 0, -0.5), StoryDirector.TONIC_CRATE + Vector3(0.6, 1.2, 0))
 	world.ui.close_modal()
+
+
+## The tornado (slice 5): prep with the HUD checklist, the funnel in the street, the aftermath.
+func _tornado() -> void:
+	Game.forced_hour = 15.0
+	Game.day = 14
+	for c: Node in world.customers.get_children():
+		c.queue_free()
+	await _shot("48a_street_calm", Vector3(12, 0, 9.5), Vector3(-30, 6, 8)) # PERF baseline for the passage
+	var t := world.story.start_tornado(false)
+	Game.event = "tornado" # after the start: the director must not open a second one with its cinematic
+	for i in Story.TORNADO_NAILS:
+		t.nail(0)
+	t.nail(1)
+	t.bring_in(t._barrels[0])
+	t.time_left = 74.0
+	world.day_night.storm = 0.7
+	await _wait(1.5)
+	await _shot("47_tornado_prep", Vector3(-0.5, 0, 4.6), Vector3(-4.0, 1.6, 0.2))
+	t.start_passage()
+	t.pass_t = 9.0
+	world.day_night.storm = 1.0
+	await _wait(0.3)
+	t.set_process(false) # freeze the funnel for the picture
+	world.player.camera.h_offset = 0.0
+	world.player.camera.v_offset = 0.0
+	await _cam_shot("48_tornado_funnel", Vector3(16, 2.2, 9.5), Vector3(-30, 9, 8))
+	t.set_process(true)
+	t.pass_t = 6.0
+	await _shot("48b_tornado_passage", Vector3(12, 0, 9.5), Vector3(-30, 6, 8)) # PERF while the funnel moves and things fly
+	while t.step == Tornado.Step.PASSAGE:
+		t._process(0.5)
+	world.day_night.storm = 0.25
+	await _wait(5.0)
+	await _cam_shot("49_tornado_after", Vector3(-9, 3.2, 4.5), Vector3(1.5, 3.0, 15))
+	t.queue_free()
+	world.day_night.storm = 0.0
