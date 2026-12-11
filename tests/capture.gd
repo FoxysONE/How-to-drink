@@ -93,6 +93,10 @@ func _ready() -> void:
 		await _robbery()
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "act4": # just the slice 7 shots
+		await _act4()
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "tornado_movie": # with --write-movie: docs/look/tornado clip
 		await _tornado_movie()
 		get_tree().quit()
@@ -619,4 +623,51 @@ func _robbery() -> void:
 	await _wait(5.0)
 	await _shot("53_bank_trough", BankRobbery.TROUGH + Vector3(-3.5, -0.45, 4.0), BankRobbery.TROUGH + Vector3(0, 0.8, 0))
 	b.queue_free()
+	Game.forced_hour = -1.0
+
+
+## Slice 7: the barricade and the Tseheyo delegation, the negotiation, Vandermolen at the bar and his golden train,
+## a sabotage (the brass band), the election tally on the HUD.
+func _act4() -> void:
+	for c: Node in world.customers.get_children():
+		c.queue_free()
+	Game.day = 18
+	Game.phase = Game.Phase.PREP
+	Game.forced_hour = 9.5
+	Game.event = "delegation"
+	var del := world.story.start_delegation(false, false)
+	await _wait(1.0)
+	del._arrive_now(Delegation.STOP)
+	await _cam_shot("54_delegation_barricade", Vector3(2.0, 2.6, 13.5), Vector3(9.5, 1.0, 7.0))
+	world.ui.open_negotiation(del, [0], true)
+	await _wait(0.5)
+	await _png("55_negotiation")
+	world.ui.close_modal()
+	del.queue_free()
+	Game.day = 21
+	Game.event = "vandermolen"
+	Game.forced_hour = 16.5
+	var v := world.story.start_vandermolen(false)
+	await _wait(0.5)
+	await _cam_shot("56_golden_train", Vandermolen.WAIT_SPOT + Vector3(5.0, 2.6, -8.0), Vandermolen.WAIT_SPOT + Vector3(-5.0, 1.4, 0))
+	v.enter(false)
+	await _wait(0.5)
+	await _cam_shot("57_vandermolen_bar", Vandermolen.BAR_SPOT + Vector3(-1.5, 1.75, 1.3), Vandermolen.BAR_SPOT + Vector3(0, 1.55, 0))
+	v.queue_free()
+	Game.story.flags["vander_refused"] = true
+	var d := 22
+	while Story.sabotage_kind(d) != "brass":
+		d += 1
+	Game.day = d
+	Game.event = "sabotage"
+	Game.phase = Game.Phase.OPEN
+	world.story.start_sabotage()
+	await _wait(1.0)
+	await _shot("58_sabotage_brass", Vector3(3.5, 0, 11.5), Vector3(0, 1.6, 4.5))
+	world.story.sabotage.queue_free()
+	Game.day = 25
+	Game.event = "election"
+	Game.votes = [7, 3]
+	world.story.sync_act4()
+	await _shot("59_election_tally", Vector3(4.5, 0, 9.0), Vector3(1.5, 1.4, 3.0))
 	Game.forced_hour = -1.0

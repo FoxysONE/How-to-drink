@@ -210,6 +210,8 @@ static func _store(ui: GameUI, box: VBoxContainer, tab: String, again: Callable)
 	match tab:
 		"ing":
 			for id: String in Catalog.INGREDIENTS:
+				if not Catalog.ingredient_unlocked(id): # honey and sage: the Tseheyo trade alliance
+					continue
 				var price := Catalog.ing_pack_price(id)
 				_row(list, Catalog.ingredient_icon(id), _t("ING_" + id.to_upper()), _t("SHOP_PACK") % [Catalog.PACK, price] + "   " + _t("SHOP_HAVE") % int(Game.pantry.get(id, 0)),
 					_t("SHOP_BUY") % price, Game.money >= price, func() -> void:

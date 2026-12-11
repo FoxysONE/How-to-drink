@@ -7,7 +7,10 @@ class_name Story
 ## "tornado_day": day of the last tornado, "debris": DEBRIS ids still lying around town, "broken": tables to repair,
 ## "train_retry" / "bank_retry": day a failed robbery comes back (0 = none), "loco_day": day the stolen locomotive sits by
 ## the church, "bank_day" + "bank_drinks" + "bank_prep": the Gentleman's day, drinks served and BANK_PREPS done that day,
-## "poor_until": last day of low tips (gold stolen), "ghost_until": last day of the ghost's reputation bonus}.
+## "poor_until": last day of low tips (gold stolen), "ghost_until": last day of the ghost's reputation bonus,
+## "nation_retry": day the Tseheyo come back to negotiate (evidence 2 still missing), "vander_day": day Vandermolen arrives}.
+## Flags of slice 7: nation_allied / nation_chased (the delegation), vander_refused / vander_sold (his offer; vander_sold is
+## the "Sold!" bad ending for slice 8), election_won / election_lost (day 25), sabotage_<day> (today's sabotage countered).
 ## Calendar entries with behaviour: Act I (StoryDirector) and the Act II tonic quest (Tonic, from day 6 or level 5).
 
 ## Each act opens at the first of its conditions met: day OR level (level -1 = day only).
@@ -30,9 +33,10 @@ const CALENDAR := {
 	28: ["fair_prep"], 29: ["fair_eve"], 30: ["fair", "payment_3"],
 }
 ## Entries implemented today: on their day the random event roll is skipped.
-const ACTIVE := ["sheriff_visit", "first_trouble", "bessie", "inspection", "loan_offer", "tornado", "train_robbery", "bank_robbery"]
-## Calendar entries that are also today's event (Game.event) on their day, whatever the roll.
-const MANDATORY := ["tornado", "train_robbery", "bank_robbery"]
+const ACTIVE := ["sheriff_visit", "first_trouble", "bessie", "inspection", "loan_offer", "tornado", "train_robbery", "delegation", "bank_robbery", "elections"]
+## Calendar entries that are also today's event (Game.event) on their day, whatever the roll (calendar id -> event id).
+const MANDATORY := ["tornado", "train_robbery", "delegation", "bank_robbery", "elections"]
+const MANDATORY_EVENT := {"elections": "election"}
 
 const FIRST_TROUBLE_DAY := 2
 const BESSIE_DAYS := Vector2i(3, 5) ## Bessie waits on the bank porch from day 3 until roped (Act I only)
@@ -58,6 +62,8 @@ const EVENT_TABLE := [
 	[["tornado"], [0, 0, 15, 10, 8]], # GDD 4.2, mandatory on day 14 (CALENDAR)
 	[["train_robbery"], [0, 0, 5, 5, 5]], # GDD 4.4, mandatory on day 16
 	[["bank_robbery"], [0, 0, 0, 5, 5]], # GDD 4.3, mandatory on day 23
+	[["sabotage"], [0, 0, 0, 40, 0]], # GDD 4.8, only once Vandermolen's offer was refused
+	[["nation_market"], [0, 0, 5, 5, 8]], # GDD 4.7, Tseheyo market visits, only after the day-18 delegation
 ]
 ## Catch-up (GDD 5.1): money < 0 or reputation < HELP_REP gives a help event for HELP_DAYS days.
 const HELP_EVENTS := ["festival", "thirsty_miners"]
@@ -156,11 +162,48 @@ const GHOST_REP := 0.05
 const EZRA_DISCOUNT := 0.3 ## Ezra's gratitude: the next payment of his plan
 const EVIDENCE_CONTRACT := "ezra_contract" ## evidence 3 (with Ezra's signature, the 4th)
 
+## The Tseheyo delegation (GDD 4.7): mandatory on day 18 (a Vandermolen rumour, the street barricaded with chairs, Silas in his
+## barrel), then market visits (EVENT_TABLE). Chief Aiyana negotiates: NEGOTIATION exchanges, [Aiyana's line, [answer, points]...];
+## NEGO_PASS points = a trade alliance (honey and sage, new regulars, signature 3, evidence 2). Otherwise (or "listen to
+## Vandermolen") the town chases them: no ingredients for the rest of the game; they come back to talk on a market day.
+const DELEGATION_DAY := 18
+const DELEGATION_HOUR := 9.0 ## they walk up the street (the barricade stands from the morning)
+const NEGOTIATION := [
+	["NEGO_1", [["NEGO_1_A", 1], ["NEGO_1_B", 0], ["NEGO_1_C", 0]]], # the noise
+	["NEGO_2", [["NEGO_2_A", 1], ["NEGO_2_B", 0], ["NEGO_2_C", 0]]], # the right drink
+	["NEGO_3", [["NEGO_3_A", 1], ["NEGO_3_B", -1], ["NEGO_3_C", 0]]], # Silas's barrel creaks: B lets him out
+	["NEGO_4", [["NEGO_4_A", 1], ["NEGO_4_B", 0], ["NEGO_4_C", 0]]], # the trade
+]
+const NEGO_PASS := 3
+const NATION_REP := 0.3
+const NATION_CHASED_REP := 0.5
+const NATION_INGREDIENTS := ["honey", "sage"]
+const NATION_SPAWN := 0.9 ## the new regulars: customers come a little more often for good
+const NATION_RETRY := 3 ## days before they come back to talk (evidence 2 missing)
+const NATION_GIFT := 3 ## units of each ingredient in Aiyana's basket on a market day
+const EVIDENCE_DEED := "fake_deed" ## evidence 2
+## Vandermolen (Act IV): arrives on the first Act IV morning (day 21 or level 15) that has no mandatory event, in his private
+## golden train; offers VANDER_OFFER $ for everything. Refusing (or ignoring him all day) starts the sabotages.
+const VANDER_OFFER := 50
+## Sabotages (GDD 4.8): one kind per sabotage day, each with a simple counter (sabotage_countered).
+const SABOTAGES := ["rats", "inspector", "brass", "leak", "price_war"]
+const SABOTAGE_DRAIN := 0.8 ## extra patience lost per second by waiting customers (rats, brass band)
+const SABOTAGE_REP := 0.15 ## countered
+const FAKE_FINE := 30 ## the fake inspector's fine (paid, or taken at last call)
+const PIANO_DUEL := 15 ## Rosalie's fee
+const LEAK_EVERY := 6.0 ## seconds per serving lost from the biggest shelf stock while the keg leaks
+const LEAK_MAX := 8
+const LEAK_HOLD := 2.5 ## seconds holding Interact on the keg
+const SPECIAL_EVENING := 10 ## posters and a featured drink (price war counter)
+## The election (day 25, Act IV): the saloon is the polling station. A customer served with satisfaction >= VOTE_PERFECT votes
+## for the saloon, an unhappy one for Vandermolen; strictly more saloon votes at last call = signature 5. No retry.
+const VOTE_PERFECT := 0.7
+
 
 static func fresh() -> Dictionary:
 	return {"signatures": [], "evidence": [], "flags": {}, "payments": [], "help": 0, "amos": 0, "raids_won": 0,
 		"tonic": Tonic.NONE, "tonic_path": "", "tonic_day": 0, "quack_days": 0, "tornado_day": 0, "debris": [], "broken": 0,
-		"train_retry": 0, "loco_day": 0, "bank_retry": 0, "bank_day": 0, "bank_drinks": 0, "bank_prep": [], "poor_until": 0, "ghost_until": 0}
+		"train_retry": 0, "loco_day": 0, "bank_retry": 0, "bank_day": 0, "bank_drinks": 0, "bank_prep": [], "poor_until": 0, "ghost_until": 0, "nation_retry": 0, "vander_day": 0}
 
 
 ## Today's passengers on the platform (deterministic per day): [{fake, tell, name, line, look}], tell "" when real.
@@ -348,15 +391,17 @@ static func event_weights(col: int) -> Dictionary:
 ## yesterday's event again, only help events while catching up. `s` (Game.story) brings back a failed robbery
 ## whose evidence is still missing (train_retry / bank_retry), never while catching up.
 static func roll_event(day: int, level: int, prev: String, help: bool, s := {}) -> String:
-	for e: String in MANDATORY: # GDD 5.2: day 14 / 16 / 23, before the Monday raid it may fall on
+	for e: String in MANDATORY: # GDD 5.2: day 14 / 16 / 18 / 23 / 25, before the Monday raid it may fall on
 		if events(day).has(e):
-			return e
+			return MANDATORY_EVENT.get(e, e)
+	if day >= 2 and day == int(s.get("vander_day", 0)) and not vander_met(s):
+		return "vandermolen"
 	if day < 2 or blocks_random(day):
 		return ""
 	if raid_due(day, level, help): # GDD 5.3: Mondays override the weighted roll
 		return "raiders"
-	for e: String in ["train_robbery", "bank_robbery"]:
-		var retry := int(s.get(e.trim_suffix("_robbery") + "_retry", 0))
+	for e: String in RETRIES:
+		var retry := int(s.get(RETRIES[e], 0))
 		if not help and retry > 0 and day >= retry:
 			return e
 	var w := {}
@@ -365,6 +410,11 @@ static func roll_event(day: int, level: int, prev: String, help: bool, s := {}) 
 			w[id] = 1.0
 	else:
 		w = event_weights(act_index(day, level))
+		var flags: Dictionary = s.get("flags", {})
+		if not flags.has("vander_refused"): # no sabotage before he was turned down (none at all once sold)
+			w.erase("sabotage")
+		if day <= DELEGATION_DAY: # market visits only after the first delegation
+			w.erase("nation_market")
 	if prev != "" and w.size() > 1:
 		w.erase(prev)
 	var r := RandomNumberGenerator.new()
@@ -378,6 +428,33 @@ static func roll_event(day: int, level: int, prev: String, help: bool, s := {}) 
 		if x < 0.0:
 			return k
 	return w.keys().back()
+
+
+## Failed events that come back on their retry day (Game.story key), while their evidence is missing.
+const RETRIES := {"train_robbery": "train_retry", "bank_robbery": "bank_retry", "nation_market": "nation_retry"}
+
+
+## Points of a negotiation: `answers` are indices into each NEGOTIATION exchange's answers.
+static func negotiation_score(answers: Array) -> int:
+	var total := 0
+	for i in mini(answers.size(), NEGOTIATION.size()):
+		var opts: Array = NEGOTIATION[i][1]
+		total += int(opts[clampi(int(answers[i]), 0, opts.size() - 1)][1])
+	return total
+
+
+static func vander_met(s: Dictionary) -> bool:
+	return s.flags.has("vander_refused") or s.flags.has("vander_sold")
+
+
+## Today's sabotage (deterministic per day).
+static func sabotage_kind(day: int) -> String:
+	return SABOTAGES[int(_chance("sabotage%d" % day) * SABOTAGES.size()) % SABOTAGES.size()]
+
+
+## Votes [saloon, Vandermolen] -> the saloon wins only with strictly more votes (a tie goes to the baron).
+static func election_won(votes: Array) -> bool:
+	return int(votes[0]) > int(votes[1])
 
 
 static func letter_clue(day: int) -> Array:
@@ -443,7 +520,7 @@ static func inspection_passed(dirty_tables: int, carrying_mugs: bool) -> bool:
 
 
 ## Localization key of the journal's current objective.
-static func objective(day: int, s: Dictionary, event := "") -> String:
+static func objective(day: int, s: Dictionary, event := "", kind := "") -> String:
 	var flags: Dictionary = s.flags
 	if event == "tornado" and not flags.has("tornado_%d" % day):
 		return "OBJ_TORNADO"
@@ -451,6 +528,16 @@ static func objective(day: int, s: Dictionary, event := "") -> String:
 		return "OBJ_TRAIN"
 	if event == "bank_robbery" and not flags.has("bank_%d" % day):
 		return "OBJ_BANK_PREP" if bank_preps(s, day).has("notebook") else "OBJ_BANK"
+	if event == "delegation" and not flags.has("delegation_%d" % day):
+		return "OBJ_DELEGATION"
+	if event == "nation_market" and not s.evidence.has(EVIDENCE_DEED) and not flags.has("delegation_%d" % day):
+		return "OBJ_NATION_RETRY"
+	if event == "vandermolen" and not vander_met(s):
+		return "OBJ_VANDER"
+	if event == "sabotage" and not flags.has("sabotage_%d" % day):
+		return "OBJ_SABOTAGE_" + (kind if kind != "" else sabotage_kind(day)).to_upper()
+	if event == "election" and not flags.has("election_won") and not flags.has("election_lost"):
+		return "OBJ_ELECTION"
 	if int(s.broken) > 0:
 		return "OBJ_REPAIR"
 	if day <= 1:
@@ -499,7 +586,7 @@ static func sanitize(src) -> Dictionary:
 		for v in p:
 			s.payments.append(clampi(int(v), Pay.PENDING, Pay.MISSED))
 	for key: String in ["help", "amos", "raids_won", "tonic_day", "quack_days", "tornado_day", "broken",
-			"train_retry", "loco_day", "bank_retry", "bank_day", "bank_drinks", "poor_until", "ghost_until"]:
+			"train_retry", "loco_day", "bank_retry", "bank_day", "bank_drinks", "poor_until", "ghost_until", "nation_retry", "vander_day"]:
 		var n = src.get(key, 0)
 		if n is int or n is float:
 			s[key] = clampi(int(n), 0, 100000)

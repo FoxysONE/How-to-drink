@@ -102,6 +102,10 @@ func _process(_delta: float) -> void:
 		var rob: TrainRobbery = world.story.train_rob if world and world.story else null
 		if rob and rob.hud_text() != "": # fakes unmasked + departure countdown
 			_event_label.text = rob.hud_text()
+		if Game.event == "sabotage": # which sabotage, or foiled
+			_event_label.text = tr("EVTS_SABOTAGE_" + Game.sabotage_kind().to_upper()) if Game.sabotage_active() else tr("EVTS_SABOTAGE_DONE")
+		elif Game.event == "election": # the live tally
+			_event_label.text = tr("ELECTION_HUD") % Game.votes
 	for i in mini(goals.size(), 4):
 		var g: Dictionary = goals[i]
 		var row: HBoxContainer = _goals.get_child(i + 1)
@@ -688,6 +692,163 @@ func open_tonic(d: StoryDirector) -> void:
 		b.disabled = path == "sabotage" and not has_sarsa
 		box.add_child(b)
 	box.add_child(UITheme.button(tr("OPT_TONIC_LATER"), close_modal, "ghost"))
+
+
+## Chief Aiyana's negotiation (Delegation, GDD 4.7): the opening choice (talk, or listen to Vandermolen), then one screen
+## per Story.NEGOTIATION exchange (her reply to the last answer on top), then the result. Closing halfway starts over.
+func open_negotiation(d: Delegation, answers: Array = [], started := false) -> void:
+	var box := _open_modal("incident", not started)
+	box.add_child(UITheme.overline(tr("NATION_TITLE"), UITheme.SAGE))
+	box.add_child(UITheme.title(tr("AIYANA_NAME"), UITheme.FS_H2))
+	var step := answers.size()
+	var n := Story.NEGOTIATION.size()
+	var lines := []
+	if step > 0:
+		lines.append([tr(Story.NEGOTIATION[step - 1][1][answers.back()][0] + "_R"), UITheme.MUTED])
+	if not started:
+		lines.append([tr("DELEG_RETRY_OPEN" if d.market else "DELEG_OPEN"), UITheme.CREAM])
+	elif step < n:
+		lines.append([tr(Story.NEGOTIATION[step][0]), UITheme.CREAM])
+	for l: Array in lines:
+		var lab := UITheme.label(l[0], UITheme.FS_LEAD, l[1])
+		lab.autowrap_mode = TextServer.AUTOWRAP_WORD
+		lab.custom_minimum_size.x = 520
+		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(lab)
+	box.add_child(HSeparator.new())
+	if not started:
+		box.add_child(_wide(UITheme.button(tr("OPT_NEGOTIATE"), func() -> void: open_negotiation(d, [], true), "primary")))
+		box.add_child(_wide(UITheme.button(tr("OPT_LISTEN_VANDER"), func() -> void:
+			d.finish(0, true)
+			_nation_result(false), "danger")))
+		box.add_child(UITheme.button(tr("DLG_BYE"), close_modal, "ghost"))
+		return
+	if step < n:
+		box.add_child(UITheme.chip(tr("NEGO_STEP") % [step + 1, n], UITheme.SAGE))
+		var opts: Array = Story.NEGOTIATION[step][1]
+		for j in opts.size():
+			box.add_child(_wide(UITheme.button(tr(opts[j][0]), func() -> void:
+				d.on_answer(step, j)
+				open_negotiation(d, answers + [j], true))))
+		return
+	var score := Story.negotiation_score(answers)
+	_nation_result(d.finish(score, false), score)
+
+
+## The end of the negotiation: alliance (and the deed) or the town's mistake, said plainly.
+func _nation_result(ok: bool, score := -1) -> void:
+	var box := _open_modal("incident", false)
+	box.add_child(UITheme.overline(tr("NATION_TITLE"), UITheme.SAGE if ok else UITheme.BRICK))
+	box.add_child(UITheme.title(tr("NATION_ALLIED_TITLE" if ok else "NATION_CHASED_TITLE"), UITheme.FS_H2))
+	if score >= 0:
+		box.add_child(UITheme.chip(tr("NEGO_SCORE") % [score, Story.NEGOTIATION.size(), Story.NEGO_PASS], UITheme.SAGE if ok else UITheme.BRICK))
+	for key: String in (["AIYANA_DEED", "NATION_ALLIED_TEXT"] if ok else ["NATION_CHASED_TEXT"]):
+		var lab := UITheme.label(tr(key), UITheme.FS_LEAD if key == "AIYANA_DEED" else UITheme.FS_BODY, UITheme.CREAM if ok else UITheme.BRICK)
+		lab.autowrap_mode = TextServer.AUTOWRAP_WORD
+		lab.custom_minimum_size.x = 520
+		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(lab)
+	box.add_child(HSeparator.new())
+	box.add_child(UITheme.button(tr("DLG_BYE"), close_modal, "ghost"))
+
+
+static func _wide(b: Button) -> Button:
+	b.custom_minimum_size.x = 520
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD
+	return b
+
+
+## Vandermolen at the bar: "water, without water", then his offer. Selling asks for a confirmation (the "Sold!" ending).
+func open_vandermolen(v: Vandermolen, confirm := false) -> void:
+	if Story.vander_met(Game.story):
+		return
+	var box := _open_modal("incident", not confirm)
+	box.add_child(UITheme.overline(tr("VANDER_TITLE"), UITheme.GOLD))
+	box.add_child(UITheme.title(tr("VANDER_NAME"), UITheme.FS_H2))
+	var line := UITheme.label(tr("VANDER_SELL_WARN" if confirm else "VANDER_OFFER_LINE") % Story.VANDER_OFFER, UITheme.FS_LEAD, UITheme.BRICK if confirm else UITheme.CREAM)
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD
+	line.custom_minimum_size.x = 520
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(line)
+	box.add_child(HSeparator.new())
+	var refuse := func() -> void:
+		Game.vandermolen_choice(false)
+		close_modal()
+	box.add_child(_wide(UITheme.button(tr("OPT_VANDER_REFUSE"), refuse, "primary")))
+	if confirm:
+		box.add_child(_wide(UITheme.button(tr("OPT_VANDER_SELL_SURE") % Story.VANDER_OFFER, func() -> void:
+			Game.vandermolen_choice(true)
+			close_modal(), "danger")))
+	else:
+		box.add_child(_wide(UITheme.button(tr("OPT_VANDER_SELL") % Story.VANDER_OFFER, func() -> void: open_vandermolen(v, true))))
+		box.add_child(UITheme.button(tr("OPT_VANDER_LATER"), close_modal, "ghost"))
+
+
+## The fake inspector (sabotage): pay his fine, or ask for his card.
+func open_fake_inspector(s: Sabotage, card := false) -> void:
+	var box := _open_modal("incident", not card)
+	box.add_child(UITheme.overline(tr("SABOTAGE_TITLE"), UITheme.BRICK))
+	box.add_child(UITheme.title(tr("FAKE_INSPECTOR_NAME"), UITheme.FS_H2))
+	var line := UITheme.label(tr("FAKE_CARD" if card else "FAKE_INSPECTOR_LINE") % Story.FAKE_FINE, UITheme.FS_LEAD)
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD
+	line.custom_minimum_size.x = 520
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(line)
+	box.add_child(HSeparator.new())
+	if card:
+		box.add_child(UITheme.button(tr("DLG_BYE"), close_modal, "ghost"))
+		return
+	box.add_child(_wide(UITheme.button(tr("OPT_ASK_CARD"), func() -> void:
+		s.ask_card()
+		open_fake_inspector(s, true), "primary")))
+	box.add_child(_wide(UITheme.button(tr("OPT_PAY_FINE") % Story.FAKE_FINE, func() -> void:
+		s.pay_fine()
+		close_modal())))
+	box.add_child(UITheme.button(tr("DLG_BYE"), close_modal, "ghost"))
+
+
+## The brass band (sabotage): pay Rosalie for a piano duel, played as the memory game.
+func open_piano_duel() -> void:
+	var box := _open_modal("incident")
+	box.add_child(UITheme.overline(tr("SABOTAGE_TITLE"), UITheme.BRICK))
+	box.add_child(UITheme.title(tr("PIANO_DUEL_TITLE"), UITheme.FS_H2))
+	var line := UITheme.label(tr("PIANO_DUEL_LINE"), UITheme.FS_LEAD)
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD
+	line.custom_minimum_size.x = 520
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(line)
+	box.add_child(HSeparator.new())
+	var b := _wide(UITheme.button(tr("OPT_PIANO_DUEL") % Story.PIANO_DUEL, func() -> void:
+		if Game.hire_piano_duel() or Game.story_flag("piano_duel_%d" % Game.day):
+			Minigames.open(self, "memory"), "primary"))
+	b.disabled = Game.money < Story.PIANO_DUEL and not Game.story_flag("piano_duel_%d" % Game.day)
+	box.add_child(b)
+	box.add_child(UITheme.button(tr("DLG_BYE"), close_modal, "ghost"))
+
+
+## The price war (sabotage): a special evening, a featured drink then the music.
+func open_special_evening(drink := "") -> void:
+	var box := _open_modal("incident", drink == "")
+	box.add_child(UITheme.overline(tr("SABOTAGE_TITLE"), UITheme.BRICK))
+	box.add_child(UITheme.title(tr("SPECIAL_TITLE"), UITheme.FS_H2))
+	var line := UITheme.label(tr("SPECIAL_PICK_MUSIC" if drink != "" else "SPECIAL_PICK_DRINK") % Story.SPECIAL_EVENING, UITheme.FS_LEAD)
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD
+	line.custom_minimum_size.x = 520
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(line)
+	box.add_child(HSeparator.new())
+	if drink == "":
+		for id: String in Catalog.orderable("").slice(0, 4):
+			box.add_child(_wide(UITheme.button(tr(Game.DRINKS[id].name), func() -> void: open_special_evening(id))))
+	else:
+		for m: String in ["SPECIAL_MUSIC_PIANO", "SPECIAL_MUSIC_FIDDLE"]:
+			var b := _wide(UITheme.button(tr(m), func() -> void:
+				if Game.special_evening(drink):
+					Game.sfx("success")
+					close_modal()))
+			b.disabled = Game.money < Story.SPECIAL_EVENING
+			box.add_child(b)
+	box.add_child(UITheme.button(tr("DLG_BYE"), close_modal, "ghost"))
 
 
 func _open_summary(r: Dictionary) -> void:

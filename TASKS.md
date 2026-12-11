@@ -1,3 +1,8 @@
+## Slice 7: the Nation, Vandermolen, sabotages, election
+
+- [x] Delegation day 18 + market visits and retry, Vandermolen's arrival and offer, 5 sabotages with counters, the day-25 election, journal objectives, save/load, tests, screenshots 54-59.
+- [ ] Owner playtest: negotiation tone, the barricade read, sabotage difficulty, election margin; slice 8 builds the "Sold!" ending from `vander_sold`.
+
 ## Warm environment look
 
 - [x] Sky, lighting, palette, horizon rocks; before/after boards (docs/look/).

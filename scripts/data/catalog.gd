@@ -49,6 +49,8 @@ const _D := {
 	"cocktail_mint": ["cocktail", "mint", "rocks", "7ac89a", 1, {"mint": 2, "sugar": 1, "lime": 1}, 14, {"rep": 1.5}, ["sheriff", "merchant"]],
 	# Act II reward (Story tonic quest): no alcohol, no effect, sells very well
 	"honest_tonic": ["cocktail", "mint", "pint", "b5d98a", 1, {"mint": 1, "lime": 1, "sugar": 1}, 10, {"story": "honest_tonic"}, ["farmer", "commoner", "traveler", "merchant", "preacher", "miner", "cowboy"]],
+	# Act III reward (the Tseheyo trade alliance): honey and sage
+	"treaty_tea": ["craft", "honey", "pint", "e0a83a", 1, {"honey": 1, "sage": 1, "lime": 1}, 10, {"story": "nation_allied"}, ["traveler", "farmer", "preacher", "merchant", "hotelier"]],
 	"cocktail_red": ["cocktail", "red_martini", "coupe", "a01830", 2, {"cherries": 2, "grapes": 1, "sugar": 1}, 15, {"rep": 2.5}, ["banker", "stranger"]],
 	# craft spirits
 	"craft_chili": ["craft", "chili", "shot", "d8402a", 2, {"chili": 3, "sugar": 1}, 16, {"license": "spirits", "rep": 1.5}, ["outlaw", "cowboy"]],
@@ -77,12 +79,21 @@ const INGREDIENTS := {
 	"hops": ["hops", 2], "wheat": ["wheat", 1], "grapes": ["grapes", 3], "sugar": ["sugar", 1], "lime": ["lime", 2],
 	"orange": ["orange", 2], "mint": ["mint", 2], "cherries": ["cherries", 3], "vanilla": ["vanilla", 4], "cinnamon": ["cinnamon", 3],
 	"chili": ["chili", 2], "coffee": ["coffee", 3], "cacao": ["cacao", 4], "blueberries": ["blueberries", 3],
+	"honey": ["honey", 3], "sage": ["sage", 2], # Story.NATION_INGREDIENTS: only through the trade alliance
 }
+## Icons reused for ingredients without their own art (no new assets this slice).
+const ING_ICON_ALIAS := {"mint": "res://assets/ui/ingredients/mint_forge.png", "honey": "res://assets/ui/drinks/craft_honey.png",
+	"sage": "res://assets/ui/ingredients/mint.png"}
 const ING_ICON := "res://assets/ui/ingredients/%s.png"
 
 
 static func ingredient_icon(id: String) -> String:
-	return ING_ICON % ("mint_forge" if id == "mint" else id)
+	return ING_ICON_ALIAS.get(id, ING_ICON % id)
+
+
+## The Tseheyo goods are sold only once the alliance is signed (lost for good when the town chased them).
+static func ingredient_unlocked(id: String) -> bool:
+	return not id in Story.NATION_INGREDIENTS or Game.story_flag("nation_allied")
 
 # id: [glass model, price]
 const CONTAINERS := {

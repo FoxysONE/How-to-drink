@@ -1,12 +1,13 @@
 class_name SaloonTable
 extends Interactable
-## A table with two chairs. Gets dirty when a customer leaves; dirty, seized (Ezra's bailiff) or broken (the
-## tornado; E repairs it for Story.REPAIR_COST) tables seat no one.
+## A table with two chairs. Gets dirty when a customer leaves; dirty, seized (Ezra's bailiff), broken (the
+## tornado; E repairs it for Story.REPAIR_COST) or chairless (lent to the delegation-day barricade) tables seat no one.
 
 var seats: Array[Dictionary] = [] # {pos: Vector3 (seat), approach: Vector3, facing: float, occupant: Node}
 var dirty := false
 var seized := false
 var broken := false
+var lent := false ## its chairs stand in the street barricade (Delegation)
 var _mugs: Node3D
 var _seized_tag: Label3D
 var _broken_tag: Label3D
@@ -61,8 +62,17 @@ func set_broken(value: bool) -> void:
 		rotation.z = 0.0
 
 
+## The two chairs go to the street barricade (hidden here, no collision) and come back.
+func set_lent(value: bool) -> void:
+	lent = value
+	for c: Node in get_children():
+		if c is StaticBody3D:
+			c.visible = not lent
+			(c as StaticBody3D).collision_layer = 0 if lent else 1
+
+
 func free_seat() -> int:
-	if dirty or seized or broken:
+	if dirty or seized or broken or lent:
 		return -1
 	for i in seats.size():
 		if seats[i].occupant == null:

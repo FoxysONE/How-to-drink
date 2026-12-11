@@ -1202,3 +1202,165 @@ BANK_STEP_NOTEBOOK,Read his notebook (3 drinks and he sleeps),Lire son carnet (3
 BANK_STEP_TRAPS,Traps in front of the bank: %d / %d,Pièges devant la banque : %d / %d
 BANK_STEP_FLOUR,Swap the gold for flour at the bank counter,Échanger l'or contre la farine au comptoir de la banque
 BANK_STEP_SHERIFF,Warn Amos at the sheriff's office (optional),Prévenir Amos au bureau du shérif (facultatif)
+EVT_DELEGATION,Vandermolen wires that an 'attack' is coming from the east this morning. The town panics.,Vandermolen télégraphie qu'une « attaque » arrive de l'est ce matin. La ville panique.
+EVTS_DELEGATION,Today: the Tseheyo delegation,Aujourd'hui : la délégation tséhéyo
+EVT_NATION_MARKET,Tseheyo traders set up a stall by the saloon today.,Des marchands tséhéyo installent un étal près du saloon aujourd'hui.
+EVTS_NATION_MARKET,Today: Tseheyo market (by the saloon),Aujourd'hui : marché tséhéyo (près du saloon)
+EVT_VANDERMOLEN,A golden train whistles in the distance. Nobody in town ordered gold.,Un train doré siffle au loin. Personne en ville n'a commandé d'or.
+EVTS_VANDERMOLEN,Today: Vandermolen,Aujourd'hui : Vandermolen
+EVT_SABOTAGE,Vandermolen has been busy.,Vandermolen n'a pas chômé.
+EVTS_SABOTAGE,Today: a sabotage,Aujourd'hui : un sabotage
+EVT_SABOTAGE_RATS,"Something ticks under the floorboards. Wind-up rats, with Vandermolen's compliments.","Quelque chose fait tic-tac sous le plancher. Des rats à remontoir, avec les compliments de Vandermolen."
+EVT_SABOTAGE_INSPECTOR,An inspector nobody has heard of waits in your saloon with a fine.,Un inspecteur dont personne n'a entendu parler attend dans votre saloon avec une amende.
+EVT_SABOTAGE_BRASS,A brass band has set up in front of your doors. Nobody hired them. Everybody hears them.,Une fanfare s'est installée devant vos portes. Personne ne l'a engagée. Tout le monde l'entend.
+EVT_SABOTAGE_LEAK,"A keg in the back room is leaking. The hole is very round, like a drill's.","Un tonneau fuit dans l'arrière-salle. Le trou est très rond, comme celui d'une vrille."
+EVT_SABOTAGE_PRICE_WAR,"The hotel, freshly bought by Vandermolen, sells beer at 1 $ today.","L'hôtel, fraîchement racheté par Vandermolen, vend la bière à 1 $ aujourd'hui."
+EVTS_SABOTAGE_RATS,Sabotage: wind-up rats (fetch the town cat),Sabotage : rats à remontoir (allez chercher le chat)
+EVTS_SABOTAGE_INSPECTOR,Sabotage: an 'inspector' (ask for his card),Sabotage : un « inspecteur » (demandez sa carte)
+EVTS_SABOTAGE_BRASS,Sabotage: brass band (Rosalie's piano duel),Sabotage : fanfare (duel de piano de Rosalie)
+EVTS_SABOTAGE_LEAK,Sabotage: leaking keg (hold E on it),Sabotage : tonneau percé (maintenez E dessus)
+EVTS_SABOTAGE_PRICE_WAR,Sabotage: price war (plan a special evening),Sabotage : prix cassés (organisez une soirée spéciale)
+EVTS_SABOTAGE_DONE,Sabotage foiled,Sabotage déjoué
+EVT_ELECTION,"Council election today: your saloon is the polling station. Happy customers vote for you, unhappy ones for Vandermolen.","Élection du conseil aujourd'hui : votre saloon est le bureau de vote. Les clients ravis votent pour vous, les mécontents pour Vandermolen."
+EVTS_ELECTION,Today: the council election,Aujourd'hui : l'élection du conseil
+OBJ_DELEGATION,A delegation walks up the street from 9:00. Meet them east of the barricade and talk with Chief Aiyana.,Une délégation remonte la rue à partir de 9 h. Allez à sa rencontre à l'est de la barricade et parlez à la Cheffe Aiyana.
+OBJ_NATION_RETRY,"Market day: talk with Chief Aiyana again, by the saloon.","Jour de marché : reparlez à la Cheffe Aiyana, près du saloon."
+OBJ_VANDER,Vandermolen is in town. Hear his offer at your bar.,Vandermolen est en ville. Écoutez son offre à votre comptoir.
+OBJ_SABOTAGE_RATS,Wind-up rats in the saloon: press E on the town cat (by the saloon) to bring it in.,Rats à remontoir dans le saloon : appuyez sur E sur le chat de la ville (près du saloon) pour le faire entrer.
+OBJ_SABOTAGE_INSPECTOR,A fake inspector waits by the doors: ask for his card before last call.,Un faux inspecteur attend près des portes : demandez-lui sa carte avant la dernière tournée.
+OBJ_SABOTAGE_BRASS,A brass band plays in front of the doors: hire Rosalie for a piano duel (E on the band).,Une fanfare joue devant les portes : engagez Rosalie pour un duel de piano (E sur la fanfare).
+OBJ_SABOTAGE_LEAK,"A keg leaks in the back room: hold E on it to plug it, the sooner the better.","Un tonneau fuit dans l'arrière-salle : maintenez E dessus pour le boucher, le plus tôt possible."
+OBJ_SABOTAGE_PRICE_WAR,The hotel sells beer at 1 $: plan a special evening at the board by your doors.,L'hôtel vend la bière à 1 $ : organisez une soirée spéciale au tableau près de vos portes.
+OBJ_ELECTION,"Election day: serve quickly and well. Perfect service = a vote for the saloon, an unhappy customer = a vote for Vandermolen.","Jour d'élection : servez vite et bien. Service parfait = une voix pour le saloon, client mécontent = une voix pour Vandermolen."
+NOTE_DELEG_RUMOUR,A telegram from Vandermolen: an attack this morning! The town borrows your chairs for a barricade.,Un télégramme de Vandermolen : une attaque ce matin ! La ville emprunte vos chaises pour une barricade.
+NOTE_DELEG_ARRIVE,"Three travellers walk up the street. They carry a treaty, two copies and a pencil.","Trois voyageurs remontent la rue. Ils portent un traité, en deux exemplaires, et un crayon."
+NOTE_NATION_ALLIED,"Trade alliance with the Tseheyo! Honey and sage at the store, new regulars at your tables.","Alliance commerciale avec les Tséhéyo ! Miel et sauge à l'épicerie, de nouveaux habitués à vos tables."
+NOTE_NATION_TALKED,Chief Aiyana signs and hands you Vandermolen's fake deed. The trade stays closed: the town chased them once.,La Cheffe Aiyana signe et vous remet le faux acte de Vandermolen. Le commerce reste fermé : la ville les a chassés une fois.
+NOTE_NATION_CHASED,"The town chased the delegation away. Wrong choice: no honey or sage, and your reputation drops.","La ville a chassé la délégation. Mauvais choix : ni miel ni sauge, et votre réputation baisse."
+NOTE_NATION_GIFT,Aiyana's basket: %d honey and %d sage in the pantry.,Le panier d'Aiyana : %d miel et %d sauge dans le garde-manger.
+AIYANA_NAME,Chief Aiyana,Cheffe Aiyana
+TREATY_TAG,TREATY,TRAITÉ
+BARRICADE_TAG,BARRICADE (your chairs),BARRICADE (vos chaises)
+SILAS_POPS,SILAS: WE HAVE A CANNON! (it shoots pies),SILAS : ON A UN CANON ! (il tire des tartes)
+SILAS_CHASE,SILAS: AND STAY OUT!,SILAS : ET NE REVENEZ PAS !
+DELEG_RUMOUR_1,TELEGRAM: ATTACK FROM THE EAST THIS MORNING STOP BARRICADE STOP SELL ME YOUR PROPERTY STOP - H. P. VANDERMOLEN,TÉLÉGRAMME : ATTAQUE PAR L'EST CE MATIN STOP BARRICADEZ-VOUS STOP VENDEZ-MOI VOS BIENS STOP - H. P. VANDERMOLEN
+DELEG_RUMOUR_2,The town barricades Main Street with everything it can carry. Including your chairs.,La ville barricade la grand-rue avec tout ce qu'elle peut porter. Y compris vos chaises.
+MARKET_TAG,TSEHEYO MARKET,MARCHÉ TSÉHÉYO
+PROMPT_AIYANA_TALK,Talk with Chief Aiyana,Parler à la Cheffe Aiyana
+PROMPT_AIYANA_GIFT,Accept Aiyana's basket,Accepter le panier d'Aiyana
+PROMPT_AIYANA_GREET,Greet Chief Aiyana,Saluer la Cheffe Aiyana
+AIYANA_GIFT,"Honey and sage, for our allies.","Du miel et de la sauge, pour nos alliés."
+AIYANA_CLOSED,Good day. We trade elsewhere now.,"Bonne journée. Nous commerçons ailleurs, désormais."
+AIYANA_LEAVES,We will send a letter. About the noise.,Nous enverrons une lettre. Au sujet du bruit.
+AIYANA_DEED,"One more thing. Your Mr Vandermolen sold us a deed to our own land, signed by him. He also offered to buy your saloon. For 50 $. We laughed for two moons.","Encore une chose. Votre M. Vandermolen nous a vendu un acte de propriété de nos propres terres, signé de sa main. Il nous a aussi proposé d'acheter votre saloon. Pour 50 $. Nous avons ri pendant deux lunes."
+NATION_TITLE,TSEHEYO DELEGATION,DÉLÉGATION TSÉHÉYO
+DELEG_OPEN,"Chief Aiyana unrolls a treaty in front of the barricade. Behind it, the whole town holds its breath, and a chair leg.","La Cheffe Aiyana déroule un traité devant la barricade. Derrière, toute la ville retient son souffle, et un pied de chaise."
+DELEG_RETRY_OPEN,"Chief Aiyana, on market day: 'We came back to talk with people who deserve honey. Let us see if you are such people.'","La Cheffe Aiyana, un jour de marché : « Nous sommes revenus parler à des gens qui méritent du miel. Voyons si vous en êtes. »"
+OPT_NEGOTIATE,Talk with Chief Aiyana,Parler avec la Cheffe Aiyana
+OPT_LISTEN_VANDER,Do what Vandermolen's telegram says: chase them off,Faire ce que dit le télégramme de Vandermolen : les chasser
+NEGO_STEP,Exchange %d / %d,Échange %d / %d
+NEGO_SCORE,Score %d / %d (needed: %d),Score %d / %d (requis : %d)
+NEGO_1,'We walked two days to say this: your piano plays until the owls complain. Our elders have not slept since spring.',« Nous avons marché deux jours pour vous dire ceci : votre piano joue jusqu'à ce que les hiboux se plaignent. Nos anciens ne dorment plus depuis le printemps. »
+NEGO_1_A,"'You are right. Windows shut after ten, and I will have the piano tuned.'","« Vous avez raison. Fenêtres fermées après dix heures, et je fais accorder le piano. »"
+NEGO_1_B,"'That is not noise, madam. That is culture.'","« Ce n'est pas du bruit, madame. C'est de la culture. »"
+NEGO_1_C,'Is... is this the attack?',"« C'est... c'est ça, l'attaque ? »"
+NEGO_1_A_R,"'A settler who listens. Write that down, Hotah.'","« Un colon qui écoute. Note-le, Hotah. »"
+NEGO_1_B_R,'So is sleep.',« Le sommeil aussi. »
+NEGO_1_C_R,"'We brought a treaty, two copies and a pencil. Your attacks must be very different from ours.'","« Nous avons apporté un traité, en deux exemplaires, et un crayon. Vos attaques doivent être très différentes des nôtres. »"
+NEGO_2,'The road was long and dusty.',« La route était longue et poussiéreuse. »
+NEGO_2_A,"'A round of sarsaparilla, on the house, ice included.'","« Une tournée de salsepareille, offerte par la maison, glace comprise. »"
+NEGO_2_B,'A glass of Dr Quackenbush's Miracle Tonic?',« Un verre de Tonique Miracle du Dr Quackenbush ? »
+NEGO_2_C,'The bar is closed. There is an attack on.',« Le bar est fermé. Il y a une attaque en cours. »
+NEGO_2_A_R,"'Cold, sweet and free. Your saloon improves.'","« Frais, sucré et gratuit. Votre saloon s'améliore. »"
+NEGO_2_B_R,"'We read the newspapers. No, thank you.'","« Nous lisons les journaux. Non, merci. »"
+NEGO_2_C_R,'Then we will wait for the attack to finish. Is it us?',« Alors nous attendrons la fin de l'attaque. C'est nous ? »
+NEGO_3,'Your barrel is breathing.' (The barrel marked SILAS creaks and starts to lift its lid.),« Votre tonneau respire. » (Le tonneau marqué SILAS grince et commence à soulever son couvercle.)
+NEGO_3_A,"Sit on the lid, very casually.","S'asseoir sur le couvercle, l'air de rien."
+NEGO_3_B,"'Let Silas out, he has something to say.'","« Laissez sortir Silas, il a quelque chose à dire. »"
+NEGO_3_C,Ignore the barrel.,Ignorer le tonneau.
+NEGO_3_A_R,'Wise. Whatever is in there sounded armed with opinions.',« Sage. Ce qu'il y a là-dedans semblait armé d'opinions. »
+NEGO_3_B_R,SILAS: 'WE HAVE A CANNON! It shoots pies.' Chief Aiyana writes something down. It does not look good.,SILAS : « ON A UN CANON ! Il tire des tartes. » La Cheffe Aiyana prend une note. Ça n'a pas l'air bon.
+NEGO_3_C_R,'The barrel offers us a shave and a haircut. We decline.',« Le tonneau nous propose un rasage et une coupe. Nous déclinons. »
+NEGO_4,"'Our offer: plants, leather and honey, for your tools. And quiet nights.'","« Notre offre : des plantes, du cuir et du miel, contre vos outils. Et des nuits calmes. »"
+NEGO_4_A,"'Deal: fair tools, fair prices, quiet after ten. Shall we shake on it?'","« Marché conclu : de bons outils, de bons prix, le calme après dix heures. On se serre la main ? »"
+NEGO_4_B,'I will give you 50 $ for the whole valley.',« Je vous donne 50 $ pour toute la vallée. »
+NEGO_4_C,'I must ask Mr Vandermolen first.',« Je dois d'abord demander à M. Vandermolen. »
+NEGO_4_A_R,'We do not shake on it. We sign it. Twice.',« Nous ne serrons pas la main. Nous signons. Deux fois. »
+NEGO_4_B_R,'Another one. A man in a golden train made the same offer last month.',« Encore un. Un homme dans un train doré nous a fait la même offre le mois dernier. »
+NEGO_4_C_R,'We have met Mr Vandermolen. Ask him slowly: he likes to believe it was his idea.',« Nous connaissons M. Vandermolen. Demandez-lui lentement : il aime croire que l'idée vient de lui. »
+NATION_ALLIED_TITLE,Trade alliance,Alliance commerciale
+NATION_CHASED_TITLE,The town chased them off,La ville les a chassés
+NATION_ALLIED_TEXT,"Honey and sage at the general store, new regulars at your tables, Chief Aiyana's signature and evidence 2: Vandermolen's fake deed.","Miel et sauge à l'épicerie, de nouveaux habitués à vos tables, la signature de la Cheffe Aiyana et la preuve n° 2 : le faux acte de Vandermolen."
+NATION_CHASED_TEXT,"That was the wrong choice. The town chased away the most reasonable people in the valley: no honey or sage for the rest of the game, and your reputation drops. They may come back to talk on a market day.","C'était le mauvais choix. La ville a chassé les gens les plus raisonnables de la vallée : ni miel ni sauge pour le reste de la partie, et votre réputation baisse. Ils reviendront peut-être parler un jour de marché."
+EVIDENCE_FAKE_DEED,Vandermolen's fake deed for the Tseheyo lands,"Le faux acte de vente des terres tséhéyo, signé Vandermolen"
+VANDER_NAME,H. P. Vandermolen,H. P. Vandermolen
+VANDER_TITLE,THE RAILWAY BARON,LE BARON DU RAIL
+GOLDEN_TRAIN_TAG,VANDERMOLEN EXPRESS (PRIVATE),VANDERMOLEN EXPRESS (PRIVÉ)
+NOTE_VANDER_TRAIN,A golden private train stops on a siding behind the station. A man steps down and reads your saloon like a menu.,Un train privé doré s'arrête sur une voie de garage derrière la gare. Un homme en descend et lit votre saloon comme un menu.
+PROMPT_VANDER,Hear Vandermolen's offer,Écouter l'offre de Vandermolen
+VANDER_WATER,'Water. Without water.',« De l'eau. Sans eau. »
+VANDER_LINE_1,Barkeep. A glass of water. Without water.,Barman. Un verre d'eau. Sans eau.
+VANDER_LINE_2,"Delicious. Now: %d $ for the saloon, the chairs, the piano and your hat. Final offer. Also the first.","Délicieux. Bien : %d $ pour le saloon, les chaises, le piano et votre chapeau. Offre finale. Et première."
+VANDER_OFFER_LINE,"'%d $ for everything. Sign here, here, and on the dotted line I am standing on.'","« %d $ pour le tout. Signez ici, ici, et sur les pointillés où je me tiens. »"
+OPT_VANDER_REFUSE,Refuse: 'The saloon is not for sale.',Refuser : « Le saloon n'est pas à vendre. »
+OPT_VANDER_SELL,Accept the %d $...,Accepter les %d $...
+VANDER_SELL_WARN,WARNING: selling ends your story badly (the 'Sold!' ending): you would pour sarsaparilla in his train's bar car. Really sell the saloon for %d $?,ATTENTION : vendre finit mal votre histoire (la fin « Vendu ! ») : vous serviriez de la salsepareille dans le wagon-bar de son train. Vendre vraiment le saloon pour %d $ ?
+OPT_VANDER_SELL_SURE,"Yes, sell everything for %d $","Oui, tout vendre pour %d $"
+OPT_VANDER_LATER,Let him wait at the bar,Le laisser attendre au comptoir
+VANDER_SOLD_TAG,A pleasure. Pack your hat.,"Un plaisir. Faites vos valises, et votre chapeau."
+VANDER_REFUSED_TAG,"Then we shall see, barkeep.","Alors nous verrons, barman."
+NOTE_VANDER_SOLD,Sold! Vandermolen owns the saloon (the 'Sold!' ending is recorded).,Vendu ! Vandermolen possède le saloon (la fin « Vendu ! » est enregistrée).
+NOTE_VANDER_REFUSED,You refused. Vandermolen smiles like a man about to be very petty: expect sabotage.,Vous refusez. Vandermolen sourit comme un homme sur le point d'être très mesquin : attendez-vous à des sabotages.
+SABOTAGE_TITLE,VANDERMOLEN'S SABOTAGE,SABOTAGE DE VANDERMOLEN
+NOTE_SABOTAGE_FOILED_RATS,The cat walks in. The rats walk out. Mechanically.,Le chat entre. Les rats sortent. Mécaniquement.
+NOTE_SABOTAGE_FOILED_INSPECTOR,His card is a train ticket with INSPECTOR written in pencil. He leaves. Quickly.,Sa carte est un ticket de train avec INSPECTEUR écrit au crayon. Il s'en va. Vite.
+NOTE_SABOTAGE_FOILED_BRASS,"Rosalie wins the duel. The brass band packs up, flat.","Rosalie gagne le duel. La fanfare remballe, en bémol."
+NOTE_SABOTAGE_FOILED_LEAK,"Keg plugged: a cork, a rag and a lot of thumb.","Tonneau bouché : un bouchon, un chiffon et beaucoup de pouce."
+NOTE_SABOTAGE_FOILED_PRICE_WAR,Special evening! The town prefers your saloon to 1 $ beer.,Soirée spéciale ! La ville préfère votre saloon à la bière à 1 $.
+NOTE_FAKE_FINE,You paid the 'inspector' %d $. He tips his hat with suspicious joy.,Vous avez payé %d $ à « l'inspecteur ». Il soulève son chapeau avec une joie suspecte.
+NOTE_SPECIAL_EVENING,Tonight's special: %s. The posters go up.,La spécialité du soir : %s. Les affiches sont posées.
+FAKE_INSPECTOR_NAME,The 'Inspector',« L'Inspecteur »
+FAKE_INSPECTOR_TAG,INSPECTOR (fine: %d $),INSPECTEUR (amende : %d $)
+PROMPT_FAKE_INSPECTOR,Talk to the inspector,Parler à l'inspecteur
+FAKE_INSPECTOR_LINE,'Inspection of the inspection of saloons. Fine: %d $. Cash. Now. Please.',« Inspection de l'inspection des saloons. Amende : %d $. En liquide. Tout de suite. S'il vous plaît. »
+FAKE_CARD,"His card: a train ticket with INSPECTOR written in pencil. He mumbles something about the %d $ being optional and leaves, fast.","Sa carte : un ticket de train avec INSPECTEUR écrit au crayon. Il marmonne que les %d $ étaient facultatifs et s'en va, vite."
+OPT_ASK_CARD,"'May I see your card, inspector?'","« Puis-je voir votre carte, inspecteur ? »"
+OPT_PAY_FINE,Pay the fine (%d $),Payer l'amende (%d $)
+BRASS_TAG,BRASS BAND (off-key),FANFARE (fausse)
+BRASS_NOTE_1,OOM-PAH,POUM-PA
+BRASS_NOTE_2,PAAARP,POUAAARP
+BRASS_NOTE_3,(a tuba sighs),(un tuba soupire)
+PROMPT_PIANO_DUEL,Hire Rosalie for a piano duel (%d $),Engager Rosalie pour un duel de piano (%d $)
+PIANO_DUEL_TITLE,Piano duel,Duel de piano
+PIANO_DUEL_LINE,"Rosalie cracks her knuckles. 'Match my melody, card by card, and that band goes home.'","Rosalie fait craquer ses doigts. « Retrouvez ma mélodie, carte par carte, et cette fanfare rentre chez elle. »"
+OPT_PIANO_DUEL,Pay Rosalie %d $ and play,Payer %d $ à Rosalie et jouer
+LEAK_TAG,LEAKING KEG,TONNEAU PERCÉ
+PROMPT_LEAK,Hold E: plug the leak (%d %%),Maintenez E : boucher la fuite (%d %%)
+LEAK_FIXED_TAG,PLUGGED,BOUCHÉ
+PRICE_WAR_TAG,HOTEL: BEER 1 $,HÔTEL : BIÈRE 1 $
+SPECIAL_BOARD_TAG,SPECIAL EVENING?,SOIRÉE SPÉCIALE ?
+PROMPT_SPECIAL_EVENING,Plan a special evening (%d $),Organiser une soirée spéciale (%d $)
+SPECIAL_TITLE,Special evening,Soirée spéciale
+SPECIAL_PICK_DRINK,Pick tonight's featured drink (posters: %d $).,Choisissez la boisson vedette du soir (affiches : %d $).
+SPECIAL_PICK_MUSIC,And the music? (posters: %d $),Et la musique ? (affiches : %d $)
+SPECIAL_MUSIC_PIANO,Rosalie at the piano,Rosalie au piano
+SPECIAL_MUSIC_FIDDLE,Old Gus on the fiddle,Le vieux Gus au violon
+CAT_TAG,the town cat,le chat de la ville
+PROMPT_CAT,Bring the cat to the saloon,Emmener le chat au saloon
+ELECTION_HUD,Votes: saloon %d - Vandermolen %d,Voix : saloon %d - Vandermolen %d
+POLLING_TAG,POLLING STATION,BUREAU DE VOTE
+NOTE_ELECTION_WON,"Election won, %d votes to %d! The council signs your act of support.","Élection gagnée, %d voix contre %d ! Le conseil signe votre acte de soutien."
+NOTE_ELECTION_LOST,"Election lost, %d votes to %d. Vandermolen's men sit on the council. No signature.","Élection perdue, %d voix contre %d. Les hommes de Vandermolen siègent au conseil. Pas de signature."
+ING_HONEY,Honey,Miel
+ING_SAGE,Sage,Sauge
+DR_TREATY_TEA,Treaty Tea,Thé du Traité
+CONVO_EVENT_DELEGATION_A,I hid my good spoons in the barricade.,J'ai caché mes belles cuillères dans la barricade.
+CONVO_EVENT_DELEGATION_B,The 'attackers' brought paperwork. Two copies.,Les « assaillants » ont apporté de la paperasse. En deux exemplaires.
+CONVO_EVENT_NATION_MARKET_A,"Real honey, on Main Street.","Du vrai miel, dans la grand-rue."
+CONVO_EVENT_NATION_MARKET_B,They count change faster than Ezra.,Ils rendent la monnaie plus vite qu'Ezra.
+CONVO_EVENT_VANDERMOLEN_A,A train made of gold. Who needs that?,Un train en or. Qui a besoin de ça ?
+CONVO_EVENT_VANDERMOLEN_B,He looked at my house like it owed him money.,Il a regardé ma maison comme si elle lui devait de l'argent.
+CONVO_EVENT_SABOTAGE_A,Something odd at the saloon again.,Encore un truc bizarre au saloon.
+CONVO_EVENT_SABOTAGE_B,Funny how odd things follow that golden train.,C'est drôle comme les choses bizarres suivent ce train doré.
+CONVO_EVENT_ELECTION_A,I vote for whoever pours the coldest sarsaparilla.,Je vote pour celui qui sert la salsepareille la plus fraîche.
+CONVO_EVENT_ELECTION_B,Vandermolen offered me a dollar for my vote. I asked for two.,Vandermolen m'a offert un dollar pour ma voix. J'en ai demandé deux.

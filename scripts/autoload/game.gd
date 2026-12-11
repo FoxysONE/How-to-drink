@@ -58,6 +58,11 @@ const EVENTS := {
 	"tornado": {"spawn": 1.3}, # day 14 + weighted (Story): prep from 14:00, then the passage (Tornado)
 	"train_robbery": {}, # day 16 + weighted (Story): fake ladies on the 15:30 platform (TrainRobbery)
 	"bank_robbery": {}, # day 23 + weighted (Story): the Gentleman scouts in the morning, robs the bank at 17:00 (BankRobbery)
+	"delegation": {}, # day 18 (Story): the Tseheyo delegation, the barricade, the negotiation (Delegation)
+	"nation_market": {"spawn": 0.85, "tips": 1.1}, # weighted after day 18: Tseheyo traders in town (Delegation, market mode)
+	"vandermolen": {}, # first Act IV morning (Story.vander_day): the golden train, his offer (Vandermolen)
+	"sabotage": {}, # Act IV after his offer was refused: one of Story.SABOTAGES (Sabotage)
+	"election": {}, # day 25: the saloon is the polling station (votes)
 }
 
 var event := "" ## today's event id, "" = an ordinary day
@@ -79,11 +84,14 @@ func roll_event() -> void:
 	_force_event()
 	if event == "love_letter":
 		notify(tr("EVT_LOVE_LETTER") % tr(Story.letter_clue(day)[1]))
+	elif event == "sabotage":
+		notify(tr("EVT_SABOTAGE_" + sabotage_kind().to_upper()))
 	elif event != "":
 		notify(tr("EVT_%s" % event.to_upper()))
 
 
-## Debug builds only: `-- --force-event=<id>` (an EVENTS id, or "ambush" for every supply order) for playtests.
+## Debug builds only: `-- --force-event=<id>` (an EVENTS id, or "ambush" for every supply order) for playtests;
+## `--force-event=sabotage=<kind>` picks a Story.SABOTAGES kind.
 static func forced_event() -> String:
 	if not OS.is_debug_build():
 		return ""
@@ -94,13 +102,22 @@ static func forced_event() -> String:
 
 
 func _force_event() -> void:
-	var f := forced_event()
+	var f := forced_event().get_slice("=", 0)
 	if EVENTS.has(f):
 		event = f
 
 
+## Today's event multiplier, plus the Tseheyo regulars (allied) and the price war (hotel beer at 1 $, or the special evening).
 func event_mult(key: String) -> float:
-	return float(EVENTS[event].get(key, 1.0)) if event != "" else 1.0
+	var m := float(EVENTS[event].get(key, 1.0)) if event != "" else 1.0
+	if key == "spawn" and story_flag("nation_allied"):
+		m *= Story.NATION_SPAWN
+	if event == "sabotage" and sabotage_kind() == "price_war":
+		if story_flag("special_%d" % day):
+			m *= {"spawn": 0.8, "tips": 1.25}.get(key, 1.0)
+		elif not story_flag("sabotage_%d" % day):
+			m *= {"spawn": 1.6}.get(key, 1.0)
+	return m
 
 
 enum Phase { PREP, OPEN, LAST_CALL, SUMMARY }
@@ -144,6 +161,8 @@ var total_stats := {"customers": 0, "earned": 0}
 var ui_blocking := false # a menu owns the mouse: player input is ignored
 var clock_hold := false ## the town clock waits (the 15:30 stays at the platform during the train robbery)
 var story := Story.fresh() ## act progress: signatures, evidence, flags, Ezra's payments (see Story)
+var votes := [0, 0] ## election day: [saloon, Vandermolen] (runtime: a mid-day save restarts the day)
+var leaked := 0 ## servings lost to today's leaking keg
 
 var _sfx_cache := {}
 var _sfx_playing := 0
@@ -218,6 +237,8 @@ func _begin_prep() -> void:
 	clock_hold = false
 	day_time = 0.0
 	prep_time = 0.0
+	votes = [0, 0]
+	leaked = 0
 	_force_event()
 	stats = {"customers": 0, "served": 0, "unhappy": 0, "revenue": 0, "tips": 0, "expenses": 0,
 		"incidents": 0, "peaceful": 0, "satisfaction_sum": 0.0, "rep_start": reputation, "wrong": 0, "rush_served": 0}
@@ -242,6 +263,7 @@ func last_call() -> void:
 		phase = Phase.LAST_CALL
 		phase_changed.emit(phase)
 		notify(tr("NOTE_LAST_CALL"))
+		_act4_last_call()
 		if tornado_tomorrow():
 			notify(tr("TORNADO_WARN"))
 
@@ -451,6 +473,8 @@ func finish_minigame(id: String, score: int) -> void:
 	if score >= 100:
 		add_xp("minigame")
 	notify(tr("NOTE_MINIGAME") % [score, prize])
+	if id == "memory" and story_flag("piano_duel_%d" % day): # Rosalie's piano duel against the brass band
+		counter_sabotage()
 
 
 ## A drink was served: collection book, XP.
@@ -584,6 +608,8 @@ func record_customer_served(satisfaction: float) -> void:
 	if is_rush():
 		stats.rush_served = int(stats.get("rush_served", 0)) + 1
 	tutorial_event("served")
+	if event == "election" and satisfaction >= Story.VOTE_PERFECT:
+		votes[0] += 1
 	stats.satisfaction_sum += satisfaction
 	change_reputation(0.06 * (satisfaction - 0.45))
 
@@ -658,6 +684,8 @@ func record_arrival() -> void:
 
 func record_unhappy() -> void:
 	stats.unhappy += 1
+	if event == "election":
+		votes[1] += 1
 	change_reputation(-0.1)
 
 
@@ -731,7 +759,7 @@ func buy_servings(id: String) -> bool:
 
 
 func buy_ingredient(id: String) -> bool:
-	if not Catalog.INGREDIENTS.has(id) or not _pay(Catalog.ing_pack_price(id)):
+	if not Catalog.INGREDIENTS.has(id) or not Catalog.ingredient_unlocked(id) or not _pay(Catalog.ing_pack_price(id)):
 		return false
 	pantry[id] = int(pantry.get(id, 0)) + Catalog.PACK
 	return true
@@ -910,6 +938,8 @@ func _story_morning() -> void:
 		notify(tr("NOTE_GHOST_TALK"))
 	if day == int(story.loco_day):
 		notify(tr("NOTE_LOCO_CHURCH"))
+	if int(story.vander_day) == 0 and Story.act_index(day, level()) >= 3 and not Story.events(day).any(func(e: String) -> bool: return e in Story.MANDATORY):
+		story.vander_day = day # Act IV: Vandermolen's golden train this morning
 	if Story.debris_expired(day, story):
 		story.debris = []
 		notify(tr("NOTE_DEBRIS_GONE"))
@@ -1167,6 +1197,144 @@ func bank_robbery_end(outcome: String) -> int:
 			set_story_flag("ezra_discount_%d" % i)
 			notify(tr("NOTE_EZRA_DISCOUNT") % Story.payment_due(i, story))
 	return bounty
+
+
+# ------------------------------------------------------------------ slice 7: the Nation, Vandermolen, sabotages, election
+## The delegation leaves (Delegation): `score` = Story.negotiation_score, `listened` = "do what Vandermolen's telegram says".
+## Alliance: signature 3 and evidence 2 the first time, the ingredients and regulars unless the town chased them before.
+## Otherwise they are chased: no ingredients for the rest of the game, and (evidence 2 missing) they come back to talk.
+func nation_result(score: int, listened: bool) -> bool:
+	set_story_flag("delegation_%d" % day)
+	if not listened and score >= Story.NEGO_PASS:
+		story.nation_retry = 0
+		if not story_flag("nation_chased"):
+			set_story_flag("nation_allied")
+		change_reputation(Story.NATION_REP)
+		notify(tr("NOTE_NATION_ALLIED") if story_flag("nation_allied") else tr("NOTE_NATION_TALKED"))
+		if add_evidence(Story.EVIDENCE_DEED):
+			add_signature("aiyana")
+		return true
+	if not story_flag("nation_allied"):
+		set_story_flag("nation_chased")
+	change_reputation(-Story.NATION_CHASED_REP)
+	if not story.evidence.has(Story.EVIDENCE_DEED):
+		story.nation_retry = day + Story.NATION_RETRY
+	notify(tr("NOTE_NATION_CHASED"))
+	return false
+
+
+## Market day, allied: Aiyana's basket of honey and sage (once per visit).
+func nation_gift() -> bool:
+	if not story_flag("nation_allied") or story_flag("gift_%d" % day):
+		return false
+	set_story_flag("gift_%d" % day)
+	for id: String in Story.NATION_INGREDIENTS:
+		pantry[id] = int(pantry.get(id, 0)) + Story.NATION_GIFT
+	notify(tr("NOTE_NATION_GIFT") % [Story.NATION_GIFT, Story.NATION_GIFT])
+	return true
+
+
+## Vandermolen's offer: refuse (the sabotages start) or sell for VANDER_OFFER $ (flag vander_sold: the "Sold!" ending, slice 8).
+func vandermolen_choice(sell: bool) -> bool:
+	if Story.vander_met(story):
+		return false
+	if sell:
+		set_story_flag("vander_sold")
+		earn(0, Story.VANDER_OFFER)
+		notify(tr("NOTE_VANDER_SOLD"))
+	else:
+		set_story_flag("vander_refused")
+		notify(tr("NOTE_VANDER_REFUSED"))
+	return true
+
+
+func sabotage_kind() -> String:
+	var f := forced_event()
+	if f.begins_with("sabotage=") and f.get_slice("=", 1) in Story.SABOTAGES:
+		return f.get_slice("=", 1)
+	return Story.sabotage_kind(day)
+
+
+## True while today's sabotage is running (not countered, the fine not paid).
+func sabotage_active() -> bool:
+	return event == "sabotage" and not story_flag("sabotage_%d" % day) and not story_flag("fine_%d" % day)
+
+
+## Today's sabotage foiled: reputation and the town's thanks.
+func counter_sabotage() -> bool:
+	if not sabotage_active():
+		return false
+	set_story_flag("sabotage_%d" % day)
+	change_reputation(Story.SABOTAGE_REP)
+	notify(tr("NOTE_SABOTAGE_FOILED_" + sabotage_kind().to_upper()))
+	return true
+
+
+## The fake inspector's fine, paid (or taken at last call when nobody asked for his card).
+func pay_fake_fine() -> bool:
+	if not sabotage_active() or sabotage_kind() != "inspector":
+		return false
+	set_story_flag("fine_%d" % day)
+	pay(Story.FAKE_FINE)
+	notify(tr("NOTE_FAKE_FINE") % Story.FAKE_FINE)
+	return true
+
+
+## Rosalie takes the piano for a duel (the memory game; finishing it sends the brass band away).
+func hire_piano_duel() -> bool:
+	if not sabotage_active() or sabotage_kind() != "brass" or story_flag("piano_duel_%d" % day):
+		return false
+	if not _pay(Story.PIANO_DUEL):
+		return false
+	set_story_flag("piano_duel_%d" % day)
+	return true
+
+
+## The leaking keg: one serving of the biggest shelf stock lost; returns the drink id ("" = nothing left to lose).
+func leak_tick() -> String:
+	if not sabotage_active() or sabotage_kind() != "leak" or leaked >= Story.LEAK_MAX:
+		return ""
+	var best := ""
+	for id: String in inventory:
+		if int(inventory[id]) > 0 and (best == "" or int(inventory[id]) > int(inventory[best])):
+			best = id
+	if best != "":
+		inventory[best] = int(inventory[best]) - 1
+		leaked += 1
+	return best
+
+
+## The price war counter: a special evening with a featured drink and music (more customers, better tips today).
+func special_evening(drink: String) -> bool:
+	if not sabotage_active() or sabotage_kind() != "price_war" or not DRINKS.has(drink) or not _pay(Story.SPECIAL_EVENING):
+		return false
+	set_story_flag("special_%d" % day)
+	counter_sabotage()
+	notify(tr("NOTE_SPECIAL_EVENING") % tr(DRINKS[drink].name))
+	return true
+
+
+## Last call: the fake inspector takes his fine if nobody asked for his card; Vandermolen ignored all day takes it as a no;
+## the election closes (no retry).
+func _act4_last_call() -> void:
+	if sabotage_active() and sabotage_kind() == "inspector":
+		pay_fake_fine()
+	if event == "vandermolen" and not Story.vander_met(story):
+		vandermolen_choice(false)
+	if event == "election":
+		election_end()
+
+
+func election_end() -> bool:
+	if story_flag("election_won") or story_flag("election_lost"):
+		return story_flag("election_won")
+	var won := Story.election_won(votes)
+	set_story_flag("election_won" if won else "election_lost")
+	notify(tr("NOTE_ELECTION_WON" if won else "NOTE_ELECTION_LOST") % votes)
+	if won:
+		change_reputation(Story.NATION_REP)
+		add_signature("council")
+	return won
 
 
 ## Running gag: the line Amos arrives with, a new food excuse each call.

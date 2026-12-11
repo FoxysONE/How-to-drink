@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause]
+		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -92,14 +92,14 @@ func test_economy() -> void:
 
 func test_catalog() -> void:
 	var ids := Catalog.all_ids()
-	check(ids.size() == 44, "44 drinks (3 taps + 40 V13 + Honest Tonic)")
+	check(ids.size() == 45, "45 drinks (3 taps + 40 V13 + Honest Tonic + Treaty Tea)")
 	var bad := 0
 	for id: String in ids:
 		var d := Catalog.get_drink(id)
 		if not ResourceLoader.exists(d.icon) or not Catalog.CONTAINERS.has(d.container) or tr(d.name) == d.name:
 			bad += 1
 		for ing: String in d.recipe:
-			if not Catalog.INGREDIENTS.has(ing) or not ResourceLoader.exists(Catalog.ING_ICON % ing):
+			if not Catalog.INGREDIENTS.has(ing) or not ResourceLoader.exists(Catalog.ingredient_icon(ing)):
 				bad += 1
 		if d.sell < d.buy:
 			bad += 1
@@ -865,10 +865,10 @@ func test_robberies() -> void:
 	Game._story_morning()
 	Game.notified.disconnect(grab)
 	check(notes.has(tr("NOTE_LOCO_CHURCH")), "the Reverend's sermon the next morning")
-	Game.day = 18
+	Game.day = 19 # day 18 is the delegation's (mandatory): the retry waits a day
 	Game.reputation = 3.0
 	Game.roll_event()
-	check(Game.event == "train_robbery", "evidence 1 still missing: the robbery comes back on day 18")
+	check(Game.event == "train_robbery", "evidence 1 still missing: the robbery comes back on day 19")
 	check(Game.train_robbery_won() == Story.TRAIN_BOUNTY and Game.money == 100 + Story.TRAIN_BOUNTY and Game.story.evidence == [Story.EVIDENCE_MAP]
 		and Game.story.train_retry == 0, "won: bounty and evidence 1, no more retry")
 	Game.day = 40
@@ -1914,3 +1914,281 @@ func test_cutscene_gives_back_pause() -> void:
 	check(not get_tree().paused, "pause closes after a cutscene")
 	w.queue_free()
 	await _frames(2)
+
+
+## Slice 7 rules: the Tseheyo delegation, Vandermolen, the sabotages, the election (GDD 4.7, 4.8, 3 Act IV).
+func test_act4() -> void:
+	check(Story.roll_event(18, 1, "", false) == "delegation" and Story.roll_event(18, 9, "", true) == "delegation"
+		and Story.roll_event(25, 15, "", false) == "election" and Story.roll_event(25, 15, "", true) == "election",
+		"day 18: the delegation, day 25: the election, mandatory (even while catching up)")
+	check(Story.event_weights(3).sabotage == 40.0 and not Story.event_weights(2).has("sabotage") and not Story.event_weights(4).has("sabotage")
+		and Story.event_weights(2).nation_market == 5.0 and Story.event_weights(3).nation_market == 5.0 and Story.event_weights(4).nation_market == 8.0
+		and not Story.event_weights(1).has("nation_market"), "weights: sabotage 40 in Act IV only, market 5 / 5 / 8 (GDD 5.3)")
+	var refused := {"flags": {"vander_refused": true}}
+	var n_sab := 0
+	var n_sab_before := 0
+	var n_market_early := 0
+	var n_market := 0
+	var n_help := 0
+	for d in range(2, 28): # level 15: Act IV from day 2 (sabotage only in Act IV, GDD 5.3)
+		if Story.weekday(d) == 0 or Story.blocks_random(d):
+			continue
+		n_sab += 1 if Story.roll_event(d, 15, "", false, refused) == "sabotage" else 0
+		n_sab_before += 1 if Story.roll_event(d, 15, "", false) == "sabotage" else 0
+		n_help += 1 if Story.roll_event(d, 15, "", true, refused) in ["sabotage", "raiders"] else 0
+	for d in range(19, 519):
+		n_market += 1 if Story.roll_event(d, 9, "", false) == "nation_market" else 0
+	for d in range(13, 19):
+		n_market_early += 1 if Story.roll_event(d, 9, "", false) == "nation_market" else 0
+	check(n_sab > 2 and n_sab_before == 0 and n_help == 0, "sabotage: often in Act IV once refused (%d), never before, never while catching up" % n_sab)
+	check(n_market_early == 0 and n_market > 5, "market visits only after day 18 (%d)" % n_market)
+	var kinds := {}
+	for d in range(1, 200):
+		kinds[Story.sabotage_kind(d)] = true
+	check(kinds.size() == Story.SABOTAGES.size() and Story.sabotage_kind(22) == Story.sabotage_kind(22), "every sabotage kind comes up, same day same kind")
+	# negotiation scoring
+	check(Story.negotiation_score([0, 0, 0, 0]) == 4 and Story.negotiation_score([0, 0, 1, 0]) == 2 and Story.negotiation_score([1, 2, 2, 1]) == 0
+		and Story.negotiation_score([0, 0, 2, 0]) == 3 and Story.negotiation_score([]) == 0, "negotiation: polite answers score, letting Silas out costs a point")
+	# the alliance
+	Game.reset_new_game()
+	Game.day = 18
+	Game.reputation = 2.0
+	check(not Catalog.ingredient_unlocked("honey") and not Game.buy_ingredient("sage") and Catalog.lock_reason("treaty_tea") == "LOCK_STORY", "honey and sage locked before the alliance")
+	check(Game.nation_result(3, false) and Game.story_flag("nation_allied") and Game.story.signatures == ["aiyana"]
+		and Game.story.evidence == [Story.EVIDENCE_DEED] and is_equal_approx(Game.reputation, 2.0 + Story.NATION_REP), "3 points: alliance, signature 3, evidence 2")
+	Game.money = 100
+	check(Catalog.ingredient_unlocked("honey") and Game.buy_ingredient("honey") and Game.pantry.honey == Catalog.PACK and Catalog.lock_reason("treaty_tea") == "",
+		"honey and sage on sale, Treaty Tea unlocked")
+	Game.event = ""
+	check(is_equal_approx(Game.event_mult("spawn"), Story.NATION_SPAWN), "new regulars: customers come more often")
+	Game.day = 30
+	check(Game.nation_gift() and Game.pantry.sage == Story.NATION_GIFT and not Game.nation_gift(), "market day: Aiyana's basket, once")
+	# chased, then the retry
+	Game.reset_new_game()
+	Game.day = 18
+	Game.reputation = 2.0
+	check(not Game.nation_result(2, false) and Game.story_flag("nation_chased") and Game.story.nation_retry == 18 + Story.NATION_RETRY
+		and is_equal_approx(Game.reputation, 2.0 - Story.NATION_CHASED_REP) and Game.story.evidence.is_empty(), "2 points: chased, reputation drops, they come back to talk")
+	Game.day = 22 # day 21 is a Monday (the raid)
+	Game.reputation = 3.0
+	Game.roll_event()
+	check(Game.event == "nation_market" and Story.objective(22, Game.story, "nation_market") == "OBJ_NATION_RETRY", "evidence 2 missing: the market visit comes back on its day")
+	check(Game.nation_result(4, false) and Game.story.evidence == [Story.EVIDENCE_DEED] and Game.story.signatures == ["aiyana"]
+		and not Game.story_flag("nation_allied") and not Catalog.ingredient_unlocked("sage") and Game.story.nation_retry == 0,
+		"the retry: signature and evidence, but the ingredients stay lost")
+	Game.reset_new_game()
+	Game.day = 18
+	check(not Game.nation_result(4, true) and Game.story_flag("nation_chased"), "listening to Vandermolen chases them, whatever the score")
+	# Vandermolen
+	Game.reset_new_game()
+	Game.reputation = 3.0
+	Game.day = 21
+	Game._story_morning()
+	Game.roll_event()
+	check(Game.story.vander_day == 21 and Game.event == "vandermolen" and Story.objective(21, Game.story, "vandermolen") == "OBJ_VANDER", "day 21: Vandermolen's golden train")
+	Game.reset_new_game()
+	Game.xp = 100000 # level 15+ early
+	Game.day = 16 # a mandatory day: he waits for the next one
+	Game._story_morning()
+	var wait := int(Game.story.vander_day)
+	Game.day = 17
+	Game._story_morning()
+	check(Game.level() >= 15 and wait == 0 and Game.story.vander_day == 17, "level 15 brings him early, never on a mandatory day")
+	Game.money = 10
+	check(Game.vandermolen_choice(false) and Game.story_flag("vander_refused") and not Game.vandermolen_choice(true) and not Game.story_flag("vander_sold"),
+		"refused once and for all")
+	Game.reset_new_game()
+	Game.money = 10
+	check(Game.vandermolen_choice(true) and Game.story_flag("vander_sold") and Game.money == 10 + Story.VANDER_OFFER, "sold: the bad-ending flag and 50 $")
+	Game.reset_new_game()
+	Game.day = 21
+	Game.event = "vandermolen"
+	Game.phase = Game.Phase.OPEN
+	Game.last_call()
+	check(Game.story_flag("vander_refused"), "ignored all day: he takes it as a no")
+	# sabotages and counters
+	for k: String in Story.SABOTAGES:
+		Game.reset_new_game()
+		Game.day = 22
+		Game.money = 100
+		Game.event = "sabotage"
+		Game.story.flags["vander_refused"] = true
+		var d := 22
+		while Story.sabotage_kind(d) != k:
+			d += 1
+		Game.day = d
+		check(Game.sabotage_kind() == k and Game.sabotage_active() and Story.objective(d, Game.story, "sabotage") == "OBJ_SABOTAGE_" + k.to_upper(), "%s: active, journal objective" % k)
+		var rep := Game.reputation
+		match k:
+			"inspector":
+				check(not Game.hire_piano_duel() and Game.counter_sabotage() and not Game.sabotage_active() and not Game.pay_fake_fine(), "inspector: his card ends it")
+			"brass":
+				check(Game.hire_piano_duel() and Game.money == 100 - Story.PIANO_DUEL and Game.sabotage_active(), "brass: Rosalie hired")
+				Game.finish_minigame("memory", 50)
+				check(not Game.sabotage_active(), "brass: the memory game won the duel")
+			"leak":
+				Game.inventory = {"beer_classic": 6, "beer_dark": 9}
+				check(Game.leak_tick() == "beer_dark" and Game.inventory.beer_dark == 8, "leak: the biggest shelf stock drains")
+				for i in 20:
+					Game.leak_tick()
+				check(Game.leaked == Story.LEAK_MAX, "leak: capped")
+				Game.counter_sabotage()
+				check(Game.leak_tick() == "", "leak: plugged, no more loss")
+			"price_war":
+				check(is_equal_approx(Game.event_mult("spawn"), 1.6), "price war: fewer customers")
+				check(not Game.special_evening("nope") and Game.special_evening("sarsaparilla") and Game.money == 100 - Story.SPECIAL_EVENING
+					and is_equal_approx(Game.event_mult("spawn"), 0.8) and Game.event_mult("tips") > 1.0, "special evening: more customers, better tips")
+			"rats":
+				check(Game.counter_sabotage() and not Game.counter_sabotage(), "rats: the cat, once")
+		check(not Game.sabotage_active() and Game.reputation > rep, "%s: foiled, reputation up" % k)
+	Game.reset_new_game()
+	Game.money = 100
+	Game.event = "sabotage"
+	var di := 22
+	while Story.sabotage_kind(di) != "inspector":
+		di += 1
+	Game.day = di
+	Game.phase = Game.Phase.OPEN
+	Game.last_call()
+	check(Game.money == 100 - Story.FAKE_FINE and not Game.sabotage_active(), "nobody asked for his card: he takes the fine at last call")
+	# the election
+	Game.reset_new_game()
+	Game.day = 25
+	Game.event = "election"
+	Game.record_customer_served(0.9)
+	Game.record_customer_served(0.95)
+	Game.record_customer_served(0.5) # served, not perfect: abstains
+	Game.record_unhappy()
+	check(Game.votes == [2, 1], "perfect service votes saloon, unhappy votes Vandermolen")
+	Game.phase = Game.Phase.OPEN
+	Game.last_call()
+	check(Game.story_flag("election_won") and Game.story.signatures == ["council"] and Game.election_end(), "won: the council's signature")
+	Game.reset_new_game()
+	Game.day = 25
+	Game.event = "election"
+	Game.record_unhappy()
+	Game.phase = Game.Phase.OPEN
+	Game.last_call()
+	check(Game.story_flag("election_lost") and Game.story.signatures.is_empty() and not Story.election_won([3, 3]), "lost (a tie goes to the baron): no signature")
+	Game.day = 26
+	Game.event = "election" # forced again: a one-time vote
+	Game.votes = [9, 0]
+	check(not Game.election_end() and Game.story.signatures.is_empty(), "no second vote")
+	# save / load
+	Game.reset_new_game()
+	Game.story.merge({"nation_retry": 21, "vander_day": 21, "flags": {"nation_chased": true, "vander_refused": true, "election_won": true}}, true)
+	Game.save_game("test")
+	var snap: Dictionary = Game.story.duplicate(true)
+	Game.reset_new_game()
+	check(Game.load_game("test") and Game.story == snap, "slice 7 state survives save/load")
+	check(Story.sanitize({"nation_retry": -4, "vander_day": "x"}).nation_retry == 0, "bad slice 7 data sanitised")
+	for k: String in ["EVT_DELEGATION", "EVTS_DELEGATION", "EVT_NATION_MARKET", "EVT_VANDERMOLEN", "EVT_SABOTAGE", "EVT_ELECTION", "EVTS_ELECTION", "EVTS_SABOTAGE_DONE",
+			"OBJ_DELEGATION", "OBJ_NATION_RETRY", "OBJ_VANDER", "OBJ_ELECTION", "AIYANA_DEED", "EVIDENCE_FAKE_DEED", "VANDER_SELL_WARN", "ELECTION_HUD",
+			"NOTE_ELECTION_WON", "NOTE_ELECTION_LOST", "ING_HONEY", "ING_SAGE", "DR_TREATY_TEA", "NATION_CHASED_TEXT"]:
+		check(tr(k) != k, "slice 7 string %s exists" % k)
+	for k: String in Story.SABOTAGES:
+		for pre: String in ["EVT_SABOTAGE_", "EVTS_SABOTAGE_", "OBJ_SABOTAGE_", "NOTE_SABOTAGE_FOILED_"]:
+			check(tr(pre + k.to_upper()) != pre + k.to_upper(), "sabotage string %s exists" % (pre + k.to_upper()))
+	for ex: Array in Story.NEGOTIATION:
+		check(tr(ex[0]) != ex[0], "negotiation line %s exists" % ex[0])
+		for o: Array in ex[1]:
+			check(tr(o[0]) != o[0] and tr(o[0] + "_R") != o[0] + "_R", "answer %s and its reply exist" % o[0])
+	Game.reset_new_game()
+
+
+## Slice 7 scenes: the barricade and the delegation, Vandermolen at the bar, each sabotage's counter, the polling station.
+func test_act4_world() -> void:
+	Game.reset_new_game()
+	for c in world.customers.get_children():
+		c.queue_free()
+	await _frames(2)
+	var d: StoryDirector = world.story
+	Game.day = 18
+	Game.phase = Game.Phase.PREP
+	Game.forced_hour = 7.0
+	Game.event = "delegation"
+	var del := d.start_delegation(false, false)
+	var lent := world.tables.filter(func(t: SaloonTable) -> bool: return t.lent)
+	check(lent.size() == Delegation.LENT_TABLES and lent.all(func(t: SaloonTable) -> bool: return t.free_seat() == -1) and del.silas_tag != null
+		and not del.arrived, "the panic: two tables lose their chairs to the barricade, Silas in his barrel, nobody there yet")
+	Game.forced_hour = Story.DELEGATION_HOUR + 0.1
+	await _until(func() -> bool: return del.arrived, 60)
+	check(del.arrived and del.prompt(world.player) == tr("PROMPT_AIYANA_TALK"), "9:00: the delegation walks up the street")
+	del.use(world.player)
+	check(world.ui.is_modal_open(), "the negotiation window opens")
+	world.ui.close_modal()
+	world.ui.open_negotiation(del, [0, 0, 1], true)
+	world.ui.close_modal()
+	del.on_answer(2, 1)
+	check(del.silas_tag.text == tr("SILAS_POPS"), "letting Silas out: he pops up")
+	check(del.finish(Story.negotiation_score([0, 0, 0, 0]), false) and not world.tables.any(func(t: SaloonTable) -> bool: return t.lent)
+		and Game.story.evidence.has(Story.EVIDENCE_DEED) and not del.finish(4, false), "alliance: the deed, the chairs come back")
+	world.ui.close_modal()
+	del.queue_free()
+	Game.day = 30
+	Game.event = "nation_market"
+	del = d.start_delegation(true, false)
+	check(del.arrived and del.prompt(world.player) == tr("PROMPT_AIYANA_GIFT"), "market day: the stall and Aiyana's basket")
+	del.use(world.player)
+	check(Game.story_flag("gift_30") and del.prompt(world.player) == "", "basket taken")
+	del.queue_free()
+	# Vandermolen
+	Game.reset_new_game()
+	Game.day = 21
+	Game.event = "vandermolen"
+	Game.phase = Game.Phase.PREP
+	var v := d.start_vandermolen(false)
+	check(v.train != null and not v.inside and v.baron.global_position.distance_to(Vandermolen.WAIT_SPOT) < 0.1, "morning: the golden train and the baron by it")
+	v.enter(false)
+	check(v.inside and v.baron.global_position.distance_to(Vandermolen.BAR_SPOT) < 0.1, "he takes the counter")
+	world.ui.open_vandermolen(v)
+	check(world.ui.is_modal_open(), "his offer")
+	world.ui.open_vandermolen(v, true)
+	world.ui.close_modal()
+	check(not Story.vander_met(Game.story), "closing the confirmation sells nothing")
+	Game.vandermolen_choice(false)
+	await _until(func() -> bool: return v._left, 60)
+	check(v._left, "refused: he leaves")
+	v.queue_free()
+	# sabotages
+	Game.story.flags["vander_refused"] = true
+	for k: String in Story.SABOTAGES:
+		var day := 22
+		while Story.sabotage_kind(day) != k:
+			day += 1
+		Game.day = day
+		Game.money = 100
+		Game.event = "sabotage"
+		Game.phase = Game.Phase.OPEN
+		var s := d.start_sabotage()
+		check(s.kind == k and not s.over, "%s: the scene starts" % k)
+		match k:
+			"rats":
+				check(s._rats.size() == Sabotage.RATS and s.cat != null and s.bring_cat(), "rats: the town cat chases them")
+			"inspector":
+				world.ui.open_fake_inspector(s)
+				world.ui.close_modal()
+				check(s.ask_card(), "inspector: his card")
+			"brass":
+				check(s._band.size() == 3 and Game.hire_piano_duel(), "brass: the band, Rosalie hired")
+				Game.finish_minigame("memory", 80)
+			"leak":
+				check(not s.plug(1.0) and s.plug(Story.LEAK_HOLD), "leak: held long enough")
+			"price_war":
+				world.ui.open_special_evening()
+				world.ui.close_modal()
+				check(Game.special_evening("cactus_fizz"), "price war: the special evening")
+		await _until(func() -> bool: return s.over, 60)
+		check(s.over, "%s: the scene packs up" % k)
+		s.queue_free()
+	# election
+	Game.event = "election"
+	d.sync_act4()
+	check(d._polling != null, "election day: the polling station sign")
+	Game.event = ""
+	d.sync_act4()
+	check(d._polling == null, "gone the next day")
+	Game.forced_hour = -1.0
+	Game.reset_new_game()
+	await _frames(2)
+

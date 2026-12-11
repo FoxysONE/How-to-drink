@@ -1,3 +1,9 @@
+## Slice 7 Nation, Vandermolen, sabotages
+
+- The barricade, the golden train and the stalls have no collider (decor); the golden train stands on the sand next to the rails.
+- Envoys, the baron, the band and the rats move by tween (no avoidance); the rats use the cat model, shrunk and painted tin grey.
+- The election tally is runtime only: a reload restarts the day (as every mid-day save).
+
 ## Town buildings style pass
 
 - Fixed: the stable (town_shed) had no walls or roof; the store and barber had no roof.

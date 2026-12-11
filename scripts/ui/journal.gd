@@ -46,7 +46,7 @@ static func open(ui: GameUI) -> void:
 
 
 static func objective_text() -> String:
-	var key := Story.objective(Game.day, Game.story, Game.event)
+	var key := Story.objective(Game.day, Game.story, Game.event, Game.sabotage_kind() if Game.event == "sabotage" else "")
 	if key == "OBJ_SEIZED":
 		return _t(key) % Story.payment_due(Story.next_payment(Game.story.payments), Game.story)
 	if key == "OBJ_PAYMENT":

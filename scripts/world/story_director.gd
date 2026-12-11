@@ -128,6 +128,7 @@ func _process(delta: float) -> void:
 		_tag.text = tr("INSPECT_TAG") % ceili(maxf(inspect_left, 0.0))
 		if inspect_left < 0.0:
 			_end_inspection()
+	sync_act4()
 
 
 # ------------------------------------------------------------------ day 1: the sheriff
@@ -186,6 +187,7 @@ func _morning() -> void:
 	if spot != "" and world.buildings.has(spot):
 		_spawn_bessie(world.buildings[spot], not due)
 		Game.notify(tr("NOTE_BESSIE") if due else tr("NOTE_BESSIE_AGAIN_" + spot.to_upper()))
+	_act4_morning()
 
 
 ## Bessie stands on a porch (nobody knows how): a cow on a tiny patch, roped with the lasso. The first time
@@ -806,3 +808,71 @@ static func _label3d(text: String, parent: Node3D, height: float) -> Label3D:
 
 static func tr_static(k: String) -> String:
 	return TranslationServer.translate(k)
+
+
+# ------------------------------------------------------------------ slice 7: the Nation, Vandermolen, sabotages, election
+var delegation: Delegation
+var vander: Vandermolen
+var sabotage: Sabotage
+var _polling: Node3D
+
+
+func _act4_morning() -> void:
+	for n: Variant in [delegation, vander, sabotage]:
+		if is_instance_valid(n):
+			n.queue_free()
+	delegation = null
+	vander = null
+	sabotage = null
+
+
+## Starts today's slice-7 scene once (Delegation, Vandermolen, Sabotage) and keeps the polling-station sign up on election day.
+func sync_act4() -> void:
+	var idle: bool = not world.ui.is_modal_open() and not Game.build_active and not world.get_children().any(func(n: Node) -> bool: return n is Cutscene)
+	var day_on := Game.phase == Game.Phase.PREP or Game.phase == Game.Phase.OPEN
+	if delegation == null and idle and day_on and not Game.story_flag("delegation_%d" % Game.day) \
+			and (Game.event == "delegation" or Game.event == "nation_market"):
+		start_delegation(Game.event == "nation_market", true)
+	if vander == null and idle and day_on and Game.event == "vandermolen" and not Story.vander_met(Game.story):
+		start_vandermolen(true)
+	if sabotage == null and day_on and Game.sabotage_active():
+		start_sabotage()
+	var polls := Game.event == "election"
+	if polls and _polling == null:
+		_polling = Node3D.new()
+		_polling.name = "PollingStation"
+		world.add_child(_polling)
+		_polling.global_position = Vector3(2.2, 0, 3.4) # by the saloon doors
+		var box: Node3D = load("res://assets/models/crate_v2.glb").instantiate()
+		box.scale = Vector3.ONE * 0.6
+		_polling.add_child(box)
+		var t := _label3d(tr("POLLING_TAG"), _polling, 1.6)
+		t.modulate = UITheme.GOLD
+	elif not polls and _polling:
+		_polling.queue_free()
+		_polling = null
+
+
+func start_delegation(market: bool, cinematic: bool) -> Delegation:
+	delegation = Delegation.new()
+	delegation.world = world
+	delegation.market = market
+	world.add_child(delegation)
+	delegation.start(cinematic)
+	return delegation
+
+
+func start_vandermolen(cinematic: bool) -> Vandermolen:
+	vander = Vandermolen.new()
+	vander.world = world
+	world.add_child(vander)
+	vander.start(cinematic)
+	return vander
+
+
+func start_sabotage() -> Sabotage:
+	sabotage = Sabotage.new()
+	sabotage.world = world
+	world.add_child(sabotage)
+	sabotage.start()
+	return sabotage
