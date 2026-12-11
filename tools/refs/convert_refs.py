@@ -66,7 +66,12 @@ ASSETS = {
 # drop = objects to delete (they block the doorway and booleans cannot open them).
 ACCESS = {
     "town_hotel": {"height": 6.6, "floors": 2, "body": "Box002"}, "town_offices": {"height": 3.4}, "town_sheriff": {"height": 3.4},
-    "town_undertaker": {"height": 3.4}, "town_shed": {"height": 4.6}, "town_store": {"height": 3.6},
+    "town_undertaker": {"height": 3.4},
+    "town_store": {"height": 3.6, "under_roof": True},  # its flat roof is lower than the false front
+    # the barn's roof overhangs its walls: measure the walls in a band under the eaves (band), stay under
+    # the eaves (height), and drop the cluster's stray cactus and rocks (the town places its own)
+    "town_shed": {"height": 2.75, "band": True, "drop": ["Capsule108", "Capsule109", "Capsule110", "Capsule114",
+                                                        "Capsule115", "Box378", "Box379", "Box380"]},
     "town_post_office": {"height": 3.2}, "town_bank": {"height": 4.0}, "town_station": {"height": 3.0},
     "town_church": {"height": 5.0, "floor": 1.275, "ramp_in": True,  # raised nave behind the model's steps
                     # closed vestibule in front of the nave and its door (the door is redone in Godot)
@@ -154,6 +159,202 @@ def flatten_materials(objs) -> None:
         nt.links.new(bsdf.outputs[0], out.inputs[0])
 
 
+# ------------------------------------------------------------------ style pass (owner's style sheet)
+# docs/characters_proto/refs/owner_style_sheet.png: low-poly facets, flat muted earthy colours, no
+# textures, soft occlusion per facet. Every source material is remapped to an sRGB hex of that palette
+# (CITY: the pack lost its textures, so its viewport colours were pastel pinks, mint and default grey),
+# textured packs get the texture's colour under each face, then per-face AO and a slight tone jitter
+# are baked into the vertex colour and the whole model uses one material (ForgePalette_town).
+IRON, WOOD_D, WOOD, WOOD_L, CREAM = "5b524a", "4f3121", "7d5538", "9c6b3f", "e6d7b6"
+CITY_BASE = {
+    "08 - Default": WOOD_D, "16 - Default": WOOD, "02 - Default": "5e3c28", "01 - Default": IRON,
+    "04 - Default": IRON, "13 - Default": IRON, "17 - Default": CREAM, "20 - Default": "3b2f28",
+    "Material #0": WOOD_D, "Material #11": WOOD_D, "10 - Default": "7e3424", "23 - Default": "7d8792",
+    "06 - Default": "d2b48a", "09 - Default": "e3d3b2", "11 - Default": "cfb58a", "11 - Default.001": "a4452c",
+    "14 - Default": "6b7a86", "Material #56": "6e2c20", "Material #57": "8c4a36",
+}
+# per model: material overrides (wall colours give each trade its identity inside the palette);
+# "_roof": colour of the upward faces in the top fifth (single-material roofs read as a box otherwise)
+STYLE = {
+    "town_hotel": {"06 - Default": "d6b27e"},                      # ochre plaster, rust roof
+    "town_store": {"06 - Default": "a3a77c"},                      # sage clapboard
+    "town_station": {"06 - Default": "c98f5a", "20 - Default": WOOD_D},  # ochre depot, slate tin roof
+    "town_sheriff": {"11 - Default": "c9a04a"},                    # whitewash, brass star
+    "town_church": {"09 - Default": "ece0c4", "17 - Default": "c9a04a"},  # whitewash, slate roof, brass bell
+    "town_undertaker": {"09 - Default": CREAM},
+    "town_post_office": {"11 - Default": "c4a271"},
+    "town_bank": {},
+    "town_offices": {"04 - Default": "c98a5e", "13 - Default": "c98a5e", "01 - Default": WOOD_D},  # adobe
+    "town_shed": {"04 - Default": IRON},
+    "town_stables": {"wood2.005": "86603f", "dark-gray.005": IRON, "_roof": "5e3f2a"},
+    "town_tent": {"cloth.001": "cdbb94", "rope.004": "c9a26a"},
+    "town_campfire": {"mid-gray.001": "8a8079"},
+    "town_wagon": {"Wheels": WOOD_L, "WheelsDark": WOOD_D, "Seat": "a4452c", "DarkWood": WOOD},
+    "town_water_tower": {}, "town_windmill": {}, "town_fence_broken": {},
+}
+MAX_SAT, MIN_VAL, MAX_VAL = 0.58, 0.10, 0.93  # "flat, muted earthy colours": no candy, no pure white
+
+
+def _srgb_to_lin(c):
+    return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+
+
+def _hex(h):
+    return [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+
+
+def _mute(rgb):
+    import colorsys
+    hh, s, v = colorsys.rgb_to_hsv(*rgb)
+    return list(colorsys.hsv_to_rgb(hh, min(s, MAX_SAT), max(MIN_VAL, min(v, MAX_VAL))))
+
+
+def _material_colour(m, overrides):
+    """sRGB colour of a source material: override, CITY table, or its own base colour; or the image to sample."""
+    if m is None:
+        return _hex(WOOD), None
+    if m.name in overrides:
+        return _hex(overrides[m.name]), None
+    if m.name in CITY_BASE:
+        return _hex(CITY_BASE[m.name]), None
+    bsdf = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if m.node_tree else None
+    if bsdf is None:
+        return [c ** (1 / 2.2) for c in m.diffuse_color[:3]], None
+    inp = bsdf.inputs["Base Color"]
+    if inp.is_linked and inp.links[0].from_node.type == "TEX_IMAGE" and inp.links[0].from_node.image:
+        return None, inp.links[0].from_node.image
+    return [max(0.0, c) ** (1 / 2.2) for c in inp.default_value[:3]], None
+
+
+def stylize(ob, name):
+    """Bakes palette colour x per-face AO x tone jitter into a colour attribute; one material."""
+    import random
+    from mathutils.bvhtree import BVHTree
+    overrides = STYLE[name]
+    me = ob.data
+    rng = random.Random(name)
+    tree = BVHTree.FromObject(ob, bpy.context.evaluated_depsgraph_get())
+    pixels = {}
+    uv = me.uv_layers.active
+    zmin = min(v.co.z for v in me.vertices)
+    zmax = max(v.co.z for v in me.vertices)
+    # fixed hemisphere directions (Fibonacci), rotated to each face normal
+    dirs = []
+    for i in range(14):
+        z = 1 - (i + 0.5) / 14
+        r = math.sqrt(max(0.0, 1 - z * z))
+        a = i * 2.399963
+        dirs.append(Vector((r * math.cos(a), r * math.sin(a), z)))
+    reach = 1.4
+    cols = []
+    for p in me.polygons:
+        m = me.materials[p.material_index] if me.materials else None
+        rgb, img = _material_colour(m, overrides)
+        if img is not None:
+            if img.name not in pixels:
+                pixels[img.name] = (img.size[0], img.size[1], list(img.pixels[:]))
+            w, h, px = pixels[img.name]
+            u = sum(uv.data[li].uv.x for li in p.loop_indices) / p.loop_total if uv else 0.5
+            v = sum(uv.data[li].uv.y for li in p.loop_indices) / p.loop_total if uv else 0.5
+            x, y = int((u % 1.0) * w) % w, int((v % 1.0) * h) % h
+            k = (y * w + x) * 4
+            rgb = px[k:k + 3]
+            if img.colorspace_settings.name != "sRGB":
+                rgb = [c ** (1 / 2.2) for c in rgb]
+        if "_roof" in overrides and p.normal.z > 0.5 and p.center.z > zmax - (zmax - zmin) * 0.2:
+            rgb = _hex(overrides["_roof"])
+        rgb = _mute(rgb)
+        # ambient occlusion: share of short rays blocked around the face (crevices, under eaves, corners)
+        n = p.normal
+        rot = n.to_track_quat("Z", "Y")
+        org = p.center + n * 0.02
+        occ = 0.0
+        for d in dirs:
+            hit, _, _, dist = tree.ray_cast(org, rot @ d, reach)
+            if hit is not None:
+                occ += 1.0 - dist / reach
+        ao = 1.0 - 0.5 * occ / len(dirs)
+        ao *= 0.86 if n.z < -0.5 else 1.0  # undersides (eaves, porch roofs) sit in shade
+        ao *= 0.92 + 0.08 * min(1.0, (p.center.z - zmin) / 0.8)  # contact darkening at the ground
+        tone = rng.uniform(0.93, 1.05)
+        cols.append([c * ao * tone for c in rgb])
+    attr = me.color_attributes.new("Col", "FLOAT_COLOR", "CORNER")
+    for p, c in zip(me.polygons, cols):
+        lin = _srgb_to_lin([min(1.0, max(0.0, x)) for x in c]) + [1.0]
+        for li in p.loop_indices:
+            attr.data[li].color = lin
+    me.color_attributes.active_color = attr
+    mat = bpy.data.materials.get("ForgePalette_town") or bpy.data.materials.new("ForgePalette_town")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Roughness"].default_value = 0.92
+    vc = nt.nodes.new("ShaderNodeVertexColor")
+    vc.layer_name = "Col"
+    nt.links.new(vc.outputs["Color"], bsdf.inputs["Base Color"])
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(bsdf.outputs[0], out.inputs[0])
+    me.materials.clear()
+    me.materials.append(mat)
+    for p in me.polygons:
+        p.material_index = 0
+    me.update()
+
+
+# Windmill rotor (source coordinates of low-poly-windmill): faces of the blade plane and the hub.
+ROTOR = {"town_windmill": {"hub": (0.245, 19.11), "blades_y": (-2.05, -1.74), "hub_y": (-2.2, -1.88), "hub_r": 1.15, "min_z": 16.5}}
+
+
+def split_rotor(ob, spec):
+    """Moves the rotor faces into their own object 'Rotor' (spun in Godot by Building around its local Z)."""
+    me = ob.data
+    hx, hz = spec["hub"]
+    sel = []
+    for p in me.polygons:
+        vs = [me.vertices[i].co for i in p.vertices]
+        if min(v.z for v in vs) < spec["min_z"]:
+            continue
+        ys = [v.y for v in vs]
+        blade = spec["blades_y"][0] <= min(ys) and max(ys) <= spec["blades_y"][1]
+        hub = (spec["hub_y"][0] <= min(ys) and max(ys) <= spec["hub_y"][1]
+               and all(math.hypot(v.x - hx, v.z - hz) <= spec["hub_r"] for v in vs))
+        if blade or hub:
+            sel.append(p.index)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    faces = [bm.faces[i] for i in sel]
+    rotor_bm = bmesh.new()
+    vmap = {}
+    for f in faces:
+        nv = []
+        for v in f.verts:
+            if v not in vmap:
+                vmap[v] = rotor_bm.verts.new(v.co)
+            nv.append(vmap[v])
+        nf = rotor_bm.faces.new(nv)
+        nf.material_index = f.material_index
+    uv_src = bm.loops.layers.uv.active
+    if uv_src:
+        uv_dst = rotor_bm.loops.layers.uv.new(uv_src.name)
+        for f, nf in zip(faces, rotor_bm.faces):
+            for l, nl in zip(f.loops, nf.loops):
+                nl[uv_dst].uv = l[uv_src].uv
+    bmesh.ops.delete(bm, geom=faces, context="FACES")
+    bm.to_mesh(me)
+    bm.free()
+    rme = bpy.data.meshes.new("Rotor")
+    rotor_bm.to_mesh(rme)
+    rotor_bm.free()
+    for m in me.materials:
+        rme.materials.append(m)
+    rotor = bpy.data.objects.new("Rotor", rme)
+    bpy.context.scene.collection.objects.link(rotor)
+    print(f"ROTOR {len(sel)} faces")
+    return rotor, Vector((hx, (spec["blades_y"][0] + spec["blades_y"][1]) / 2, hz))
+
+
 def clean_triangles(mesh):
     """Remove zero-area triangles and identical same-facing triangles from a reference mesh."""
     mesh.calc_loop_triangles()
@@ -212,6 +413,10 @@ def convert(name: str, pack: str, inner: str, sel, rot: float, scale, flat: bool
         o.matrix_world = Matrix.Identity(4)
     if flat:
         flatten_materials(objs)
+    rotor = pivot = None
+    if name in ROTOR:
+        rotor, pivot = split_rotor(objs[0], ROTOR[name])
+        objs.append(rotor)
     if isinstance(rot, tuple):  # pre-rotate about X then Y, leave Z to the common step
         pre = Matrix.Rotation(math.radians(rot[1]), 4, "Y") @ Matrix.Rotation(math.radians(rot[0]), 4, "X")
         for o in objs:
@@ -224,6 +429,11 @@ def convert(name: str, pack: str, inner: str, sel, rot: float, scale, flat: bool
     for o in objs:
         o.data.transform(t)
         o.data.update()
+    if rotor:  # its own node, origin on the hub axis
+        objs.remove(rotor)
+        pivot = t @ pivot
+        rotor.data.transform(Matrix.Translation(-pivot))
+        rotor.location = pivot
     info = None
     if name in ACCESS:
         spec = dict(ACCESS[name])
@@ -235,9 +445,16 @@ def convert(name: str, pack: str, inner: str, sel, rot: float, scale, flat: bool
     ob = objs[0]
     ob.name = name
     clean_triangles(ob.data)
+    if name in STYLE:
+        stylize(ob, name)
+        if rotor:
+            stylize(rotor, name)
     bpy.ops.object.select_all(action="DESELECT")
     ob.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format="GLB", use_selection=True)
+    if rotor:
+        rotor.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format="GLB", use_selection=True,
+                              export_vertex_color="ACTIVE" if name in STYLE else "MATERIAL")
     json_path = os.path.join(OUT, name + ".json")
     if info:
         with open(json_path, "w") as f:
@@ -289,14 +506,35 @@ def cut(objs, box_lo, box_hi):
     return keep
 
 
-def hollow(objs, body, height, floors=1, floor=None, ramp_in=False, drop=()):
-    """Cuts interior, door and windows out of a building (final coordinates: front = +Y)."""
+def hollow(objs, body, height, floors=1, floor=None, ramp_in=False, drop=(), band=False, under_roof=False):
+    """Cuts interior, door and windows out of a building (final coordinates: front = +Y).
+    band: the walls are measured where the body's edges cross 1 m above the floor, not from the whole
+    body (a roof overhang would otherwise put the walls inside the interior cut).
+    under_roof: the interior stops 0.15 m under the body's lowest big upward face above 2.2 m (flat roof)."""
     for o in [o for o in objs if o.name in drop]:
         objs.remove(o)
         bpy.data.objects.remove(o, do_unlink=True)
     bl, bh = bounds([body])
+    if band:
+        z = (bl.z if floor is None else floor) + 1.0
+        vs = [body.matrix_world @ v.co for v in body.data.vertices]
+        pts = []
+        for e in body.data.edges:
+            a, b = vs[e.vertices[0]], vs[e.vertices[1]]
+            if (a.z - z) * (b.z - z) < 0:
+                pts.append(a.lerp(b, (z - a.z) / (b.z - a.z)))
+        bl = Vector((min(p.x for p in pts), min(p.y for p in pts), bl.z))
+        bh = Vector((max(p.x for p in pts), max(p.y for p in pts), bh.z))
+        print(f"BAND walls {bl.x:.2f}..{bh.x:.2f} x {bl.y:.2f}..{bh.y:.2f}")
     floor = bl.z if floor is None else floor
     top = floor + min(height, bh.z - floor - 0.25)
+    if under_roof:
+        mw = body.matrix_world
+        roofs = [(mw @ p.center).z for p in body.data.polygons
+                 if (mw.to_3x3() @ p.normal).normalized().z > 0.9 and p.area > 2.0 and (mw @ p.center).z > floor + 2.2]
+        if roofs:
+            top = min(top, min(roofs) - 0.15)
+            print(f"UNDER ROOF top {top:.2f}")
     inner_lo = Vector((bl.x + WALL, bl.y + WALL, floor + 0.01))
     inner_hi = Vector((bh.x - WALL, bh.y - WALL, top))
     front = bh.y

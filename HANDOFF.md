@@ -1,3 +1,5 @@
+**Town buildings style pass (2026-12-11, branch `story/act1`):** town buildings go through `stylize` in `tools/refs/convert_refs.py` (colour tables `CITY_BASE` and `STYLE`; change a colour there and rerun `blender -b --factory-startup --python tools/refs/convert_refs.py -- <root> town_<name>` then `tools/import.ps1`). The windmill rotor is the `Rotor` node (`ROTOR` table, spun by `Building._process`). `hollow` options: `band` (walls under a roof overhang), `under_roof` (flat roof under the false front). Look: `CAPTURE_ONLY=buildings` -> docs/look/buildings/. Redesign candidates waiting for the owner: offices, stables, station, sheriff.
+
 ## Asset Integration V3
 
 Worktree `How to drink - Asset Integration`, branch `asset-integration/v3`, Forge base `71211c0`, game base `d36c757`. The [V3 report](docs/forge-integration/V3.md) lists the 63 supported furniture IDs, staging and compile commands, shutdown changes, and pending coordination with the animal and TownSim work after this base. Preserve save IDs during rollback. No merge into master was performed.

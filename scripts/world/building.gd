@@ -17,6 +17,8 @@ var hours := Vector2i(8, 22)  ## opening hours (Game clock)
 var interior_root: Node3D
 var lights: Array[OmniLight3D] = []
 var windows: Array[MeshInstance3D] = []
+var rotors: Array[Node3D] = []   ## parts named Rotor* (windmill blades): spun around their local Z, no collider
+var day_night: DayNight          ## optional: wind and storm drive the rotor speed
 
 
 static func create(model: String, building_kind: String) -> Building:
@@ -34,12 +36,16 @@ static func create(model: String, building_kind: String) -> Building:
 
 func _ready() -> void:
 	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		if mi.name.begins_with("Rotor"):
+			rotors.append(mi)
+			continue
 		var s := CollisionShape3D.new()
 		var shape := mi.mesh.create_trimesh_shape()
 		shape.backface_collision = true # thin walls and porch roofs are single sided
 		s.shape = shape
 		s.transform = global_transform.affine_inverse() * mi.global_transform
 		add_child(s)
+	set_process(not rotors.is_empty())
 	if info.is_empty():
 		return
 	var fl: float = info.floor
@@ -68,6 +74,14 @@ func _ready() -> void:
 	for w: Dictionary in info.windows:
 		_window(w)
 	Interiors.furnish(self)
+
+
+
+## Windmill blades: a lazy turn in a breeze, racing when the wind (and the tornado) picks up.
+func _process(delta: float) -> void:
+	var w := 0.5 if day_night == null else day_night.wind + 2.5 * day_night.storm
+	for r in rotors:
+		r.rotate_object_local(Vector3.BACK, delta * (0.4 + 1.6 * w))
 
 
 ## Visible steps plus an invisible ramp collider (player and navmesh climb ramps, not steps).

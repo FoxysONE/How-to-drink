@@ -1463,6 +1463,9 @@ func test_buildings() -> void:
 		var hit := world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
 			Vector3(c.x, out.y, c.z), out, 1))
 		check(not hit.is_empty(), "%s back wall is solid" % kind)
+		var roof := world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
+			c, c + Vector3.UP * 12.0, 1))
+		check(not roof.is_empty(), "%s has a roof over its interior" % kind)
 		for y: float in [0.5, 1.5]: # nothing blocks the doorway
 			var fl: float = b.info.floor
 			var r := world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
@@ -1473,6 +1476,20 @@ func test_buildings() -> void:
 		var faces := sheriff.interior_root.find_children("*", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return n.has_meta("wanted_face"))
 		check(faces.size() == 3 and faces.all(func(f: MeshInstance3D) -> bool:
 			return (f.material_override as StandardMaterial3D).albedo_texture != null), "wanted board shows 3 printed portraits (%d)" % faces.size())
+	# style pass (tools/refs/convert_refs.py stylize): one vertex-coloured palette material per building
+	for b: Node in world.level.get_children():
+		if not b is Building:
+			continue
+		for mi: MeshInstance3D in b.get_child(0).find_children("*", "MeshInstance3D", true, false):
+			var m := mi.mesh.surface_get_material(0) as BaseMaterial3D
+			check(mi.mesh.get_surface_count() == 1 and m != null and m.resource_name == "ForgePalette_town"
+				and m.vertex_color_use_as_albedo, "%s/%s uses the stylized town material" % [b.name, mi.name])
+	var mill := world.level.get_node_or_null("town_windmill") as Building
+	check(mill != null and mill.rotors.size() == 1 and mill.day_night != null, "the windmill has a rotor driven by the wind")
+	if mill and not mill.rotors.is_empty():
+		var before := mill.rotors[0].transform.basis
+		await _frames(10)
+		check(not mill.rotors[0].transform.basis.is_equal_approx(before), "the windmill blades turn")
 	var hotel: Building = world.buildings.get("hotel")
 	if hotel:
 		var up := hotel.to_global(hotel.at(-hotel.half_width() + 2.2, 2.0, 3.3)) # corridor

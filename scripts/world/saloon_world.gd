@@ -120,6 +120,9 @@ func _ready() -> void:
 	day_night.name = "DayNight"
 	add_child(day_night)
 	day_night.setup(self, _street_lamps)
+	var mill := level.get_node_or_null("town_windmill") as Building
+	if mill:
+		mill.day_night = day_night # its blades follow the wind
 	Game.upgrades_changed.connect(_apply_upgrades.bind(true))
 	Game.phase_changed.connect(_on_phase)
 	_on_phase(Game.phase)

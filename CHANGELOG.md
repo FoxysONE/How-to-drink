@@ -1,3 +1,12 @@
+## 2026-12-11 - Town buildings style pass, shed and store shells, spinning windmill (branch story/act1)
+
+- Style pass in `tools/refs/convert_refs.py` (`stylize`, tables `CITY_BASE` / `STYLE`), after the owner's style sheet (docs/characters_proto/refs/owner_style_sheet.png): every town building and big prop (the 10 CITY buildings, water tower, windmill, broken fence, stables, tent, campfire, wagon) is remapped to flat muted earthy colours (no more pastel pink walls, mint roof, default grey or candy orange; saturation capped at 0.58, no pure white), textured packs get the texture colour under each face, then per-face ambient occlusion (14 short rays) and a slight tone jitter are baked into a vertex colour. One material per model (`ForgePalette_town`): fewer draw calls.
+- Trade identities inside the palette: ochre hotel with rust roof, sage store/barber, ochre station under a slate tin roof, whitewashed sheriff (brass star) and church (slate roof, brass bell), sand bank with brick trim, adobe offices.
+- Fixed the stable (`town_shed`): the interior cut was measured from the roof overhang and removed the walls and roof, leaving a floor and a roof frame. New `band` option measures the walls under the eaves; the stray cactus and rocks of the CITY cluster are dropped.
+- Fixed the general store and the barber (`town_store`): the interior cut was taller than the flat roof and removed it. New `under_roof` option.
+- Windmill: the rotor is split from the tower at conversion (`split_rotor`, node `Rotor`) and `Building` spins every `Rotor*` part around its axis, faster with `DayNight.wind` and much faster in the tornado storm.
+- `CAPTURE_ONLY=buildings` capture mode: docs/look/buildings/ (one 3/4 shot per building, plus the stable and store interiors).
+
 ## 2026-12-11 - Slice 6: the train robbery and the bank robbery (branch story/act1)
 
 - Triggers (GDD 5.2 / 5.3): train robbery mandatory on day 16, bank robbery on day 23 (`Story.MANDATORY`, also in `ACTIVE`), weighted rows train 0/0/5/5/5 and bank 0/0/0/5/5, never while catching up. A lost robbery whose evidence is still missing comes back 2 days later (`train_retry` / `bank_retry`).

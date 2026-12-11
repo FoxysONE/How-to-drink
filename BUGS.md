@@ -1,3 +1,10 @@
+## Town buildings style pass
+
+- Fixed: the stable (town_shed) had no walls or roof; the store and barber had no roof.
+- The stable interior is smaller than before (7 x 3.7 m instead of 7.8 x 4.6 m): the old volume included the roof overhang. The horses fit, but it is tight.
+- The water tower, windmill and fence get their colours from the centre UV of each face of the old texture: a face that crossed two colours of the atlas takes one of them.
+- The saloon facade and the furniture still use the painted wood textures (`Visuals.TEXTURES`), while the town buildings are now flat colour, as the style sheet asks. Owner decision pending.
+
 ## Slice 6 Robberies
 
 - Passengers, the Gentleman and Amos move by tween (no avoidance); the trap-to-trough arc goes through nothing solid only because the spots are hand-placed.

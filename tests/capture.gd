@@ -85,6 +85,14 @@ func _ready() -> void:
 		await _robbery()
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "buildings": # style audit: one 3/4 front shot per town building
+		await _buildings()
+		get_tree().quit()
+		return
+	if OS.get_environment("CAPTURE_ONLY") == "robbery": # just the slice 6 shots
+		await _robbery()
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "tornado_movie": # with --write-movie: docs/look/tornado clip
 		await _tornado_movie()
 		get_tree().quit()
@@ -141,6 +149,38 @@ func _shot(name: String, pos: Vector3, look: Vector3) -> void:
 	img.save_png(ProjectSettings.globalize_path(OUT + name + ".png"))
 	print("SHOT ", name)
 	await _perf(name)
+
+
+## docs/look/buildings/<name>.png: every Building of the town from its front 3/4, at noon.
+func _buildings() -> void:
+	OUT = "res://docs/look/buildings/"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	Game.forced_hour = 11.5
+	if world.ui is CanvasLayer: (world.ui as CanvasLayer).visible = false
+	await _wait(1.0)
+	var seen := {}
+	for b: Node in world.level.get_children():
+		if not b is Building:
+			continue
+		var box := AABB()
+		var inv: Transform3D = (b as Node3D).global_transform.affine_inverse()
+		for mi: MeshInstance3D in b.get_child(0).find_children("*", "MeshInstance3D", true, false):
+			var bb := inv * mi.global_transform * mi.get_aabb()
+			box = bb if box.size == Vector3.ZERO else box.merge(bb)
+		var r := box.size.length()
+		var c: Vector3 = b.to_global(box.get_center())
+		var eye: Vector3 = b.to_global(box.get_center() + Vector3(r * 0.55, r * 0.25, -r * 0.8))
+		var tag := String(b.name).to_snake_case().trim_prefix("@").get_slice("@", 0)
+		if seen.has(tag):
+			tag += "_2"
+		seen[tag] = true
+		await _cam_shot(tag, eye, c)
+	await _cam_shot("saloon", Vector3(9, 4, 13), Vector3(0, 3, 0))
+	if world.ui is CanvasLayer:
+		(world.ui as CanvasLayer).visible = true
+	for kind: String in ["stable", "general_store"]: # interiors whose shell the style pass fixed
+		var b: Building = world.buildings[kind]
+		await _shot("in_%s" % kind, b.to_global(b.at(0.0, b.depth() - 0.5)), b.to_global(b.at(0.0, 0.2, 1.1)))
 
 
 ## Free camera shot (elevated views the walking player cannot reach).
