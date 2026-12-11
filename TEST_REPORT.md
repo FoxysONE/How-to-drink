@@ -1,3 +1,8 @@
+## 2026-12-11 - Warm environment look
+- `tools/run_tests.ps1`: **571 passed, 0 failed** (new: test_warm_look). Also 522/0 with `HTD_LEGACY_LOOK=1` before the new test was added. Log still ends with "1 resources still in use at exit" (#22 family).
+- `tools/capture_look.ps1 before` (old code) and `after`: boards docs/look/board.jpg, board_profiles.jpg checked by eye.
+- Not tested: real-hardware FPS (sky shader is per-pixel only when DayNight updates it), owner taste.
+
 ## 2026-12-11 - RAW WESTERN UI skin
 - `tools/run_tests.ps1`: **520 passed, 0 failed**.
 - `tools/capture.ps1` re-rendered docs/screenshots; checked main menu, HUD (06_customer), inventory, pause by eye.

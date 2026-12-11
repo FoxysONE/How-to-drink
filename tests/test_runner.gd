@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_ui_panels]
+		test_day_cycle, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_ui_panels, test_warm_look]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -948,3 +948,19 @@ func _test_main_menu_settings() -> void:
 	check(menu._menu.visible, "back from settings restores the main menu")
 	menu.queue_free()
 	await get_tree().process_frame
+
+
+## Warm environment look: keyframe table is well formed and golden hour reads warm (orange sky, warm sun).
+func test_warm_look() -> void:
+	var last := -1.0
+	for k: Array in DayNight.WARM_KEYS:
+		check(k.size() == DayNight.WARM_NAMES.size() + 1, "warm key row has every column (%s h)" % k[0])
+		check(k[0] > last, "warm keys sorted by hour")
+		last = k[0]
+	var g := DayNight._sample(DayNight.WARM_KEYS, DayNight.WARM_NAMES, 17.6)
+	var top: Color = g.top
+	var sun: Color = g.sun
+	check(top.r > top.b + 0.3, "golden hour sky top is orange, not blue")
+	check(sun.r > sun.b and g.sun_e > 1.0, "golden hour sun is warm and strong")
+	var n := DayNight._sample(DayNight.WARM_KEYS, DayNight.WARM_NAMES, 23.0)
+	check(n.sun_e == 0.0 and n.stars > 0.9, "night: no sun, stars out")

@@ -34,6 +34,22 @@ func _ready() -> void:
 	Engine.time_scale = 6.0
 	await _wait(7.0)
 	Engine.time_scale = 1.0
+	if OS.get_environment("CAPTURE_LOOK") != "": # environment look pass (tools/capture_look.ps1): same cameras before/after
+		OUT = "res://docs/look/%s/" % OS.get_environment("CAPTURE_LOOK")
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+		for q: int in [3, 0]:
+			Settings.quality = q
+			Settings.apply()
+			for h: float in ([17.6, 12.5, 7.0, 19.0, 22.0] if q == 3 else [17.6]):
+				Game.forced_hour = h
+				await _wait(1.0)
+				var tag := "q%d_%02d%02d" % [q, int(h), int(fmod(h, 1.0) * 60)]
+				await _cam_shot(tag + "_wide", Vector3(34, 15, 62), Vector3(-4, 3, 8))
+				await _shot(tag + "_street", Vector3(-15, 0, 6), Vector3(8, 2, 12))
+				await _shot(tag + "_saloon", Vector3(4, 0, 10.5), Vector3(0, 3.5, 0))
+				await _cam_shot(tag + "_train", Vector3(-26, 2.2, 46), Vector3(6, 3, 30))
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_LIGHT") != "": # lighting pass (tools/capture_light.ps1): profiles x hours x views
 		OUT = "res://asset_review/light/"
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
@@ -102,6 +118,22 @@ func _shot(name: String, pos: Vector3, look: Vector3) -> void:
 	img.save_png(ProjectSettings.globalize_path(OUT + name + ".png"))
 	print("SHOT ", name)
 	await _perf(name)
+
+
+## Free camera shot (elevated views the walking player cannot reach).
+func _cam_shot(name: String, pos: Vector3, look: Vector3) -> void:
+	var cam := Camera3D.new()
+	cam.fov = 60.0
+	cam.far = 1000.0
+	add_child(cam)
+	cam.look_at_from_position(pos, look)
+	cam.make_current()
+	await _wait(0.4)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + name + ".png"))
+	print("SHOT ", name)
+	world.player.camera.make_current()
+	cam.queue_free()
 
 
 ## One PERF line per shot; tools/capture.ps1 keeps them (docs/PERFORMANCE.md). Frame time is the

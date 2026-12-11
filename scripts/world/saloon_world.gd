@@ -374,12 +374,17 @@ func _build_environment() -> void:
 	env = Environment.new()
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
-	var psm := ProceduralSkyMaterial.new()
-	psm.sky_top_color = Color("6fa3c9")
-	psm.sky_horizon_color = Color("f2d6a8")
-	psm.ground_horizon_color = Color("e0b98a")
-	psm.ground_bottom_color = Color("a0704a")
-	sky.sky_material = psm
+	if DayNight.WARM: # painted sky; colours come from DayNight.WARM_KEYS
+		var sm := ShaderMaterial.new()
+		sm.shader = load("res://assets/shaders/warm_sky.gdshader")
+		sky.sky_material = sm
+	else:
+		var psm := ProceduralSkyMaterial.new()
+		psm.sky_top_color = Color("6fa3c9")
+		psm.sky_horizon_color = Color("f2d6a8")
+		psm.ground_horizon_color = Color("e0b98a")
+		psm.ground_bottom_color = Color("a0704a")
+		sky.sky_material = psm
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("ffe2bd")
@@ -394,13 +399,21 @@ func _build_environment() -> void:
 	env.fog_light_color = Color("e8d5b0")
 	env.fog_density = 0.003
 	env.fog_sky_affect = 0.3
-	we.environment = env
-	add_child(we)
 	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-38, -35, 0)
 	sun.light_color = Color("ffe8c4")
 	sun.light_energy = 1.25
 	sun.directional_shadow_max_distance = 70.0
+	if DayNight.WARM: # warm diorama grade: highlights roll off instead of clipping, far shapes take the sky's colour
+		env.tonemap_white = 2.6
+		env.tonemap_exposure = 1.08
+		env.adjustment_saturation = 1.06
+		env.adjustment_contrast = 1.04
+		env.fog_sky_affect = 0.15
+		env.fog_aerial_perspective = 0.35
+		sun.shadow_blur = 1.6 # softer, still readable
+	we.environment = env
+	add_child(we)
 	add_child(sun)
 
 
@@ -749,7 +762,7 @@ func _build_exterior() -> void:
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(320, 320)
 	ground.mesh = pm
-	ground.material_override = Visuals.textured("sand", Color("e2c79a"), 0.12)
+	ground.material_override = Visuals.textured("sand", Color("dcb48e") if DayNight.WARM else Color("e2c79a"), 0.12)
 	ground.position.y = -0.02
 	add_child(ground)
 	var gbody := StaticBody3D.new()
@@ -760,7 +773,7 @@ func _build_exterior() -> void:
 	var sm := PlaneMesh.new()
 	sm.size = Vector2(HALF_W * 2 + 40, 9)
 	street.mesh = sm
-	street.material_override = Visuals.textured("street", Color("c9a878"), 0.3)
+	street.material_override = Visuals.textured("street", Color("c99c74") if DayNight.WARM else Color("c9a878"), 0.3)
 	street.position = Vector3(0, -0.012, 8)
 	add_child(street)
 	for b: Array in NORTH_ROW:
@@ -849,10 +862,22 @@ func _build_landscape() -> void:
 		for i in details.size():
 			_inst("forge4/terrain_scrub_2", details[i], i * 0.9)
 			_inst("forge4/terrain_grass_1", details[i] + Vector3(0.7, 0, 0.4), i * 1.4)
+	var rock_tint := {}
+	if DayNight.WARM: # terracotta faces, coral tops (ART: warm look)
+		for sfx: String in ["", ".001", ".002", ".003"]:
+			rock_tint["DarkBrown" + sfx] = Color("b0553a")
+			rock_tint["Brown" + sfx] = Color("dc8456")
 	for i in 10:
 		var a := i * TAU / 10 + r.randf_range(-0.15, 0.15)
 		var m := _inst("town_mountain_%d" % (1 + i % 4), Vector3(cos(a), 0, sin(a)) * r.randf_range(130, 160), r.randf() * TAU, self)
 		m.scale = Vector3.ONE * r.randf_range(0.9, 1.5)
+		Visuals.tint(m, rock_tint)
+	if DayNight.WARM: # monumental rocks closer in, so the town sits in a canyon rather than an empty plain
+		for p: Array in [[Vector3(-38, 0, -78), 0.75], [Vector3(30, 0, -92), 0.9], [Vector3(88, 0, -30), 0.8],
+				[Vector3(-92, 0, 20), 0.85], [Vector3(60, 0, 95), 0.7], [Vector3(-55, 0, 100), 0.65]]:
+			var m := _inst("town_mountain_%d" % (1 + int(absf(p[0].x)) % 4), p[0], r.randf() * TAU, self)
+			m.scale = Vector3.ONE * float(p[1])
+			Visuals.tint(m, rock_tint)
 	for i in 6:
 		var c := _inst("town_cloud", Vector3(r.randf_range(-120, 120), r.randf_range(45, 70), r.randf_range(-120, 120)), r.randf() * TAU, self)
 		Visuals.set_shadows(c, false)

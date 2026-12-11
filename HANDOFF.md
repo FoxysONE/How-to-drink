@@ -6,6 +6,8 @@ Worktree `How to drink - Asset Integration`, branch `asset-integration/v3`, Forg
 
 Three furniture models from Forge commit `71211c0` are active in the separate `asset-integration/v2` worktree. `HTD_LEGACY_FURNITURE=1` restores the legacy visuals. See [measurements, screenshots and next integration checks](docs/forge-integration/README.md).
 
+**Warm environment look (2026-12-11):** default sky/light is `DayNight.WARM_KEYS` + `assets/shaders/warm_sky.gdshader`, toggle back with `HTD_LEGACY_LOOK=1`. Compare with `tools/capture_look.ps1 after` -> docs/look/board.jpg.
+
 **RAW WESTERN UI (2026-12-11):** UITheme now skins every control with 9-slice textures from `assets/ui/skin` (regenerate: `python tools/ui/generate_ui_skin.py`). Mockups and design system: Figma "How to Drink - UI RAW WESTERN" + docs/ui_figma/. Next: per-screen layouts from the mockups.
 
 # HANDOFF — read this first in a new session

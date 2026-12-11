@@ -1,3 +1,8 @@
+## Warm environment look
+
+- Forge boulders and cacti keep their vertex colours (not tinted to the new terracotta palette).
+- 3D cloud props (town_cloud) stay grey-cream puffs next to the painted streak clouds.
+
 ## RAW WESTERN UI skin
 
 - Button focus is still a straight cream rectangle (StyleBoxFlat), not hand-cut like the planks.

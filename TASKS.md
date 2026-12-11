@@ -1,3 +1,8 @@
+## Warm environment look
+
+- [x] Sky, lighting, palette, horizon rocks; before/after boards (docs/look/).
+- [ ] Owner review on real hardware; then building material coherence pass (cream walls, warm greys, light brick) and close-range low-poly boulders tinted to match.
+
 ## RAW WESTERN UI
 
 - [x] Theme-level skin (planks, paper, key caps, sliders) applied to every screen through UITheme.
