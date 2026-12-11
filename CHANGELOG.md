@@ -22,6 +22,9 @@
 
 # CHANGELOG
 
+## 2026-12-11 - Game script
+- docs/GAME_SCRIPT.md: 30-day story in 5 acts (end goals, 3 endings + secret), event catalogue (raiders, tornado, bank and train heists, snake-oil tonic, ambushes, the neighbouring Nation, baron's sabotage), schedule and weights per act, running gags, build plan. Awaiting owner validation.
+
 ## 2026-12-11 - Owner's sounds, duels, intro, weapons, clouds (assets/sound/SOUND.md)
 - `tools/audio/import_owner_sounds.py` converts the owner's recordings (WAV/AIFF, stdlib) into assets/audio: music_lonely_cowboy (main menu loop), music_intro, music_duel, voice_best_shot, gun_unholster, lasso, boot_1..6 (cut from the boot-steps recording). assets/sound/ is now ignored by Godot (.gdignore). Synthesized `gunshot`.
 - Street duels (`scripts/world/duel.gd`): new incident option. The challenger's taunt ("come on, get your best shot", player only), standoff on music_duel, DRAW!, interact draws (unholster) and fires; drawing early is a foul; music stops at the first shot. Win: +reputation and a $20 bounty; loss: $25 doctor's bill and -reputation.
