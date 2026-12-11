@@ -14,8 +14,12 @@ uniform vec3 cloud_shade : source_color = vec3(0.85, 0.42, 0.17);
 uniform float cloud_amount = 0.5;
 uniform vec2 cloud_offset = vec2(0.0); // wind drift, advanced by DayNight
 
+// sin-free hash (Dave Hoskins): sin() of large arguments is imprecise on GPUs and cut the clouds
+// along the noise grid into straight seams
 float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
 }
 
 float noise(vec2 p) {
@@ -56,7 +60,8 @@ void sky() {
 		float n = fbm3(uv + warp * 0.6);
 		float th = 0.53 - cloud_amount * 0.16;
 		float band = smoothstep(0.1, 0.24, d.y) * (1.0 - smoothstep(0.75, 0.98, d.y));
-		float c = smoothstep(th, th + 0.035, n) * band;
+		float edge = 0.035 + 0.03 * clamp(0.2 / d.y - 1.0, 0.0, 2.0); // softer near the horizon: no stair-stepping
+		float c = smoothstep(th, th + edge, n) * band;
 		float tone = smoothstep(th + 0.06, th + 0.09, n + sd * 0.05);
 		vec3 cc = mix(cloud_shade, cloud_lit, tone);
 		col = mix(col, cc, c * 0.85);
