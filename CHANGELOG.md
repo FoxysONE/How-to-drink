@@ -1,3 +1,8 @@
+## 2026-12-11 - Fix: Escape froze the game after the intro; calmer sky clouds
+
+- Cutscene (intro, duels) gave GameUI back PROCESS_MODE_INHERIT instead of ALWAYS, so after any cutscene the pause menu could open but never close (game frozen). It now restores the modes it found. Test: test_cutscene_gives_back_pause.
+- Painted clouds: low-frequency 3-octave noise, flat two-tone (lit core, shade rim), no more shredded fragments; look-up `_sky` shot added to tools/capture_look.ps1. 3D clouds at 120-165 m drift with the wind and take the sky's cloud colours.
+
 ## 2026-12-11 - Warm environment look (sky, light, palette, horizon)
 
 - Painted sky shader `assets/shaders/warm_sky.gdshader` (3-stop gradient, sun halo, flat two-tone streaky clouds), driven by the new `DayNight.WARM_KEYS` (dawn, morning, noon, afternoon, golden hour 17:36, sunset, dusk, night): sky, sun colour/energy, warm ambient, orange haze, cloud colours.

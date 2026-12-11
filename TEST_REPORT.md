@@ -1,3 +1,7 @@
+## 2026-12-11 - Escape freeze fix
+- Reproduced in a windowed run (new game with intro, Escape every 2 s): paused stayed true forever. After the fix pause toggles every press.
+- `tools/run_tests.ps1`: **578 passed, 0 failed**.
+
 ## 2026-12-11 - Warm environment look
 - `tools/run_tests.ps1`: **571 passed, 0 failed** (new: test_warm_look). Also 522/0 with `HTD_LEGACY_LOOK=1` before the new test was added. Log still ends with "1 resources still in use at exit" (#22 family).
 - `tools/capture_look.ps1 before` (old code) and `after`: boards docs/look/board.jpg, board_profiles.jpg checked by eye.
