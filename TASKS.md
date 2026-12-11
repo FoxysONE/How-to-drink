@@ -1,3 +1,8 @@
+## RAW WESTERN UI
+
+- [x] Theme-level skin (planks, paper, key caps, sliders) applied to every screen through UITheme.
+- [ ] Per-screen layouts from the Figma mockups (HUD money plank + day sign, hotbar, signpost main menu, construction catalog grid, ledger summary).
+
 ## Asset Integration V3
 
 - [x] Stage and verify all 64 Forge furniture entries and publish 63 compatible floor or wall IDs.

@@ -1,3 +1,8 @@
+## 2026-12-11 - RAW WESTERN UI skin
+- `tools/run_tests.ps1`: **520 passed, 0 failed**.
+- `tools/capture.ps1` re-rendered docs/screenshots; checked main menu, HUD (06_customer), inventory, pause by eye.
+- Not tested: real-hardware look at other resolutions, pad focus feel by a human.
+
 ## 2026-12-10 - V0.8
 - `tools/run_tests.ps1`: **416 passed, 0 failed** (new: same look gives same mesh, closed-door prompt, level banner, rush windows, day insights, staff hire/serve/clean/wages/save, events rules + event goal, relations lines, event talk, every wall piece vs openings). Log ends with "2 resources still in use at exit" (#22 family).
 - Exe re-exported: `smoke_exe` exit 0, `autoplay_exe` 0 failures.

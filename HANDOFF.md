@@ -6,6 +6,8 @@ Worktree `How to drink - Asset Integration`, branch `asset-integration/v3`, Forg
 
 Three furniture models from Forge commit `71211c0` are active in the separate `asset-integration/v2` worktree. `HTD_LEGACY_FURNITURE=1` restores the legacy visuals. See [measurements, screenshots and next integration checks](docs/forge-integration/README.md).
 
+**RAW WESTERN UI (2026-12-11):** UITheme now skins every control with 9-slice textures from `assets/ui/skin` (regenerate: `python tools/ui/generate_ui_skin.py`). Mockups and design system: Figma "How to Drink - UI RAW WESTERN" + docs/ui_figma/. Next: per-screen layouts from the mockups.
+
 # HANDOFF — read this first in a new session
 
 **Townsfolk in the D style (2026-12-11, branch `characters-ugly-proto`):** the owner validated prototype D; generator `tools/forge/families/townsfolk.py` (parts, AO bake, animations), part names in `Archetypes.roll`, FaceRig wired in `CharacterVisual` (FACE per pose, blink, FACE_RANGE). Animation sheet: `blender -b --factory-startup --python tools/forge/render_anims.py -- <root> [out.png] [actions...]`. Prototype boards: docs/characters_proto/. The legacy generator is `characters.townsfolk_legacy` (unregistered).

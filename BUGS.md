@@ -1,3 +1,8 @@
+## RAW WESTERN UI skin
+
+- Button focus is still a straight cream rectangle (StyleBoxFlat), not hand-cut like the planks.
+- Rye remains in 3D signs (interiors, saloon_world, town_sim); UI no longer uses Rye or Source Sans.
+
 ## D-style townsfolk
 
 - Under the saloon's blue fill light the big white eyes read bluish up close (06_customer.png).
