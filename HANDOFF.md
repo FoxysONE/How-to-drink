@@ -1,3 +1,5 @@
+**Dusty Spur station (2026-12-11):** `town_depot` from `tools/forge/families/station.py`, interior `Interiors._station`, clock hands driven in `Building._process`. Keep its back canopy before world z 34: the robbery platform (TrainRobbery.PLATFORM) is at z 34.6.
+
 ## Build-mode exit
 
 - The build-mode layout shortcut exits in GameUI, then returns before the normal layout entry route.

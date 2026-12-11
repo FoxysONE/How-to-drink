@@ -1,3 +1,6 @@
+## 2026-12-11 - Dusty Spur station
+- `tools/run_tests.ps1`: **1109 passed, 0 failed** (whole working tree, before the sheriff and ranch work landed). New checks: station sign and ticket board labels, timetable lists every train, two clock hands, hour hand matches the game time. Captures docs/look/buildings/station_front.png, station_34.png, station_back.png, in_station.png checked by eye against the concept.
+
 ## Build-mode exit
 
 - The world test sends the layout action through the viewport to enter and exit. One press closes both build-mode flags.

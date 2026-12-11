@@ -23,7 +23,7 @@ const STYLE := {
 	"hotel": {"wall": ["", "f2dcc0"], "floor": "parquet", "fc": "b88a5a", "wain": "a4452c", "hours": Vector2i(0, 24)},
 	"stable": {"wall": ["wood_weathered", "8c5f3c"], "floor": "wood_weathered", "fc": "a07850", "wain": "6b4226", "hours": Vector2i(6, 21)},
 	"church": {"wall": ["", "f4f1ea"], "floor": "stone_tiles", "fc": "e8d5b0", "wain": "6b4226", "hours": Vector2i(7, 21)},
-	"station": {"wall": ["red_bricks", "c87a5a"], "floor": "wood_weathered", "fc": "b88a5a", "wain": "4f6178", "hours": Vector2i(6, 23)},
+	"station": {"wall": ["wood_weathered", "9a6a44"], "floor": "wood_weathered", "fc": "a87c52", "wain": "6b3a26", "hours": Vector2i(6, 23)},
 }
 
 static var _font: Font
@@ -599,20 +599,44 @@ static func _church(b: Building) -> void:
 	visit(b, [Vector2(0.0, 3.0), Vector2(0.0, 4.6), Vector2(-0.6, 1.6)]) # centre aisle, front of the altar
 
 
+## Dusty Spur station (owner's concept sheet): the ticket counter with its BILLETS board along the
+## +x wall (left of a visitor facing the back wall), the town map and the timetable on the back wall,
+## the stove in the far right corner, back-to-back benches in the middle, trunks and suitcases.
 static func _station(b: Building) -> void:
 	var hw := b.half_width()
-	var counter := put(b, "teller_counter", b.at(0.0, 1.3), 0.0, Vector3(2.4, 1.1, 0.7))
-	counter.get_child(1).scale.x = 0.8
-	put(b, "safe", b.at(-hw + 0.45, 0.4), 0.0, Vector3(0.7, 0.9, 0.6))
-	put(b, "filing_cabinet", b.at(hw - 0.35, 0.4), 0.0, Vector3(0.55, 1.3, 0.6))
-	put(b, "bench", side_wall(b, false, 2.6) + Vector3(0.3, 0, 0), LEFT_WALL, Vector3(1.8, 0.5, 0.45))
-	put(b, "suitcase", b.at(hw - 0.4, b.depth() - 0.5), 0.3)
-	var board := label(b, _t("STATION_BOARD"), back_wall(b, 0.0, 2.45), 0.0, 30, Color("efe3c8"))
-	board.outline_size = 10
-	board.name = "Timetable"
-	usable(b, b.at(0.0, 1.75), Vector3(2.4, 1.2, 0.3), "PROMPT_TICKET", service(b, "station"))
-	owner_at(b, 0.0, 0.7)
-	visit(b, [Vector2(-0.8, 2.4), Vector2(0.6, 2.6)])
+	var cv := 2.3 # counter centre, metres from the back wall
+	put(b, "teller_counter", side_wall(b, true, cv) - Vector3(1.0, 0, 0), RIGHT_WALL, Vector3(3.0, 1.1, 0.7))
+	var tk := label(b, _t("STATION_TICKETS"), side_wall(b, true, cv, 2.6) - Vector3(1.22, 0, 0), RIGHT_WALL, 56, Color("3b2416"))
+	tk.outline_modulate = Color("e8d8b4")
+	tk.outline_size = 12
+	usable(b, side_wall(b, true, cv, 0.0) - Vector3(1.6, 0, 0), Vector3(0.4, 1.2, 2.6), "PROMPT_TICKET", service(b, "station"))
+	put(b, "safe", side_wall(b, true, 0.45) - Vector3(0.4, 0, 0), RIGHT_WALL, Vector3(0.6, 0.9, 0.7))
+	put(b, "bookcase", side_wall(b, true, cv + 2.0) - Vector3(0.22, 0, 0), RIGHT_WALL, Vector3(1.0, 2.0, 0.4))
+	owner_at(b, hw - 0.45, cv, PI / 2)
+	picture(b, "ui/map/world_map.png", back_wall(b, 0.4, 1.75), 0.0, Vector2(1.7, 1.15))
+	usable(b, back_wall(b, 0.4, 1.0) - Vector3(0, 0, 0.3), Vector3(1.8, 1.5, 0.4), "PROMPT_MAP", func(_p: Node) -> void:
+		var ui := b.get_tree().get_first_node_in_group("game_ui")
+		if ui and ui.has_method("open_map"):
+			ui.open_map())
+	put(b, "timetable_board", back_wall(b, -1.75, 1.15), 0.0)
+	var title := label(b, _t("STATION_BOARD"), back_wall(b, -1.75, 2.18) - Vector3(0, 0, 0.1), 0.0, 30, Color("efe3c8"))
+	title.name = "Timetable"
+	title.outline_size = 8
+	var rows := PackedStringArray()
+	for a: float in Game.TRAINS:
+		rows.append(_t("STATION_ROW") % [Game.hour_text(a), Game.hour_text(a + 1.5)])
+	var times := label(b, "\n".join(rows), back_wall(b, -1.75, 1.62) - Vector3(0, 0, 0.1), 0.0, 18, Color("efe3c8"))
+	times.name = "TimetableRows"
+	times.outline_size = 6
+	put(b, "stove", b.at(-hw + 0.6, 0.6), 0.0, Vector3(0.6, 1.0, 0.6))
+	for row: Array in [[2.2, PI], [2.75, 0.0]]: # back-to-back benches in the middle
+		put(b, "bench", b.at(-0.9, row[0]), row[1], Vector3(1.8, 0.5, 0.45))
+	put(b, "bench", side_wall(b, false, 3.0) + Vector3(0.3, 0, 0), LEFT_WALL, Vector3(1.8, 0.5, 0.45))
+	put(b, "trunk", b.at(-hw + 0.55, b.depth() - 0.55), 0.2)
+	put(b, "suitcase", b.at(-hw + 0.6, b.depth() - 1.25), -0.3)
+	put(b, "trunk", b.at(hw - 1.9, b.depth() - 0.5), -0.1)
+	put(b, "suitcase", b.at(-0.9, 1.55), 0.4)
+	visit(b, [Vector2(-0.9, 2.95), Vector2(-1.4, 1.95), Vector2(hw - 1.9, cv)])
 
 
 static func _t(key: String) -> String: # tr() is not available in static functions

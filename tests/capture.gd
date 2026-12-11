@@ -182,7 +182,7 @@ func _buildings() -> void:
 	await _cam_shot("saloon", Vector3(9, 4, 13), Vector3(0, 3, 0))
 	if world.ui is CanvasLayer:
 		(world.ui as CanvasLayer).visible = true
-	for kind: String in ["stable", "general_store", "offices"]: # interiors whose shell changed
+	for kind: String in ["stable", "general_store", "offices", "station"]: # interiors whose shell changed
 		var b: Building = world.buildings[kind]
 		await _shot("in_%s" % kind, b.to_global(b.at(0.0, b.depth() - 0.5)), b.to_global(b.at(0.0, 0.2, 1.1)))
 	var gz: Building = world.buildings["offices"] # the Gazette: front, as on the concept sheet
@@ -193,6 +193,10 @@ func _buildings() -> void:
 	var st: Building = world.buildings["stable"] # the stable, as on its concept sheet
 	await _cam_shot("stable_front", st.to_global(Vector3(0, 2.6, -11)), st.to_global(Vector3(0, 2.6, 0)))
 	await _cam_shot("stable_34", st.to_global(Vector3(-10, 4.5, -10)), st.to_global(Vector3(0, 2.4, 0)))
+	var dp: Building = world.buildings["station"] # the Dusty Spur station, as on its concept sheet
+	await _cam_shot("station_front", dp.to_global(Vector3(0, 4.2, -10.5)), dp.to_global(Vector3(0, 3.4, 0)))
+	await _cam_shot("station_34", dp.to_global(Vector3(9, 4.0, -9)), dp.to_global(Vector3(0, 3.0, 0)))
+	await _cam_shot("station_back", dp.to_global(Vector3(-4, 3.0, 10)), dp.to_global(Vector3(0, 2.6, 0)))
 	await _cam_shot("gazette_in", gz.to_global(gz.at(1.6, gz.depth() - 0.4, 1.7)), gz.to_global(gz.at(-1.0, 0.3, 1.0)))
 
 

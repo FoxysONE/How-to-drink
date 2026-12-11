@@ -803,7 +803,7 @@ func _build_exterior() -> void:
 	for b: Array in SOUTH_ROW:
 		_building(b[0], Vector3(b[1], 0, -2.2), PI, b[2])
 	_building("town_church", Vector3(46, 0, 8), PI / 2, "church")
-	_building("town_station", Vector3(-6, 0, 30), 0.0, "station")
+	_building("town_depot", Vector3(-6, 0, 29.6), 0.0, "station")
 	_building("town_stable", Vector3(14, 0, 30.6), 0.0, "stable")
 	_building("town_water_tower", Vector3(4, 0, 34), 0.0)
 	_build_railway()
@@ -878,7 +878,7 @@ func _build_landscape() -> void:
 		if cactus and not use_forge:
 			Visuals.tint(n, cactus_tint)
 	if use_forge:
-		_prop("forge4/terrain_signpost", Vector3(-3.9, 0, 25.0), -0.25, Vector3(0.25, 1.65, 0.25))
+		_prop("forge4/terrain_signpost", Vector3(0.6, 0, 24.2), -0.25, Vector3(0.25, 1.65, 0.25))
 		_prop("forge4/terrain_fence", Vector3(31.5, 0, 14.8), 0.0, Vector3(2.4, 1.12, 0.24))
 		var details := [Vector3(33, 0, 17), Vector3(-31, 0, 17), Vector3(-9, 0, 23)]
 		for i in details.size():

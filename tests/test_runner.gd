@@ -1494,6 +1494,17 @@ func test_buildings() -> void:
 		var press := gazette.interior_root.get_children().filter(func(n: Node) -> bool:
 			return n.get_child_count() > 0 and String(n.get_child(n.get_child_count() - 1).scene_file_path).ends_with("printing_press.glb"))
 		check(press.size() == 1, "the Gazette has its printing press")
+	var depot: Building = world.buildings.get("station") # Dusty Spur station (owner concept)
+	if depot:
+		var labels := depot.find_children("*", "Label3D", true, false).map(func(l: Label3D) -> String: return l.text)
+		check(labels.has(tr("SIGN_STATION")) and labels.has(tr("STATION_TICKETS")), "the station shows its sign and ticket board (%s)" % [labels])
+		var rows := depot.find_child("TimetableRows", true, false) as Label3D
+		check(rows != null and rows.text.get_slice_count("\n") == Game.TRAINS.size(), "the station timetable lists every train")
+		check(depot.clock_hands.size() == 2, "the station clock has two hands")
+		await _frames(2)
+		var hour_hand := depot.clock_hands.filter(func(c: Node3D) -> bool: return c.name.begins_with("ClockHour"))
+		check(hour_hand.size() == 1 and absf(angle_difference(hour_hand[0].rotation.z, TAU * fposmod(Game.hour(), 12.0) / 12.0)) < 0.05,
+			"the station clock shows the game time")
 	var mill := world.level.get_node_or_null("town_windmill") as Building
 	check(mill != null and mill.rotors.size() == 1 and mill.day_night != null, "the windmill has a rotor driven by the wind")
 	if mill and not mill.rotors.is_empty():

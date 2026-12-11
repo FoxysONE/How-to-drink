@@ -1,2 +1,2 @@
 """Asset Forge families: importing this package registers every family's builders with core.asset."""
-from . import drinkware, saloon, nature, characters, cowboy_proto, cowboy_ref, townsfolk, vehicles, gazette, stable  # noqa: F401
+from . import drinkware, saloon, nature, characters, cowboy_proto, cowboy_ref, townsfolk, vehicles, gazette, stable, station  # noqa: F401

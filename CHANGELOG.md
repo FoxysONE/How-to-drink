@@ -1,3 +1,9 @@
+## 2026-12-11 - Dusty Spur station rebuilt from the owner's concept (branch story/act1)
+
+- New building `town_depot` (`tools/forge/families/station.py`) replaces the CITY station: barn-red plank depot, front cross gable with the GARE DUSTY SPUR / STATION DUSTY SPUR sign (Label3D, key SIGN_STATION) and a little locomotive, clock tower with a rooster weather vane, two stovepipes, covered front porch on braced posts (benches, barrel, trunks, notice board, lanterns), platform canopy on the rails side.
+- The clock hands are separate nodes (ClockHour/ClockMinute) that `Building` sets from the game clock. Signs accept `text_y`.
+- Interior after the concept: ticket counter with the TICKETS/BILLETS board on the left wall (ticket service kept), the interactive town map and a HORAIRES/TIMETABLE board on the back wall listing the real trains (Game.TRAINS, arrival and departure), stove, back-to-back benches, trunks and suitcases. New prop `timetable_board`. The signpost moved off the new porch.
+
 ## Build-mode exit
 
 - The layout shortcut now exits build mode with one press.

@@ -2629,5 +2629,36 @@
    "wood_pale"
   ],
   "within_budget": true
+ },
+ "town_depot": {
+  "family": "town",
+  "tris": 8530,
+  "budget": 12000,
+  "size_m": [
+   10.9,
+   10.405,
+   8.972
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "timetable_board": {
+  "family": "building_kit",
+  "tris": 72,
+  "budget": 3000,
+  "size_m": [
+   1.35,
+   1.3,
+   0.075
+  ],
+  "materials": [
+   "charcoal",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
  }
 }

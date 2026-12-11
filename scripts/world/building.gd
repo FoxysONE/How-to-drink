@@ -18,6 +18,7 @@ var interior_root: Node3D
 var lights: Array[OmniLight3D] = []
 var windows: Array[MeshInstance3D] = []
 var rotors: Array[Node3D] = []   ## parts named Rotor* (windmill blades): spun around their local Z, no collider
+var clock_hands: Array[Node3D] = [] ## ClockHour / ClockMinute (station clock): set from the game clock, no collider
 var day_night: DayNight          ## optional: wind and storm drive the rotor speed
 
 
@@ -39,13 +40,16 @@ func _ready() -> void:
 		if mi.name.begins_with("Rotor"):
 			rotors.append(mi)
 			continue
+		if mi.name.begins_with("Clock"):
+			clock_hands.append(mi)
+			continue
 		var s := CollisionShape3D.new()
 		var shape := mi.mesh.create_trimesh_shape()
 		shape.backface_collision = true # thin walls and porch roofs are single sided
 		s.shape = shape
 		s.transform = global_transform.affine_inverse() * mi.global_transform
 		add_child(s)
-	set_process(not rotors.is_empty())
+	set_process(not rotors.is_empty() or not clock_hands.is_empty())
 	if info.is_empty():
 		return
 	var fl: float = info.floor
@@ -84,6 +88,10 @@ func _process(delta: float) -> void:
 	var w := 0.5 if day_night == null else day_night.wind + 2.5 * day_night.storm
 	for r in rotors:
 		r.rotate_object_local(Vector3.BACK, delta * (0.4 + 1.6 * w))
+	if not clock_hands.is_empty():
+		var h := Game.hour()
+		for c in clock_hands: # hands point up at rest; +Z rotation reads clockwise from the street (-Z)
+			c.rotation.z = TAU * (fposmod(h, 12.0) / 12.0 if c.name.begins_with("ClockHour") else fposmod(h, 1.0))
 
 
 ## Visible steps plus an invisible ramp collider (player and navmesh climb ramps, not steps).
@@ -123,7 +131,7 @@ func _sign(sg: Dictionary) -> void:
 	add_child(root)
 	var font: Font = load("res://assets/fonts/Rye-Regular.ttf")
 	var main := _sign_label(tr(sg.text), font, 84, root)
-	main.position.y = -0.08
+	main.position.y = sg.get("text_y", -0.08)
 	if sg.has("small"):
 		var small := _sign_label(tr(sg.small), font, 40, root)
 		small.position = Vector3(-size[0] * 0.3, size[1] * 0.36, 0)

@@ -1,3 +1,7 @@
+## Dusty Spur station
+
+- The clock only has hands on the street face; the back face (platform side) is blank.
+
 ## Build-mode exit
 
 - Fixed: pressing the layout shortcut exited build mode and then reopened it in the same input callback.

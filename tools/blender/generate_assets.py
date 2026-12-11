@@ -1236,6 +1236,20 @@ def newspaper():
 
 
 @_kit
+def timetable_board():
+    """Station timetable: dark slate in a plank frame, 1.3 x 1.25 m, hung with its back at y = 0,
+    bottom at z = 0. The times are Label3D text drawn by the game in front of the slate."""
+    p = Part("timetable_board")
+    p.add("box", "charcoal", (0, 0.03, 0.62), (1.2, 0.04, 1.15), bevel=-1)
+    for z in (0.02, 1.22):
+        p.add("box", "wood", (0, 0.05, z), (1.34, 0.07, 0.09), bevel=-1)
+    for x in (-0.63, 0.63):
+        p.add("box", "wood", (x, 0.05, 0.62), (0.09, 0.07, 1.3), bevel=-1)
+    p.add("box", "wood_dark", (0, 0.06, 1.02), (1.1, 0.02, 0.03), bevel=-1)
+    p.build()
+
+
+@_kit
 def news_board():
     """Wall board of pinned clippings, 1.0 x 0.7 m; back face at y = 0, origin at the bottom centre."""
     p = Part("news_board")

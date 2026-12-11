@@ -129,6 +129,7 @@ SIGN_CLOSED,CLOSED,FERMÉ
 SIGN_GAZETTE,"Dusty Creek\nGazette","Gazette de\nDusty Creek"
 SIGN_GAZETTE_SMALL,The,La
 SIGN_STABLE,STABLE,ÉCURIE
+SIGN_STATION,"STATION\nDUSTY SPUR","GARE\nDUSTY SPUR"
 PROMPT_BANK,Ask about your account,Consulter votre compte
 NOTE_BANK,"The banker checks the ledger: $%d earned in total, %d days in business.","Le banquier consulte le registre : %d $ gagnés au total, %d jours d'activité."
 PROMPT_WANTED,Wanted posters and licenses,Avis de recherche et licences
@@ -156,7 +157,9 @@ PROMPT_HORSE,Pat the horse,Caresser le cheval
 NOTE_HORSE,The horse nuzzles your pocket for a sugar cube.,Le cheval fouille votre poche en quête d'un sucre.
 PROMPT_PEW,Sit for a moment,S'asseoir un instant
 NOTE_PEW,A moment of quiet before the evening rush.,Un instant de calme avant le coup de feu du soir.
-STATION_BOARD,ARRIVALS,ARRIVÉES
+STATION_BOARD,TIMETABLE,HORAIRES
+STATION_ROW,Arr. %s  -  Dep. %s,Arr. %s  -  Dép. %s
+STATION_TICKETS,TICKETS,BILLETS
 PROMPT_TICKET,Check the timetable,Consulter les horaires
 NOTE_TRAIN,Next train: %s. Passengers head straight for the saloon.,Prochain train : %s. Les voyageurs filent droit au saloon.
 CUST_MINER,Miner,Mineur
