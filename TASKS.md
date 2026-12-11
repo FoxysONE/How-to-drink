@@ -1,3 +1,7 @@
+## Build-mode exit
+
+- [x] Fix build-mode exit through the layout shortcut and cover it in the world test.
+
 ## Slice 7: the Nation, Vandermolen, sabotages, election
 
 - [x] Delegation day 18 + market visits and retry, Vandermolen's arrival and offer, 5 sabotages with counters, the day-25 election, journal objectives, save/load, tests, screenshots 54-59.

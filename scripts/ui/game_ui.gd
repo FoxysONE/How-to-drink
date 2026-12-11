@@ -429,6 +429,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("layout"):
 			get_viewport().set_input_as_handled()
 			world.build.exit()
+			return
 		elif not event.is_action_pressed("pause"):
 			return # build mode owns the keys (BuildMode); map/inventory/progress wait until it is closed
 	if event.is_action_pressed("map") or event.is_action_pressed("inventory") or event.is_action_pressed("progress") or event.is_action_pressed("layout") or event.is_action_pressed("journal"):

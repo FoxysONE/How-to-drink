@@ -1,3 +1,8 @@
+## Build-mode exit
+
+- The world test sends the layout action through the viewport to enter and exit. One press closes both build-mode flags.
+- The full suite passed on rerun (1103 passed, 0 failed). The first run failed the intermittent tonic guide restart check.
+
 ## 2026-12-11 - The stable
 - `tools/run_tests.ps1`: **1103 passed, 0 failed** (whole working tree). The building checks cover the new stable (interior reachable through the aisle, back wall solid: the back gate's top rail was raised to 1.32 m so it closes the opening at the test height, roof over the interior, doorway clear, stylized material). Captures docs/look/buildings/stable_front.png, stable_34.png, in_stable.png checked by eye.
 

@@ -308,7 +308,10 @@ func test_build_mode() -> void:
 		Game.buy_furniture(id)
 	var b := world.build
 	world.player.global_position = Vector3(0, 0.05, -3)
-	b.enter()
+	var layout_input := InputEventAction.new()
+	layout_input.action = &"layout"
+	layout_input.pressed = true
+	get_viewport().push_input(layout_input)
 	check(b.active and Game.build_active, "build mode opens inside the saloon")
 	b.item = "cactus"
 	check(b._floor_free(Vector3(-4.5, 0, -14.0), 0.0, Furniture.ITEMS.cactus[6], true), "free floor spot is valid")
@@ -340,8 +343,8 @@ func test_build_mode() -> void:
 	check(Game.placed.is_empty() and not b._redo.is_empty(), "undo stores the piece again")
 	b._step(b._redo, b._undo)
 	check(Game.placed.size() == 1, "redo places it again")
-	b.exit()
-	check(not Game.build_active, "build mode closes")
+	get_viewport().push_input(layout_input)
+	check(not b.active and not Game.build_active, "one layout press closes build mode")
 	Game.remove_placed(Game.placed[0].id)
 
 

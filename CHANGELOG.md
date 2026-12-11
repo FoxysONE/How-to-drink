@@ -1,3 +1,7 @@
+## Build-mode exit
+
+- The layout shortcut now exits build mode with one press.
+
 ## 2026-12-11 - The stable rebuilt from the owner's concept (branch story/act1)
 
 - New building `town_stable` (`tools/forge/families/stable.py`) replaces the CITY shed on the stable lot: gabled plank barn with a central aisle and a gated opening at the back, front gable with the ECURIE / STABLE sign (Label3D, key SIGN_STABLE) under a horseshoe, lean-to porch on braced posts, half-door box openings, roof vent, lanterns, a standing wagon wheel, a barrel, a crate, hay bales and a fence.

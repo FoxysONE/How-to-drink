@@ -1,3 +1,7 @@
+## Build-mode exit
+
+- Fixed: pressing the layout shortcut exited build mode and then reopened it in the same input callback.
+
 ## The stable
 
 - The horse looking out of the front left box is only visible when the player is close: far interiors are hidden (existing culling).

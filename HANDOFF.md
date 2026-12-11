@@ -1,3 +1,7 @@
+## Build-mode exit
+
+- The build-mode layout shortcut exits in GameUI, then returns before the normal layout entry route.
+
 **The stable (2026-12-11):** `town_stable` from `tools/forge/families/stable.py` (no mirror: seen from the street the viewer's left is +x), interior `Interiors._stable`. Remaining redesign candidates: ranch stables (`town_stables`), station, sheriff.
 
 **The Dusty Creek Gazette (2026-12-11):** the offices lot now holds `town_gazette` (`tools/forge/families/gazette.py`; regenerate with `blender -b --factory-startup --python tools/blender/generate_assets.py -- assets/models town_gazette`, then `tools/import.ps1`). The builder lays parts out as seen from behind and mirrors the mesh in x at the end; its JSON writer mirrors too. Interior: `Interiors._offices` (facing the back wall, the viewer's right is -u). Remaining redesign candidates: stables, station, sheriff.
