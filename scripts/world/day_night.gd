@@ -61,6 +61,9 @@ var _tumble_t := 25.0
 var _t := 0.0
 var _psm: ProceduralSkyMaterial
 var _sky: ShaderMaterial
+var _cloud_mat: StandardMaterial3D ## shared by every 3D cloud, recoloured with the sky
+var _cloud_off := Vector2.ZERO       ## painted clouds drift with the wind
+const CLOUD_WRAP := 260.0            ## 3D clouds leave one side of the sky and come back on the other
 var _dust_mat: StandardMaterial3D
 
 
@@ -114,6 +117,12 @@ func setup(w: SaloonWorld, lamp_lights: Array[OmniLight3D]) -> void:
 	add_child(_moon)
 	_build_stars()
 	_build_dust()
+	if WARM:
+		_cloud_mat = StandardMaterial3D.new()
+		_cloud_mat.roughness = 1.0
+		for c in w.sky_clouds:
+			for mi: MeshInstance3D in c.find_children("*", "MeshInstance3D", true, false):
+				mi.material_override = _cloud_mat
 	if not w.menu_mode:
 		_build_audio()
 	update_now()
@@ -271,6 +280,11 @@ func _process(delta: float) -> void:
 		_moon_disc.global_position = cam.global_position + moon_dir(Game.hour()) * 380.0
 		_dust.global_position = cam.global_position + Vector3(0, 1.5, 0)
 	_dust.initial_velocity_max = 1.0 + 2.5 * wind
+	_cloud_off.x += delta * 0.0012 * (0.5 + wind)
+	for c in world.sky_clouds: # same wind as the dust and the painted clouds
+		c.position.x += delta * (1.0 + 2.0 * wind)
+		if c.position.x > CLOUD_WRAP:
+			c.position.x -= 2.0 * CLOUD_WRAP
 	_tumbleweed(delta)
 
 
@@ -301,6 +315,12 @@ func _apply(h: float) -> void:
 		_sky.set_shader_parameter("cloud_lit", s.cl_lit)
 		_sky.set_shader_parameter("cloud_shade", s.cl_shade)
 		_sky.set_shader_parameter("cloud_amount", s.clouds)
+		_sky.set_shader_parameter("cloud_offset", _cloud_off)
+		if _cloud_mat: # 3D clouds take the painted clouds' colours: lit tone on top, shade tone in their shadow
+			_cloud_mat.albedo_color = Color(s.cl_lit).lerp(Color.WHITE, 0.25)
+			_cloud_mat.emission_enabled = true
+			_cloud_mat.emission = Color(s.cl_shade)
+			_cloud_mat.emission_energy_multiplier = 0.35
 	else:
 		_psm.sky_top_color = s.top
 		_psm.sky_horizon_color = s.hor

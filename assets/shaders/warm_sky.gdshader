@@ -1,6 +1,6 @@
 shader_type sky;
 // Painted western sky (warm look, DayNight drives every uniform): three-stop gradient, soft sun halo,
-// flat two-tone clouds on a sky ceiling. No TIME: the sky only redraws when DayNight changes it.
+// flat two-tone clouds on a sky ceiling. No TIME: DayNight drives the drift.
 
 uniform vec3 top_color : source_color = vec3(0.9, 0.55, 0.2);
 uniform vec3 mid_color : source_color = vec3(0.96, 0.66, 0.25);
@@ -12,6 +12,7 @@ uniform float sun_glow = 1.0;
 uniform vec3 cloud_lit : source_color = vec3(1.0, 0.82, 0.48);
 uniform vec3 cloud_shade : source_color = vec3(0.85, 0.42, 0.17);
 uniform float cloud_amount = 0.5;
+uniform vec2 cloud_offset = vec2(0.0); // wind drift, advanced by DayNight
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -48,7 +49,7 @@ void sky() {
 		col = mix(col, horizon_color, pow(sd, 3.0) * 0.35 * (1.0 - smoothstep(0.0, 0.6, d.y)));
 		// clouds on a flat ceiling: true plane projection (uv = xz / y) with isotropic noise, so shapes keep
 		// their proportions and shrink with perspective towards the horizon instead of smearing into rays
-		vec2 uv = d.xz / max(d.y, 0.08) * 0.9;
+		vec2 uv = d.xz / max(d.y, 0.08) * 0.9 + cloud_offset;
 		vec2 warp = vec2(fbm(uv * 0.6 + vec2(7.0, 2.0)), fbm(uv * 0.6 + vec2(1.0, 9.0)));
 		float n = fbm(uv + warp * 0.8);
 		float band = smoothstep(0.1, 0.22, d.y) * (1.0 - smoothstep(0.55, 0.85, d.y));

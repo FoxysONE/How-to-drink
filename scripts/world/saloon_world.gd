@@ -46,6 +46,7 @@ var _title_font: Font
 var sim: TownSim
 var _train: Train
 var day_night: DayNight
+var sky_clouds: Array[Node3D] = [] ## 3D clouds; DayNight drifts and tints them
 var _street_lamps: Array[OmniLight3D] = []
 var buildings := {} ## kind -> Building (enterable town buildings)
 const INTERIOR_VIEW := 16.0 ## interiors further than this from the player are hidden
