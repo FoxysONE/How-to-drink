@@ -62,8 +62,8 @@ func _ready() -> void:
 	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	bubble.font_size = 40
 	bubble.outline_size = 12
-	bubble.fixed_size = true
-	bubble.pixel_size = 0.0006
+	bubble.pixel_size = 0.0022
+	Visuals.fade_at_distance(bubble, 8.0, 1.0)
 	bubble.outline_modulate = Color("2b2724")
 	bubble.no_depth_test = false
 	bubble.visible = false

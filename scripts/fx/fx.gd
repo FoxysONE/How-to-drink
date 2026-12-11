@@ -86,8 +86,8 @@ static func float_text(tree: SceneTree, text: String, pos: Vector3, color := Col
 	var l := Label3D.new()
 	l.text = text
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.fixed_size = true
-	l.pixel_size = 0.0007
+	l.pixel_size = 0.0018
+	Visuals.fade_at_distance(l, 8.0, 1.0)
 	l.font_size = 64
 	l.outline_size = 12
 	l.outline_modulate = Color("2b2724")

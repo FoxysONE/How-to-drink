@@ -94,8 +94,8 @@ func _ready() -> void:
 	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	bubble.font_size = 40
 	bubble.outline_size = 12
-	bubble.fixed_size = true # constant screen size: near customers do not shout, far ones stay readable
-	bubble.pixel_size = 0.0006
+	bubble.pixel_size = 0.0022
+	Visuals.fade_at_distance(bubble, 11.0, 1.5)
 	bubble.outline_modulate = Color("2b2724")
 	add_child(bubble)
 	_emote = Sprite3D.new()
@@ -103,6 +103,7 @@ func _ready() -> void:
 	_emote.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_emote.pixel_size = 0.0016
 	_emote.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	Visuals.fade_at_distance(_emote, 11.0, 1.5)
 	add_child(_emote)
 	_bar = MeshInstance3D.new()
 	var q := QuadMesh.new()
@@ -115,14 +116,15 @@ func _ready() -> void:
 	_bar.material_override = _bar_mat
 	_bar.position.y = 2.25
 	_bar.visible = false
+	Visuals.fade_at_distance(_bar, 11.0, 1.5)
 	add_child(_bar)
 	_caption = Label3D.new()
 	_caption.position.y = 3.25
 	_caption.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_caption.font_size = 34
 	_caption.outline_size = 10
-	_caption.fixed_size = true
-	_caption.pixel_size = 0.0006
+	_caption.pixel_size = 0.0022
+	Visuals.fade_at_distance(_caption, 8.0, 1.0)
 	_caption.modulate = Color("b5e86a")
 	_caption.outline_modulate = Color("2b2724")
 	_caption_t = rng.randf() * 10.0

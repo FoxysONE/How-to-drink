@@ -801,6 +801,7 @@ static func _label3d(text: String, parent: Node3D, height: float) -> Label3D:
 	l.outline_size = 8
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
+	Visuals.fade_at_distance(l, 12.0, 2.0)
 	l.position.y = height
 	parent.add_child(l)
 	return l

@@ -1036,8 +1036,9 @@ func test_tonic_world() -> void:
 	check(d.guide_walking, "following the green customer")
 	world.player.global_position = Vector3(-30, 0.05, 8)
 	d.enabled = true
-	await _frames(3)
-	check(not d.guide_walking and d.guide != null and d.guide.global_position.distance_to(StoryDirector.GUIDE_FROM) < 0.1, "lost him: the walk starts over")
+	check(await _until(func() -> bool:
+		return not d.guide_walking and d.guide != null and d.guide.global_position.distance_to(StoryDirector.GUIDE_FROM) < 0.1,
+		120), "lost him: the walk starts over")
 	d.enabled = false
 	Game.open_saloon()
 	world._spawn_timer = INF
@@ -1374,8 +1375,8 @@ func test_story_world() -> void:
 	check(world.tables.any(func(t: SaloonTable) -> bool: return t.dirty), "the inspector always finds dirty mugs")
 	var rep := Game.reputation
 	d.inspect_left = 0.01
-	await _frames(3)
-	check(Game.story_flag("inspection") and Game.reputation < rep, "a dirty mug at the deadline: reputation drops")
+	check(await _until(func() -> bool: return Game.story_flag("inspection"), 120)
+		and Game.reputation < rep, "a dirty mug at the deadline: reputation drops")
 	check(world.get_children().filter(func(n: Node) -> bool: return n is CharacterVisual).size() >= 2, "the inspector faints and Cornelius comes to measure")
 	d.sheriff_visit()
 	var cs: Node = world.get_children().filter(func(n: Node) -> bool: return n is Cutscene).back()
@@ -1556,6 +1557,16 @@ func test_town_sim() -> void:
 	Game.forced_hour = fh
 	var pp := world.player.global_position
 	var bank: Building = world.buildings["bank"]
+	var lining := bank.interior_root.get_node("Lining")
+	var wall := lining.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	check(wall.visibility_range_end == 0.0, "building lining stays visible at a distance")
+	var furniture := bank.interior_root.find_children("*", "MeshInstance3D", true, false)
+	check(furniture.any(func(mesh: MeshInstance3D) -> bool:
+		return mesh.visibility_range_end > 0.0 and mesh.visibility_range_end_margin > 0.0),
+		"furnished interiors use a gradual distance fade")
+	var speech := sim.residents[0].bubble
+	check(not speech.fixed_size and speech.visibility_range_end < 10.0 and speech.visibility_range_end > 0.0,
+		"street speech shrinks in perspective and only renders nearby")
 	world.player.global_position = bank.global_transform * bank.interior.get_center()
 	world.player.global_position.y = bank.global_position.y + 0.05
 	var wood_in := world.player.on_wood()

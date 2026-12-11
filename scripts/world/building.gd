@@ -192,13 +192,6 @@ func entrance(inside := true) -> Vector3:
 	return to_global(p)
 
 
-## Interior culling: SaloonWorld hides a furnished interior (props, lamps) while the player is
-## far from it; colliders stay so NPCs keep walking inside.
-func set_interior_active(on: bool) -> void:
-	if interior_root and interior_root.visible != on:
-		interior_root.visible = on
-
-
 ## Distance from `p` (global) to this building's interior box, 0 inside.
 func interior_distance(p: Vector3) -> float:
 	if not interior_root:

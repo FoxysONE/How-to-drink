@@ -1,3 +1,7 @@
+## World visibility by distance
+
+- Fixed: fixed-size labels displayed street conversations at long range, and hiding the entire furnished room at 16 m caused visible pop-in through openings.
+
 ## Saloon exterior
 
 - The upper storey and balcony are decorative (no stairs inside yet); the HOW TO DRINK board is small to read from across the street.

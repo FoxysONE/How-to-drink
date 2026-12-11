@@ -1,3 +1,7 @@
+## World visibility by distance
+
+- [x] Limit floating text range and remove abrupt interior visibility changes when backing away.
+
 ## Windmill rotor
 
 - [x] Regenerate the windmill rotor and verify that the tower has no fixed blade fragments.

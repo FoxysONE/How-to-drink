@@ -1,3 +1,9 @@
+## World visibility by distance
+
+- The full suite passed (1130 passed, 0 failed). The town checks cover nearby speech, distance-faded furnishings and permanent room lining. Two story checks now wait for the expected state instead of assuming it arrives within three physics frames.
+- Inspected Forward+ captures by the bank at 4 m and 18 m. The nearby dialogue was readable and the distant view kept the facade without the dialogue.
+- The updated Windows release executable opened and shut down with exit code 0 after 120 frames.
+
 ## 2026-12-11 - Saloon exterior
 - `tools/run_tests.ps1`: **1127 passed, 0 failed** (whole tree; two other runs failed only the known flaky tonic walk, once also the flaky dirty-mug and raid checks). New checks: the saloon exterior model is present and shows SALOON and HOW TO DRINK. Captures docs/look/buildings/saloon_front.png, saloon_34.png, saloon_back.png, saloon_in.png checked by eye against the concept.
 

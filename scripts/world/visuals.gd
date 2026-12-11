@@ -9,6 +9,12 @@ const TEXTURES := {
 static var _cache := {}
 
 
+static func fade_at_distance(instance: GeometryInstance3D, distance: float, margin: float) -> void:
+	instance.visibility_range_end = distance
+	instance.visibility_range_end_margin = margin
+	instance.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+
+
 static func material(color: Color, emissive := 0.0) -> StandardMaterial3D:
 	var key := "%s/%s" % [color.to_html(), emissive]
 	if not _cache.has(key):

@@ -1,3 +1,7 @@
+## World visibility by distance
+
+- Street conversations and floating gameplay text shrink with distance and disappear outside a short range. Distant rooms retain their structure while furnishings and lighting fade.
+
 ## 2026-12-11 - Saloon redesign, step 1: exterior and warm interior (owner's concept, branch story/act1)
 
 - New `saloon_exterior` (`tools/forge/families/saloon_exterior.py`) replaces `saloon_facade`: two storeys (upper windows with red curtains, balcony door), gable roof, brick chimney, arched false front with a bull skull, the SALOON board (Label3D, gold with the gold sign upgrade) and a HOW TO DRINK board (key SIGN_SALOON_SMALL), balcony over the porch on braced posts with a turned railing, red and cream bunting, lanterns, barrels, bench, crates, firewood stack. The ground-floor walls stay code-built (collision, windows, door); the model clads them. Porch props get colliders.

@@ -1,3 +1,7 @@
+## World visibility by distance
+
+- Floating world text uses `Visuals.fade_at_distance`. `Interiors.furnish` keeps room structure visible and applies the distance fade to furnishings. The `OmniLight3D` distance fade handles the interior lights.
+
 **Saloon exterior (2026-12-11):** `saloon_exterior` (`tools/forge/families/saloon_exterior.py`), placed by `SaloonWorld._build_saloon` like the old facade (origin, rot PI, Godot x = -Blender x). Its ground-floor holes copy SALOON_WINDOWS and the door: change both together. Step 2 (owner decision pending): staircase and upstairs (rooms, gallery).
 
 ## Windmill rotor

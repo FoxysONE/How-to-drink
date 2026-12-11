@@ -49,8 +49,6 @@ var day_night: DayNight
 var sky_clouds: Array[Node3D] = [] ## 3D clouds; DayNight drifts and tints them
 var _street_lamps: Array[OmniLight3D] = []
 var buildings := {} ## kind -> Building (enterable town buildings)
-const INTERIOR_VIEW := 16.0 ## interiors further than this from the player are hidden
-var _cull_t := 0.0
 var story: StoryDirector
 
 
@@ -148,10 +146,6 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_cull_t -= delta
-	if _cull_t <= 0.0:
-		_cull_t = 0.25
-		_cull_interiors()
 	if _crowd:
 		var guests := mini(customers.get_child_count(), 10)
 		var crowd_gain := -80.0 if guests == 0 else -35.0 + guests * 1.5
@@ -184,12 +178,6 @@ func _process(delta: float) -> void:
 		Game.Phase.LAST_CALL:
 			if customers.get_child_count() == 0:
 				Game.finish_day()
-
-
-func _cull_interiors() -> void:
-	var p := player.global_position if player else Vector3(0, 0, 8)
-	for b: Building in buildings.values():
-		b.set_interior_active(b.interior_distance(p) < INTERIOR_VIEW)
 
 
 # ------------------------------------------------------------ gameplay API

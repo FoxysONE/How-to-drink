@@ -34,6 +34,7 @@ static func furnish(b: Building) -> void:
 	var st: Dictionary = STYLE.get(b.kind, STYLE.general_store)
 	b.hours = st.hours
 	_shell(b, st)
+	var first_detail := b.interior_root.get_child_count()
 	match b.kind:
 		"bank": _bank(b)
 		"sheriff": _sheriff(b)
@@ -47,13 +48,15 @@ static func furnish(b: Building) -> void:
 		"ranch_stable": _ranch_stable(b)
 		"church": _church(b)
 		"station": _station(b)
-	# far interiors: props and lights fade out (they are hidden by the shell anyway); the roof
-	# already shadows the room, so interior geometry skips the sun shadow pass
+	# The room lining stays behind the windows while furnishings fade individually.
 	for gi: GeometryInstance3D in b.interior_root.find_children("*", "GeometryInstance3D", true, false):
 		gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		gi.visibility_range_end = 45.0
-		gi.visibility_range_end_margin = 5.0
-		gi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	for i in range(first_detail, b.interior_root.get_child_count()):
+		var detail := b.interior_root.get_child(i)
+		if detail is GeometryInstance3D:
+			Visuals.fade_at_distance(detail, 28.0, 6.0)
+		for mesh: GeometryInstance3D in detail.find_children("*", "GeometryInstance3D", true, false):
+			Visuals.fade_at_distance(mesh, 28.0, 6.0)
 
 
 # ---------------------------------------------------------------- shell: floor, wainscot, beams
