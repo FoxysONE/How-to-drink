@@ -218,8 +218,8 @@ func _plan(r: Resident, h: float) -> void:
 		else: act = "saloon" if d.drinker else ("stroll" if pick else "visit")
 	if d.get("visitor", false):
 		act = _visitor_plan(r, h)
-	if act == r.activity and act in ["work", "home"]:
-		return # same long activity: stay put
+	if act == r.activity and (act == "home" or (act == "work" and not r.at_home)):
+		return # same long activity: stay put (a worker hidden at home still has to come back)
 	_release_seat(r)
 	r.stop()
 	r.activity = act

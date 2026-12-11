@@ -220,6 +220,7 @@ HINT_HOTEL,Rooms are clean. Travelers who rest here end up in your saloon.,Les c
 JOB_STATION,Station clerk,Employé de gare
 HINT_STATION,"Trains at 8:30, 12:00, 15:30, 18:00 and 21:30. Check the board.","Trains à 8 h 30, 12 h, 15 h 30, 18 h et 21 h 30. Voyez le tableau."
 JOB_STABLE,Stable keeper,Palefrenier
+JOB_RANCH_STABLE,Ranch stable hand,Palefrenier du ranch
 HINT_STABLE,Horses eat more than the whole town drinks.,Les chevaux mangent plus que toute la ville ne boit.
 JOB_CHURCH,Reverend,Révérend
 HINT_CHURCH,"Come as you are. The pews are free, the sermons are not short.","Venez comme vous êtes. Les bancs sont libres, les sermons pas courts."
@@ -536,6 +537,10 @@ DLG_CORNELIUS_F,You're the only person who laughs at my jokes. It's unsettling. 
 DLG_MABEL_F,Room four is yours anytime. I never say that. Never.,La chambre quatre est à vous quand vous voulez. Je ne dis jamais ça. Jamais.
 DLG_JASPER_F,I'd hold the train for you. Thirty seconds. Maybe.,Je retiendrais le train pour vous. Trente secondes. Peut-être.
 DLG_TOBIAS_F,My best horse likes you. That is a rare thing.,Mon meilleur cheval vous aime bien. C'est rare.
+DLG_HANK_1,"Four horses, one of me, and they all think they are the boss.","Quatre chevaux, un seul moi, et ils se prennent tous pour le patron."
+DLG_HANK_2,Mind the saddle on the fence. It bites.,Attention à la selle sur la clôture. Elle mord.
+DLG_HANK_3,"Up at six, hay at seven, sarsaparilla at sundown.","Debout à six heures, le foin à sept, une salsepareille au coucher du soleil."
+DLG_HANK_F,"Come by the ranch any time. The grey one remembers you.","Passez au ranch quand vous voulez. Le gris se souvient de vous."
 DLG_AMBROSE_F,I preach on neighbourliness Sunday. May I use you as an example?,Dimanche je prêche sur le voisinage. Puis-je vous citer en exemple ?
 DLG_LUCAS_F,"If this town ever gets a second saloon, I'm investing in yours.","Si la ville a un jour un second saloon, j'investis dans le vôtre."
 DLG_ROSALIE_F,I wrote a tune about your piano. It's mostly about the stool.,J'ai écrit un air sur votre piano. Il parle surtout du tabouret.
@@ -843,6 +848,10 @@ REL_TOBIAS_CLEM_1_A,"Clem, your mule ate my fence again.","Clem, ta mule a encor
 REL_TOBIAS_CLEM_1_B,She has good taste in timber.,Elle a bon goût en matière de bois.
 REL_TOBIAS_CLEM_2_A,Rain this week?,De la pluie cette semaine ?
 REL_TOBIAS_CLEM_2_B,My knee says no. My knee is never wrong.,Mon genou dit non. Mon genou ne se trompe jamais.
+REL_HANK_TOBIAS_1_A,"Tobias, you still feeding yours the fancy oats?","Tobias, tu donnes toujours l'avoine de luxe aux tiens ?"
+REL_HANK_TOBIAS_1_B,"Town horses, Hank. They have standards.","Des chevaux de ville, Hank. Ils ont des exigences."
+REL_HANK_TOBIAS_2_A,Lend me a pitchfork? Mine walked off.,Tu me prêtes une fourche ? La mienne s'est fait la malle.
+REL_HANK_TOBIAS_2_B,Third one this month. Check your mule friends.,La troisième ce mois-ci. Demande à tes amies les mules.
 REL_NORA_PIP_1_A,"Pip, did you feed the cat?","Pip, tu as nourri le chat ?"
 REL_NORA_PIP_1_B,The cat fed itself. On my breakfast.,Le chat s'est servi. Dans mon petit-déjeuner.
 REL_NORA_PIP_2_A,Race you to the water tower!,Le premier au château d'eau !

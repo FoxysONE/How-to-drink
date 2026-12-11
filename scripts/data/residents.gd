@@ -17,6 +17,7 @@ const ROSTER := [
 	{"id": "mabel", "name": "Mabel Hargrove", "arch": "hotelier", "job": "hotel", "shift": [6.0, 22.0], "home": "hotel", "sociable": 0.8, "drinker": false, "prefs": ["cactus_fizz"], "seed": 17},
 	{"id": "jasper", "name": "Jasper Doyle", "arch": "station_clerk", "job": "station", "shift": [6.0, 23.0], "home": "west", "sociable": 0.4, "drinker": false, "prefs": ["sarsaparilla"], "seed": 18},
 	{"id": "tobias", "name": "Tobias Reed", "arch": "farmer", "job": "stable", "shift": [6.0, 21.0], "home": "east", "sociable": 0.5, "drinker": true, "prefs": ["sarsaparilla"], "seed": 19},
+	{"id": "hank", "name": "Hank Rourke", "arch": "cowboy", "job": "ranch_stable", "shift": [6.0, 20.0], "home": "west", "sociable": 0.5, "drinker": true, "prefs": ["sarsaparilla"], "seed": 28},
 	{"id": "ambrose", "name": "Reverend Ambrose Hale", "arch": "preacher", "job": "church", "shift": [7.0, 19.0], "home": "west", "sociable": 0.7, "drinker": false, "prefs": ["cactus_fizz"], "seed": 20},
 	{"id": "lucas", "name": "Lucas Brandt", "arch": "merchant", "job": "offices", "shift": [9.0, 18.0], "home": "east", "sociable": 0.5, "drinker": true, "prefs": ["golden_dust"], "seed": 21},
 	{"id": "rosalie", "name": "Rosalie Vance", "arch": "musician", "job": "", "shift": [0.0, 0.0], "home": "hotel", "sociable": 0.9, "drinker": true, "prefs": ["cactus_fizz"], "seed": 22},
@@ -33,7 +34,7 @@ const ROSTER := [
 const RELATIONS := [
 	["amos", "billy", "rival"], ["silas", "gus", "friend"], ["hattie", "wendell", "friend"],
 	["ezra", "lucas", "rival"], ["cornelius", "ambrose", "friend"], ["mabel", "rosalie", "friend"],
-	["tobias", "clem", "friend"], ["nora", "pip", "friend"],
+	["tobias", "clem", "friend"], ["hank", "tobias", "friend"], ["nora", "pip", "friend"],
 ]
 
 

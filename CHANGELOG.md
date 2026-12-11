@@ -1,3 +1,8 @@
+## 2026-12-11 - Hank Rourke, the ranch stable hand (branch story/act1)
+
+- New resident Hank Rourke (cowboy look, job `ranch_stable`, 06:00-20:00, west gate, sarsaparilla drinker), friend of Tobias the town stable keeper: three chat lines, a friendship line and two friend exchanges (en + fr), job title Ranch stable hand / Palefrenier du ranch.
+- TownSim fix: a worker hidden at home whose planned activity was already "work" was never brought back (the planner saw no change); now only a visible worker stays put.
+
 ## 2026-12-11 - Sheriff's office and ranch stables rebuilt from the owner's concepts (branch story/act1)
 
 - Sheriff: new `town_sheriff2` (`tools/forge/families/sheriff.py`): barn-red plank office, stepped false front with a gold star and the BUREAU DU SHERIF / SHERIFF'S OFFICE sign (key SIGN_SHERIFF), raised porch on braced posts, barred window, star over the door, stovepipe, lanterns, bench, barrels, crates, wanted poster. Interior: jail cage with bunk and straw (solid bars), desk with lantern, gun rack under a longhorn skull, the three wanted posters (PROMPT_WANTED kept), town map, bookcase, stove, keys, red rug, coat pegs. New props `jail_cage`, `gun_rack`, `longhorn_skull`, `key_ring`, `coat_pegs`.

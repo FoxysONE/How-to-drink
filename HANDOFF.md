@@ -1,3 +1,5 @@
+**Hank (2026-12-11):** resident `hank` (Residents.ROSTER) works at the ranch stables; sociable 0.5 so he does not leave for lunch.
+
 **Sheriff and ranch stables (2026-12-11):** `town_sheriff2` (`tools/forge/families/sheriff.py`, interior `Interiors._sheriff`, cage node `JailCage`) and `town_ranch_stables` (`tools/forge/families/ranch_stable.py`, kind `ranch_stable`, `Interiors._ranch_stable`). All four owner concepts (Gazette, stable, station, sheriff, ranch) are now in game.
 
 **Dusty Spur station (2026-12-11):** `town_depot` from `tools/forge/families/station.py`, interior `Interiors._station`, clock hands driven in `Building._process`. Keep its back canopy before world z 34: the robbery platform (TrainRobbery.PLATFORM) is at z 34.6.

@@ -1577,6 +1577,8 @@ func test_town_sim() -> void:
 	var kinds := world.get_node("Animals").get_children().map(func(n: Node) -> String: return n.kind)
 	check(kinds.has("rooster") and kinds.has("donkey") and kinds.has("rabbit"), "V2 species live in town")
 	check(sim.residents.size() == Residents.ROSTER.size(), "all residents registered")
+	var hands := Residents.ROSTER.filter(func(d: Dictionary) -> bool: return d.job == "ranch_stable")
+	check(hands.size() == 1 and world.buildings.has("ranch_stable"), "the ranch stables have their stable hand")
 	check(sim.seats.size() == 8, "street bench seats")
 	Game.reset_new_game()
 	sim.set_doors_locked(true)
@@ -1593,6 +1595,13 @@ func test_town_sim() -> void:
 		return bank_keeper.is_inside_tree() and bank_keeper.global_position.distance_to(spot) < 1.5 and not bank_keeper.at_home, 4000)
 	check(ok, "the banker walks to the bank counter ")
 	check(bank_keeper.visible and bank_keeper.activity == "work", "banker is working")
+	var hank: Resident = sim.residents.filter(func(x: Resident) -> bool: return x.data.id == "hank")[0]
+	var ranch: Building = world.buildings.ranch_stable
+	var hank_spot := ranch.to_global(ranch.work_spot)
+	ok = await _until(func() -> bool:
+		Game.prep_time = minf(Game.prep_time, 100.0)
+		return hank.is_inside_tree() and not hank.at_home and hank.global_position.distance_to(hank_spot) < 1.5, 4000)
+	check(ok, "Hank walks to his post in the ranch stables (%s at %s)" % [hank.activity, hank.global_position])
 	var present := sim.residents.filter(func(r: Resident) -> bool: return not r.at_home).size()
 	check(present >= 8, "most residents are out at 10:00 (%d)" % present)
 	var in_town := sim.residents.filter(func(r: Resident) -> bool:

@@ -1,3 +1,6 @@
+## 2026-12-11 - Hank the ranch stable hand
+- `tools/run_tests.ps1`: **1123 passed, 0 failed** (whole working tree). New checks: one resident works at the ranch stables; Hank walks from the west gate to his post in the ranch stables during the morning (this check found the TownSim hidden-worker bug).
+
 ## 2026-12-11 - Sheriff and ranch stables
 - `tools/run_tests.ps1`: **1121 passed, 0 failed** (whole working tree). New checks: ranch stables enterable (reachable, back wall, roof, doorway, material), sign labels, four horses, apart from the town stable; sheriff sign label and jail cage with solid bars. Captures sheriff_front/34/in/in_door and ranch_front/near/in/in_back checked by eye against the concepts.
 
