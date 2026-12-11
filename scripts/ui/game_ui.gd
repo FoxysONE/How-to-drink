@@ -73,7 +73,7 @@ func _fade_in() -> void:
 
 
 func _guide_text() -> String:
-	if Game.tutorial >= Game.TUTORIAL.size():
+	if Game.tutorial >= Game.TUTORIAL.size() or Game.event == "tornado": # no "walk to the bar" during a forced tornado
 		return ""
 	var step: String = Game.TUTORIAL[Game.tutorial]
 	var text := tr("TUT_" + step.to_upper())
@@ -83,9 +83,11 @@ func _guide_text() -> String:
 
 
 func _process(_delta: float) -> void:
+	var tor: Tornado = world.story.tornado if world and world.story else null
+	var storm := tor != null and tor.step == Tornado.Step.PASSAGE # minimal HUD while the funnel crosses the street
 	var g_text := _guide_text()
-	_guide_card.visible = g_text != "" and not Game.build_active
-	_goals.get_parent().visible = not Game.build_active
+	_guide_card.visible = g_text != "" and not Game.build_active and not storm
+	_goals.get_parent().visible = not Game.build_active and not storm
 	_guide.text = g_text
 	_day.text = "%s %s  -  %s" % [tr("WEEKDAY_%d" % Story.weekday(Game.day)), tr("HUD_DAY") % Game.day, Game.clock_text()]
 	_level.text = tr("PROG_LEVEL") % Game.level()
@@ -95,7 +97,6 @@ func _process(_delta: float) -> void:
 	_event_label.visible = Game.event != ""
 	if Game.event != "":
 		_event_label.text = tr("EVTS_" + Game.event.to_upper())
-		var tor: Tornado = world.story.tornado if world and world.story else null
 		if tor and tor.hud_text() != "": # countdown + prep checklist
 			_event_label.text = tor.hud_text()
 	for i in mini(goals.size(), 4):
@@ -314,6 +315,13 @@ func _refresh(money_moved := false) -> void:
 	var col := UITheme.SAGE if Game.phase == Game.Phase.OPEN else UITheme.AMBER
 	_phase.add_theme_color_override("font_color", col)
 	(_phase_chip.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = Color(col, 0.16)
+
+
+## Drops every toast on screen (stale reminders, e.g. the tornado prep once the funnel arrives).
+func clear_notes() -> void:
+	for c: Node in _notes.get_children():
+		_notes.remove_child(c)
+		c.queue_free()
 
 
 ## Toast: slides in from the right, stays 3.5 s, max 4 on screen.

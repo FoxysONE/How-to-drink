@@ -81,6 +81,10 @@ func _ready() -> void:
 		await _tornado()
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "tornado_movie": # with --write-movie: docs/look/tornado clip
+		await _tornado_movie()
+		get_tree().quit()
+		return
 	await _shot("01_interior", Vector3(4.5, 0, -1.2), Vector3(0, 1, -9))
 	await _shot("02_bar", Vector3(-0.5, 0, -2.5), Vector3(-4.5, 1.2, -6.5))
 	await _shot("03_stage", Vector3(-1.0, 0, -7.5), Vector3(4, 1.0, -15))
@@ -459,7 +463,36 @@ func _tonic() -> void:
 	world.ui.close_modal()
 
 
-## The tornado (slice 5): prep with the HUD checklist, the funnel in the street, the aftermath.
+## ~14 s clip for --write-movie: the end of the build-up, then the funnel crossing the street, the player's view
+## turning to follow it (shake, gusts, lightning, flying props).
+func _tornado_movie() -> void:
+	Game.forced_hour = 15.0
+	Game.day = 14
+	for c: Node in world.customers.get_children():
+		c.queue_free()
+	var t := world.story.start_tornado(false)
+	Game.event = "tornado"
+	t._waited = Tornado.WAIT_MAX
+	t.time_left = 3.0
+	world.day_night.storm = 0.95
+	var p := world.player
+	p.global_position = Vector3(9, 0.05, 3.6) # on the porch, just out of the funnel's path
+	var el := 0.0 # game time: --write-movie renders at a fixed fps, not in real time
+	var started := false
+	while el < 14.0:
+		el += get_process_delta_time()
+		if not started and t.step == Tornado.Step.PASSAGE:
+			started = true
+			t.pass_t = 6.0
+			world.day_night.storm = 1.0
+		var d := t.funnel.global_position + Vector3(0, 9, 0) - (p.global_position + Vector3(0, 1.6, 0))
+		p.rotation.y = lerp_angle(p.rotation.y, atan2(-d.x, -d.z), 0.08)
+		p.camera.rotation.x = lerpf(p.camera.rotation.x, atan2(d.y, Vector2(d.x, d.z).length()) * 0.7, 0.08)
+		await get_tree().process_frame
+
+
+## The tornado (slice 5): prep with the HUD checklist, the build-up on the plain, the funnel in the street (outside
+## and from inside the saloon), the aftermath. PERF lines: calm street (48a) vs the peak (48b).
 func _tornado() -> void:
 	Game.forced_hour = 15.0
 	Game.day = 14
@@ -476,21 +509,29 @@ func _tornado() -> void:
 	world.day_night.storm = 0.7
 	await _wait(1.5)
 	await _shot("47_tornado_prep", Vector3(-0.5, 0, 4.6), Vector3(-4.0, 1.6, 0.2))
-	t.start_passage()
-	t.pass_t = 9.0
+	t.time_left = 20.0
+	world.day_night.storm = 0.9
+	await _wait(1.0)
+	await _shot("47b_tornado_buildup", Vector3(-8, 0, 9.0), Vector3(-60, 12, 8))
+	t._waited = Tornado.WAIT_MAX
+	t.time_left = 0.0
+	await _wait(0.1)
+	t.pass_t = 7.5
 	world.day_night.storm = 1.0
-	await _wait(0.3)
-	t.set_process(false) # freeze the funnel for the picture
+	await _wait(1.8) # the first props are in the air
+	t.set_process(false) # freeze the funnel's path for the picture (the FX keep spinning)
 	world.player.camera.h_offset = 0.0
 	world.player.camera.v_offset = 0.0
-	await _cam_shot("48_tornado_funnel", Vector3(16, 2.2, 9.5), Vector3(-30, 9, 8))
+	world.player.tilt = 0.0
+	await _cam_shot("48_tornado_funnel", Vector3(16, 2.2, 9.5), Vector3(-30, 11, 8))
 	t.set_process(true)
-	t.pass_t = 6.0
-	await _shot("48b_tornado_passage", Vector3(12, 0, 9.5), Vector3(-30, 6, 8)) # PERF while the funnel moves and things fly
+	await _shot("48b_tornado_passage", Vector3(12, 0, 9.5), Vector3(-30, 6, 8)) # PERF at the peak
+	t.pass_t = 12.0
+	await _shot("48c_tornado_inside", Vector3(0.8, 0, -4.5), Vector3(-0.5, 1.6, 6.0))
 	while t.step == Tornado.Step.PASSAGE:
 		t._process(0.5)
 	world.day_night.storm = 0.25
-	await _wait(5.0)
+	await _wait(2.5)
 	await _cam_shot("49_tornado_after", Vector3(-9, 3.2, 4.5), Vector3(1.5, 3.0, 15))
 	t.queue_free()
 	world.day_night.storm = 0.0

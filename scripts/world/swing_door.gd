@@ -61,6 +61,11 @@ func _ready() -> void:
 	area.body_exited.connect(func(b: Node3D) -> void: _bodies.erase(b))
 
 
+## A shove from outside (tornado gusts): the leaves swing and spring back.
+func bang(v: float) -> void:
+	_vel += v
+
+
 func _on_enter(b: Node3D) -> void:
 	if _bodies.is_empty():
 		# coming from outside (+Z) pushes the leaves inward (positive angle)

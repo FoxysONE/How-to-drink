@@ -47,6 +47,7 @@ const LAMP_POSTS := [Vector3(-21, 0, 4.4), Vector3(-9, 0, 4.4), Vector3(9, 0, 4.
 var world: SaloonWorld
 var wind := 0.5        ## 0..1 gust strength, drives dust speed and wind volume
 var storm := 0.0       ## 0..1 tornado weather (Tornado tweens it): green sky, full wind, dust at max
+var flash := 0.0       ## 0..1 lightning (TornadoFX.strike): sun, ambient and haze flare white for a blink
 
 var _moon: DirectionalLight3D
 var _stars: MultiMeshInstance3D
@@ -79,6 +80,7 @@ static func build_lamps(w: SaloonWorld) -> Array[OmniLight3D]:
 		var body := StaticBody3D.new()
 		body.position = p
 		var m: Node3D = load("res://assets/models/street_lamp.glb").instantiate()
+		m.add_to_group("street_lamp") # the tornado sways them
 		m.rotation.y = 0.0 if p.z < 8.0 else PI
 		body.add_child(m)
 		var cs := CollisionShape3D.new()
@@ -308,7 +310,7 @@ func _apply(h: float) -> void:
 	var sun_up := dir.y > -0.02
 	var sun_e: float = s.sun_e
 	world.sun.visible = sun_e > 0.02
-	world.sun.light_energy = sun_e
+	world.sun.light_energy = sun_e + flash * 1.5
 	world.sun.light_color = s.sun
 	if sun_up:
 		world.sun.global_transform.basis = Basis.looking_at(-dir, Vector3.UP)
@@ -318,8 +320,8 @@ func _apply(h: float) -> void:
 	_moon.light_energy = 0.2 * night
 	_moon.global_transform.basis = Basis.looking_at(-md, Vector3.UP)
 	if _sky:
-		_sky.set_shader_parameter("top_color", s.top)
-		_sky.set_shader_parameter("mid_color", s.mid)
+		_sky.set_shader_parameter("top_color", Color(s.top).lerp(Color("dfe6ff"), flash * 0.6))
+		_sky.set_shader_parameter("mid_color", Color(s.mid).lerp(Color("dfe6ff"), flash * 0.6))
 		_sky.set_shader_parameter("horizon_color", s.hor)
 		_sky.set_shader_parameter("ground_color", s.ghor)
 		_sky.set_shader_parameter("sun_color", s.sun)
@@ -340,8 +342,8 @@ func _apply(h: float) -> void:
 		_psm.ground_horizon_color = s.ghor
 		_psm.ground_bottom_color = Color(s.ghor).darkened(0.35)
 	env.ambient_light_color = s.amb
-	env.ambient_light_energy = s.amb_e
-	env.fog_light_color = s.fog
+	env.ambient_light_energy = s.amb_e + flash * 1.6
+	env.fog_light_color = Color(s.fog).lerp(Color("eef2ff"), flash * 0.7)
 	env.fog_density = s.fog_d
 	var stars: float = s.stars
 	_star_mat.albedo_color.a = stars

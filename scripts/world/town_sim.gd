@@ -132,6 +132,16 @@ func hide_all(on: bool) -> void:
 			_go_home(r)
 
 
+## Keeps resident `id` at home (off the street, no routine) while `on`: Ezra sits in his tub after the tornado.
+func keep_home(id: String, on: bool) -> void:
+	for r in residents:
+		if String(r.data.id) == id:
+			if on and not r.get_meta("kept", false):
+				_send_home_now(r)
+			r.set_meta("kept", on)
+			r.set_meta("start", INF if on else 0.0) # _think waits for "start"
+
+
 func _send_home_now(r: Resident) -> void:
 	_release_seat(r)
 	r.stop()

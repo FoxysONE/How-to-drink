@@ -794,7 +794,7 @@ func test_tornado() -> void:
 	Game.day += 1
 	Game._story_morning()
 	check(Game.story.debris.is_empty() and Game.story.broken == 2, "then the town tidies up (broken tables stay until repaired)")
-	for k: String in ["EVT_TORNADO", "EVTS_TORNADO", "EVTS_RAIDERS", "TORNADO_HUD_PREP", "PROMPT_NAIL", "PROMPT_REPAIR", "TORNADO_NOT_MINE",
+	for k: String in ["EVT_TORNADO", "EVTS_TORNADO", "EVTS_RAIDERS", "TORNADO_HUD_PREP", "TORNADO_HUD_WAIT", "PROMPT_NAIL", "PROMPT_REPAIR", "TORNADO_NOT_MINE",
 			"NOTE_TORNADO_DAMAGE", "PROMPT_DEBRIS_PIANO", "PROMPT_DEBRIS_TUB", "PROMPT_DEBRIS_COW", "PROMPT_DEBRIS_PURSE", "PROMPT_DEBRIS_LONGHORN",
 			"NOTE_DEBRIS_PIANO", "NOTE_DEBRIS_TUB", "NOTE_DEBRIS_COW", "NOTE_DEBRIS_PURSE", "OBJ_TORNADO", "OBJ_REPAIR", "SILAS_BARREL"]:
 		check(tr(k) != k, "tornado string %s exists" % k)
@@ -956,15 +956,25 @@ func test_tornado_world() -> void:
 	Game.day = 14
 	Game.money = 100
 	var t := d.start_tornado(false)
-	check(t.step == Tornado.Step.PREP and t._shutters.size() == 4 and t._flyers.size() == 7 and t.bessie != null and t.funnel != null,
-		"prep: 4 shutters, 3 barrels + 3 street things + Bessie loose, the funnel on the plain")
+	check(t.step == Tornado.Step.PREP and t._shutters.size() == 4 and t._flyers.size() == 3 + Tornado.CLUTTER.size() + 1 and t.bessie != null
+		and t.funnel != null, "prep: 4 shutters, 3 barrels + %d street things + Bessie loose, the funnel on the plain" % Tornado.CLUTTER.size())
+	check(t.fx._pool.size() == TornadoFX.DEBRIS_POOL and t.fx._rings.size() == TornadoFX.RINGS and t.fx._puffs.instance_count == TornadoFX.PUFFS,
+		"funnel FX: %d faceted rings, %d skirt puffs, %d pooled props orbiting" % [TornadoFX.RINGS, TornadoFX.PUFFS, TornadoFX.DEBRIS_POOL])
+	var budget := 0
+	for k: String in TornadoFX.PARTICLES:
+		budget += int(TornadoFX.PARTICLES[k])
+	check(budget <= TornadoFX.PARTICLE_CAP and TornadoFX.SHEET + TornadoFX.RAIN <= 250, "particle budget capped (%d funnel, Ultra)" % budget)
+	Game.event = "tornado"
+	Game.tutorial = 0
+	check(world.ui._guide_text() == "", "no day-1 tutorial hint during a (forced) tornado")
 	check(t.hud_text().contains("[ ]") and t.hud_text().contains("2:00"), "HUD: countdown and checklist")
 	check(t._shutters[0].get_child(0).get_prompt(world.player) != "", "a shutter asks to be nailed")
 	for i in Story.TORNADO_NAILS:
 		t.nail(0)
 	check(t.windows_nailed() == 1 and t._shutters[0].get_child(0).get_prompt(world.player) == "", "three blows: one shutter nailed")
 	t.bring_in(t._barrels[0])
-	check(t.barrels_in == 1 and not t._flyers.has(t._barrels[0]), "one barrel brought inside")
+	check(t.barrels_in == 1 and not t._flyers.has(t._barrels[0]) and t._barrels[0].get_node_or_null("Solid") is StaticBody3D
+		and (t._barrels[0].get_node("Solid") as StaticBody3D).collision_layer == 1, "one barrel brought inside, solid (world layer)")
 	t.bessie.lasso()
 	check(t.bessie_tied and not t._flyers.has(t.bessie) and t.hud_text().contains("[x]"), "Bessie tied (lasso)")
 	await _frames(20)
@@ -975,9 +985,16 @@ func test_tornado_world() -> void:
 	world.day_night.storm = 0.0
 	await _frames(20)
 	check(world.day_night.storm > 0.0, "the sky turns green over a few seconds")
+	check(not Tornado.passage_ready(0, 0.0, 0.0) and Tornado.passage_ready(1, 0.0, 0.0) and not Tornado.passage_ready(0, Tornado.OPEN_GRACE - 1.0, 5.0)
+		and Tornado.passage_ready(0, Tornado.OPEN_GRACE, 0.0) and Tornado.passage_ready(0, 0.0, Tornado.WAIT_MAX),
+		"the funnel waits for an audience: someone seated, doors open %d s, or %d s at most" % [Tornado.OPEN_GRACE, Tornado.WAIT_MAX])
 	t.time_left = 0.01
 	await _frames(3)
+	check(t.step == Tornado.Step.PREP and t.hud_text().contains(tr("TORNADO_HUD_WAIT")), "countdown over, doors closed, nobody seated: it waits")
+	t._waited = Tornado.WAIT_MAX
+	await _frames(3)
 	check(t.step == Tornado.Step.PASSAGE and world.sim.hiding, "the passage: the town hides")
+	check(world.ui._notes.get_child_count() <= 2, "the stale prep toasts are cleared (%d left)" % world.ui._notes.get_child_count())
 	for i in 70: # step the passage by hand (no time scale: other tests' timers stay put)
 		if t.step == Tornado.Step.PASSAGE:
 			t._process(0.5)
@@ -1000,9 +1017,12 @@ func test_tornado_world() -> void:
 	check(on_broken == 0 and broken.all(func(x: SaloonTable) -> bool: return x.free_seat() == -1), "nobody sits at a broken table")
 	broken[0]._on_interacted(world.player)
 	check(not broken[0].broken and Game.story.broken == expect - 1 and Game.money == 100 - Story.REPAIR_COST, "E on a broken table: repaired for 15 $")
+	var ezra: Resident = world.sim.residents.filter(func(r: Resident) -> bool: return String(r.data.id) == "ezra")[0]
+	check(ezra.at_home and ezra.get_meta("kept", false), "only one Ezra: the walking one stays home while he sits in his tub")
 	Game.take_debris("tub")
 	d.sync_debris()
-	check(not d.debris.has("tub"), "Ezra's tub handed back: gone from the street")
+	check(not d.debris.has("tub") and not ezra.get_meta("kept", true), "Ezra's tub handed back: gone from the street, Ezra walks again")
+	Game.event = ""
 	d._morning()
 	await _frames(3)
 	check(d.tornado == null and world.day_night.storm == 0.0 and not world.sim.hiding, "next morning: clean sky, the tornado props are gone")

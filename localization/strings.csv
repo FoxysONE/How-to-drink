@@ -1053,6 +1053,7 @@ TORNADO_HINT,"Nail the shutters, bring the barrels in, tie up Bessie. Two minute
 NOTE_TORNADO_PREP,"Tornado in %d seconds! Nail the 4 shutters, bring the 3 barrels in, tie up Bessie.","Tornade dans %d secondes ! Clouez les 4 volets, rentrez les 3 tonneaux, attachez Bessie."
 NOTE_TORNADO_PASS,Here it comes. Stay inside.,La voilà. Restez à l'intérieur.
 TORNADO_HUD_PREP,TORNADO IN %s,TORNADE DANS %s
+TORNADO_HUD_WAIT,TORNADO: any minute now. It waits for an audience.,TORNADE : d'une minute à l'autre. Elle attend du public.
 TORNADO_HUD_PASS,TORNADO! Stay inside.,TORNADE ! Restez à l'intérieur.
 TORNADO_TASK_SHUTTERS,Shutters nailed %d/%d,Volets cloués %d/%d
 TORNADO_TASK_BARRELS,Barrels inside %d/%d,Tonneaux rentrés %d/%d
@@ -1065,7 +1066,7 @@ NOTE_BESSIE_TIED,Bessie is tied to the trough. She looks offended.,Bessie est at
 BESSIE_TIED_TAG,(tied),(attachée)
 TORNADO_NOT_MINE,"""It's not mine.""",« Ce n'est pas à moi. »
 NOTE_NOT_MINE,"Somewhere, a customer watches a cow fly past: ""It's not mine.""","Quelque part, un client regarde passer une vache : « Ce n'est pas à moi. »"
-SILAS_BARREL,(from the barrel) Nobody in here.,(depuis le tonneau) Il n'y a personne ici.
+SILAS_BARREL,"Silas, from the street barrel: ""Nobody in here.""","Silas, depuis le tonneau de la rue : « Il n'y a personne ici. »"
 SILAS_OUT,Silas climbs out of his barrel. Same barrel as always.,Silas sort de son tonneau. Toujours le même tonneau.
 TORNADO_AMOS,Any damage? I was busy.,Des dégâts ? J'étais occupé.
 NOTE_TORNADO_DAMAGE,The tornado is gone. %d table(s) knocked over: E on a table to repair it ($%d). Things have landed around town.,La tornade est passée. %d table(s) renversée(s) : E sur une table pour la réparer (%d $). Des choses ont atterri en ville.

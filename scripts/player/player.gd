@@ -45,6 +45,7 @@ var _air_t := 0.0
 var _jump_buf := 0.0
 var _fall_v := 0.0
 var _roll := 0.0      # camera lean into strafes
+var tilt := 0.0 ## extra camera roll set from outside (tornado shake)
 var _base_fov := 75.0
 var _last_prompt := ""
 
@@ -146,7 +147,7 @@ func _physics_process(delta: float) -> void:
 	_was_air = not is_on_floor()
 	_dip = lerpf(_dip, 0.0, 1.0 - exp(-7.0 * delta))
 	_roll = lerpf(_roll, -input.x * 0.022 * m, 1.0 - exp(-6.0 * delta))
-	camera.rotation.z = _roll
+	camera.rotation.z = _roll + tilt
 	camera.position.y = lerpf(camera.position.y, eye + (sin(_bob) * 0.035 * m if moving else 0.0) - _dip * m, clampf(delta * 12, 0, 1))
 	var running := active and Input.is_action_pressed("sprint") and flat_speed > 4.0
 	camera.fov = lerpf(camera.fov, _base_fov + (5.0 * m if running else 0.0), clampf(delta * 6, 0, 1))

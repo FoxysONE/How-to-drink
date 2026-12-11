@@ -35,6 +35,7 @@
 - [x] Slice 4: Dr Quackenbush's Miracle Tonic (green customers, guided walk, crate behind the stable, 3-way dilemma, chase, cure, free dishwasher, Honest Tonic, Hattie's signature, `--force-event=tonic`).
 - [ ] Owner: playtest slice 4 (checklist in HANDOFF.md): green customer readability, guide pace, 200 $ vs the 3-day penalty, chase length. Still open in Act II: moustache contest, Sunday train party, Rosalie day 4.
 - [x] Slice 5: the Tornado (day 14 + weighted Acts III/IV/free, Tobias's warning, green sky, 2-minute prep checklist, funnel passage, flying props, broken tables, debris to sell/keep for 3 days, running gags, `--force-event=tornado`).
+- [x] Tornado visual overhaul: faceted low-poly funnel (TornadoFX), cloud ceiling, dust skirt, mesh-particle debris helix, wind sheet, debris rain, orbiting prop pool, lightning, gusts/shake/slow-mo; prep toasts cleared, Silas toast, no tutorial hint, solid barrels, single Ezra, passage waits for an audience.
 - [ ] Owner: playtest slice 5 (checklist in HANDOFF.md): prep length (120 s), damage vs 15 $ repairs, funnel look, shake strength.
 - [ ] Owner: play a duel (troublemaker incident -> duel) and a new game (intro); check audio levels; confirm the licences of the sounds and the weapon/cloud packs (ASSET_LICENSES.md).
 - [ ] Owner: review the D-style townsfolk in game (docs/compare/models/cast_v11_*.png, docs/characters_proto/anim_sheet.png) and the new animations; UI portraits (`assets/ui/portraits/`) still show the old faces.

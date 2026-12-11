@@ -312,6 +312,13 @@ func sync_debris(drop := false) -> void:
 				Game.sfx("thud", node.global_position)
 				FX.burst(get_tree(), "dust", node.global_position + Vector3(0, 0.3, 0)))
 			n += 1
+	_sync_ezra()
+
+
+## Only one Ezra in town: the walking one stays home while the other sits in his tub (debris).
+func _sync_ezra() -> void:
+	if world.sim:
+		world.sim.keep_home("ezra", debris.has("tub"))
 
 
 func _debris_spot(id: String) -> Vector3:

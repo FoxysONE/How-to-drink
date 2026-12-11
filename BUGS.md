@@ -1,9 +1,11 @@
 ## Slice 5 Tornado
 
-- Barrels, shutters, debris and the funnel have no collider (interact-only): the player walks through a barrel brought inside.
+- Shutters, debris and the funnel have no collider (interact-only). Barrels brought inside are solid (fixed).
 - Roof debris uses a downward ray from a hand-picked x; the piano/cow interaction is a column from the street to the roof, reachable from the porch below.
-- Ezra in his bathtub is a second Ezra: the real one may still walk around town (TownSim).
-- Prep can start at 14:00 in the morning phase: the passage then happens before customers are in, and "It's not mine" falls back to a notification.
+- Fixed: the walking Ezra stays home while he is in his tub. Fixed: the funnel waits for an audience (seated customer, 25 s of open doors, 120 s max).
+- Standing in the funnel's path, a dust puff or the funnel wall can fill the screen for about half a second.
+- Flying props pass through roofs and walls (no collision on their path); the wind sheet only switches off inside the saloon, not in other interiors.
+- Slow-motion beat changes `Engine.time_scale` for 1.1 s real time; another system setting it in that window would be overridden at the end.
 - The tornado does not hurt the player in the street; flying props vanish into the funnel instead of landing (the debris is a fixed list).
 - No hat tilt / horizontal hair on seated customers (not cheap with the current character rig).
 
