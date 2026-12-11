@@ -384,6 +384,7 @@ func _build_environment() -> void:
 		var sm := ShaderMaterial.new()
 		sm.shader = load("res://assets/shaders/warm_sky.gdshader")
 		sky.sky_material = sm
+		sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL # the sky changes every frame (drift, hour): spread radiance updates
 	else:
 		var psm := ProceduralSkyMaterial.new()
 		psm.sky_top_color = Color("6fa3c9")
@@ -415,7 +416,7 @@ func _build_environment() -> void:
 		env.tonemap_exposure = 1.08
 		env.adjustment_saturation = 1.06
 		env.adjustment_contrast = 1.04
-		env.fog_sky_affect = 0.15
+		env.fog_sky_affect = 0.0 # the sky paints its own haze; fog over it would sample the low-res radiance cubemap (seams)
 		env.fog_aerial_perspective = 0.35
 		sun.shadow_blur = 1.6 # softer, still readable
 	we.environment = env
