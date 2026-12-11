@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_story, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause]
+		test_day_cycle, test_story, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -641,7 +641,151 @@ func test_story() -> void:
 	for i in 5:
 		ex.append(Game.amos_excuse())
 	check(ex[0] != ex[1] and ex[1] != ex[2] and ex[2] != ex[3] and ex[4] == ex[0] and ex[3] == tr("AMOS_SANDWICH_2"), "Amos rotates his food excuses")
+	test_raid_rules()
 	Game.reset_new_game()
+
+
+## Slice 3 pure rules: Monday raids (GDD 4.1, 5.3), ambushes (4.6), Mortimer's poster.
+func test_raid_rules() -> void:
+	check(Story.raid_due(7, 1, false) and Story.raid_due(14, 1, false) and Story.raid_due(21, 1, false) and not Story.raid_due(8, 1, false)
+		and not Story.raid_due(13, 1, false), "raids on Mondays only, from day 7")
+	check(not Story.raid_due(7, 1, true) and not Story.raid_due(14, 9, true), "catch-up: no raid for a player in trouble")
+	check(Story.roll_event(7, 1, "", false) == "raiders" and Story.roll_event(7, 1, "", true) in Story.HELP_EVENTS, "Mondays override the weighted roll")
+	var mondays := 0
+	for d in range(28, 28 + 7 * 200, 7):
+		if Story.raid_due(d, 1, false):
+			mondays += 1
+	check(mondays > 70 and mondays < 130, "Act V / free play: about half of the Mondays (%d / 200)" % mondays)
+	check(Story.raid_gang(7, 1) == 2 and Story.raid_gang(7, 9) == 2 and Story.raid_gang(14, 1) == 4 and Story.raid_gang(21, 1) == 6 and Story.raid_gang(35, 1) == 6,
+		"gang size: 2 on day 7 (and Act II), 4 in Act III, 6 in Act IV")
+	check(Story.raid_bounty(7, 1) == 30 and Story.raid_bounty(14, 1) == 55 and Story.raid_bounty(21, 1) == 80, "bounty 30 to 80 $ by act")
+	check(Story.raid_loss(100) == 25 and Story.raid_loss(-5) == 0 and Story.raid_loss(5000) == Story.RAID_LOSS_MAX, "a lost raid costs a capped quarter of the cash")
+	check(Story.wanted_bounty(0) == 500 and Story.wanted_bounty(2) == 150 and Story.wanted_bounty(99) == 2, "the poster's bounty drops to 2 $")
+	var early := 0
+	var act3 := 0
+	for d in range(1, 13):
+		for n in 20:
+			if Story.ambushed(d, 1, n):
+				early += 1
+	for d in range(13, 21):
+		for n in 50:
+			if Story.ambushed(d, 1, n):
+				act3 += 1
+	check(early == 0 and act3 > 50 and act3 < 130 and Story.ambushed(15, 1, 3) == Story.ambushed(15, 1, 3), "ambushes from Act III, about 20 %% (%d / 400)" % act3)
+	check(Story.ambush_loss("beer_classic", 12) == 4 and Story.ambush_loss("beer_wheat", 12) == 0, "an ignored ambush loses 40 %, never the wheat (flour)")
+	# Game side
+	Game.reset_new_game()
+	Game.orders = [{"id": "beer_classic", "qty": 12, "trains": 1, "ambush": true}, {"id": "beer_wheat", "qty": 12, "trains": 1, "ambush": true},
+		{"id": "beer_sheriff", "qty": 12, "trains": 1}]
+	check(Game._crates(Game.orders, true)[0].get("ambush", false) and not Game._crates(Game.orders, true)[2].has("ambush"), "the ambush survives a save")
+	Game._on_train(0)
+	check(Game.parcels.map(func(p: Dictionary) -> int: return p.qty) == [8, 12, 12], "ignored ambush: part of the crate lost, wheat kept")
+	Game.parcels = []
+	Game.orders = [{"id": "beer_classic", "qty": 12, "trains": 1, "ambush": true}]
+	Game.clear_ambush()
+	Game._on_train(0)
+	check(Game.parcels.size() == 1 and Game.parcels[0].qty == 12, "bandits all spotted: the crate arrives whole")
+	Game.day = 13
+	var ambushed := 0
+	Game.money = 100000
+	for i in 30:
+		Game.order_crate("beer_classic")
+	for o: Dictionary in Game.orders:
+		if o.get("ambush", false):
+			ambushed += 1
+			check(o.trains == 2, "an ambushed wagon runs one train late")
+	check(ambushed > 0 and ambushed < 20, "Act III orders: some get ambushed (%d / 30)" % ambushed)
+	Game.reset_new_game()
+	Game.day = 14
+	Game.money = 100
+	var rep := Game.reputation
+	check(Game.raid_won(0, false) == 55 and Game.money == 155 and Game.reputation > rep and Game.story.raids_won == 1 and Game.story_flag("raid_14"),
+		"raid repelled: bounty, reputation, one more bandage")
+	check(Game.raid_won(Story.RAID_TIP * 4, true) == 27 + 20, "the sheriff's way: half the bounty (plus the coffee tip)")
+	Game.money = 200
+	check(Game.raid_lost() == 50 and Game.money == 150, "raid lost: a quarter of the cash")
+	Game.money = -20
+	check(Game.raid_lost() == 0 and Game.money == -20, "nothing to take from an empty till")
+	check(Story.sanitize({"raids_won": 3}).raids_won == 3 and Story.sanitize({}).raids_won == 0, "raids won saved")
+	for k: String in ["EVT_RAIDERS", "RAID_SHOUT", "RAID_BOSS", "RAID_CLOCK", "PROMPT_RAID_DOG", "PROMPT_RAID_SERVE", "RAID_SCREAM", "NOTE_RAID_WON",
+			"NOTE_RAID_LOST", "NOTE_RAID_TIP", "OPT_RAID_SHERIFF", "WANTED_PIE", "WANTED_BANDAGES", "NOTE_AMBUSH_WARN", "NOTE_AMBUSH_LOST",
+			"NOTE_AMBUSH_FLOUR", "NOTE_AMBUSH_CLEAR", "PROMPT_SPOT_BANDIT", "BANDIT_SORRY", "RAID_TAG_BREAK", "RAID_TAG_ROPED", "RAID_TAG_JAILED"]:
+		check(tr(k) != k, "raid string %s exists" % k)
+
+
+## Monday raid and ambush in the world: each counter, the till, the poster, the bandits.
+func test_raid_world() -> void:
+	Game.reset_new_game()
+	for c in world.customers.get_children():
+		c.queue_free()
+	var d: StoryDirector = world.story
+	Game.day = 14
+	Game.money = 100
+	var r := d.start_raid(false)
+	check(r.raiders.size() == 4 and r.raiders[0].boss and world.sim.hiding, "Act III raid: 4 raiders, the town hides")
+	world.player.set_held("beer_classic")
+	check(r.raiders[1].prompt(world.player) != "", "a raider can be offered a drink")
+	r.raiders[1].use(world.player)
+	check(r.raiders[1].out == "served" and world.player.held == "", "served: coffee break")
+	r.raiders[2].use(world.player)
+	check(r.raiders[2].out == "roped", "a henchman gets roped")
+	var t := r.time_left
+	var dog: Animal = world.get_node("Animals").get_children().filter(func(a: Node) -> bool: return a is Animal and a.kind == "dog")[0]
+	r.release_dog(dog)
+	await _frames(5)
+	check(r.dog_used and r._calm > 0.0 and r.time_left >= t - 0.01 and r.raiders[0].tag.text == tr("RAID_SCREAM"), "the dog: Mortimer on his barrel, the clock stops")
+	r._calm = 0.01
+	await _frames(3)
+	check(dog.process_mode == Node.PROCESS_MODE_INHERIT, "the dog goes back to his business")
+	r.call_sheriff()
+	r.sheriff_in = 0.01
+	await _frames(3)
+	check(r.done and r.raiders_left() == 0 and Game.money == 127 and Game.story.raids_won == 1, "the sheriff ends it: half the bounty")
+	r.queue_free()
+	Game.day = 21
+	r = d.start_raid(false)
+	check(r.raiders.size() == 6, "Act IV: 6 raiders")
+	var cash := Game.money
+	check(r.raiders[0].resolve_incident("duel_won") != "" and r.raiders_left() == 0, "Mortimer loses the duel: the gang faints out of solidarity")
+	await _frames(3)
+	check(r.done and Game.money == cash + 80 and Game.story.raids_won == 2, "duel: full bounty")
+	r.queue_free()
+	Game.day = 28
+	r = d.start_raid(false)
+	world.player.set_held("beer_classic")
+	for x: Raid.Raider in r.raiders:
+		world.player.set_held("beer_classic")
+		r.serve(x, world.player)
+	cash = Game.money
+	await _frames(3)
+	check(r.done and Game.money == cash + 80 + Story.RAID_TIP * 6, "every raider served: they win nothing but leave a tip")
+	r.queue_free()
+	Game.day = 35
+	Game.money = 200
+	r = d.start_raid(false)
+	r.time_left = 0.01
+	await _frames(3)
+	check(r.done and Game.money == 150 and Game.story.raids_won == 3, "the clock runs out: the till is robbed")
+	r.queue_free()
+	await _frames(2)
+	check(not world.sim.hiding, "the raid is over: residents come out")
+	Game.story.raids_won = 0
+	d.sync_wanted()
+	var first := d._wanted.text
+	Game.story.raids_won = 9
+	d.sync_wanted()
+	check(first.contains("500") and d._wanted.text.contains(tr("WANTED_PIE")) and d._wanted.text.contains("9"), "WANTED poster: 500 $ down to 2 $ - or a pie")
+	# ambush bandits
+	Game.orders = [{"id": "beer_classic", "qty": 12, "trains": 2, "ambush": true}]
+	d.sync_ambush()
+	var n := d.bandits.size()
+	check(n >= 2 and n <= 3, "bandits hide on the west road (%d)" % n)
+	for b: CharacterVisual in d.bandits.duplicate():
+		d.spot_bandit(b)
+	d.sync_ambush()
+	check(d.bandits.is_empty() and not Game.orders[0].has("ambush"), "all bandits spotted: the delivery is safe")
+	Game.reset_new_game()
+	await _frames(2)
 
 
 ## Act I scenes in the world: Bessie on the bank porch, the hygiene inspection, the sheriff's visit.

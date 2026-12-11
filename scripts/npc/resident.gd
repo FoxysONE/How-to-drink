@@ -17,6 +17,7 @@ var at_home := true           ## hidden, outside the town
 var seat: Dictionary = {}     ## claimed SeatSlot (TownSim), {} if none
 var visitor := false          ## traveler from the train: not persistent
 var speed := 1.4
+var running := false ## fleeing home (Monday raid): RUN pose, double speed
 var bubble: Label3D
 
 var _target := Vector3.ZERO
@@ -147,13 +148,14 @@ func _physics_process(delta: float) -> void:
 	if dir.length() < 0.05 or agent.is_navigation_finished():
 		dir = to
 	dir = dir.normalized()
-	velocity.x = dir.x * speed
-	velocity.z = dir.z * speed
+	var spd := speed * (2.0 if running else 1.0)
+	velocity.x = dir.x * spd
+	velocity.z = dir.z * spd
 	velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * delta
 	move_and_slide()
 	rotation.y = lerp_angle(rotation.y, atan2(-dir.x, -dir.z), clampf(delta * 8.0, 0, 1))
-	visual.walk_speed = speed
-	visual.pose = CharacterVisual.Pose.WALK
+	visual.walk_speed = spd
+	visual.pose = CharacterVisual.Pose.RUN if running else CharacterVisual.Pose.WALK
 	_stuck_t += delta
 	if _stuck_t > 1.5: # blocked: after ~4.5 s of no progress, repath, then skip ahead
 		_stuck_n = _stuck_n + 1 if global_position.distance_to(_last) < 0.3 else 0

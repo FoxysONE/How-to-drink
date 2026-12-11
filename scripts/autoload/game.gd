@@ -52,6 +52,7 @@ const EVENTS := {
 	"gold_rush": {"spawn": 0.5, "tips": 0.8}, # empty saloon until 18:00 (SaloonWorld), then dirty, disappointed diggers
 	"photographer": {}, # StoryDirector: stand still 30 s at 19:00
 	"love_letter": {}, # find the recipient (deliver_letter): a wedding festival tomorrow
+	"raiders": {}, # Mondays (Story.raid_due): Mortimer's gang at 15:00 (Raid)
 }
 
 var event := "" ## today's event id, "" = an ordinary day
@@ -70,10 +71,27 @@ func roll_event() -> void:
 		event = "festival"
 		notify(tr("NOTE_WEDDING"))
 		return
+	_force_event()
 	if event == "love_letter":
 		notify(tr("EVT_LOVE_LETTER") % tr(Story.letter_clue(day)[1]))
 	elif event != "":
 		notify(tr("EVT_%s" % event.to_upper()))
+
+
+## Debug builds only: `-- --force-event=<id>` (an EVENTS id, or "ambush" for every supply order) for playtests.
+static func forced_event() -> String:
+	if not OS.is_debug_build():
+		return ""
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--force-event="):
+			return a.trim_prefix("--force-event=")
+	return ""
+
+
+func _force_event() -> void:
+	var f := forced_event()
+	if EVENTS.has(f):
+		event = f
 
 
 func event_mult(key: String) -> float:
@@ -191,6 +209,7 @@ func _begin_prep() -> void:
 	phase = Phase.PREP
 	day_time = 0.0
 	prep_time = 0.0
+	_force_event()
 	stats = {"customers": 0, "served": 0, "unhappy": 0, "revenue": 0, "tips": 0, "expenses": 0,
 		"incidents": 0, "peaceful": 0, "satisfaction_sum": 0.0, "rep_start": reputation, "wrong": 0, "rush_served": 0}
 	phase_changed.emit(phase)
@@ -750,7 +769,12 @@ func crate_price(id: String) -> int:
 func order_crate(id: String) -> bool:
 	if Catalog.lock_reason(id) != "" or DRINKS[id].infinite or not _pay(crate_price(id)):
 		return false
-	orders.append({"id": id, "qty": CRATE, "trains": 1})
+	var o := {"id": id, "qty": CRATE, "trains": 1}
+	if Story.ambushed(day, level(), orders.size()) or forced_event() == "ambush":
+		o.ambush = true # bandits on the west road (StoryDirector): spot them before the train or lose part of it
+		o.trains = 2 # "the wagon is running late"
+		notify(tr("NOTE_AMBUSH_WARN"))
+	orders.append(o)
 	return true
 
 
@@ -759,7 +783,10 @@ func _on_train(_slot: int) -> void:
 	for o: Dictionary in orders:
 		o.trains -= 1
 		if o.trains <= 0:
-			parcels.append({"id": o.id, "qty": o.qty})
+			var lost := Story.ambush_loss(o.id, o.qty) if o.get("ambush", false) else 0
+			if o.get("ambush", false):
+				notify(tr("NOTE_AMBUSH_LOST") % lost if lost > 0 else tr("NOTE_AMBUSH_FLOUR"))
+			parcels.append({"id": o.id, "qty": o.qty - lost})
 			notify(tr("NOTE_PARCEL"))
 		else:
 			left.append(o)
@@ -896,6 +923,36 @@ func photo_result(sharp: bool) -> void:
 		set_story_flag("photo")
 		change_reputation(0.1)
 	notify(tr("NOTE_PHOTO_OK" if sharp else "NOTE_PHOTO_BLUR"))
+
+
+## Every bandit on the west road spotted: the delayed crates arrive whole.
+func clear_ambush() -> void:
+	for o: Dictionary in orders:
+		o.erase("ambush")
+	notify(tr("NOTE_AMBUSH_CLEAR"))
+
+
+## Monday raid repelled (Raid): bounty, reputation, one more bandage on Mortimer's poster; `tip` when
+## the whole gang got its coffee break; the sheriff's way pays half (Amos keeps the rest "for the forms").
+func raid_won(tip: int, sheriff: bool) -> int:
+	set_story_flag("raid_%d" % day)
+	story.raids_won = int(story.get("raids_won", 0)) + 1
+	var bounty := Story.raid_bounty(day, level()) / (2 if sheriff else 1)
+	earn(0, bounty + tip)
+	change_reputation(Story.RAID_REP)
+	notify(tr("NOTE_RAID_WON") % (bounty + tip))
+	return bounty + tip
+
+
+## The gang reached the till: they take a fair share of the cash.
+func raid_lost() -> int:
+	set_story_flag("raid_%d" % day)
+	var loss := Story.raid_loss(money)
+	money -= loss
+	money_changed.emit(money)
+	change_reputation(-Story.RAID_REP / 2.0)
+	notify(tr("NOTE_RAID_LOST") % loss)
+	return loss
 
 
 ## Running gag: the line Amos arrives with, a new food excuse each call.
@@ -1036,6 +1093,8 @@ func _crates(src, in_transit: bool) -> Array:
 				var e := {"id": str(o.id), "qty": mini(int(o.qty), 99)}
 				if in_transit:
 					e.trains = clampi(int(o.get("trains", 1)), 1, 5)
+					if o.get("ambush", false) == true:
+						e.ambush = true
 				out.append(e)
 	return out
 

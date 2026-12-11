@@ -543,8 +543,13 @@ func open_dialogue(r: Resident, on_close: Callable) -> void:
 	box.add_child(UITheme.button(tr("DLG_ASK"), func() -> void:
 		say.call(tr("HINT_" + (String(d.job).to_upper() if d.job != "" else "NONE")))))
 	if Game.event == "love_letter" and not d.get("visitor", false) and not Game.story_flag("letter_%d" % Game.day):
-		box.add_child(UITheme.button(tr("DLG_LETTER"), func() -> void:
-			say.call(tr("LETTER_YES") if Game.deliver_letter(d.id) else tr("LETTER_NO"))))
+		var letter_btn := UITheme.button(tr("DLG_LETTER"), func() -> void: pass)
+		letter_btn.pressed.connect(func() -> void:
+			var ok := Game.deliver_letter(d.id)
+			say.call(tr("LETTER_YES") if ok else tr("LETTER_NO"))
+			if ok:
+				letter_btn.queue_free())
+		box.add_child(letter_btn)
 	box.add_child(UITheme.button(tr("DLG_BYE"), close_modal, "ghost"))
 
 
@@ -572,6 +577,28 @@ func open_incident(c: Customer) -> void:
 		b.custom_minimum_size.x = 500
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD
 		box.add_child(b)
+
+
+## Mad Dog Mortimer during a Monday raid (Raid): face him in a duel or send for the sheriff.
+func open_raid(boss: Node3D) -> void:
+	var raid: Raid = boss.get("raid")
+	var box := _open_modal("incident")
+	box.add_child(UITheme.overline(tr("RAID_TITLE"), UITheme.BRICK))
+	box.add_child(UITheme.title(tr("RAID_BOSS"), UITheme.FS_H2))
+	var line := UITheme.label(tr("RAID_BOSS_LINE"), UITheme.FS_LEAD)
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(line)
+	box.add_child(HSeparator.new())
+	box.add_child(UITheme.button(tr("OPT_DUEL"), func() -> void:
+		close_modal()
+		Duel.start(world, boss)))
+	var sheriff := UITheme.button(tr("OPT_RAID_SHERIFF"), func() -> void:
+		raid.call_sheriff()
+		close_modal())
+	sheriff.disabled = raid.sheriff_in >= 0.0
+	box.add_child(sheriff)
+	box.add_child(UITheme.button(tr("DLG_BYE"), close_modal, "ghost"))
 
 
 func _open_summary(r: Dictionary) -> void:

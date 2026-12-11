@@ -15,7 +15,7 @@ const PLAYER_WEAPON := "weapon_schofield"
 
 enum Phase { INTRO, STANDOFF, DRAW, DONE }
 
-var customer: Customer
+var customer: Node3D ## a Customer, or Mad Dog Mortimer (Raid.Raider): both have `visual` and resolve_incident()
 var phase := Phase.INTRO
 var rng := RandomNumberGenerator.new()
 var opponent: CharacterVisual
@@ -27,7 +27,7 @@ var _gun: Node3D ## player's view model
 var _player_fires_at := -1.0
 
 
-static func start(w: SaloonWorld, c: Customer) -> Duel:
+static func start(w: SaloonWorld, c: Node3D) -> Duel:
 	var d := Duel.new(w)
 	d.customer = c
 	d.skippable = false
@@ -52,7 +52,8 @@ func run() -> void:
 	customer.visible = false
 	customer.process_mode = Node.PROCESS_MODE_DISABLED
 	opponent = CharacterVisual.new()
-	opponent.apply_look(customer.visual.look)
+	var look: Dictionary = (customer.get("visual") as CharacterVisual).look
+	opponent.apply_look(look)
 	world.add_child(opponent)
 	opponent.global_position = O_SPOT
 	opponent.rotation.y = PI / 2.0 # facing west, towards the player
@@ -65,7 +66,7 @@ func run() -> void:
 	# taunt: close on the challenger, his line for this player only (not positional)
 	_fade.color.a = 1.0
 	bars(true, 0.01)
-	var face := O_SPOT + Vector3(0, 1.7 * customer.visual.look.scale, 0)
+	var face := O_SPOT + Vector3(0, 1.7 * float(look.scale), 0)
 	shot(O_SPOT + Vector3(-2.4, 1.55, 0.9), face, 2.8, O_SPOT + Vector3(-1.7, 1.6, 0.55), face)
 	fade(false, 0.5)
 	await wait(0.4)
@@ -169,7 +170,7 @@ func _resolve(result: String) -> void:
 	opponent.queue_free()
 	customer.visible = true
 	customer.process_mode = Node.PROCESS_MODE_INHERIT
-	Game.notify(customer.resolve_incident("duel_won" if result == "win" else "duel_lost"))
+	Game.notify(customer.call("resolve_incident", "duel_won" if result == "win" else "duel_lost"))
 	world.player.global_position = P_SPOT + Vector3(0, 0.05, 0)
 	world.player.rotation.y = -PI / 2.0
 	finish_with_fade()

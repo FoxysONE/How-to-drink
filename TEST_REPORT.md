@@ -1,3 +1,8 @@
+## 2026-12-11 - Slice 3
+- `tools/run_tests.ps1`: **723 passed, 0 failed** (was 659). New: test_raid_rules (Monday scheduling per act, catch-up, free-play 50 %, gang size, bounty, till loss, poster bounty, ambush roll and loss with wheat kept, ambush kept in saves, Game.raid_won / raid_lost) and test_raid_world (raid in the world: residents hide, serve, lasso, dog freeze, sheriff, duel solidarity faint, all served tip, clock out = till robbed, WANTED text, bandits spotted). Log still ends with "1 resources still in use at exit" (#22 family).
+- `tools/capture.ps1` ran once for `docs/screenshots/43_raid.png` (raid at the doors, coffee break and roped tags); the other re-rendered shots were reverted. The raiders were spread wider and their tags staggered after that shot.
+- Not tested by hand: the opening shot, the duel against Mortimer from his menu, the dog running at the barrel, residents running home, the poster text inside the frame, the bandits behind cactuses, fun and pacing.
+
 ## 2026-12-11 - Slice 2
 - `tools/run_tests.ps1`: **659 passed, 0 failed** (was 612). New checks in test_story (weekdays, GDD 5.3 weights, weighted roll over 2000 days, catch-up, love letter wedding, Amos rotation, late payment, save migration) and test_story_world (Bessie encore + tip, SEIZED tables refused by claim_seat, gold rush, photographer). Log still ends with "1 resources still in use at exit" (#22 family).
 - `tests/econ_sim.tscn` ran headless (4 profiles, 30 days, Ezra's plan): all pay, see docs/ECONOMY.md.

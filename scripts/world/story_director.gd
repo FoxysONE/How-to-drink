@@ -3,13 +3,16 @@ extends Node
 ## Plays the day's mandatory story event (Story.CALENDAR, Act I) in the world: the sheriff's visit on
 ## day 1, Bessie on the bank porch from day 3, the hygiene inspection on day 5. Game.roll_event skips
 ## the random event on those days; the day-2 troublemaker is timed by SaloonWorld. Also: the bailiff's
-## SEIZED tables, Bessie's encores, the photographer, Old Gus's gold rush. State goes through Game.
+## SEIZED tables, Bessie's encores, the photographer, Old Gus's gold rush, the Monday raid (Raid) with
+## Mortimer's WANTED poster, and the ambush bandits on the west road. State goes through Game.
 
 const INSPECTOR_SPOT := Vector3(0.6, 0, -2.7) ## just inside the saloon doors, facing the room
 const INSPECTION_AFTER := 20.0 ## seconds after opening
 const FAINT_TIME := 7.0
 const WALK_SPEED := 1.4
 const PHOTO_WALL := Vector3(5.84, 2.2, -5.2) ## east wall, near the doors
+const WANTED_SPOT := Vector3(5.8, 1.8, -7.7) ## inside the frame of the first WANTED poster on the east wall
+const AMBUSH_SPOTS := [Vector3(-30.0, 0, 5.4), Vector3(-31.5, 0, 11.6), Vector3(-26.0, 0, 12.8)] ## west road
 
 var world: SaloonWorld
 var enabled := true ## tests switch the scripted scenes off
@@ -23,6 +26,9 @@ var photo_left := -1.0 ## seconds left holding still, < 0 = no photo running
 var _photo_tag: Label3D
 var _photo_hung := false
 var _gus_told := false
+var raid: Raid
+var bandits: Array[CharacterVisual] = []
+var _wanted: Label3D
 
 
 func _ready() -> void:
@@ -49,6 +55,12 @@ func _process(delta: float) -> void:
 	if not enabled:
 		return
 	sync_seized()
+	sync_ambush()
+	if raid == null and Game.event == "raiders" and not Game.story_flag("raid_%d" % Game.day) \
+			and (Game.phase == Game.Phase.OPEN or (Game.phase == Game.Phase.PREP and Game.hour() >= Story.RAID_HOUR)) \
+			and not world.ui.is_modal_open() and not Game.build_active \
+			and not world.get_children().any(func(n: Node) -> bool: return n is Cutscene):
+		start_raid(true)
 	if Game.phase == Game.Phase.OPEN and Game.event == "photographer" and photographer == null \
 			and not Game.story_flag("photo_%d" % Game.day) and Game.hour() >= Story.PHOTO_HOUR:
 		start_photo()
@@ -108,6 +120,10 @@ func sheriff_visit() -> void:
 func _morning() -> void:
 	if Game.story_flag("photo"):
 		hang_photo()
+	sync_wanted()
+	if raid:
+		raid.queue_free()
+		raid = null
 	if bessie:
 		bessie.queue_free()
 		bessie = null
@@ -147,6 +163,82 @@ func _on_bessie_roped(encore: bool) -> void:
 	get_tree().create_timer(4.0).timeout.connect(func() -> void:
 		if is_instance_valid(b):
 			b.queue_free())
+
+
+# ------------------------------------------------------------------ Monday raiders (GDD 4.1)
+func start_raid(cinematic: bool) -> Raid:
+	raid = Raid.new()
+	raid.world = world
+	world.add_child(raid)
+	raid.start(cinematic)
+	return raid
+
+
+## Mad Dog Mortimer's poster on the saloon wall: one more bandage and a lower bounty per raid repelled.
+func sync_wanted() -> void:
+	if _wanted == null:
+		_wanted = Label3D.new()
+		_wanted.font = load("res://assets/fonts/Rye-Regular.ttf")
+		_wanted.font_size = 17
+		_wanted.pixel_size = 0.004
+		_wanted.outline_size = 0
+		_wanted.modulate = Color("2b2724")
+		_wanted.position = WANTED_SPOT
+		_wanted.rotation.y = PI / 2.0 # facing west, into the room
+		world.add_child(_wanted)
+	var won := int(Game.story.get("raids_won", 0))
+	var bounty := Story.wanted_bounty(won)
+	var price := tr("WANTED_PIE") if bounty == Story.WANTED_BOUNTIES.back() else "%d $" % bounty
+	_wanted.text = "%s\n\n%s\n%s" % [tr("RAID_BOSS"), price, tr("WANTED_BANDAGES") % won]
+
+
+# ------------------------------------------------------------------ ambushes (GDD 4.6)
+## While a delayed crate is in transit, bandits lurk on the west road behind cactuses far too small.
+## Spotting each one (interact) sends him off apologising; all spotted = the crates arrive whole.
+func sync_ambush() -> void:
+	var due := Game.orders.any(func(o: Dictionary) -> bool: return o.get("ambush", false))
+	if due and bandits.is_empty():
+		for i in 2 + Game.day % 2:
+			_spawn_bandit(AMBUSH_SPOTS[i], 900 + i)
+	elif not due and not bandits.is_empty(): # the train came first: they got their share and left
+		for b in bandits:
+			b.queue_free()
+		bandits.clear()
+
+
+func _spawn_bandit(at: Vector3, seed_value: int) -> void:
+	var b := CharacterVisual.make("outlaw", seed_value)
+	world.add_child(b)
+	b.global_position = at
+	b.rotation.y = -PI / 2.0 # watching the road east
+	var cactus: Node3D = load("res://assets/models/town_cactus_1.glb").instantiate()
+	cactus.scale = Vector3.ONE * 0.35
+	cactus.position = Vector3(0.1, 0, -0.5) # in front, between him and the road
+	Visuals.tint(cactus, {"CactusMaterial": Color("6e8f4e"), "CactusMaterial.001": Color("6e8f4e")})
+	b.add_child(cactus)
+	var it := Interactable.make(Vector3(1.0, 1.8, 1.0), Vector3(0, 0.9, 0))
+	it.collision_layer = 8
+	it.prompt_key = "PROMPT_SPOT_BANDIT"
+	it.interacted.connect(func(_p: Node) -> void: spot_bandit(b), CONNECT_ONE_SHOT)
+	b.add_child(it)
+	bandits.append(b)
+
+
+func spot_bandit(b: CharacterVisual) -> void:
+	if not bandits.has(b):
+		return
+	bandits.erase(b)
+	_label3d(tr("BANDIT_SORRY"), b, 2.2)
+	b.pose = CharacterVisual.Pose.RUN
+	b.walk_speed = 3.0
+	var tw := b.create_tween()
+	tw.tween_interval(0.6)
+	tw.tween_property(b, "global_position", b.global_position + Vector3(-9, 0, 0), 2.5)
+	tw.tween_callback(b.queue_free)
+	Game.sfx("whoosh", b.global_position)
+	if bandits.is_empty():
+		Game.clear_ambush()
+		Game.sfx("success")
 
 
 # ------------------------------------------------------------------ Ezra's bailiff

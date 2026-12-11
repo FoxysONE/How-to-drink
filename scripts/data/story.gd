@@ -1,7 +1,8 @@
 class_name Story
 ## Story data (docs/GAME_SCRIPT.md sections 2, 3, 5.2) and pure rules. The state itself lives in
 ## `Game.story` (saved, v3): {"signatures": [resident ids], "evidence": [ids], "flags": {id: true},
-## "payments": [] or one status per PAYMENTS entry, "help": catch-up days left, "amos": sheriff calls so far}.
+## "payments": [] or one status per PAYMENTS entry, "help": catch-up days left, "amos": sheriff calls so far,
+## "raids_won": Monday raids repelled (WANTED poster)}.
 ## Only Act I calendar entries have behaviour (StoryDirector).
 
 ## Each act opens at the first of its conditions met: day OR level (level -1 = day only).
@@ -39,7 +40,8 @@ enum Pay { PENDING, PAID, MISSED }
 const SEIZED_TABLES := 2 ## tables the bailiff labels while a payment is late (customers will not sit there)
 
 ## Random event of the day (GDD 5.3): [event ids sharing the weight, weight per column [I, II, III, IV, V / free]].
-## "" = an ordinary day. Later slices add rows (raiders on Mondays, tornado, robberies, sabotage, the Nation).
+## "" = an ordinary day. Later slices add rows (tornado, robberies, sabotage, the Nation). The Monday raiders
+## are not weighted: raid_due() overrides the roll (100 % in Acts II-IV, 50 % in Act V / free play).
 const EVENT_TABLE := [
 	[[""], [50, 35, 25, 20, 30]],
 	[["festival", "thirsty_miners", "musician_visit"], [30, 20, 15, 10, 15]],
@@ -62,9 +64,72 @@ const BESSIE_TIP := 5
 ## Running gag (GDD 6): Amos's excuse each time the sheriff is called.
 const AMOS_EXCUSES := ["AMOS_SANDWICH", "AMOS_PIE", "AMOS_STEW", "AMOS_SANDWICH_2"]
 
+## Monday Raiders (GDD 4.1): every Monday from Act II (day 7 = the 2-man introduction), half of them in
+## Act V / free play, never while catching up. Per column [I (forced only), II, III, IV, V / free].
+const RAID_GANG := [2, 2, 4, 6, 6]
+const RAID_BOUNTY := [30, 30, 55, 80, 80]
+const RAID_HOUR := 15.0 ## they ride in at 15:00 (or when the doors open, if earlier)
+const RAID_TIME := 75.0 ## seconds from the gunshot (about 20 s of walking) before they grab the till
+const RAID_LOSS := 0.25 ## share of the cash they take on a failed defence...
+const RAID_LOSS_MAX := 100 ## ...capped, to stay fair
+const RAID_REP := 0.2
+const RAID_TIP := 5 ## per raider, "for the service", when every one of them got his coffee break
+const DOG_TIME := 20.0 ## Mortimer on his barrel: the clock stops this long
+const SHERIFF_DELAY := 20.0 ## Amos "finishes his sandwich" first
+## Mortimer's WANTED poster drops after each raid the player repels (GDD 6), down to "2 $ - or a pie".
+const WANTED_BOUNTIES := [500, 300, 150, 60, 20, 2]
+## Ambushes (GDD 4.6): chance per supply order (post office crate) by column; an ignored ambush loses
+## AMBUSH_LOSS of each crate, except the flour stand-in (wheat beer): "too messy".
+const AMBUSH_CHANCE := [0.0, 0.0, 0.2, 0.3, 0.15]
+const AMBUSH_LOSS := 0.4
+const AMBUSH_KEEP := ["beer_wheat"]
+
 
 static func fresh() -> Dictionary:
-	return {"signatures": [], "evidence": [], "flags": {}, "payments": [], "help": 0, "amos": 0}
+	return {"signatures": [], "evidence": [], "flags": {}, "payments": [], "help": 0, "amos": 0, "raids_won": 0}
+
+
+## True when Mortimer's gang rides in on `day` (deterministic per day).
+static func raid_due(day: int, level: int, help: bool) -> bool:
+	if help or weekday(day) != 0:
+		return false
+	var act := act_index(day, level)
+	if act == 0:
+		return false
+	return act < 4 or _chance("raid%d" % day) < 0.5
+
+
+static func raid_gang(day: int, level: int) -> int:
+	return 2 if day == 7 else RAID_GANG[act_index(day, level)]
+
+
+static func raid_bounty(day: int, level: int) -> int:
+	return RAID_BOUNTY[act_index(day, level)]
+
+
+## What the gang takes from the till when they win.
+static func raid_loss(cash: int) -> int:
+	return clampi(int(cash * RAID_LOSS), 0, RAID_LOSS_MAX)
+
+
+static func wanted_bounty(raids_won: int) -> int:
+	return WANTED_BOUNTIES[clampi(raids_won, 0, WANTED_BOUNTIES.size() - 1)]
+
+
+## Whether the `n`-th order placed on `day` gets ambushed on the west road.
+static func ambushed(day: int, level: int, n: int) -> bool:
+	return _chance("ambush%d_%d" % [day, n]) < AMBUSH_CHANCE[act_index(day, level)]
+
+
+## Servings lost from a crate whose ambush was ignored.
+static func ambush_loss(id: String, qty: int) -> int:
+	return 0 if id in AMBUSH_KEEP else int(qty * AMBUSH_LOSS)
+
+
+static func _chance(key: String) -> float:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash(key)
+	return r.randf()
 
 
 ## Weekday index (0 = Monday ... 6 = Sunday): day 7 and every 7 days is a Monday (GDD 4.1).
@@ -88,6 +153,8 @@ static func event_weights(col: int) -> Dictionary:
 static func roll_event(day: int, level: int, prev: String, help: bool) -> String:
 	if day < 2 or blocks_random(day):
 		return ""
+	if raid_due(day, level, help): # GDD 5.3: Mondays override the weighted roll
+		return "raiders"
 	var w := {}
 	if help:
 		for id: String in HELP_EVENTS:
@@ -213,7 +280,7 @@ static func sanitize(src) -> Dictionary:
 	if p is Array and p.size() == PAYMENTS.size():
 		for v in p:
 			s.payments.append(clampi(int(v), Pay.PENDING, Pay.MISSED))
-	for key: String in ["help", "amos"]:
+	for key: String in ["help", "amos", "raids_won"]:
 		var n = src.get(key, 0)
 		if n is int or n is float:
 			s[key] = clampi(int(n), 0, 100000)

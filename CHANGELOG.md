@@ -1,3 +1,14 @@
+## 2026-12-11 - Slice 3: Monday Raiders and ambushes (branch story/act1)
+
+- Monday Raiders (GDD 4.1, `scripts/world/raid.gd`): every Monday from Act II (day 7 = 2-man introduction; Act III 4, Act IV+ 6, on foot: "they forgot the horses"), 50 % of Mondays in Act V / free play, never during catch-up. At 15:00 in PREP (or as soon as the doors open): gunshot, "IT'S MONDAY!" shot, residents run home (RUN pose) and stay there, the gang heads for the saloon doors with a 75 s clock above Mortimer.
+- Counters, any mix: release a town dog (Mortimer jumps on the barrel screaming, the gang freezes 20 s, clock stopped), serve any drink (union coffee break: he sits down), lasso a henchman, duel Mortimer (the existing Duel; a win makes the whole gang faint, Cornelius measures), or send for the sheriff from Mortimer's menu (Amos arrives 20 s later with his food excuse; half bounty). The clock pauses during cutscenes.
+- Won: bounty 30 / 55 / 80 $ by act, +0.2 reputation, +5 $ per raider when all were served ("for the service"). Lost: they take 25 % of the cash (max 100 $), -0.1 reputation.
+- Mortimer's WANTED poster on the saloon's east wall: bounty 500 -> 300 -> 150 -> 60 -> 20 -> "2 $ - or a pie", one more bandage per raid repelled (`story.raids_won`, saved).
+- Ambushes (GDD 4.6): from Act III each post office crate has a 20 % (Act IV 30 %, free 15 %) chance to be ambushed, deterministic per day and order. Warning line, the crate runs one train late, 2-3 bandits stand behind tiny cactuses on the west road; spotting all (interact) saves the delivery, else 40 % of each crate is lost except wheat beer (the flour stand-in: "too messy").
+- Debug builds: `-- --force-event=<event id>` forces every day's event (`raiders`, `gold_rush`...), `--force-event=ambush` ambushes every order.
+- Fix: the love letter button leaves the talk window once the letter is delivered.
+- Duel accepts any opponent with `visual` + `resolve_incident()` (Customer or Mortimer).
+
 ## 2026-12-11 - Slice 2: Act I finished, weighted events, comic events (branch story/act1)
 
 - Ezra's plan calibrated with tests/econ_sim.gd over 30 days: +150 $ on day 6, payments 150 $ (day 10), 450 $ (day 20), 900 $ (day 30). See docs/ECONOMY.md.

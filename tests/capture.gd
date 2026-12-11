@@ -97,6 +97,7 @@ func _ready() -> void:
 	await _cast()
 	await _life()
 	await _services()
+	await _raid()
 	var c: Customer = world.customers.get_child(0) if world.customers.get_child_count() > 0 else null
 	if c:
 		var f := c.global_position + c.global_transform.basis.z * -1.6
@@ -406,3 +407,21 @@ func _cast() -> void:
 	await _wait(0.9)
 	await _shot("10_poses", STAGE + Vector3(-20.0 + n * 0.6, 1.2, 16.0), STAGE + Vector3(-20.0 + n * 0.6, 1.0, 22.0))
 	poses.queue_free()
+
+
+## Monday raid (slice 3): the gang at the saloon doors, one on his coffee break, one roped.
+func _raid() -> void:
+	Game.forced_hour = 15.2
+	Game.day = 14
+	var r := world.story.start_raid(false)
+	for x: Raid.Raider in r.raiders:
+		if x.tw:
+			x.tw.kill()
+		x.global_position = x.spot
+		StoryDirector._face(x, Vector3(-4, 0, 9.5))
+		x.visual.pose = CharacterVisual.Pose.ANGRY
+	world.player.set_held("beer_classic")
+	r.serve(r.raiders[1], world.player)
+	r.rope(r.raiders[2])
+	await _shot("43_raid", Vector3(-4, 0, 9.5), Vector3(0, 1.2, 3.8))
+	r.queue_free()

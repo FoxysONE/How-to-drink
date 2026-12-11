@@ -30,6 +30,8 @@
 - [ ] Owner: playtest days 1-5 on story/act1 (checklist in HANDOFF.md) and judge the loan grant (150 $) vs payments; then merge.
 - [x] Slice 2: loan calibrated (150 $ + 150/450/900 $), SEIZED tables, save migration, evidence in journal, Bessie encores, navmesh for Cornelius/inspector, weekdays, weighted roll per act + catch-up, 3 comic events (gold rush, photographer, love letter), Amos's excuses.
 - [ ] Owner: playtest slice 2 (checklist in HANDOFF.md). Still open: Rosalie day 4, Act II content (tonic quest, Monday raiders, moustache contest).
+- [x] Slice 3: Monday Raiders (5 counters, bounty, till loss, WANTED poster), ambushes on post office orders, `--force-event` debug flag, love letter button fix.
+- [ ] Owner: playtest slice 3 (checklist in HANDOFF.md): raid fun and clock length (75 s), whether 25 % of the cash is fair, the ambush walk to the west road.
 - [ ] Owner: play a duel (troublemaker incident -> duel) and a new game (intro); check audio levels; confirm the licences of the sounds and the weapon/cloud packs (ASSET_LICENSES.md).
 - [ ] Owner: review the D-style townsfolk in game (docs/compare/models/cast_v11_*.png, docs/characters_proto/anim_sheet.png) and the new animations; UI portraits (`assets/ui/portraits/`) still show the old faces.
 - [ ] Owner review of the deadpan character style (docs/compare/models/cast_v10_*.png); then seated customers at every table type in game and the UI portraits (`assets/ui/portraits/` still show the old faces).

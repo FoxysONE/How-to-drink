@@ -955,3 +955,37 @@ CONVO_EVENT_PHOTOGRAPHER_A,A photographer! Do I blink or not?,Un photographe ! J
 CONVO_EVENT_PHOTOGRAPHER_B,Don't breathe either. Just in case.,Ne respire pas non plus. Au cas où.
 CONVO_EVENT_LOVE_LETTER_A,They say there's a love letter going around.,Il paraît qu'une lettre d'amour circule.
 CONVO_EVENT_LOVE_LETTER_B,"If it's for me, I'm not ready.","Si c'est pour moi, je ne suis pas prêt."
+EVT_RAIDERS,It's Monday. Mad Dog Mortimer's gang only works Mondays. Expect them around 15:00.,C'est lundi. Le gang de Mad Dog Mortimer ne travaille que le lundi. Attendez-les vers 15 h.
+NOTE_RAID,"IT'S MONDAY! The raiders head for the till: dog, drink, lasso, duel or sheriff.","C'EST LUNDI ! Les pillards visent la caisse : chien, boisson, lasso, duel ou shérif."
+RAID_SHOUT,IT'S MONDAY!,C'EST LUNDI !
+RAID_HINT,"They forgot the horses. Serve them, rope them, set the dog on Mortimer, or face him.","Ils ont oublié les chevaux. Servez-les, attrapez-les au lasso, lâchez le chien sur Mortimer ou affrontez-le."
+RAID_BOSS,MAD DOG MORTIMER,MAD DOG MORTIMER
+RAID_TAG,RAIDER,PILLARD
+RAID_CLOCK,Till in %d s,Caisse dans %d s
+RAID_TAG_BREAK,Union coffee break,Pause café syndicale
+RAID_TAG_ROPED,Roped,Ligoté
+RAID_TAG_JAILED,Arrested,Arrêté
+RAID_TAG_LOOT,Thank you for your business!,Merci pour votre commerce !
+RAID_SCREAM,AAAH! A DOG!,AAAH ! UN CHIEN !
+PROMPT_RAID_SERVE,Offer the coffee break (%s),Offrir la pause café (%s)
+PROMPT_RAID_BOSS,Face Mad Dog Mortimer,Affronter Mad Dog Mortimer
+PROMPT_RAID_DOG,Release the dog,Lâcher le chien
+RAID_DUEL_WON,Mortimer is down. His whole gang faints out of solidarity.,Mortimer est à terre. Tout son gang s'évanouit par solidarité.
+NOTE_RAID_DOG,"Mortimer is on a barrel, screaming. The gang waits %d s for instructions.","Mortimer hurle, perché sur un tonneau. Le gang attend des ordres pendant %d s."
+NOTE_RAID_SHERIFF,"Somebody ran for Amos. He will be there in %d s, after his sandwich.","Quelqu'un est allé chercher Amos. Il arrive dans %d s, après son sandwich."
+NOTE_RAID_WON,The raid is over. Bounty and thanks from the town: $%d.,Le raid est fini. Prime et remerciements de la ville : %d $.
+NOTE_RAID_LOST,The gang reached the till and took $%d. See you next Monday.,Le gang a atteint la caisse et pris %d $. À lundi prochain.
+NOTE_RAID_TIP,"Every raider had his coffee break. They left a tip, ""for the service"".","Chaque pillard a eu sa pause café. Ils laissent un pourboire, « pour le service »."
+RAID_TITLE,MONDAY RAID,RAID DU LUNDI
+RAID_BOSS_LINE,"""Hand over the till, barkeep. It's Monday, and Monday is the law.""","« La caisse, patron. C'est lundi, et le lundi, c'est la loi. »"
+OPT_RAID_SHERIFF,"Send for the sheriff (free, but slow)","Faire appeler le shérif (gratuit, mais lent)"
+WANTED_BANDAGES,Bandages: %d,Pansements : %d
+WANTED_PIE,2 $ - or a pie,2 $ - ou une tarte
+NOTE_AMBUSH_WARN,"Hey boss, the wagon is running late... Bandits on the west road. Go and spot them before the train.","Hé patron, le chariot a du retard... Des embusqués sur la route de l'ouest. Allez les repérer avant le train."
+NOTE_AMBUSH_LOST,Ambush! The bandits kept %d servings of the delivery.,Embuscade ! Les bandits ont gardé %d portions de la livraison.
+NOTE_AMBUSH_FLOUR,"Ambush! They left the wheat crate alone: ""too messy"".",Embuscade ! Ils ont laissé la caisse de blé : « trop salissant ».
+NOTE_AMBUSH_CLEAR,All the bandits spotted. The delivery will arrive whole.,Tous les embusqués sont repérés. La livraison arrivera complète.
+PROMPT_SPOT_BANDIT,I can see you behind that cactus,"Je vous vois, derrière ce cactus"
+BANDIT_SORRY,Sorry! Wrong road!,Pardon ! Mauvaise route !
+CONVO_EVENT_RAIDERS_A,It's Monday. You know what that means.,C'est lundi. Tu sais ce que ça veut dire.
+CONVO_EVENT_RAIDERS_B,I'm hiding in the barrel at three. Same as last week.,"Je me cache dans le tonneau à trois heures. Comme la semaine dernière."

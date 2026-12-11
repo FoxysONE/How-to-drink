@@ -15,6 +15,7 @@ var world: SaloonWorld
 var residents: Array[Resident] = []
 var seats: Array[Dictionary] = [] ## {pos, approach, yaw, occupant}
 var rng := RandomNumberGenerator.new()
+var hiding := false ## a Monday raid is on: residents stay home (hide_all)
 
 func _init() -> void:
 	rng.seed = 4242
@@ -119,6 +120,18 @@ func _on_phase(phase: int) -> void:
 		_refresh_doors()
 
 
+## Monday raid (Raid): everybody in the street runs home and stays there until `on` is false.
+func hide_all(on: bool) -> void:
+	hiding = on
+	for r in residents:
+		r.running = on
+		r.block = -1 # replan once it is over
+		if on and not r.at_home and not r.get_meta("in_saloon", false):
+			_release_seat(r)
+			r.activity = "home"
+			_go_home(r)
+
+
 func _send_home_now(r: Resident) -> void:
 	_release_seat(r)
 	r.stop()
@@ -151,7 +164,7 @@ func _lod() -> void: # one resident per frame: pause far animations
 
 
 func _think(r: Resident, n: int) -> void:
-	if r.get_meta("in_saloon", false) or r.activity == "chat":
+	if hiding or r.get_meta("in_saloon", false) or r.activity == "chat":
 		return
 	var now := Time.get_ticks_msec() / 1000.0
 	if now < float(r.get_meta("start", 0.0)):

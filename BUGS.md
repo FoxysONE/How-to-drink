@@ -1,9 +1,17 @@
+## Slice 3 Monday Raiders
+
+- Raiders and bandits move by tween along navmesh points (like Cornelius): no avoidance, they can pass through people.
+- A served raider sits on the ground (SIT_DRINK lowered 0.45 m): may clip into the boardwalk.
+- The day-26 "big raid" and the pie cannon are not built; Act III horses are skipped ("they forgot the horses").
+- "Flour" does not exist in the game: wheat beer crates stand in for it in ambushes.
+- The post office courier (stable) delivers ambushed crates whole, bandits or not.
+
 ## Slice 1 Act I
 
 - Fixed in slice 2: saves past day 6 without Ezra's plan now get it on load; Cornelius and the inspector follow the navmesh.
 - Cornelius and the inspector still move by tween along navmesh points: no avoidance, they can pass through a customer.
 - Bessie's encore spots reuse the bank porch offset on other buildings: not checked by eye, she may float or sink a little.
-- The love letter's "Is this love letter for you?" button stays in the talk window after delivery (answers "Not mine").
+- Fixed in slice 3: the love letter button now leaves the talk window once the letter is delivered.
 
 ## Duels and intro
 
