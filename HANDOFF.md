@@ -1,3 +1,7 @@
+## Windmill rotor
+
+- Windmill rotor geometry is extracted by depth and radial distance around the axle in the `ROTOR` specification in `tools/refs/convert_refs.py`. Regenerate with `tools/generate_assets.ps1 town_windmill`.
+
 **Hank (2026-12-11):** resident `hank` (Residents.ROSTER) works at the ranch stables; sociable 0.5 so he does not leave for lunch.
 
 **Sheriff and ranch stables (2026-12-11):** `town_sheriff2` (`tools/forge/families/sheriff.py`, interior `Interiors._sheriff`, cage node `JailCage`) and `town_ranch_stables` (`tools/forge/families/ranch_stable.py`, kind `ranch_stable`, `Interiors._ranch_stable`). All four owner concepts (Gazette, stable, station, sheriff, ranch) are now in game.

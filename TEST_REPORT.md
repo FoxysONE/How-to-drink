@@ -1,3 +1,8 @@
+## Windmill rotor
+
+- The full suite passed (1127 passed, 0 failed). The building regression checks blade tips above and below the axle, the static shell and rotor motion. Godot logged a freed lambda capture and a resource still in use at shutdown.
+- The updated Windows release executable started and shut down with exit code 0 after 120 frames.
+
 ## 2026-12-11 - Hank the ranch stable hand
 - `tools/run_tests.ps1`: **1123 passed, 0 failed** (whole working tree). New checks: one resident works at the ranch stables; Hank walks from the west gate to his post in the ranch stables during the morning (this check found the TownSim hidden-worker bug).
 

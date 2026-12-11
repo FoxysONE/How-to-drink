@@ -1,3 +1,7 @@
+## Windmill rotor
+
+- Fixed: the rotor extraction's height cutoff left lower blade faces in the static tower. The extraction now filters by depth and radius around the axle.
+
 ## Sheriff and ranch stables
 
 - Sheriff: a ceiling lamp hangs inside the jail cage (shared ceiling lamps); no brick chimney stacks behind the false front; the star sits over the door, not on it.

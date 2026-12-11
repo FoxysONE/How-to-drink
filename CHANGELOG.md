@@ -1,3 +1,7 @@
+## Windmill rotor
+
+- The windmill now turns its complete set of blades and the hub cover as one rotor.
+
 ## 2026-12-11 - Hank Rourke, the ranch stable hand (branch story/act1)
 
 - New resident Hank Rourke (cowboy look, job `ranch_stable`, 06:00-20:00, west gate, sarsaparilla drinker), friend of Tobias the town stable keeper: three chat lines, a friendship line and two friend exchanges (en + fr), job title Ranch stable hand / Palefrenier du ranch.

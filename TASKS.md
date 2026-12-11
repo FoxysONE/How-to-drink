@@ -1,3 +1,7 @@
+## Windmill rotor
+
+- [x] Regenerate the windmill rotor and verify that the tower has no fixed blade fragments.
+
 ## Build-mode exit
 
 - [x] Fix build-mode exit through the layout shortcut and cover it in the world test.

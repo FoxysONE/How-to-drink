@@ -312,8 +312,9 @@ def stylize(ob, name):
     me.update()
 
 
-# Windmill rotor (source coordinates of low-poly-windmill): faces of the blade plane and the hub.
-ROTOR = {"town_windmill": {"hub": (0.245, 19.11), "blades_y": (-2.05, -1.74), "hub_y": (-2.2, -1.88), "hub_r": 1.15, "min_z": 16.5}}
+# Windmill rotor (source coordinates of low-poly-windmill): depth and radius around the axle.
+ROTOR = {"town_windmill": {"hub": (0.245, 19.11), "blades_y": (-2.05, -1.74), "blades_r": 4.7,
+                          "hub_y": (-2.35, -1.88), "hub_r": 1.15}}
 
 
 def split_rotor(ob, spec):
@@ -323,12 +324,10 @@ def split_rotor(ob, spec):
     sel = []
     for p in me.polygons:
         vs = [me.vertices[i].co for i in p.vertices]
-        if min(v.z for v in vs) < spec["min_z"]:
-            continue
         ys = [v.y for v in vs]
-        blade = spec["blades_y"][0] <= min(ys) and max(ys) <= spec["blades_y"][1]
-        hub = (spec["hub_y"][0] <= min(ys) and max(ys) <= spec["hub_y"][1]
-               and all(math.hypot(v.x - hx, v.z - hz) <= spec["hub_r"] for v in vs))
+        radius = max(math.hypot(v.x - hx, v.z - hz) for v in vs)
+        blade = spec["blades_y"][0] <= min(ys) and max(ys) <= spec["blades_y"][1] and radius <= spec["blades_r"]
+        hub = spec["hub_y"][0] <= min(ys) and max(ys) <= spec["hub_y"][1] and radius <= spec["hub_r"]
         if blade or hub:
             sel.append(p.index)
     bm = bmesh.new()

@@ -1523,9 +1523,17 @@ func test_buildings() -> void:
 	var mill := world.level.get_node_or_null("town_windmill") as Building
 	check(mill != null and mill.rotors.size() == 1 and mill.day_night != null, "the windmill has a rotor driven by the wind")
 	if mill and not mill.rotors.is_empty():
-		var before := mill.rotors[0].transform.basis
+		var rotor := mill.rotors[0] as MeshInstance3D
+		var blades := rotor.get_aabb()
+		check(blades.position.y < -1.5 and blades.end.y > 1.5,
+			"the rotor mesh includes the lower and upper blade tips")
+		for shell: MeshInstance3D in mill.find_children("*", "MeshInstance3D", true, false):
+			if shell != rotor:
+				check((shell.global_transform * shell.get_aabb()).end.y < rotor.global_position.y + 0.9,
+					"the static tower has no upper blade fragments")
+		var before := rotor.transform.basis
 		await _frames(10)
-		check(not mill.rotors[0].transform.basis.is_equal_approx(before), "the windmill blades turn")
+		check(not rotor.transform.basis.is_equal_approx(before), "the windmill blades turn")
 	var hotel: Building = world.buildings.get("hotel")
 	if hotel:
 		var up := hotel.to_global(hotel.at(-hotel.half_width() + 2.2, 2.0, 3.3)) # corridor
