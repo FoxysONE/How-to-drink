@@ -1,3 +1,6 @@
+## 2026-12-11 - Saloon exterior
+- `tools/run_tests.ps1`: **1127 passed, 0 failed** (whole tree; two other runs failed only the known flaky tonic walk, once also the flaky dirty-mug and raid checks). New checks: the saloon exterior model is present and shows SALOON and HOW TO DRINK. Captures docs/look/buildings/saloon_front.png, saloon_34.png, saloon_back.png, saloon_in.png checked by eye against the concept.
+
 ## Windmill rotor
 
 - The full suite passed (1127 passed, 0 failed). The building regression checks blade tips above and below the axle, the static shell and rotor motion. Godot logged a freed lambda capture and a resource still in use at shutdown.

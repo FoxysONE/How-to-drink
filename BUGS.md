@@ -1,3 +1,7 @@
+## Saloon exterior
+
+- The upper storey and balcony are decorative (no stairs inside yet); the HOW TO DRINK board is small to read from across the street.
+
 ## Windmill rotor
 
 - Fixed: the rotor extraction's height cutoff left lower blade faces in the static tower. The extraction now filters by depth and radius around the axle.

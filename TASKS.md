@@ -20,7 +20,9 @@
 - [x] Stable rebuilt from the owner concept.
 - [x] Station rebuilt from the owner concept.
 - [x] Ranch stables and sheriff rebuilt from the owner concepts.
-- [x] Hank Rourke works at the ranch stables. (see HANDOFF); flat colour for the saloon facade and furniture too?
+- [x] Hank Rourke works at the ranch stables.
+- [x] Saloon redesign step 1: two-storey exterior, warm interior, bunting.
+- [ ] Saloon redesign step 2 (owner decision): staircase, upstairs gallery and rooms. (see HANDOFF); flat colour for the saloon facade and furniture too?
 
 ## RAW WESTERN UI
 

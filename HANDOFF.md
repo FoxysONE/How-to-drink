@@ -1,3 +1,5 @@
+**Saloon exterior (2026-12-11):** `saloon_exterior` (`tools/forge/families/saloon_exterior.py`), placed by `SaloonWorld._build_saloon` like the old facade (origin, rot PI, Godot x = -Blender x). Its ground-floor holes copy SALOON_WINDOWS and the door: change both together. Step 2 (owner decision pending): staircase and upstairs (rooms, gallery).
+
 ## Windmill rotor
 
 - Windmill rotor geometry is extracted by depth and radial distance around the axle in the `ROTOR` specification in `tools/refs/convert_refs.py`. Regenerate with `tools/generate_assets.ps1 town_windmill`.

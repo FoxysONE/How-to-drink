@@ -133,6 +133,7 @@ SIGN_SHERIFF,"SHERIFF'S\nOFFICE","BUREAU\nDU SHÉRIF"
 SIGN_RANCH_STABLES,STABLES,ÉCURIES
 SIGN_RANCH_STABLES_SMALL,Ranch,Ranch
 SIGN_STATION,"STATION\nDUSTY SPUR","GARE\nDUSTY SPUR"
+SIGN_SALOON_SMALL,HOW TO DRINK,HOW TO DRINK
 PROMPT_BANK,Ask about your account,Consulter votre compte
 NOTE_BANK,"The banker checks the ledger: $%d earned in total, %d days in business.","Le banquier consulte le registre : %d $ gagnés au total, %d jours d'activité."
 PROMPT_WANTED,Wanted posters and licenses,Avis de recherche et licences

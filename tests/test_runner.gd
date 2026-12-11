@@ -1503,6 +1503,12 @@ func test_buildings() -> void:
 			return n.get_child_count() > 0 and String(n.get_child(n.get_child_count() - 1).scene_file_path).ends_with("horse.glb"))
 		check(horses.size() == 4, "the ranch stables keep four horses (%d)" % horses.size())
 		check(ranch.global_position.distance_to(world.buildings["stable"].global_position) > 20.0, "ranch stables stand apart from the town stable")
+	var exterior := world.find_children("*", "", true, false).filter(func(n: Node) -> bool:
+		return String(n.scene_file_path).ends_with("saloon_exterior.glb"))
+	check(exterior.size() == 1, "the saloon has its two-storey exterior (owner concept)")
+	if exterior.size() == 1:
+		var texts: Array = (exterior[0] as Node).find_children("*", "Label3D", true, false).map(func(l: Label3D) -> String: return l.text)
+		check(texts.has("SALOON") and texts.has(tr("SIGN_SALOON_SMALL")), "the saloon front shows SALOON and HOW TO DRINK (%s)" % [texts])
 	var depot: Building = world.buildings.get("station") # Dusty Spur station (owner concept)
 	if depot:
 		var labels := depot.find_children("*", "Label3D", true, false).map(func(l: Label3D) -> String: return l.text)

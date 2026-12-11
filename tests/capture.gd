@@ -180,6 +180,10 @@ func _buildings() -> void:
 		seen[tag] = true
 		await _cam_shot(tag, eye, c)
 	await _cam_shot("saloon", Vector3(9, 4, 13), Vector3(0, 3, 0))
+	await _cam_shot("saloon_front", Vector3(0, 3.2, 13.5), Vector3(0, 5.6, 0)) # the two-storey exterior (owner concept)
+	await _cam_shot("saloon_34", Vector3(-9.5, 3.5, 12.5), Vector3(0, 4.8, -3))
+	await _cam_shot("saloon_back", Vector3(10, 6.0, -30), Vector3(0, 4.5, -8))
+	await _cam_shot("saloon_in", Vector3(4.6, 1.7, -1.2), Vector3(-2.5, 1.6, -9.0))
 	if world.ui is CanvasLayer:
 		(world.ui as CanvasLayer).visible = true
 	for kind: String in ["stable", "general_store", "offices", "station"]: # interiors whose shell changed

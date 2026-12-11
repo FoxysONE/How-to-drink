@@ -1,3 +1,8 @@
+## 2026-12-11 - Saloon redesign, step 1: exterior and warm interior (owner's concept, branch story/act1)
+
+- New `saloon_exterior` (`tools/forge/families/saloon_exterior.py`) replaces `saloon_facade`: two storeys (upper windows with red curtains, balcony door), gable roof, brick chimney, arched false front with a bull skull, the SALOON board (Label3D, gold with the gold sign upgrade) and a HOW TO DRINK board (key SIGN_SALOON_SMALL), balcony over the porch on braced posts with a turned railing, red and cream bunting, lanterns, barrels, bench, crates, firewood stack. The ground-floor walls stay code-built (collision, windows, door); the model clads them. Porch props get colliders.
+- Inside: warm plank walls instead of the green striped wallpaper, bunting swags over the back bar and the windows (new prop `bunting_swag`). Floor plan, bar, tables, mini-games, build mode untouched.
+
 ## Windmill rotor
 
 - The windmill now turns its complete set of blades and the hub cover as one rotor.

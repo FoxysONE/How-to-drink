@@ -465,7 +465,7 @@ func _build_saloon() -> void:
 	add_child(planks)
 	var outside := Visuals.textured("wood_weathered", Color("a98a68"), 0.45)
 	var wains := Visuals.textured("vertical_wood", Color("5a3c28"), 0.8)
-	var paper := Visuals.textured("striped_fabric", Color("6f7a5e"), 0.9)
+	var paper := Visuals.textured("wood_weathered", Color("a46a43"), 0.6) # warm plank walls (owner's concept)
 	var body := StaticBody3D.new()
 	body.name = "SaloonWalls"
 	level.add_child(body)
@@ -493,7 +493,7 @@ func _build_saloon() -> void:
 			if r.size.x > 1.9:
 				continue
 			var mid := r.position.x + r.size.x / 2
-			for side: float in [wl[2], -wl[2]]:
+			for side: float in [wl[2]]: # inside only: the exterior model (saloon_exterior) has its own frames
 				var p := Vector3(mid, WIN_Y, wl[1] + side * 0.13) if ax else Vector3(wl[1] + side * 0.13, WIN_Y, mid)
 				var yaw := (0.0 if side < 0 else PI) if ax else (-PI / 2 if side > 0 else PI / 2)
 				_inst("saloon_window", p, yaw, body)
@@ -515,8 +515,17 @@ func _build_saloon() -> void:
 		_box(Vector3(12.0, 0.26, 0.3), Vector3(0, 3.92, z), Visuals.textured("wood_dark", Color("4a3020"), 0.5))
 	for x: float in CEILING_BEAM_COLUMNS:
 		_box(Vector3(0.24, 0.2, 16.0), Vector3(x, 3.95, -8), Visuals.textured("wood_dark", Color("4a3020"), 0.5))
-	var facade := _inst("saloon_facade", Vector3.ZERO, PI)
-	_saloon_label = _label("SALOON", 220, Color("efe3c8"), facade, Vector3(0, 5.35, -0.3), PI)
+	var facade := _inst("saloon_exterior", Vector3.ZERO, PI) # owner's concept: two storeys, arched false front
+	_saloon_label = _label("SALOON", 150, Color("3b2416"), facade, Vector3(0, 8.72, -0.56), PI)
+	_saloon_label.outline_modulate = Color("e8d8b4")
+	var tagline := _label(tr("SIGN_SALOON_SMALL"), 62, Color("3b2416"), facade, Vector3(0, 7.53, -0.56), PI)
+	tagline.outline_modulate = Color("e8d8b4")
+	var porch_props := StaticBody3D.new() # porch dressing and the firewood stack of the exterior model
+	level.add_child(porch_props)
+	for box: Array in [[Vector3(0.65, 0.95, 0.65), Vector3(-4.9, 0.5, 1.0)], [Vector3(0.65, 0.95, 0.65), Vector3(5.3, 0.5, 0.75)],
+			[Vector3(1.7, 0.9, 0.5), Vector3(-3.0, 0.45, 0.6)], [Vector3(0.8, 1.2, 0.8), Vector3(4.2, 0.6, 0.8)],
+			[Vector3(0.7, 1.7, 2.8), Vector3(-6.7, 0.85, -2.3)]]:
+		_shape(porch_props, box[0], box[1])
 	var rails := StaticBody3D.new() # hitching rails in front of the porch (facade model)
 	level.add_child(rails)
 	for x: float in [-3.15, 3.15]:
@@ -560,6 +569,11 @@ func _build_saloon() -> void:
 		_light(p - Vector3(0.3, -0.1, 0), 1.2, 6.0)
 	for p: Vector3 in FIXED_CHANDELIERS:
 		_chandelier(p)
+	# red and cream bunting over the back bar and the windows (owner's concept)
+	for swag: Array in [[Vector3(-5.84, 3.82, -4.5), -PI / 2], [Vector3(-5.84, 3.82, -7.5), -PI / 2],
+			[Vector3(5.84, 3.82, -2.2), PI / 2], [Vector3(5.84, 3.82, -6.6), PI / 2], [Vector3(5.84, 3.82, -13.6), PI / 2],
+			[Vector3(-4.0, 3.82, -0.16), 0.0], [Vector3(4.0, 3.82, -0.16), 0.0], [Vector3(-3.4, 3.82, -15.84), PI]]:
+		_inst("bunting_swag", swag[0], swag[1])
 
 
 func _box(size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
@@ -1049,8 +1063,8 @@ func _apply_upgrades(rebake: bool) -> void:
 		_apply_quality()
 	if _saloon_label:
 		var gold := Game.upgrade_level("gold_sign") > 0
-		_saloon_label.modulate = Color("ffd36a") if gold else Color("efe3c8")
-		_saloon_label.outline_modulate = Color("a4452c") if gold else Color("2b2724")
+		_saloon_label.modulate = Color("d99a1e") if gold else Color("3b2416")
+		_saloon_label.outline_modulate = Color("3b2416") if gold else Color("e8d8b4")
 	if changed and rebake:
 		level.bake_navigation_mesh(false)
 
