@@ -3,10 +3,12 @@ extends CharacterBody3D
 ## A hired employee (Game.STAFF) working in the saloon on the real navmesh:
 ## - waiter: takes an order nobody handles yet, pulls it at the tap, walks it to the customer (Customer.deliver);
 ## - cleaner: clears dirty tables and takes the mugs to the sink;
+## - dishwasher: Dr Quackenbush after the tonic sabotage (free, a few days), works like the cleaner;
 ## - musician: plays at the piano (customers get +15 % patience, applied in Customer).
 ## Works while the saloon is open, otherwise waits by the bar.
 
-const REST := {"waiter": Vector3(-2.2, 0, -3.0), "cleaner": Vector3(-2.2, 0, -11.0), "musician": Vector3(4.0, 0.3, -14.2)}
+const REST := {"waiter": Vector3(-2.2, 0, -3.0), "cleaner": Vector3(-2.2, 0, -11.0), "musician": Vector3(4.0, 0.3, -14.2),
+	"dishwasher": Vector3(-2.2, 0, -9.0)}
 const SINK := Vector3(-2.4, 0, -9.9)
 
 var role := "waiter"
@@ -48,7 +50,7 @@ func _ready() -> void:
 	add_child(agent)
 	visual = CharacterVisual.new()
 	add_child(visual)
-	visual.apply_look(Archetypes.roll(String(Game.STAFF[role].arch), rng))
+	visual.apply_look(StoryDirector.quack_look() if role == "dishwasher" else Archetypes.roll(String(Game.STAFF[role].arch), rng))
 	set_meta("staff_role", role)
 
 
@@ -120,7 +122,7 @@ func _think() -> void:
 		return
 	match role:
 		"waiter": _waiter()
-		"cleaner": _cleaner()
+		"cleaner", "dishwasher": _cleaner()
 		"musician": _musician()
 
 

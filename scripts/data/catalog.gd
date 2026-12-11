@@ -3,7 +3,7 @@ class_name Catalog
 ##  - DRINKS: what customers order (40 fictional drinks from the V13 pack + the 3 house taps).
 ##    Fields: name (tr key), family, container (a glass id), color, icon, buy (price of one serving
 ##    bought ready-made), sell (menu price), recipe {ingredient: n}, prep (seconds to mix a batch),
-##    rarity, unlock {rep | day | license}, likes (customer archetypes that favour it).
+##    rarity, unlock {rep | day | license | story flag}, likes (customer archetypes that favour it).
 ##  - INGREDIENTS: raw goods bought in packs and mixed into drinks at the bar.
 ##  - CONTAINERS: glassware (3D models glass_*); a drink can only be served once its container is owned.
 ## Balance (tests/econ_sim.gd): house taps cost a keg refill per serving (tap_cost) so they are not free money.
@@ -47,6 +47,8 @@ const _D := {
 	"cocktail_sunrise": ["cocktail", "sunrise", "wine", "f27a3a", 1, {"orange": 2, "cherries": 1}, 14, {"rep": 1.0}, ["commoner", "traveler"]],
 	"cocktail_cherry": ["cocktail", "cherry", "coupe", "c8283a", 1, {"cherries": 2, "sugar": 1}, 14, {"rep": 1.5}, ["outlaw", "commoner"]],
 	"cocktail_mint": ["cocktail", "mint", "rocks", "7ac89a", 1, {"mint": 2, "sugar": 1, "lime": 1}, 14, {"rep": 1.5}, ["sheriff", "merchant"]],
+	# Act II reward (Story tonic quest): no alcohol, no effect, sells very well
+	"honest_tonic": ["cocktail", "mint", "pint", "b5d98a", 1, {"mint": 1, "lime": 1, "sugar": 1}, 10, {"story": "honest_tonic"}, ["farmer", "commoner", "traveler", "merchant", "preacher", "miner", "cowboy"]],
 	"cocktail_red": ["cocktail", "red_martini", "coupe", "a01830", 2, {"cherries": 2, "grapes": 1, "sugar": 1}, 15, {"rep": 2.5}, ["banker", "stranger"]],
 	# craft spirits
 	"craft_chili": ["craft", "chili", "shot", "d8402a", 2, {"chili": 3, "sugar": 1}, 16, {"license": "spirits", "rep": 1.5}, ["outlaw", "cowboy"]],
@@ -146,6 +148,8 @@ static func ids_of(family: String) -> Array:
 ## Why a drink is not available yet ("" = unlocked): used by the store and the bar menu.
 static func lock_reason(id: String) -> String:
 	var u: Dictionary = get_drink(id).unlock
+	if u.has("story") and not Game.story_flag(u.story):
+		return "LOCK_STORY"
 	if u.has("license") and not Game.licenses.has(u.license):
 		return "LOCK_LICENSE_" + String(u.license).to_upper()
 	if u.has("rep") and Game.reputation < float(u.rep):

@@ -1,6 +1,6 @@
 class_name Journal
 ## Quest journal (action "journal", J): the act in progress, the current objective, the notables'
-## signatures, the evidence and Ezra's payments. Read-only: everything comes from Game.story through Story.
+## signatures, the evidence, the tonic quest steps and Ezra's payments. Read-only: everything comes from Game.story through Story.
 
 
 static func open(ui: GameUI) -> void:
@@ -20,6 +20,15 @@ static func open(ui: GameUI) -> void:
 		clue.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		clue.custom_minimum_size.x = 480
 		box.add_child(clue)
+	var steps := Story.tonic_steps(Game.story)
+	if not steps.is_empty(): # Act II quest: one line per step, ASCII markers
+		box.add_child(UITheme.overline(_t("TONIC_TITLE"), UITheme.GOLD))
+		for st: Array in steps:
+			var worst: bool = st[0] == "TONIC_END_ACCEPT"
+			var l := UITheme.label(("[x] " if st[1] else "[ ] ") + _t(st[0]), UITheme.FS_BODY, UITheme.BRICK if worst else (UITheme.SAGE if st[1] else UITheme.CREAM))
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.custom_minimum_size.x = 480
+			box.add_child(l)
 	if not Game.story.payments.is_empty():
 		box.add_child(UITheme.overline(_t("JOURNAL_PAYMENTS"), UITheme.GOLD))
 		add_payments(box)

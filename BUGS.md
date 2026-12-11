@@ -1,3 +1,10 @@
+## Slice 4 Tonic quest
+
+- The guide, Quackenbush and Amos move by tween (no avoidance); the chase loop around the stable is hand-placed and not checked by eye for clipping.
+- Cured customers rebuild their character mesh (apply_look) once: a one-frame hitch is possible with many green customers.
+- The day-6 calendar entry `tonic_start` is not in `Story.ACTIVE`: day 6 can still roll a random event on top of the quest.
+- The 3rd-day closure only closes the doors when the player opens them; the morning (shops, bank) still works.
+
 ## Slice 3 Monday Raiders
 
 - Raiders and bandits move by tween along navmesh points (like Cornelius): no avoidance, they can pass through people.

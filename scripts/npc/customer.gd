@@ -50,6 +50,11 @@ var arch_override := ""        # residents keep their own look
 var resident: Resident
 var display_name := ""
 var _tipsy := false # happy customers sometimes stagger out
+var green := false ## on Dr Quackenbush's tonic (Story.green_chance): green face, odd captions, patience x2 drain
+var _caption: Label3D
+var _caption_t := 0.0
+var _skin := Color.WHITE # skin before the tonic, restored by cure()
+const GREEN_SKIN := Color("8fcf4a")
 
 
 func setup(w: Node, id: String, seed_value: int) -> void:
@@ -77,7 +82,13 @@ func _ready() -> void:
 	add_child(agent)
 	visual = CharacterVisual.new()
 	add_child(visual)
-	visual.apply_look(Archetypes.roll(arch_override if arch_override != "" else data.arch, rng))
+	var gc := Story.green_chance(Game.story, Game.day)
+	green = gc > 0.0 and rng.randf() < gc # no extra roll before the quest: same customers as before
+	var look := Archetypes.roll(arch_override if arch_override != "" else data.arch, rng)
+	_skin = look.colors.skin
+	if green:
+		look.colors.skin = _skin.lerp(GREEN_SKIN, 0.7)
+	visual.apply_look(look)
 	bubble = Label3D.new()
 	bubble.position.y = 2.45
 	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -105,6 +116,17 @@ func _ready() -> void:
 	_bar.position.y = 2.25
 	_bar.visible = false
 	add_child(_bar)
+	_caption = Label3D.new()
+	_caption.position.y = 3.25
+	_caption.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_caption.font_size = 34
+	_caption.outline_size = 10
+	_caption.fixed_size = true
+	_caption.pixel_size = 0.0006
+	_caption.modulate = Color("b5e86a")
+	_caption.outline_modulate = Color("2b2724")
+	_caption_t = rng.randf() * 10.0
+	add_child(_caption)
 	speed = data.speed
 	patience_max = BASE_PATIENCE * data.patience * (1.25 if Game.upgrade_level("piano") > 0 else 1.0) * Game.skill_mult("serving") * (1.0 + Game.comfort() * Furniture.COMFORT_STEP) * (1.15 if Game.staff.has("musician") else 1.0) * Game.event_mult("patience")
 	patience = patience_max
@@ -169,7 +191,7 @@ func _physics_process(delta: float) -> void:
 		_move(delta)
 	match state:
 		State.WAITING_SEAT:
-			patience -= delta * 0.6
+			patience -= delta * 0.6 * drain()
 			timer -= delta
 			if timer <= 0.0:
 				timer = 1.0
@@ -178,7 +200,7 @@ func _physics_process(delta: float) -> void:
 				leave(false)
 		State.ORDERING:
 			seated_time += delta
-			patience -= delta * (1.6 if world.has_rowdy() else 1.0)
+			patience -= delta * (1.6 if world.has_rowdy() else 1.0) * drain()
 			if trouble_at > 0.0 and seated_time > trouble_at:
 				_go_rowdy()
 			elif patience <= 0.0:
@@ -200,6 +222,23 @@ func _physics_process(delta: float) -> void:
 				Game.sfx("grumble", global_position)
 				leave(false, false)
 	_update_bubble()
+
+
+## Patience drain factor: tonic drinkers want more tonic, now.
+func drain() -> float:
+	return Story.GREEN_DRAIN if green else 1.0
+
+
+## Painted sarsaparilla instead of tonic: back to normal colour, at once.
+func cure() -> void:
+	if not green:
+		return
+	green = false
+	visual.look.colors.skin = _skin
+	visual.apply_look(visual.look)
+	_caption.text = tr("GREEN_CURED")
+	_caption.modulate = UITheme.CREAM
+	_caption_t = -3.0
 
 
 func _on_entered() -> void:
@@ -395,6 +434,11 @@ func react(icon: String, seconds := 1.6) -> void:
 
 
 func _update_bubble() -> void:
+	_caption_t += get_physics_process_delta_time()
+	if green: # rhymes, opera, giant rabbits: a new one every few seconds
+		_caption.text = "~ %s ~" % tr("GREEN_SAY_%d" % (int(_caption_t / 4.0) % Story.GREEN_CAPTIONS + 1))
+	elif _caption_t >= 0.0 and _caption.text != "":
+		_caption.text = ""
 	if _react_t > 0.0:
 		_react_t -= get_physics_process_delta_time()
 		if _react_t <= 0.0:

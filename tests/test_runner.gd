@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_story, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause]
+		test_day_cycle, test_story, test_tonic, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -92,7 +92,7 @@ func test_economy() -> void:
 
 func test_catalog() -> void:
 	var ids := Catalog.all_ids()
-	check(ids.size() == 43, "43 drinks (3 taps + 40 V13)")
+	check(ids.size() == 44, "44 drinks (3 taps + 40 V13 + Honest Tonic)")
 	var bad := 0
 	for id: String in ids:
 		var d := Catalog.get_drink(id)
@@ -711,6 +711,152 @@ func test_raid_rules() -> void:
 			"NOTE_RAID_LOST", "NOTE_RAID_TIP", "OPT_RAID_SHERIFF", "WANTED_PIE", "WANTED_BANDAGES", "NOTE_AMBUSH_WARN", "NOTE_AMBUSH_LOST",
 			"NOTE_AMBUSH_FLOUR", "NOTE_AMBUSH_CLEAR", "PROMPT_SPOT_BANDIT", "BANDIT_SORRY", "RAID_TAG_BREAK", "RAID_TAG_ROPED", "RAID_TAG_JAILED"]:
 		check(tr(k) != k, "raid string %s exists" % k)
+
+
+## Dr Quackenbush's Miracle Tonic (GDD 4.5): trigger, steps, the three answers, green customers, save.
+func test_tonic() -> void:
+	var s := Story.fresh()
+	check(not Story.tonic_due(5, 4, s) and Story.tonic_due(6, 1, s) and Story.tonic_due(4, 5, s), "the tonic quest opens on day 6 or at level 5")
+	check(Story.green_chance(s, 6) == 0.0 and Story.tonic_steps(s).is_empty(), "no green customers before the quest")
+	Game.reset_new_game()
+	Game.day = 5
+	Game.xp = 0
+	Game._story_morning()
+	check(Game.story.tonic == Story.Tonic.NONE, "day 5, level 1: not yet")
+	Game.day = 6
+	Game._story_morning()
+	check(Game.story.tonic == Story.Tonic.SYMPTOMS and Story.green_chance(Game.story, 6) > 0.0, "day 6: symptoms, green customers")
+	check(Story.objective(6, Game.story) == "OBJ_TONIC_1" and Story.tonic_steps(Game.story).size() == 2, "journal: symptoms and investigation")
+	Game.reset_new_game()
+	Game.day = 3
+	while Game.level() < 5:
+		Game.add_xp("day")
+	Game._story_morning()
+	check(Game.story.tonic == Story.Tonic.SYMPTOMS, "level 5 before day 6: the quest starts too")
+	check(not Game.tonic_choice("accept"), "no offer before the crate is found")
+	Game.tonic_found()
+	check(Game.story.tonic == Story.Tonic.DILEMMA and Story.objective(8, Game.story) == "OBJ_TONIC_2" and Story.tonic_steps(Game.story).size() == 3,
+		"crate found: the dilemma")
+	var c := Customer.new()
+	check(c.drain() == 1.0, "a normal customer: normal patience")
+	c.green = true
+	check(c.drain() == 2.0 and Story.GREEN_DRAIN == 2.0, "a green customer loses patience twice as fast")
+	c.free()
+	# save / load mid-quest
+	var d := Game.to_dict()
+	Game.reset_new_game()
+	check(Game.from_dict(JSON.parse_string(JSON.stringify(d))) and Game.story.tonic == Story.Tonic.DILEMMA, "the quest step survives a save (JSON)")
+	check(Story.sanitize({"tonic": 9, "tonic_path": "x", "quack_days": 99}).tonic == Story.Tonic.DONE
+		and Story.sanitize({"tonic": 9, "tonic_path": "x"}).tonic_path == "denounce" and Story.sanitize({"quack_days": 99}).quack_days == Story.QUACK_DAYS
+		and Story.sanitize({"tonic_path": "accept"}).tonic_path == "", "bad tonic save data is sanitised")
+	# accept: cash now, reputation collapse, closed on the 3rd day, no signature
+	var base := Game.to_dict().duplicate(true)
+	Game.money = 100
+	Game.reputation = 3.0
+	check(Game.tonic_choice("accept") and Game.money == 100 + Story.TONIC_CASH and Game.story.signatures.is_empty() and not Game.tonic_choice("accept"),
+		"accept: +200 $ once, no signature")
+	check(Catalog.lock_reason("honest_tonic") == "LOCK_STORY" and Story.tonic_steps(Game.story).back()[0] == "TONIC_END_ACCEPT", "accept: no Honest Tonic, journal says worst path")
+	var day0 := Game.day
+	check(Story.green_chance(Game.story, day0 + 1) > Story.green_chance(base.story, day0), "accept: green customers spike")
+	for i in Story.TONIC_CLOSED_AFTER:
+		Game.day += 1
+		Game._story_morning()
+	check(is_equal_approx(Game.reputation, 3.0 - Story.TONIC_REP_DROP * Story.TONIC_CLOSED_AFTER) and Game.saloon_closed() and Game.day == day0 + 3,
+		"accept: reputation collapses, the sheriff closes the saloon on the 3rd day")
+	Game._begin_prep()
+	Game.open_saloon()
+	check(Game.phase == Game.Phase.LAST_CALL, "closed day: the saloon closes at once")
+	Game.day += 1
+	check(not Game.saloon_closed() and Story.green_chance(Game.story, Game.day) == 0.0, "after the closure: open again, no more green")
+	# denounce
+	Game.from_dict(base.duplicate(true))
+	var rep := Game.reputation
+	check(Game.tonic_choice("denounce") and Game.story.signatures == ["hattie"] and Game.reputation > rep and Catalog.lock_reason("honest_tonic") == "",
+		"denounce: Hattie's signature, Honest Tonic unlocked")
+	check(Story.green_chance(Game.story, Game.day + 1) < Story.green_chance(base.story, Game.day) and Story.green_chance(Game.story, Game.day + 2) == 0.0
+		and Story.tonic_closed_day(Game.story) == -1 and Game.staff.is_empty(), "denounce: the green fades, no closure, no dishwasher")
+	# sabotage
+	Game.from_dict(base.duplicate(true))
+	rep = Game.reputation
+	check(Game.tonic_choice("sabotage") and Game.story.signatures == ["hattie"] and Game.reputation >= rep + Story.TONIC_REP.sabotage - 0.001
+		and Story.green_chance(Game.story, Game.day) == 0.0 and Game.story_flag("honest_tonic"), "sabotage: cured at once, signature, reputation, Honest Tonic")
+	check(Game.staff.has("dishwasher") and Game.wages() == 0 and Game.story.quack_days == Story.QUACK_DAYS, "sabotage: Quackenbush washes mugs for free")
+	d = Game.to_dict()
+	Game.reset_new_game()
+	Game.from_dict(JSON.parse_string(JSON.stringify(d)))
+	check(Game.story.tonic_path == "sabotage" and Game.staff.has("dishwasher") and Game.story.quack_days == Story.QUACK_DAYS, "the outcome and the dishwasher survive a save")
+	for i in Story.QUACK_DAYS - 1:
+		Game.day += 1
+		Game._story_morning()
+	check(Game.staff.has("dishwasher"), "still washing on day 4")
+	Game.day += 1
+	Game._story_morning()
+	check(not Game.staff.has("dishwasher") and Game.story.quack_days == 0, "after 5 days he leaves town")
+	var drink := Catalog.get_drink("honest_tonic")
+	check(drink.family == "cocktail" and drink.likes.size() >= 6 and drink.sell > drink.buy and tr(drink.name) != drink.name, "Honest Tonic: a popular, profitable drink")
+	for k: String in ["NOTE_TONIC_START", "TONIC_LETTER", "TONIC_OFFER", "OPT_TONIC_ACCEPT", "OPT_TONIC_SABOTAGE_NEED", "GREEN_SAY_1", "GREEN_SAY_4", "GREEN_CURED",
+			"DLG_NORA_TONIC", "QUACK_HOP", "TONIC_END_SABOTAGE", "OBJ_TONIC_ACCEPT", "STAFF_DISHWASHER_DESC", "LOCK_STORY", "INSIGHT_TONIC_CLOSED"]:
+		check(tr(k) != k, "tonic string %s exists" % k)
+	Game.reset_new_game()
+
+
+## The tonic in the world: the crate, the guide, the offer, the chase, the cure, the dishwasher.
+func test_tonic_world() -> void:
+	Game.reset_new_game()
+	for c in world.customers.get_children():
+		c.queue_free()
+	var d: StoryDirector = world.story
+	Game.day = 6
+	Game.start_tonic()
+	d.sync_tonic()
+	check(d.tonic_crate != null and d.tonic_crate.global_position.distance_to(world.buildings.stable.global_position) < 8.0 and d.guide != null,
+		"symptoms: a crate behind the stable, a green customer by the doors")
+	check(Dialogue.greeting(Residents.get_data("nora")) == "DLG_NORA_TONIC", "Nora: it's the doctor, I tell you")
+	var path := NavigationServer3D.map_get_path(world.get_world_3d().navigation_map, StoryDirector.GUIDE_FROM, StoryDirector.TONIC_CRATE + Vector3(-1.2, 0, 0.4), true)
+	check(path.size() > 2 and path[path.size() - 1].distance_to(StoryDirector.TONIC_CRATE) < 2.5, "the guide's walk follows the navmesh to the crate (%d points)" % path.size())
+	world.player.global_position = d.guide.global_position + Vector3(0, 0, 1)
+	d.follow_guide()
+	check(d.guide_walking, "following the green customer")
+	world.player.global_position = Vector3(-30, 0.05, 8)
+	d.enabled = true
+	await _frames(3)
+	check(not d.guide_walking and d.guide != null and d.guide.global_position.distance_to(StoryDirector.GUIDE_FROM) < 0.1, "lost him: the walk starts over")
+	d.enabled = false
+	Game.open_saloon()
+	world._spawn_timer = INF
+	world._trouble_sent = true
+	var greens := 0
+	for i in 20:
+		if world.spawn_customer("traveler").green:
+			greens += 1
+	check(greens > 0 and greens < 20, "some customers come in green (%d / 20)" % greens)
+	d.inspect_crate()
+	check(Game.story.tonic == Story.Tonic.DILEMMA and d.quack != null and world.ui.is_modal_open(), "the crate: the letter and Quackenbush's offer")
+	world.ui.close_modal()
+	world.player.set_held("")
+	check(not d.tonic_choice("sabotage"), "sabotage needs a sarsaparilla in hand")
+	world.player.set_held("sarsaparilla")
+	check(d.tonic_choice("sabotage") and world.player.held == "" and d.quack == null, "flasks swapped")
+	check(not world.customers.get_children().any(func(c: Node) -> bool: return c is Customer and c.green), "everybody cured at once")
+	await _frames(3)
+	check(world.staff_root.get_children().any(func(n: Node) -> bool: return n.get_meta("staff_role", "") == "dishwasher"), "Quackenbush reports to the sink")
+	d.sync_tonic()
+	check(d.tonic_crate == null and d.guide == null, "quest done: crate and guide gone")
+	# the chase (denounce)
+	Game.story.tonic = Story.Tonic.DILEMMA
+	Game.story.tonic_path = ""
+	d.sync_tonic()
+	var q := d.quack
+	check(d.tonic_choice("denounce") and is_instance_valid(q) and Game.story.signatures == ["hattie"], "denounce: the chase starts")
+	Engine.time_scale = 8.0
+	var wq: WeakRef = weakref(q)
+	q = null
+	check(await _until(func() -> bool: return wq.get_ref() == null, 2000), "about 20 s later Amos has him")
+	Engine.time_scale = 1.0
+	for c in world.customers.get_children():
+		c.queue_free()
+	Game.reset_new_game()
+	await _frames(3)
 
 
 ## Monday raid and ambush in the world: each counter, the till, the poster, the bandits.

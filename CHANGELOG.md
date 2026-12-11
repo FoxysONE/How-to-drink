@@ -1,3 +1,13 @@
+## 2026-12-11 - Slice 4: Dr Quackenbush's Miracle Tonic (branch story/act1)
+
+- Act II quest (GDD 4.5), opens on day 6 or at level 5 (`Story.tonic_due`), state in `Game.story` (`tonic` step, `tonic_path`, `tonic_day`, `quack_days`; saved, sanitised).
+- Step 1, symptoms: 30 % of customers come in green (green face, rotating "~" captions: rhymes, "La la LAAA! (Verdi)", giant rabbits, moustache) and lose patience twice as fast. Nora: "It's the doctor, I tell you!"
+- Step 2, investigation: a green customer waits by the saloon doors; E to follow him (navmesh walk) to the crate of flasks behind the stable; more than 10 m behind and he forgets, the walk starts over. The crate also works without the guide.
+- Step 3, the dilemma (letter + "50 % for you, my friend"): denounce (Amos follows the doctor hopping on one foot around the stable for ~20 s, arrest; green fades over 2 days; Hattie's signature), sabotage (needs a sarsaparilla in hand: everyone cured at once, "Huh, I stopped singing"; Quackenbush washes mugs for free for 5 days as the new `dishwasher` staff role; Hattie's signature; +0.3 rep), accept (+200 $, 70 % green customers, -0.5 rep each of the next 3 mornings, the sheriff closes the saloon on the 3rd day: the doors close as soon as they open; no signature, labelled the worst choice in the menu, the notes, the journal and the day summary).
+- Honest Tonic (non-alcoholic, mint/lime/sugar, pint, pale green, liked by 7 archetypes) unlocked by denounce or sabotage (`Catalog` unlock `{"story": flag}`, LOCK_STORY).
+- Journal: quest block with [x] / [ ] steps and the outcome. Debug: `--force-event=tonic` starts the quest on day 1.
+- Tests 723 -> 778.
+
 ## 2026-12-11 - Slice 3: Monday Raiders and ambushes (branch story/act1)
 
 - Monday Raiders (GDD 4.1, `scripts/world/raid.gd`): every Monday from Act II (day 7 = 2-man introduction; Act III 4, Act IV+ 6, on foot: "they forgot the horses"), 50 % of Mondays in Act V / free play, never during catch-up. At 15:00 in PREP (or as soon as the doors open): gunshot, "IT'S MONDAY!" shot, residents run home (RUN pose) and stay there, the gang heads for the saloon doors with a 75 s clock above Mortimer.

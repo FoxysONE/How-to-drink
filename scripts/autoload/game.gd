@@ -37,6 +37,8 @@ const STAFF := {
 	"cleaner": {"name": "STAFF_CLEANER", "desc": "STAFF_CLEANER_DESC", "wage": 10, "level": 1, "arch": "commoner", "speed": 1.6},
 	"waiter": {"name": "STAFF_WAITER", "desc": "STAFF_WAITER_DESC", "wage": 18, "level": 2, "arch": "hotelier", "speed": 1.8, "tip_share": 0.7},
 	"musician": {"name": "STAFF_MUSICIAN", "desc": "STAFF_MUSICIAN_DESC", "wage": 14, "level": 3, "arch": "musician", "speed": 1.3},
+	# not for hire: ruined Dr Quackenbush washes mugs for free after the tonic sabotage (works like the cleaner)
+	"dishwasher": {"name": "STAFF_DISHWASHER", "desc": "STAFF_DISHWASHER_DESC", "wage": 0, "level": 99, "arch": "preacher", "speed": 1.2, "story": true},
 }
 
 ## Daily events (V0.8): at most one per day, announced in the morning, never twice in a row, none on day 1.
@@ -223,6 +225,9 @@ func open_saloon() -> void:
 		tutorial_event("open")
 		phase_changed.emit(phase)
 		notify(tr("NOTE_OPEN"))
+		if saloon_closed(): # the tonic deal: a lost day
+			notify(tr("NOTE_TONIC_CLOSED"))
+			last_call()
 
 
 func last_call() -> void:
@@ -263,6 +268,8 @@ func finish_day() -> Dictionary:
 		"event": event, "unhappy": stats.unhappy, "wrong": stats.get("wrong", 0), "rush_served": stats.get("rush_served", 0),
 	}
 	report.insights = day_insights(report, comfort())
+	if saloon_closed():
+		report.insights.insert(0, tr("INSIGHT_TONIC_CLOSED"))
 	phase = Phase.SUMMARY
 	phase_changed.emit(phase)
 	money_changed.emit(money)
@@ -886,6 +893,7 @@ func add_signature(id: String) -> bool:
 func _story_morning() -> void:
 	if day == Story.LOAN_OFFER_DAY + 1 and story.payments.is_empty():
 		_grant_plan()
+	_tonic_morning()
 	for i: int in Story.missed_payments(day, story.payments):
 		story.payments[i] = Story.Pay.MISSED
 		set_story_flag("missed_payment_%d" % (i + 1))
@@ -902,6 +910,60 @@ func _grant_plan() -> void:
 	var i := Story.next_payment(story.payments)
 	if i >= 0:
 		notify(tr("NOTE_LOAN_PLAN") % [Story.LOAN_GRANT, Story.PAYMENTS[i][1], Story.PAYMENTS[i][0]])
+
+
+## Dr Quackenbush's Miracle Tonic (GDD 4.5): opens with Act II; the tonic's aftermath and the dishwasher's days.
+func _tonic_morning() -> void:
+	if Story.tonic_due(day, level(), story):
+		start_tonic()
+	var since := day - int(story.tonic_day)
+	if story.tonic_path == "accept" and since >= 1 and since <= Story.TONIC_CLOSED_AFTER:
+		change_reputation(-Story.TONIC_REP_DROP)
+		notify(tr("NOTE_TONIC_SHERIFF") if since == Story.TONIC_CLOSED_AFTER else tr("NOTE_TONIC_WORSE"))
+	if int(story.quack_days) > 0:
+		story.quack_days -= 1
+		if story.quack_days == 0:
+			dismiss("dishwasher")
+			notify(tr("NOTE_QUACK_GONE"))
+
+
+func start_tonic() -> void:
+	if int(story.tonic) == Story.Tonic.NONE:
+		story.tonic = Story.Tonic.SYMPTOMS
+		notify(tr("NOTE_TONIC_START"))
+
+
+## The crate of flasks behind the stable is found: Quackenbush makes his offer.
+func tonic_found() -> void:
+	if int(story.tonic) == Story.Tonic.SYMPTOMS:
+		story.tonic = Story.Tonic.DILEMMA
+
+
+## The player's answer to "50 % for you, my friend" (StoryDirector plays the scene). False if not offered.
+func tonic_choice(path: String) -> bool:
+	if int(story.tonic) != Story.Tonic.DILEMMA or not path in Story.TONIC_PATHS:
+		return false
+	story.tonic = Story.Tonic.DONE
+	story.tonic_path = path
+	story.tonic_day = day
+	if path == "accept":
+		earn(Story.TONIC_CASH, 0)
+		notify(tr("NOTE_TONIC_ACCEPT") % Story.TONIC_CASH)
+		return true
+	add_signature("hattie")
+	set_story_flag("honest_tonic")
+	change_reputation(Story.TONIC_REP[path])
+	notify(tr("NOTE_TONIC_" + path.to_upper()))
+	if path == "sabotage":
+		story.quack_days = Story.QUACK_DAYS
+		staff["dishwasher"] = 1
+		staff_changed.emit()
+	return true
+
+
+## True on the day the sheriff closes the saloon (the accepted tonic deal).
+func saloon_closed() -> bool:
+	return day == Story.tonic_closed_day(story)
 
 
 ## The misaddressed love letter (GDD 4.9): true when `id` is today's recipient (tomorrow: the wedding festival).

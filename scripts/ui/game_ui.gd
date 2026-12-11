@@ -469,12 +469,14 @@ func open_ledger() -> void:
 	box.add_child(UITheme.overline(tr("LEDGER_STAFF"), UITheme.GOLD))
 	for role: String in Game.STAFF:
 		var st: Dictionary = Game.STAFF[role]
+		if st.get("story", false) and not Game.staff.has(role):
+			continue
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 16)
 		var text := VBoxContainer.new()
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text.add_child(UITheme.heading(tr(st.name) + "  -  " + tr("STAFF_WAGE") % int(st.wage), UITheme.FS_BODY))
-		text.add_child(UITheme.muted(tr(st.desc)))
+		text.add_child(UITheme.muted(tr(st.desc) if not st.get("story", false) else tr("STAFF_DISHWASHER_DESC") % int(Game.story.quack_days)))
 		row.add_child(text)
 		var hired := Game.staff.has(role)
 		var locked := Game.level() < int(st.level)
@@ -599,6 +601,35 @@ func open_raid(boss: Node3D) -> void:
 	sheriff.disabled = raid.sheriff_in >= 0.0
 	box.add_child(sheriff)
 	box.add_child(UITheme.button(tr("DLG_BYE"), close_modal, "ghost"))
+
+
+## Dr Quackenbush's offer behind the stable (StoryDirector.inspect_crate): the letter, then three answers.
+func open_tonic(d: StoryDirector) -> void:
+	var box := _open_modal("incident")
+	box.add_child(UITheme.overline(tr("TONIC_TITLE"), UITheme.SAGE))
+	box.add_child(UITheme.title(tr("QUACK_NAME"), UITheme.FS_H2))
+	for key: String in ["TONIC_LETTER", "TONIC_OFFER"]:
+		var line := UITheme.label(tr(key), UITheme.FS_BODY if key == "TONIC_LETTER" else UITheme.FS_LEAD, UITheme.MUTED if key == "TONIC_LETTER" else UITheme.CREAM)
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD
+		line.custom_minimum_size.x = 520
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(line)
+	box.add_child(HSeparator.new())
+	var has_sarsa := world.player.held == "sarsaparilla"
+	for path: String in Story.TONIC_PATHS:
+		var text := tr("OPT_TONIC_" + path.to_upper())
+		if path == "accept":
+			text = text % Story.TONIC_CASH
+		elif path == "sabotage" and not has_sarsa:
+			text = tr("OPT_TONIC_SABOTAGE_NEED")
+		var b := UITheme.button(text, func() -> void:
+			if d.tonic_choice(path):
+				close_modal())
+		b.custom_minimum_size.x = 520
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD
+		b.disabled = path == "sabotage" and not has_sarsa
+		box.add_child(b)
+	box.add_child(UITheme.button(tr("OPT_TONIC_LATER"), close_modal, "ghost"))
 
 
 func _open_summary(r: Dictionary) -> void:

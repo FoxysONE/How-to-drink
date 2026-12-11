@@ -4,7 +4,8 @@ extends Node
 ## day 1, Bessie on the bank porch from day 3, the hygiene inspection on day 5. Game.roll_event skips
 ## the random event on those days; the day-2 troublemaker is timed by SaloonWorld. Also: the bailiff's
 ## SEIZED tables, Bessie's encores, the photographer, Old Gus's gold rush, the Monday raid (Raid) with
-## Mortimer's WANTED poster, and the ambush bandits on the west road. State goes through Game.
+## Mortimer's WANTED poster, the ambush bandits on the west road, and Dr Quackenbush's tonic quest (Act II:
+## a green customer to follow, the crate of flasks behind the stable, the offer, the chase). State goes through Game.
 
 const INSPECTOR_SPOT := Vector3(0.6, 0, -2.7) ## just inside the saloon doors, facing the room
 const INSPECTION_AFTER := 20.0 ## seconds after opening
@@ -29,6 +30,17 @@ var _gus_told := false
 var raid: Raid
 var bandits: Array[CharacterVisual] = []
 var _wanted: Label3D
+const TONIC_CRATE := Vector3(17.0, 0, 34.2) ## behind the stable (town_shed), before the rails
+const GUIDE_FROM := Vector3(2.2, 0, 5.0) ## a green customer waits by the saloon doors
+const GUIDE_RANGE := 10.0 ## farther than this from the player and he loses interest (the step resets)
+const CHASE_HOP := 0.7 ## seconds per hop; about 28 hops = the 20 s chase around the stable
+const CHASE_LOOP := [Vector3(22.8, 0, 34.6), Vector3(23.2, 0, 26.6), Vector3(12.6, 0, 26.4), Vector3(12.2, 0, 34.6)]
+var tonic_crate: Node3D
+var quack: CharacterVisual
+var guide: CharacterVisual
+var guide_walking := false
+var _guide_tw: Tween
+var _guide_tag: Label3D
 
 
 func _ready() -> void:
@@ -56,6 +68,9 @@ func _process(delta: float) -> void:
 		return
 	sync_seized()
 	sync_ambush()
+	sync_tonic()
+	if guide_walking and guide.global_position.distance_to(world.player.global_position) > GUIDE_RANGE:
+		lose_guide()
 	if raid == null and Game.event == "raiders" and not Game.story_flag("raid_%d" % Game.day) \
 			and (Game.phase == Game.Phase.OPEN or (Game.phase == Game.Phase.PREP and Game.hour() >= Story.RAID_HOUR)) \
 			and not world.ui.is_modal_open() and not Game.build_active \
@@ -118,6 +133,8 @@ func sheriff_visit() -> void:
 
 # ------------------------------------------------------------------ day 3: the Reverend's cow
 func _morning() -> void:
+	if Game.forced_event() == "tonic": # debug: the quest from day 1
+		Game.start_tonic()
 	if Game.story_flag("photo"):
 		hang_photo()
 	sync_wanted()
@@ -239,6 +256,207 @@ func spot_bandit(b: CharacterVisual) -> void:
 	if bandits.is_empty():
 		Game.clear_ambush()
 		Game.sfx("success")
+
+
+# ------------------------------------------------------------------ Dr Quackenbush's tonic (GDD 4.5)
+## Dr Quackenbush: the Reverend's archetype in a bottle-green coat with a fluo bowtie (distinct seed).
+static func quack_look() -> Dictionary:
+	var r := RandomNumberGenerator.new()
+	r.seed = 1847
+	var look := Archetypes.roll("preacher", r)
+	look.colors.jacket = Color("4f6b3a")
+	look.colors.sleeve = look.colors.jacket
+	look.colors.accent = Color("9ccf3a")
+	look.colors.hat = Color("3a4a2a")
+	return look
+
+
+## Props of the current step: the crate (and the green guide) while investigating, the doctor at his crate
+## while the offer stands.
+func sync_tonic() -> void:
+	var step := int(Game.story.tonic)
+	var open := step == Story.Tonic.SYMPTOMS or step == Story.Tonic.DILEMMA
+	if open and tonic_crate == null:
+		tonic_crate = Node3D.new()
+		tonic_crate.name = "TonicCrate"
+		world.add_child(tonic_crate)
+		tonic_crate.global_position = TONIC_CRATE
+		tonic_crate.add_child(load("res://assets/models/crate_v2.glb").instantiate())
+		var flasks: Node3D = load("res://assets/models/crate_bottles.glb").instantiate()
+		flasks.position.y = 0.7
+		tonic_crate.add_child(flasks)
+		var it := Interactable.make(Vector3(1.4, 1.6, 1.4), Vector3(0, 0.8, 0))
+		it.collision_layer = 8
+		it.prompt_fn = func(_p: Node) -> String: return tr("PROMPT_TONIC_CRATE" if Game.story.tonic == Story.Tonic.SYMPTOMS else "PROMPT_TONIC_QUACK")
+		it.interacted.connect(func(_p: Node) -> void: inspect_crate())
+		tonic_crate.add_child(it)
+	elif not open and tonic_crate != null:
+		tonic_crate.queue_free()
+		tonic_crate = null
+	if step == Story.Tonic.SYMPTOMS and guide == null:
+		_spawn_guide()
+	elif step != Story.Tonic.SYMPTOMS and guide != null and not guide_walking:
+		guide.queue_free()
+		guide = null
+	if step == Story.Tonic.DILEMMA and quack == null:
+		quack = CharacterVisual.new()
+		quack.apply_look(quack_look())
+		world.add_child(quack)
+		quack.global_position = TONIC_CRATE + Vector3(1.3, 0, -0.6)
+		_face(quack, TONIC_CRATE + Vector3(0, 0, -3))
+		quack.pose = CharacterVisual.Pose.TALK
+		_label3d(tr("QUACK_NAME"), quack, 2.3).modulate = Color("b5e86a")
+
+
+## A green customer by the saloon doors: E to follow him (slowly) to the doctor's crate.
+func _spawn_guide() -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = 1848
+	var look := Archetypes.roll("commoner", r)
+	look.colors.skin = look.colors.skin.lerp(Customer.GREEN_SKIN, 0.7)
+	guide = CharacterVisual.new()
+	guide.apply_look(look)
+	world.add_child(guide)
+	guide.global_position = GUIDE_FROM
+	guide.rotation.y = PI
+	guide.pose = CharacterVisual.Pose.DRUNK
+	_guide_tag = _label3d(tr("GUIDE_TAG"), guide, 2.3)
+	_guide_tag.modulate = Color("b5e86a")
+	var it := Interactable.make(Vector3(0.8, 1.8, 0.8), Vector3(0, 0.9, 0))
+	it.collision_layer = 8
+	it.prompt_fn = func(_p: Node) -> String: return "" if guide_walking else tr("PROMPT_FOLLOW")
+	it.interacted.connect(func(_p: Node) -> void: follow_guide())
+	guide.add_child(it)
+
+
+## The guided walk (GDD 4.5 step 2): he shuffles to the crate; stay within GUIDE_RANGE or lose him.
+func follow_guide() -> void:
+	if guide == null or guide_walking:
+		return
+	guide_walking = true
+	_guide_tag.text = tr("GUIDE_WALK")
+	guide.pose = CharacterVisual.Pose.WALK
+	guide.walk_speed = WALK_SPEED
+	_guide_tw = guide.create_tween()
+	walk_tween(_guide_tw, guide, guide.global_position, TONIC_CRATE + Vector3(-1.2, 0, 0.4))
+	_guide_tw.tween_callback(func() -> void:
+		guide_walking = false
+		guide.pose = CharacterVisual.Pose.DRUNK
+		_guide_tag.text = tr("GUIDE_ARRIVED"))
+	Game.notify(tr("NOTE_GUIDE"))
+
+
+## Too far behind: he forgets what he was doing and shuffles back to the saloon doors (step 2 starts over).
+func lose_guide() -> void:
+	guide_walking = false
+	_guide_tw.kill()
+	Game.notify(tr("NOTE_GUIDE_LOST"))
+	var g := guide
+	guide = null # sync_tonic spawns a fresh one at the doors
+	_guide_tag.text = tr("GUIDE_LOST")
+	g.pose = CharacterVisual.Pose.STAND
+	get_tree().create_timer(2.5).timeout.connect(g.queue_free)
+
+
+## E on the crate: the flasks and the letter, then the doctor himself and his offer.
+func inspect_crate() -> void:
+	Game.tonic_found()
+	sync_tonic()
+	world.ui.open_tonic(self)
+
+
+## The player's answer (GameUI.open_tonic). Sabotage needs a sarsaparilla in hand (painted green).
+func tonic_choice(path: String) -> bool:
+	if path == "sabotage" and world.player.held != "sarsaparilla":
+		return false
+	if not Game.tonic_choice(path):
+		return false
+	var q := quack
+	quack = null
+	sync_tonic()
+	if q == null:
+		return true
+	match path:
+		"accept":
+			_label3d(tr("QUACK_DEAL"), q, 2.7)
+			_leave_east(q, 3.0)
+		"denounce":
+			chase(q)
+		"sabotage":
+			world.player.set_held("")
+			Game.sfx("success")
+			for c: Node in world.customers.get_children():
+				if c is Customer:
+					c.cure()
+			_label3d(tr("QUACK_RUINED"), q, 2.7)
+			q.pose = CharacterVisual.Pose.STAND
+			get_tree().create_timer(4.0).timeout.connect(q.queue_free) # he reports to the sink (Staff "dishwasher")
+	return true
+
+
+func _leave_east(v: CharacterVisual, delay: float) -> void:
+	var tw := v.create_tween()
+	tw.tween_interval(delay)
+	tw.tween_callback(func() -> void:
+		_face(v, v.global_position + Vector3(10, 0, 0))
+		v.pose = CharacterVisual.Pose.WALK
+		v.walk_speed = WALK_SPEED)
+	tw.tween_property(v, "global_position", v.global_position + Vector3(14, 0, 0), 14.0 / WALK_SPEED)
+	tw.tween_callback(v.queue_free)
+
+
+## Refused and denounced: the doctor flees on one foot around the stable (~20 s), Amos strolls behind
+## him with his food excuse, then the arrest.
+func chase(q: CharacterVisual) -> void:
+	var hops: Array[Vector3] = []
+	var from := q.global_position
+	var i := 0
+	while hops.size() < 28:
+		var to: Vector3 = CHASE_LOOP[i % CHASE_LOOP.size()]
+		var n := maxi(1, roundi(from.distance_to(to) / 1.4))
+		for k in n:
+			hops.append(from.lerp(to, float(k + 1) / n))
+		from = to
+		i += 1
+	hops.resize(28)
+	var qtag := _label3d(tr("QUACK_HOP"), q, 2.7)
+	q.pose = CharacterVisual.Pose.RUN
+	q.walk_speed = 1.5
+	var tw := q.create_tween()
+	var a := q.global_position
+	for b: Vector3 in hops:
+		tw.tween_callback(_face.bind(q, b))
+		tw.tween_method(_hop.bind(q, a, b), 0.0, 1.0, CHASE_HOP)
+		a = b
+	var amos := CharacterVisual.make("sheriff", int(Residents.get_data("amos").seed))
+	world.add_child(amos)
+	amos.global_position = TONIC_CRATE + Vector3(-2.5, 0, -1.0)
+	amos.pose = CharacterVisual.Pose.WALK
+	amos.walk_speed = 2.0
+	var atag := _label3d(Game.amos_excuse(), amos, 2.4)
+	var at := amos.create_tween()
+	at.tween_interval(1.5)
+	for b: Vector3 in hops.slice(0, hops.size() - 1):
+		at.tween_callback(_face.bind(amos, b))
+		at.tween_property(amos, "global_position", b, CHASE_HOP)
+	tw.tween_callback(func() -> void:
+		q.pose = CharacterVisual.Pose.STAND
+		qtag.text = tr("QUACK_TIRED"))
+	at.tween_callback(func() -> void:
+		_face(amos, q.global_position)
+		amos.pose = CharacterVisual.Pose.TALK
+		atag.text = tr("TONIC_ARRESTED")
+		qtag.text = ""
+		Game.notify(tr("NOTE_TONIC_ARRESTED"))
+		Game.sfx("success"))
+	at.tween_interval(5.0)
+	at.tween_callback(func() -> void:
+		q.queue_free()
+		amos.queue_free())
+
+
+static func _hop(t: float, v: Node3D, a: Vector3, b: Vector3) -> void:
+	v.global_position = a.lerp(b, t) + Vector3(0, absf(sin(t * PI)) * 0.45, 0)
 
 
 # ------------------------------------------------------------------ Ezra's bailiff

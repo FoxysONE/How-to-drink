@@ -2,8 +2,9 @@ class_name Story
 ## Story data (docs/GAME_SCRIPT.md sections 2, 3, 5.2) and pure rules. The state itself lives in
 ## `Game.story` (saved, v3): {"signatures": [resident ids], "evidence": [ids], "flags": {id: true},
 ## "payments": [] or one status per PAYMENTS entry, "help": catch-up days left, "amos": sheriff calls so far,
-## "raids_won": Monday raids repelled (WANTED poster)}.
-## Only Act I calendar entries have behaviour (StoryDirector).
+## "raids_won": Monday raids repelled (WANTED poster), "tonic": Quackenbush quest step (Tonic), "tonic_path":
+## "" or a Tonic.PATHS choice, "tonic_day": day of the choice, "quack_days": days left as the free dishwasher}.
+## Calendar entries with behaviour: Act I (StoryDirector) and the Act II tonic quest (Tonic, from day 6 or level 5).
 
 ## Each act opens at the first of its conditions met: day OR level (level -1 = day only).
 const ACTS := [
@@ -84,9 +85,60 @@ const AMBUSH_CHANCE := [0.0, 0.0, 0.2, 0.3, 0.15]
 const AMBUSH_LOSS := 0.4
 const AMBUSH_KEEP := ["beer_wheat"]
 
+## Dr Quackenbush's Miracle Tonic (GDD 4.5), Act II: starts with Act II (day 6 or level 5). Steps: NONE, SYMPTOMS
+## (green customers, find the crate behind the stable), DILEMMA (crate found, Quackenbush's offer), DONE.
+enum Tonic { NONE, SYMPTOMS, DILEMMA, DONE }
+const TONIC_PATHS := ["denounce", "sabotage", "accept"] ## menu order: the worst one last, never the default focus
+const TONIC_CASH := 200 ## "50 % for you, my friend": the worst path pays at once...
+const TONIC_REP_DROP := 0.5 ## ...then costs this much reputation each of the next mornings...
+const TONIC_CLOSED_AFTER := 3 ## ...and the sheriff closes the saloon on the 3rd day
+const TONIC_REP := {"denounce": 0.1, "sabotage": 0.3}
+const QUACK_DAYS := 5 ## the ruined doctor washes mugs for free (sabotage)
+const GREEN_DRAIN := 2.0 ## green customers lose patience twice as fast
+const GREEN_CAPTIONS := 4 ## GREEN_SAY_1..n over their heads
+
 
 static func fresh() -> Dictionary:
-	return {"signatures": [], "evidence": [], "flags": {}, "payments": [], "help": 0, "amos": 0, "raids_won": 0}
+	return {"signatures": [], "evidence": [], "flags": {}, "payments": [], "help": 0, "amos": 0, "raids_won": 0,
+		"tonic": Tonic.NONE, "tonic_path": "", "tonic_day": 0, "quack_days": 0}
+
+
+## The tonic quest opens with Act II: day 6 or level 5, whichever comes first.
+static func tonic_due(day: int, level: int, s: Dictionary) -> bool:
+	return int(s.tonic) == Tonic.NONE and act_index(day, level) >= 1
+
+
+## Share of today's customers who come in green (tonic drinkers).
+static func green_chance(s: Dictionary, day: int) -> float:
+	var since := day - int(s.tonic_day)
+	match int(s.tonic):
+		Tonic.SYMPTOMS, Tonic.DILEMMA:
+			return 0.3
+		Tonic.DONE:
+			match String(s.tonic_path):
+				"accept": # the saloon sells it: everybody is green until the sheriff seizes the lot
+					return 0.7 if since < TONIC_CLOSED_AFTER else 0.0
+				"denounce": # the last flasks in town run out
+					return [0.2, 0.1][since] if since < 2 else 0.0
+	return 0.0
+
+
+## The day the sheriff closes the saloon (accepted the deal), -1 otherwise.
+static func tonic_closed_day(s: Dictionary) -> int:
+	return int(s.tonic_day) + TONIC_CLOSED_AFTER if s.tonic_path == "accept" else -1
+
+
+## Journal lines of the tonic quest: [key, done] per step reached so far.
+static func tonic_steps(s: Dictionary) -> Array:
+	var step := int(s.tonic)
+	if step == Tonic.NONE:
+		return []
+	var out := [["TONIC_STEP_1", step > Tonic.SYMPTOMS], ["TONIC_STEP_2", step > Tonic.SYMPTOMS]]
+	if step >= Tonic.DILEMMA:
+		out.append(["TONIC_STEP_3", step == Tonic.DONE])
+	if step == Tonic.DONE:
+		out.append(["TONIC_END_" + String(s.tonic_path).to_upper(), true])
+	return out
 
 
 ## True when Mortimer's gang rides in on `day` (deterministic per day).
@@ -253,6 +305,12 @@ static func objective(day: int, s: Dictionary) -> String:
 		return "OBJ_INSPECTION"
 	if seized(s.payments):
 		return "OBJ_SEIZED"
+	if int(s.tonic) == Tonic.SYMPTOMS:
+		return "OBJ_TONIC_1"
+	if int(s.tonic) == Tonic.DILEMMA:
+		return "OBJ_TONIC_2"
+	if s.tonic_path == "accept" and day <= tonic_closed_day(s):
+		return "OBJ_TONIC_ACCEPT"
 	if next_payment(s.payments) >= 0:
 		return "OBJ_PAYMENT"
 	return "OBJ_SOON" if day <= LOAN_OFFER_DAY else "OBJ_LATER"
@@ -280,8 +338,17 @@ static func sanitize(src) -> Dictionary:
 	if p is Array and p.size() == PAYMENTS.size():
 		for v in p:
 			s.payments.append(clampi(int(v), Pay.PENDING, Pay.MISSED))
-	for key: String in ["help", "amos", "raids_won"]:
+	for key: String in ["help", "amos", "raids_won", "tonic_day", "quack_days"]:
 		var n = src.get(key, 0)
 		if n is int or n is float:
 			s[key] = clampi(int(n), 0, 100000)
+	var t = src.get("tonic", 0)
+	if t is int or t is float:
+		s.tonic = clampi(int(t), Tonic.NONE, Tonic.DONE)
+	var path = src.get("tonic_path", "")
+	if path is String and path in TONIC_PATHS and s.tonic == Tonic.DONE:
+		s.tonic_path = path
+	elif s.tonic == Tonic.DONE: # a finished quest without a valid choice: treat it as denounced
+		s.tonic_path = "denounce"
+	s.quack_days = mini(s.quack_days, QUACK_DAYS)
 	return s

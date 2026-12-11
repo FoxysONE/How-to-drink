@@ -73,6 +73,10 @@ func _ready() -> void:
 		await _services()
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "tonic": # just the slice 4 shots
+		await _tonic()
+		get_tree().quit()
+		return
 	await _shot("01_interior", Vector3(4.5, 0, -1.2), Vector3(0, 1, -9))
 	await _shot("02_bar", Vector3(-0.5, 0, -2.5), Vector3(-4.5, 1.2, -6.5))
 	await _shot("03_stage", Vector3(-1.0, 0, -7.5), Vector3(4, 1.0, -15))
@@ -98,6 +102,7 @@ func _ready() -> void:
 	await _life()
 	await _services()
 	await _raid()
+	await _tonic()
 	var c: Customer = world.customers.get_child(0) if world.customers.get_child_count() > 0 else null
 	if c:
 		var f := c.global_position + c.global_transform.basis.z * -1.6
@@ -425,3 +430,25 @@ func _raid() -> void:
 	r.rope(r.raiders[2])
 	await _shot("43_raid", Vector3(-4, 0, 9.5), Vector3(0, 1.2, 3.8))
 	r.queue_free()
+
+
+## Dr Quackenbush's tonic (slice 4): green customers in the saloon, then his offer behind the stable.
+func _tonic() -> void:
+	Game.forced_hour = 19.0
+	Game.story.merge({"tonic": Story.Tonic.DONE, "tonic_path": "accept", "tonic_day": Game.day}, true) # the 70 % spike, for the picture
+	for c: Node in world.customers.get_children():
+		c.queue_free()
+	await _wait(0.2)
+	for i in 6:
+		world.spawn_customer("traveler")
+	Engine.time_scale = 6.0
+	await _wait(6.0)
+	Engine.time_scale = 1.0
+	await _shot("44_tonic_green", Vector3(3.5, 0, -2.5), Vector3(-1, 1.2, -9))
+	Game.story.merge({"tonic": Story.Tonic.SYMPTOMS, "tonic_path": ""}, true)
+	world.story.sync_tonic()
+	world.player.set_held("sarsaparilla")
+	await _shot("45_tonic_crate", StoryDirector.TONIC_CRATE + Vector3(-3.5, 0, -0.5), StoryDirector.TONIC_CRATE + Vector3(0, 0.9, 0))
+	world.story.inspect_crate()
+	await _shot("46_tonic_dilemma", StoryDirector.TONIC_CRATE + Vector3(-3.5, 0, -0.5), StoryDirector.TONIC_CRATE + Vector3(0.6, 1.2, 0))
+	world.ui.close_modal()

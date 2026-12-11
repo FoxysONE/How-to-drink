@@ -989,3 +989,55 @@ PROMPT_SPOT_BANDIT,I can see you behind that cactus,"Je vous vois, derrière ce 
 BANDIT_SORRY,Sorry! Wrong road!,Pardon ! Mauvaise route !
 CONVO_EVENT_RAIDERS_A,It's Monday. You know what that means.,C'est lundi. Tu sais ce que ça veut dire.
 CONVO_EVENT_RAIDERS_B,I'm hiding in the barrel at three. Same as last week.,"Je me cache dans le tonneau à trois heures. Comme la semaine dernière."
+NOTE_TONIC_START,Some customers came in green today. Nora has a theory (journal: J).,Des clients sont arrivés tout verts aujourd'hui. Nora a une théorie (journal : J).
+NOTE_TONIC_WORSE,The whole town is green. Reputation is sinking.,Toute la ville est verte. La réputation coule.
+NOTE_TONIC_SHERIFF,The sheriff found the tonic. He closes the saloon today.,Le shérif a trouvé le tonique. Il ferme le saloon aujourd'hui.
+NOTE_TONIC_CLOSED,CLOSED BY ORDER OF THE SHERIFF. A lost day: that is what the tonic deal cost.,FERMÉ PAR ORDRE DU SHÉRIF. Une journée perdue : voilà ce qu'a coûté le marché du tonique.
+INSIGHT_TONIC_CLOSED,The sheriff closed the saloon because of Dr Quackenbush's tonic. Worst deal of the year.,Le shérif a fermé le saloon à cause du tonique du Dr Quackenbush. Pire affaire de l'année.
+NOTE_QUACK_GONE,"Dr Quackenbush has washed his last mug. He leaves town, humbled.","Le Dr Quackenbush a lavé sa dernière chope. Il quitte la ville, humble."
+NOTE_TONIC_ACCEPT,+$%d. You now sell Miracle Tonic. Worst choice: the customers will go wild and the sheriff will come.,+%d $. Vous vendez le Tonique Miracle. Pire choix : les clients vont devenir ingérables et le shérif va venir.
+NOTE_TONIC_DENOUNCE,You refused. Amos is on his way (more or less). Hattie signs your petition.,Vous refusez. Amos arrive (plus ou moins). Hattie signe votre pétition.
+NOTE_TONIC_SABOTAGE,"Flasks swapped for painted sarsaparilla! The town is cured, Hattie signs, Honest Tonic unlocked.","Flacons remplacés par de la salsepareille peinte ! La ville est guérie, Hattie signe, Tonique Honnête débloqué."
+NOTE_TONIC_ARRESTED,Dr Quackenbush is arrested. The green fades over the next days. Honest Tonic unlocked.,Le Dr Quackenbush est arrêté. Le vert s'estompe dans les jours qui viennent. Tonique Honnête débloqué.
+NOTE_GUIDE,"Follow him, but not too far behind.","Suivez-le, sans trop traîner."
+NOTE_GUIDE_LOST,You lost him. He shuffles back to the saloon doors.,Vous l'avez perdu. Il retourne en traînant les pieds vers le saloon.
+STAFF_DISHWASHER,Dishwasher (Dr Quackenbush),Plongeur (Dr Quackenbush)
+STAFF_DISHWASHER_DESC,"Ruined. Washes the mugs for free, %d more day(s).","Ruiné. Lave les chopes gratuitement, encore %d jour(s)."
+DR_HONEST_TONIC,Honest Tonic,Tonique Honnête
+LOCK_STORY,Unlocked by a story quest,Débloqué par une quête
+TONIC_TITLE,Dr Quackenbush's Miracle Tonic,Le Tonique Miracle du Dr Quackenbush
+TONIC_STEP_1,"Symptoms: some customers are green, sing opera and lose patience twice as fast.","Symptômes : des clients sont verts, chantent l'opéra et s'impatientent deux fois plus vite."
+TONIC_STEP_2,"Investigation: follow a green customer, or look behind the stable.","Enquête : suivez un client vert, ou regardez derrière l'écurie."
+TONIC_STEP_3,The dilemma: Dr Quackenbush's offer.,Le dilemme : l'offre du Dr Quackenbush.
+TONIC_END_ACCEPT,"You took the deal. The worst path: no signature, reputation collapsing, saloon closed on the 3rd day.","Vous avez accepté. La pire piste : pas de signature, réputation en chute, saloon fermé le 3e jour."
+TONIC_END_DENOUNCE,"Denounced: Amos arrested him. Hattie's signature, Honest Tonic unlocked.","Dénoncé : Amos l'a arrêté. Signature de Hattie, Tonique Honnête débloqué."
+TONIC_END_SABOTAGE,"Sabotaged: the best path. Town cured, Hattie's signature, Honest Tonic, a free dishwasher.","Saboté : la meilleure piste. Ville guérie, signature de Hattie, Tonique Honnête, un plongeur gratuit."
+OBJ_TONIC_1,"Customers are turning green. Nora blames the doctor. Follow a green customer from the saloon doors, or look behind the stable.","Des clients deviennent verts. Nora accuse le docteur. Suivez un client vert depuis les portes du saloon, ou regardez derrière l'écurie."
+OBJ_TONIC_2,Dr Quackenbush waits by his crate behind the stable. Decide. Hint: his letter says the tonic looks just like sarsaparilla.,Le Dr Quackenbush attend près de sa caisse derrière l'écurie. Décidez. Indice : sa lettre dit que le tonique ressemble à de la salsepareille.
+OBJ_TONIC_ACCEPT,You sell the tonic. Reputation is sinking and the sheriff is coming. This was the worst choice.,Vous vendez le tonique. La réputation coule et le shérif arrive. C'était le pire choix.
+GREEN_SAY_1,"I speak in rhyme, all the time","Je parle en rimes, c'est mon crime"
+GREEN_SAY_2,La la LAAA! (Verdi),La la LAAA ! (Verdi)
+GREEN_SAY_3,The giant rabbits are back,Les lapins géants sont revenus
+GREEN_SAY_4,More tonic! My moustache is growing,Encore du tonique ! Ma moustache pousse
+GREEN_CURED,"Huh, I stopped singing.","Tiens, je ne chante plus."
+PROMPT_TONIC_CRATE,Inspect the crate,Examiner la caisse
+PROMPT_TONIC_QUACK,Talk to Dr Quackenbush,Parler au Dr Quackenbush
+QUACK_NAME,Dr Quackenbush,Dr Quackenbush
+GUIDE_TAG,~ Need... more... tonic ~,~ Encore... du... tonique ~
+PROMPT_FOLLOW,Follow the green customer,Suivre le client vert
+GUIDE_WALK,~ The doctor... behind the stable ~,~ Le docteur... derrière l'écurie ~
+GUIDE_ARRIVED,~ Doc? DOC? ~,~ Doc ? DOC ? ~
+GUIDE_LOST,~ Where was I going? ~,"~ J'allais où, déjà ? ~"
+QUACK_DEAL,"A pleasure, partner!","Un plaisir, associé !"
+QUACK_RUINED,My tonic... is SARSAPARILLA?,Mon tonique... c'est de la SALSEPAREILLE ?
+QUACK_HOP,Cramp! Fleeing on one foot!,Crampe ! Je fuis à cloche-pied !
+QUACK_TIRED,Huff... huff... fine.,Pff... pff... d'accord.
+TONIC_ARRESTED,"You're under arrest, Doc.","Vous êtes en état d'arrestation, Doc."
+TONIC_LETTER,"A crate of green flasks, and a letter: ""Dear Doc, new batch ready. Same recipe: swamp water, green paint and a LOT of sugar. With the paint on, nobody can tell it from sarsaparilla.""","Une caisse de flacons verts, et une lettre : ""Cher Doc, nouveau lot prêt. Même recette : eau de marais, peinture verte et BEAUCOUP de sucre. Avec la peinture, impossible de le distinguer de la salsepareille."""
+TONIC_OFFER,"""Ah, the saloon keeper! Sell my Miracle Tonic at your bar. 50 % for you, my friend.""","""Ah, le patron du saloon ! Vendez mon Tonique Miracle à votre comptoir. 50 % pour vous, cher ami."""
+OPT_TONIC_ACCEPT,Accept: +$%d now (the worst choice),Accepter : +%d $ tout de suite (le pire choix)
+OPT_TONIC_DENOUNCE,Refuse and call the sheriff,Refuser et dénoncer au shérif
+OPT_TONIC_SABOTAGE,Swap the flasks for painted sarsaparilla,Échanger les flacons contre de la salsepareille peinte
+OPT_TONIC_SABOTAGE_NEED,Swap the flasks... (come back holding a sarsaparilla),Échanger les flacons... (revenez avec une salsepareille en main)
+OPT_TONIC_LATER,Think it over,Réfléchir
+DLG_NORA_TONIC,"Green faces, opera at noon... It's the doctor, I tell you! He keeps a crate behind the stable.","Des visages verts, de l'opéra à midi... C'est le docteur, je vous dis ! Il cache une caisse derrière l'écurie."

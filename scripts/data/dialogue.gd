@@ -8,6 +8,8 @@ const FRIEND_AT := 0.5
 ## Localisation key of the opening line.
 static func greeting(d: Dictionary) -> String:
 	var id := String(d.id).to_upper()
+	if id == "NORA" and int(Game.story.tonic) in [Story.Tonic.SYMPTOMS, Story.Tonic.DILEMMA]:
+		return "DLG_NORA_TONIC" # the town gossip points at the doctor (GDD 4.5 step 1)
 	var pool: Array[String] = []
 	if Game.level() >= 5:
 		pool.append("CTX_LEVEL_%d" % (1 + (hash(id) + Game.day) % 2))
