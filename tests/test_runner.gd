@@ -985,3 +985,18 @@ func test_warm_look() -> void:
 	check(sun.r > sun.b and g.sun_e > 1.0, "golden hour sun is warm and strong")
 	var n := DayNight._sample(DayNight.WARM_KEYS, DayNight.WARM_NAMES, 23.0)
 	check(n.sun_e == 0.0 and n.stars > 0.9, "night: no sun, stars out")
+	# clouds move with the wind and the 3D ones share the sky's colours
+	var w: SaloonWorld = load("res://scenes/game.tscn").instantiate()
+	add_child(w)
+	await _frames(2)
+	check(w.sky_clouds.size() > 0, "3D clouds registered with the world")
+	if w.sky_clouds.size() > 0:
+		var c: Node3D = w.sky_clouds[0]
+		var x0 := c.position.x
+		check(c.position.y >= 120.0, "3D clouds sit high in the sky")
+		await _frames(20)
+		check(c.position.x != x0, "3D clouds drift")
+		var mi: MeshInstance3D = c.find_children("*", "MeshInstance3D", true, false)[0]
+		check(DayNight.WARM == (mi.material_override != null), "3D clouds use the sky-tinted material in the warm look")
+	w.queue_free()
+	await _frames(2)

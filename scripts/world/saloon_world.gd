@@ -888,6 +888,7 @@ func _build_landscape() -> void:
 		var c := _inst("sky_cloud_%d" % (1 + i % 4), Vector3(r.randf_range(-240, 240), r.randf_range(120, 165), r.randf_range(-240, 240)), r.randf() * TAU, self)
 		c.scale = Vector3.ONE * r.randf_range(2.0, 2.8) # high and big: reads as sky, not as props over the roofs
 		Visuals.set_shadows(c, false)
+		sky_clouds.append(c)
 
 
 ## Building or large prop with exact (trimesh) collision; enterable when `kind` is set.
