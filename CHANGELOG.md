@@ -1,3 +1,11 @@
+## 2026-12-12 - The Great Fair staged in the world
+
+- `scripts/world/fair.gd` (`Fair`, kept by `StoryDirector.sync_fair`): prep = bunting strings across the street on poles + posters; eve = + market stalls (pies, ring toss, lemonade); Fair = + paper lanterns, Governor Plumtree on a tricolour podium by the saloon door (talk: 4 lines), two musicians with music, 8 visitors from the valley, the Centennial cake by the rails. Stays on the ending evening.
+- Governor Plumtree: banker build blown up, white top hat, blue coat, red sash, white muttonchops (`Fair.governor_look`).
+- Finale: the Governor's Special runs in from the east (its arrival matches the countdown on the switch tag); thrown switch = the train swerves nose-first into a giant trough (splash, steam); missed = it leaves the rails and eats the cake (dust, crash). Cutscene: the Governor climbs out, Vandermolen fuming, the town gathers and cheers; then the confrontation.
+- Switch time follows the walk from where the player stands (`Fair.switch_time`, 1.6x walking time + 8 s, 30-90 s). Fair goal follows the seats (`Story.fair_target`, 14-30; ~3 customers a seat in a 240 s evening).
+- New models `fair_stall`, `fair_podium`, `fair_cake`, `fair_poster_board` (`tools/forge/families/fair.py`); sounds `splash`, `crash`, `cheer` (`tools/audio/generate_fair_sfx.py`, separate from generate_sfx.py).
+
 ## 2026-12-12 - Slice 8 narrative adjustments (owner feedback)
 
 - Eight endings: new **The Business Baron** (`tycoon`: Ezra paid off and $1500 on hand, not allied with the Nation; Vandermolen becomes a partner, flag `vander_partner`).

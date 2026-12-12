@@ -68,6 +68,7 @@ const EVENTS := {
 }
 
 var event := "" ## today's event id, "" = an ordinary day
+var fair_goal := Story.FAIR_TARGET ## customers to serve on the Fair evening (SaloonWorld sets Story.fair_target(seats))
 
 
 ## Picks the event of the day (deterministic per day so a reload keeps it). A delivered love letter
@@ -961,7 +962,7 @@ func _story_morning() -> void:
 		"fair_eve":
 			notify(tr("NOTE_FAIR_EVE"))
 		"fair":
-			notify(tr("NOTE_FAIR_DAY") % Story.FAIR_TARGET)
+			notify(tr("NOTE_FAIR_DAY") % fair_goal)
 	for i: int in Story.missed_payments(day, story.payments):
 		story.payments[i] = Story.Pay.MISSED
 		set_story_flag("missed_payment_%d" % (i + 1))
@@ -1342,7 +1343,7 @@ func _act4_last_call() -> void:
 		vandermolen_choice(false)
 	if event == "election":
 		election_end()
-	if event == "fair" and Story.fair_event(day, story) == "fair" and stats.served >= Story.FAIR_TARGET:
+	if event == "fair" and Story.fair_event(day, story) == "fair" and stats.served >= fair_goal:
 		set_story_flag("fair_service")
 
 

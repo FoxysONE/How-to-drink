@@ -1,3 +1,8 @@
+## 2026-12-12 - Fair staging
+
+- `tools/run_tests.ps1`: **1173 passed, 0 failed** (Fair goal by seats, switch time by distance).
+- `CAPTURE_ONLY=fair` (and `FAIR_CRASH=1`): docs/look/fair/ street dressing, Governor, switch, both outcomes, confrontation/ending. Checked by eye. Not played by a human: timing, fun and the 3D music level need a playtest.
+
 ## 2026-12-12 - Slice 8 adjustments
 
 - `tools/run_tests.ps1`: **1171 passed, 0 failed**. New checks: open endings and choice, broke is not a sale, tycoon, real save file round trip (Fair eve, election tally, recount day, event, ending), benefit collection.

@@ -1153,6 +1153,76 @@
   ],
   "within_budget": true
  },
+ "fair_cake": {
+  "family": "building_kit",
+  "tris": 344,
+  "budget": 700,
+  "size_m": [
+   1.9,
+   1.59,
+   1.9
+  ],
+  "materials": [
+   "fair_gold",
+   "fair_icing",
+   "fair_pink",
+   "fair_red",
+   "fair_wood"
+  ],
+  "within_budget": true
+ },
+ "fair_podium": {
+  "family": "building_kit",
+  "tris": 268,
+  "budget": 700,
+  "size_m": [
+   2.2,
+   1.35,
+   2.225
+  ],
+  "materials": [
+   "fair_blue",
+   "fair_cream",
+   "fair_red",
+   "fair_wood",
+   "fair_wood_d"
+  ],
+  "within_budget": true
+ },
+ "fair_poster_board": {
+  "family": "building_kit",
+  "tris": 112,
+  "budget": 300,
+  "size_m": [
+   1.0,
+   2.2,
+   0.155
+  ],
+  "materials": [
+   "fair_cream",
+   "fair_red",
+   "fair_wood",
+   "fair_wood_d"
+  ],
+  "within_budget": true
+ },
+ "fair_stall": {
+  "family": "building_kit",
+  "tris": 604,
+  "budget": 900,
+  "size_m": [
+   2.56,
+   2.748,
+   1.63
+  ],
+  "materials": [
+   "fair_cream",
+   "fair_red",
+   "fair_wood",
+   "fair_wood_d"
+  ],
+  "within_budget": true
+ },
  "fence": {
   "family": "legacy",
   "tris": 176,

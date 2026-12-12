@@ -2080,6 +2080,8 @@ func test_fair() -> void:
 	t.payments = [Story.Pay.PAID, Story.Pay.PAID, Story.Pay.PAID]
 	check(Story.endings_open(t, {"money": Story.TYCOON_MONEY}) == ["tycoon", "holds"], "rich and paid off: the business baron")
 	check(Story.ENDINGS.size() == 8, "eight endings")
+	check(Story.fair_target(4) == 14 and Story.fair_target(10) == 24 and Story.fair_target(20) == 30, "the Fair goal follows the seats")
+	check(Fair.switch_time(Fair.switch_spot()) == 30.0 and Fair.switch_time(Fair.switch_spot() + Vector3(0, 0, -60)) > 30.0, "the switch time follows the walk")
 	# the Fair's end, then free play
 	Game.reset_new_game()
 	Game.day = 30

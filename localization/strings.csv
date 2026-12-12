@@ -1396,7 +1396,7 @@ NOTE_FAIR_DAY,The Great Centennial Fair! Serve %d customers tonight. The Governo
 NOTE_FAIR_POSTPONED,"Telegram sent. The Governor writes back: ""Fine. Day %d. Bring the good glasses.""","Télégramme envoyé. Le Gouverneur répond : ""Soit. Jour %d. Sortez les beaux verres."""
 NOTE_FAIR_TRAIN,Vandermolen greased the rails: the Governor's train is heading straight for the saloon! Throw the switch at the west end of the station platform (%d s).,Vandermolen a graissé les rails : le train du Gouverneur fonce droit sur le saloon ! Basculez l'aiguillage au bout ouest du quai de la gare (%d s).
 NOTE_FAIR_SWITCHED,"CLANG. The train swerves and parks itself in the horse trough. The Governor climbs out, soaked and strangely calm.","CLANG. Le train dévie et se gare dans l'abreuvoir. Le Gouverneur en sort trempé, étrangement calme."
-NOTE_FAIR_CRASH,"Too late: the train stops one inch from the porch, wearing it as a hat. The Governor climbs out, dusty.","Trop tard : le train s'arrête à un pouce du porche, qu'il porte désormais comme un chapeau. Le Gouverneur en sort, poussiéreux."
+NOTE_FAIR_CRASH,"Too late: the train leaves the rails and eats the Centennial cake. The Governor climbs out, iced like a pastry.","Trop tard : le train quitte les rails et dévore le gâteau du Centenaire. Le Gouverneur en sort, glacé comme une pâtisserie."
 FAIR_SWITCH_TAG,SWITCH,AIGUILLAGE
 PROMPT_FAIR_SWITCH,Throw the switch,Basculer l'aiguillage
 POST_FAIR_POSTPONE,Telegraph the Governor: move the Fair from day %d to day %d,Télégraphier au Gouverneur : repousser la Foire du jour %d au jour %d
@@ -1443,3 +1443,16 @@ ENDING_HOLDS_CHOICE,Just pour the Governor a drink,Servir simplement un verre au
 ENDING_TYCOON_TITLE,The Business Baron,Le Baron des affaires
 ENDING_TYCOON_TEXT,"Vandermolen came to buy you and leaves as your partner. His express now stops at your door, every passenger gets a drink coupon, and the saloon's name is painted on the engine. In very small letters, his.","Vandermolen venait vous racheter, il repart en associé. Son express s'arrête désormais à votre porte, chaque passager reçoit un bon pour un verre, et le nom du saloon est peint sur la locomotive. Le sien aussi, en tout petit."
 NOTE_BENEFIT,"The saloon is broke. The town passes the hat: $%d, two buttons and a tooth. Busy days ahead to get back on your feet (the bank also lends).","Le saloon est fauché. La ville fait la quête : %d $, deux boutons et une dent. Des journées chargées s'annoncent pour vous remettre à flot (la banque prête aussi)."
+FAIR_STALL_PIES,PIES,TOURTES
+FAIR_STALL_GAMES,RING TOSS,LANCER D'ANNEAUX
+FAIR_STALL_LEMONADE,LEMONADE,LIMONADE
+FAIR_POSTER,GREAT CENTENNIAL FAIR - Day %d - The Governor is coming,GRANDE FOIRE DU CENTENAIRE - Jour %d - Le Gouverneur sera là
+GOVERNOR_NAME,Governor Plumtree,Gouverneur Plumtree
+PROMPT_GOVERNOR,Greet the Governor,Saluer le Gouverneur
+GOVERNOR_LINE_1,"Governor: ""A hundred years of Dusty Spur! Ninety-nine of them dusty.""","Le Gouverneur : ""Cent ans de Dusty Spur ! Dont quatre-vingt-dix-neuf de poussière."""
+GOVERNOR_LINE_2,"Governor: ""I sign the railway route tonight. Unless something exciting happens. Nothing exciting ever happens.""","Le Gouverneur : ""Je signe le tracé du chemin de fer ce soir. Sauf imprévu. Il n'y a jamais d'imprévu."""
+GOVERNOR_LINE_3,"Governor: ""Mr Vandermolen lent me his train. Such a generous man. Such shiny wheels.""","Le Gouverneur : ""M. Vandermolen m'a prêté son train. Quel homme généreux. Quelles roues brillantes."""
+GOVERNOR_LINE_4,"Governor: ""Is it true your saloon serves a drink that tastes of gold? I am asking for a friend. The friend is me.""","Le Gouverneur : ""Est-il vrai que votre saloon sert une boisson au goût d'or ? Je demande pour un ami. L'ami, c'est moi."""
+FAIR_TRAIN_TAG,GOVERNOR'S SPECIAL,SPÉCIAL DU GOUVERNEUR
+FAIR_CS_COMING,"The Governor's Special, brakes greased, at full steam.","Le Spécial du Gouverneur, freins graissés, à toute vapeur."
+FAIR_CS_GOVERNOR,The whole town comes running. The Governor straightens his hat. Vandermolen does not look well.,Toute la ville accourt. Le Gouverneur redresse son chapeau. Vandermolen n'a pas l'air bien.

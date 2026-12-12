@@ -83,10 +83,7 @@ func _on_phase(phase: int) -> void:
 func _process(delta: float) -> void:
 	if not enabled:
 		return
-	if fair_switch:
-		_switch_left -= delta
-		if _switch_left <= 0.0:
-			fair_done(false)
+	sync_fair()
 	sync_seized()
 	sync_broken()
 	sync_floor_repairs()
@@ -858,8 +855,7 @@ var delegation: Delegation
 var vander: Vandermolen
 var sabotage: Sabotage
 var _polling: Node3D
-var fair_switch: Node3D ## slice 8: the station switch while the Fair train runs wild
-var _switch_left := 0.0
+var fair: Fair ## slice 8: the Great Fair dressing and its runaway-train finale
 var _ending_open := false
 
 
@@ -924,57 +920,50 @@ func start_sabotage() -> Sabotage:
 	return sabotage
 
 
-# ------------------------------------------------------------------ slice 8: the Fair's runaway train
-## Last call on the Fair evening: Vandermolen's last trick, the Governor's train heads for the saloon. The
-## switch at the west end of the station platform sends it into the trough instead (FAIR_SWITCH_TIME).
+# ------------------------------------------------------------------ slice 8: the Great Fair
+## Keeps the Fair dressing (Fair) in the world while Story.fair_event is on, and on the evening of the ending.
+func sync_fair() -> void:
+	var st := Story.fair_event(Game.day, Game.story)
+	if st == "" and Game.story.ending != "" and int(Game.story.ending_day) == Game.day:
+		st = "after"
+	if fair and (st == "" or (fair.stage != st and not fair.busy and st != "after")):
+		fair.queue_free()
+		fair = null
+	if fair == null and st != "":
+		Game.fair_goal = Story.fair_target(world.seat_count())
+		fair = Fair.new(world, st)
+		fair.finished.connect(_on_fair_train)
+		world.add_child(fair)
+
+
+## Last call on the Fair evening: Vandermolen's last trick, the Governor's train runs wild (Fair.start_finale).
 func start_fair_finale() -> void:
-	if fair_switch:
-		return
-	fair_switch = Node3D.new()
-	fair_switch.name = "FairSwitch"
-	world.add_child(fair_switch)
-	fair_switch.global_position = TrainRobbery.PLATFORM + Vector3(-4.5, 0, 1.0) # in the open, past the canopy, by the rails
-	var lever := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.14, 1.3, 0.14)
-	lever.mesh = bm
-	lever.material_override = Visuals.material(Color("a4452c"))
-	lever.position.y = 0.65
-	lever.rotation.z = 0.35
-	lever.name = "Lever"
-	fair_switch.add_child(lever)
-	var tag := _label3d(tr("FAIR_SWITCH_TAG"), fair_switch, 1.9)
-	tag.modulate = UITheme.GOLD
-	var it := Interactable.make(Vector3(1.4, 1.8, 1.4), Vector3(0, 0.9, 0))
-	it.prompt_key = "PROMPT_FAIR_SWITCH"
-	it.interacted.connect(func(_p: Node) -> void: fair_done(true), CONNECT_ONE_SHOT)
-	fair_switch.add_child(it)
-	_switch_left = Story.FAIR_SWITCH_TIME
-	Game.sfx("train_whistle", fair_switch.global_position + Vector3(0, 3, 4))
-	Game.notify(tr("NOTE_FAIR_TRAIN") % int(Story.FAIR_SWITCH_TIME))
+	sync_fair()
+	if fair and Game.story.ending == "":
+		fair.start_finale()
 
 
-## The train ends in the trough (switched) or in the saloon's porch posts (not): either way the Governor climbs
-## out, the evidence comes out, and the ending plays.
+## Debug / capture: the switch thrown (true) or missed (false) right away.
 func fair_done(switched: bool) -> void:
-	if fair_switch == null:
-		return
-	var at := fair_switch.global_position
-	fair_switch.queue_free()
-	fair_switch = null
-	Game.sfx("train_whistle", at + Vector3(0, 3, 4))
-	FX.burst(get_tree(), "splash" if switched else "dust", world.exit_point() + Vector3(0, 1.0, 2.0))
+	if fair:
+		fair.decide(switched)
+
+
+func _on_fair_train(switched: bool) -> void:
 	Game.notify(tr("NOTE_FAIR_SWITCHED" if switched else "NOTE_FAIR_CRASH"))
-	Game.fair_train(switched)
 	if world.ui == null:
 		Game.fair_end(switched)
+		fair.release()
 		return
 	_ending_open = true
 	world.ui.open_confrontation(Game.endings_open(), func(choice: String) -> void:
 		var id := Game.fair_end(switched, choice)
-		world.ui.open_ending(id, func() -> void: _ending_open = false))
+		world.ui.open_ending(id, func() -> void:
+			_ending_open = false
+			if fair:
+				fair.release()))
 
 
 ## The day may not end while the finale or its ending screen is on (SaloonWorld waits before finish_day).
 func holds_day_end() -> bool:
-	return fair_switch != null or _ending_open
+	return (fair != null and fair.busy) or _ending_open

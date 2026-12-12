@@ -590,7 +590,14 @@ static func objective(day: int, s: Dictionary, event := "", kind := "") -> Strin
 const FAIR_DAY := 30
 const FAIR_NOTICE := 2 ## prep on fair_day - 2, the eve on fair_day - 1
 const FAIR_POSTPONE := 3
-const FAIR_TARGET := 30 ## customers served on the Fair evening
+const FAIR_TARGET := 30 ## customers served on the Fair evening, at most (fair_target)
+
+
+## The Fair goal for a saloon with `seats`: the open evening lasts Game.DAY_LENGTH (240 s) and a seat turns
+## over about every 70 s (walk in, order, drink, leave), so ~3 customers a seat at best; the goal asks for
+## about two thirds of that, between 14 and FAIR_TARGET.
+static func fair_target(seats: int) -> int:
+	return clampi(seats * 2 + 4, 14, FAIR_TARGET)
 const FAIR_SWITCH_TIME := 45.0 ## seconds to throw the station switch when the Fair train runs wild
 const FAIR_HERO_REP := 0.3
 const ELECTION_RETRY := 5 ## days before the council's recount (a lost election can be won again)

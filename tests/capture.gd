@@ -333,17 +333,29 @@ func _fair() -> void:
 	Game.set_story_flag("sheriff_visit") # day 1's last call would play the sheriff's scene
 	Game.story.fair_day = Game.day
 	Game.event = "fair"
+	Game.phase = Game.Phase.OPEN
+	world.story.sync_fair()
+	await _wait(1.5)
+	await _shot("fair_street", Town.at(Vector3(-20, 0, 8)) + Vector3(0, 1.0, 0), Town.at(Vector3(10, 1.5, 8)))
+	await _shot("fair_saloon", Town.at(Vector3(0, 0, 12)), Town.at(Vector3(2, 1.6, 6)))
+	await _shot("fair_governor", Town.at(Fair.PODIUM) + Vector3(-1.5, 0.4, 4.0), Town.at(Fair.PODIUM) + Vector3(0, 1.9, 0))
 	Game.last_call()
 	await _wait(1.0)
-	var sw: Node3D = world.story.fair_switch
-	print("SHOT DBG switch ", sw != null, " ", sw.global_position if sw else Vector3.ZERO)
-	if sw:
-		await _shot("fair_switch", sw.global_position + Vector3(2.5, 0, -4.5), sw.global_position + Vector3(0, 1.0, 0))
-		world.story.fair_done(true)
-		await _wait(1.2)
+	var sw: Node3D = world.story.fair.switch_node if world.story.fair else null
+	print("SHOT DBG switch ", sw != null)
+	if sw == null:
+		return
+	await _shot("fair_switch", sw.global_position + Vector3(2.5, 0, -4.5), sw.global_position + Vector3(0, 1.0, 0))
+	var crash := OS.get_environment("FAIR_CRASH") == "1"
+	world.story.fair_done(not crash)
+	for t: float in [2.0, 4.5, 8.0]: # the train coming, the outcome, the Governor and the town (seconds in)
+		await _wait(t - {2.0: 0.0, 4.5: 2.0, 8.0: 4.5}[t])
 		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "fair_ending.png"))
-		print("SHOT fair_ending ", Game.story.ending)
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "fair_cs_%s_%d.png" % ["crash" if crash else "trough", int(t)]))
+	await _wait(5.0)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "fair_confront.png"))
+	print("SHOT fair_cs done")
 
 
 ## Same viewpoints in both layouts: eye and target are design positions (Town.at); the aerial

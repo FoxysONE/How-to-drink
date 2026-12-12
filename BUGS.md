@@ -1,3 +1,8 @@
+## Fair staging
+
+- Known: HUD notifications stay visible over Fair cutscene frames (separate layer). Minor.
+- Known: the daily HUD goal "Serve 3 + 2 x day" (63 on day 30) is far above what a 240 s evening allows; balancing lot P0.3.
+
 ## Slice 8
 
 - Fixed: Ambrose's, Hattie's and the council's signatures could be lost for good (Bessie days 3-5 only, tonic "accept", no election retry).
