@@ -94,6 +94,10 @@ func _ready() -> void:
 		await _church()
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "fair": # slice 8: the runaway train switch and the ending screen
+		await _fair()
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "town": # layout before/after (HTD_COMPACT_TOWN=1 = before)
 		await _town()
 		get_tree().quit()
@@ -322,6 +326,26 @@ func _buildings() -> void:
 
 
 ## Free camera shot (elevated views the walking player cannot reach).
+func _fair() -> void:
+	OUT = "res://docs/look/fair/"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	Game.day = 30
+	Game.set_story_flag("sheriff_visit") # day 1's last call would play the sheriff's scene
+	Game.story.fair_day = Game.day
+	Game.event = "fair"
+	Game.last_call()
+	await _wait(1.0)
+	var sw: Node3D = world.story.fair_switch
+	print("SHOT DBG switch ", sw != null, " ", sw.global_position if sw else Vector3.ZERO)
+	if sw:
+		await _shot("fair_switch", sw.global_position + Vector3(2.5, 0, -4.5), sw.global_position + Vector3(0, 1.0, 0))
+		world.story.fair_done(true)
+		await _wait(1.2)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "fair_ending.png"))
+		print("SHOT fair_ending ", Game.story.ending)
+
+
 ## Same viewpoints in both layouts: eye and target are design positions (Town.at); the aerial
 ## cameras are fixed world cameras so the two boards compare the town's footprint.
 func _town() -> void:

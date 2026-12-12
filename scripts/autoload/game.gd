@@ -13,6 +13,7 @@ signal train_arrived(slot: int)
 signal leveled_up(level: int)
 signal layout_changed
 signal staff_changed
+signal campaign_ended(ending: String) ## the Fair is over: the ending screen, then free play
 
 const SAVE_VERSION := 3 ## v3: story state (Story)
 const SAVE_DIR := "user://saves/"
@@ -63,6 +64,7 @@ const EVENTS := {
 	"vandermolen": {}, # first Act IV morning (Story.vander_day): the golden train, his offer (Vandermolen)
 	"sabotage": {}, # Act IV after his offer was refused: one of Story.SABOTAGES (Sabotage)
 	"election": {}, # day 25: the saloon is the polling station (votes)
+	"fair": {"spawn": 0.6, "tips": 1.3}, # the Governor's Fair (Story.fair_event): record evening, then the runaway train
 }
 
 var event := "" ## today's event id, "" = an ordinary day
@@ -105,6 +107,8 @@ func _force_event() -> void:
 	var f := forced_event().get_slice("=", 0)
 	if EVENTS.has(f):
 		event = f
+		if f == "fair" and story.ending == "": # playtest: tonight is the Fair evening
+			story.fair_day = day
 
 
 ## Today's event multiplier, plus the Tseheyo regulars (allied) and the price war (hotel beer at 1 $, or the special evening).
@@ -943,6 +947,16 @@ func _story_morning() -> void:
 	if Story.debris_expired(day, story):
 		story.debris = []
 		notify(tr("NOTE_DEBRIS_GONE"))
+	if int(story.fair_day) == 0 and story.ending == "" and Story.act_index(day, level()) >= 4:
+		story.fair_day = Story.fair_date(day) # Act V: the Governor's Fair is announced
+		notify(tr("NOTE_FAIR_ANNOUNCED") % story.fair_day)
+	match Story.fair_event(day, story):
+		"fair_prep":
+			notify(tr("NOTE_FAIR_PREP"))
+		"fair_eve":
+			notify(tr("NOTE_FAIR_EVE"))
+		"fair":
+			notify(tr("NOTE_FAIR_DAY") % Story.FAIR_TARGET)
 	for i: int in Story.missed_payments(day, story.payments):
 		story.payments[i] = Story.Pay.MISSED
 		set_story_flag("missed_payment_%d" % (i + 1))
@@ -1323,15 +1337,64 @@ func _act4_last_call() -> void:
 		vandermolen_choice(false)
 	if event == "election":
 		election_end()
+	if event == "fair" and Story.fair_event(day, story) == "fair" and stats.served >= Story.FAIR_TARGET:
+		set_story_flag("fair_service")
+
+
+## Telegram to the Governor (post office): the Fair moves FAIR_POSTPONE days later. Any time before its evening.
+func can_postpone_fair() -> bool:
+	return int(story.fair_day) > 0 and story.ending == "" and day < int(story.fair_day)
+
+
+func postpone_fair() -> bool:
+	if not can_postpone_fair():
+		return false
+	story.fair_day = int(story.fair_day) + Story.FAIR_POSTPONE
+	notify(tr("NOTE_FAIR_POSTPONED") % story.fair_day)
+	return true
+
+
+## The Fair is over (StoryDirector, after the runaway train): the ending, then free play. `switched`: the player
+## threw the station switch in time. Returns the ENDINGS id ("" if already played).
+func fair_end(switched: bool) -> String:
+	if story.ending != "" or int(story.fair_day) <= 0:
+		return ""
+	set_story_flag("fair_switch" if switched else "fair_crash")
+	if switched:
+		change_reputation(Story.FAIR_HERO_REP)
+	var legends := Story.LEGEND_DRINKS.filter(func(id: String) -> bool: return int(collection.get(id, 0)) > 0).size()
+	story.ending = Story.ending(story, {"rep": reputation, "level": level(), "money": money, "legends": legends,
+		"service": story_flag("fair_service")})
+	if story.ending in ["treasure", "legend", "unmasked"]:
+		set_story_flag("vander_arrested")
+	campaign_ended.emit(story.ending)
+	return story.ending
+
+
+## Chapel: owning up to the tonic business. Hattie forgives and signs after all (the signature was lost by accepting).
+func can_make_amends() -> bool:
+	return story.tonic_path == "accept" and day > Story.tonic_closed_day(story) and not story.signatures.has("hattie")
+
+
+func make_amends() -> bool:
+	if not can_make_amends() or not _pay(Story.AMENDS):
+		return false
+	set_story_flag("amends")
+	return add_signature("hattie")
 
 
 func election_end() -> bool:
-	if story_flag("election_won") or story_flag("election_lost"):
-		return story_flag("election_won")
+	if story_flag("election_won"):
+		return true
+	if story_flag("election_lost"):
+		if int(story.election_retry) != day: # one vote a day; the recount only on its day
+			return false
+		story.flags.erase("election_lost") # the recount
 	var won := Story.election_won(votes)
 	story.votes_saloon = votes[0] # the tally outlives the day (recap, endings, saves)
 	story.votes_baron = votes[1]
 	set_story_flag("election_won" if won else "election_lost")
+	story.election_retry = 0 if won else day + Story.ELECTION_RETRY
 	notify(tr("NOTE_ELECTION_WON" if won else "NOTE_ELECTION_LOST") % votes)
 	if won:
 		change_reputation(Story.NATION_REP)

@@ -1389,3 +1389,44 @@ CONVO_EVENT_SABOTAGE_A,Something odd at the saloon again.,Encore un truc bizarre
 CONVO_EVENT_SABOTAGE_B,Funny how odd things follow that golden train.,C'est drôle comme les choses bizarres suivent ce train doré.
 CONVO_EVENT_ELECTION_A,I vote for whoever pours the coldest sarsaparilla.,Je vote pour celui qui sert la salsepareille la plus fraîche.
 CONVO_EVENT_ELECTION_B,Vandermolen offered me a dollar for my vote. I asked for two.,Vandermolen m'a offert un dollar pour ma voix. J'en ai demandé deux.
+NOTE_FAIR_ANNOUNCED,"Telegram: the Governor comes to sign the railway route at the Great Centennial Fair, day %d. Hang the bunting.","Télégramme : le Gouverneur vient signer le tracé du chemin de fer à la Grande Foire du Centenaire, jour %d. Sortez les guirlandes."
+NOTE_FAIR_PREP,Fair preparations: the town is sweeping the street. Some of the dust is now cleaner dust.,Préparatifs de la Foire : la ville balaie la rue. Une partie de la poussière est désormais de la poussière propre.
+NOTE_FAIR_EVE,The eve of the Fair: the train is packed and Mortimer's gang heard there would be cake.,La veille de la Foire : le train est bondé et la bande de Mortimer a entendu parler de gâteau.
+NOTE_FAIR_DAY,The Great Centennial Fair! Serve %d customers tonight. The Governor arrives by the evening train.,La Grande Foire du Centenaire ! Servez %d clients ce soir. Le Gouverneur arrive par le train du soir.
+NOTE_FAIR_POSTPONED,"Telegram sent. The Governor writes back: ""Fine. Day %d. Bring the good glasses.""","Télégramme envoyé. Le Gouverneur répond : ""Soit. Jour %d. Sortez les beaux verres."""
+NOTE_FAIR_TRAIN,Vandermolen greased the rails: the Governor's train is heading straight for the saloon! Throw the switch at the west end of the station platform (%d s).,Vandermolen a graissé les rails : le train du Gouverneur fonce droit sur le saloon ! Basculez l'aiguillage au bout ouest du quai de la gare (%d s).
+NOTE_FAIR_SWITCHED,"CLANG. The train swerves and parks itself in the horse trough. The Governor climbs out, soaked and strangely calm.","CLANG. Le train dévie et se gare dans l'abreuvoir. Le Gouverneur en sort trempé, étrangement calme."
+NOTE_FAIR_CRASH,"Too late: the train stops one inch from the porch, wearing it as a hat. The Governor climbs out, dusty.","Trop tard : le train s'arrête à un pouce du porche, qu'il porte désormais comme un chapeau. Le Gouverneur en sort, poussiéreux."
+FAIR_SWITCH_TAG,SWITCH,AIGUILLAGE
+PROMPT_FAIR_SWITCH,Throw the switch,Basculer l'aiguillage
+POST_FAIR_POSTPONE,Telegraph the Governor: move the Fair from day %d to day %d,Télégraphier au Gouverneur : repousser la Foire du jour %d au jour %d
+CHURCH_AMENDS,Confess the tonic business and give $%d to the town fund,Confesser l'affaire du tonique et verser %d $ à la caisse de la ville
+CHURCH_AMENDS_DONE,The Reverend nods. Hattie heard everything through the wall and signs your petition after all.,Le révérend hoche la tête. Hattie a tout entendu à travers le mur et signe finalement votre pétition.
+OBJ_FAIR,"The Great Fair: serve as many customers as you can. At last call, keep an eye on the railway.","La Grande Foire : servez un maximum de clients. Au dernier service, surveillez la voie ferrée."
+OBJ_FAIR_EVE,"Tomorrow is the Fair. Tonight: raiders, a packed train, and everyone wants a drink.","Demain, c'est la Foire. Ce soir : pillards, train bondé, et tout le monde a soif."
+OBJ_FAIR_PREP,"Two days to the Fair: stock up, fix what is broken, settle Ezra. Not ready? Telegraph the Governor from the post office.","Deux jours avant la Foire : faites le plein, réparez, réglez Ezra. Pas prêt ? Télégraphiez au Gouverneur depuis la poste."
+OBJ_FAIR_SOON,The Fair is coming. Gather signatures and evidence; the post office can move the date.,La Foire approche. Réunissez signatures et preuves ; la poste peut repousser la date.
+OBJ_FREE,"Free play: the saloon is yours. Ranks, drinks and trophies are still out there.","Mode libre : le saloon est à vous. Il reste des rangs, des boissons et des trophées à gagner."
+OBJ_BESSIE_LATE,"Bessie still stands on the bank porch, waiting with great patience. The Reverend would sign for her.","Bessie attend toujours sur le perron de la banque, avec une grande patience. Le révérend signerait pour elle."
+ENDING_OVERLINE,THE GREAT CENTENNIAL FAIR,LA GRANDE FOIRE DU CENTENAIRE
+ENDING_TALLY,Signatures %d/%d - Evidence %d/%d - Reputation %.1f - Level %d,Signatures %d/%d - Preuves %d/%d - Réputation %.1f - Niveau %d
+ENDING_COUNT,Ending %d of %d,Fin %d sur %d
+ENDING_CONTINUE,Continue in free play,Continuer en mode libre
+ENDING_SOLD_TITLE,Sold!,Vendu !
+ENDING_SOLD_TEXT,"The saloon belongs to the Vandermolen Express. You now serve sarsaparilla in a dining car that sways, with great dignity. The Express never actually leaves the station, so you are back behind your old bar the next morning, as an employee.","Le saloon appartient au Vandermolen Express. Vous servez désormais de la salsepareille dans un wagon-bar qui tangue, très dignement. L'Express ne quitte jamais vraiment la gare : dès le lendemain, vous voilà derrière votre ancien comptoir, en tant qu'employé."
+ENDING_TREASURE_TITLE,The Mysterious Stranger's Treasure,Le Trésor du Mystérieux Étranger
+ENDING_TREASURE_TEXT,"The stranger who tasted all four legends finally speaks: the saloon sits on a forgotten gold mine. You buy the whole railway, rename it, and make Vandermolen ride it to somewhere very far away.","L'étranger qui a goûté les quatre légendes parle enfin : le saloon repose sur une mine d'or oubliée. Vous rachetez toute la ligne, la rebaptisez, et y envoyez Vandermolen très, très loin."
+ENDING_LEGEND_TITLE,Legend of the West,Légende de l'Ouest
+ENDING_LEGEND_TEXT,"""Mr Vandermolen, you are under arrest. And you, barkeep... a sarsaparilla, please."" The Governor names you mayor for life. Vandermolen leaves on an express train, on a line he built himself.","""Monsieur Vandermolen, vous êtes en état d'arrestation. Et vous, patron... une salsepareille, je vous prie."" Le Gouverneur vous nomme maire à vie. Vandermolen part en train express, sur une ligne qu'il a construite lui-même."
+ENDING_UNMASKED_TITLE,The Broke Hero,Le Héros fauché
+ENDING_UNMASKED_TEXT,"The evidence is enough: Vandermolen is arrested in front of the whole Fair. The town cheers, then goes home. The saloon still needs work, but nobody will raze it.","Les preuves suffisent : Vandermolen est arrêté devant toute la Foire. La ville applaudit, puis rentre se coucher. Le saloon a encore besoin de travail, mais personne ne le rasera."
+ENDING_MAYOR_TITLE,Mayor Despite Yourself,Maire malgré vous
+ENDING_MAYOR_TEXT,"Without proof Vandermolen walks free, but the council you won buries his route under nine hundred forms. You are elected mayor by accident. The railway goes around Dusty Spur, slowly.","Sans preuve, Vandermolen repart libre, mais le conseil que vous avez gagné enterre son tracé sous neuf cents formulaires. Vous êtes élu maire par accident. Le chemin de fer contourne Dusty Spur, lentement."
+ENDING_NATION_TITLE,The Tseheyo Pact,Le Pacte Tséhéyo
+ENDING_NATION_TEXT,Aiyana's people own the land the route needs and politely decline. Vandermolen's surveyors are escorted out with a basket of honey. The trading post next to your saloon is busier than ever.,Le peuple d'Aiyana possède les terres dont le tracé a besoin et refuse poliment. Les arpenteurs de Vandermolen sont raccompagnés avec un panier de miel. Le comptoir d'échange voisin du saloon n'a jamais été aussi animé.
+ENDING_HOLDS_TITLE,The Saloon Holds,Le Saloon tient bon
+ENDING_HOLDS_TEXT,"The Governor signs a route that goes around the saloon. The express now crosses town every hour, whistling, and your customers have learned to hold their glasses.","Le Gouverneur signe un tracé qui contourne le saloon. L'express traverse désormais la ville toutes les heures en sifflant, et vos clients ont appris à tenir leur verre."
+CONVO_EVENT_FAIR_A,The Governor is coming. I washed my hat.,Le Gouverneur arrive. J'ai lavé mon chapeau.
+CONVO_EVENT_FAIR_B,They say there will be a cake shaped like the railway.,Il paraît qu'il y aura un gâteau en forme de chemin de fer.
+EVT_FAIR,"The Great Centennial Fair is today: a packed saloon and bigger tips.","La Grande Foire du Centenaire, c'est aujourd'hui : la salle déborde, les pourboires aussi."
+EVTS_FAIR,Today: the Great Centennial Fair,Aujourd'hui : la Grande Foire du Centenaire

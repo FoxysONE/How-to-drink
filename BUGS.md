@@ -1,3 +1,8 @@
+## Slice 8
+
+- Fixed: Ambrose's, Hattie's and the council's signatures could be lost for good (Bessie days 3-5 only, tonic "accept", no election retry).
+- Known: the Fair finale is staged with notes and FX only (no train animation into the trough, no Governor NPC yet).
+
 ## North row redesigns
 
 - Minor: the undertaker skeleton's eye sockets read a bit like sunglasses; small steps show under the general store's side eaves.

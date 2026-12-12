@@ -1,3 +1,12 @@
+## 2026-12-12 - Slice 8: the Great Fair, seven endings, free play (branch story/act1)
+
+- The Fair is an appointment, not a deadline: announced when Act V opens (`story.fair_day` = max(30, today + 2)), prep notice two days before, the eve brings the raiders, the evening is the `fair` event (packed saloon, better tips, 30 customers to serve). Post office: telegraph the Governor to push it back 3 days, as often as needed.
+- Fair last call: Vandermolen's runaway train; throw the switch at the west end of the station platform within 45 s (`StoryDirector.start_fair_finale` / `fair_done`). The day waits for the finale and the ending screen.
+- `Story.ending` picks one of seven endings (sold, treasure, legend, unmasked, mayor, nation, holds); `Game.fair_end` saves it in `story.ending` and emits `campaign_ended`; `GameUI.open_ending` shows it, then free play (objective `OBJ_FREE`, no second Fair).
+- Second chances: a lost election gets a council recount 5 days later (`election_retry`); Bessie waits until roped (Ambrose's signature no longer lost after day 5); confessing the tonic at the chapel ($60) brings Hattie's signature back.
+- Calendar: `fair_prep` / `fair_eve` / `fair` removed from the fixed days (payment 3 stays on day 30). Debug: `--force-event=fair` makes tonight the Fair. Capture: `CAPTURE_ONLY=fair`.
+- `ALPHA_ROADMAP.md`: audit, P0/P1 lots, validation criteria.
+
 ## 2026-12-12 - General store, post office and undertaker rebuilt from the owner's concepts (branch story/act1)
 
 - `town_general_store` (`tools/forge/families/general_store.py`, 8192 tris + `gstore_*` props): red planks, arched GENERAL STORE board with a flour sack, striped awning, jar shelves, counter with scale and register, back-room swinging doors, pickaxe banner. The barber keeps `town_store`.

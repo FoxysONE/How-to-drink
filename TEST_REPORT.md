@@ -1,3 +1,8 @@
+## 2026-12-12 - Slice 8
+
+- `tools/run_tests.ps1`: **1164 passed, 0 failed**. New `test_fair` (Fair dates and events, postponement, 7 endings by precedence, fair_end once then free play, ending saved, election recount, chapel amends, late Bessie objective).
+- `CAPTURE_ONLY=fair`: the switch on the platform and the ending screen ("The Saloon Holds", French UI) checked by eye in docs/look/fair/. The finale was not played by a human: switch reachability on foot in 45 s needs a playtest.
+
 ## 2026-12-12 - General store, post office, undertaker
 
 - `tools/run_tests.ps1` after integration (all three builders rerun in one Blender pass, reimport): **1140 passed, 0 failed**. Town layout checks pass with the grown lots (no overlap, alleys > 5 m).

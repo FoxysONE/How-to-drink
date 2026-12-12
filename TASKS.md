@@ -1,3 +1,9 @@
+## Slice 8 (2026-12-12)
+
+- [x] Fair appointment + postponement, runaway-train switch, 7 endings, free play, recount / Bessie / amends recoveries. Tests `test_fair`.
+- [ ] Owner: validate the 7 endings and the postponable Fair (ALPHA_ROADMAP.md). Play an Act V to the end.
+- [ ] Fair dressing (bunting, stalls, Governor NPC, train in the trough), richer finale staging. Next: P0.2 circulation, P0.3 balancing, playtest checklist.
+
 ## North row redesigns (2026-12-12)
 
 - [x] General store, post office and undertaker from the owner's concept sheets.

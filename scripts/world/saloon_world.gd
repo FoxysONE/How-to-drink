@@ -176,7 +176,7 @@ func _process(delta: float) -> void:
 				_trouble_sent = true
 				spawn_customer("troublemaker")
 		Game.Phase.LAST_CALL:
-			if customers.get_child_count() == 0:
+			if customers.get_child_count() == 0 and not (story and story.holds_day_end()):
 				Game.finish_day()
 
 

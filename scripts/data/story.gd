@@ -30,8 +30,8 @@ const CALENDAR := {
 	6: ["tonic_start"], 7: ["raiders_intro"], 10: ["payment_1"], 12: ["moustache_contest"],
 	13: ["rumours"], 14: ["tornado"], 16: ["train_robbery"], 18: ["delegation"], 20: ["payment_2"],
 	21: ["vandermolen"], 23: ["bank_robbery"], 25: ["elections"], 26: ["big_raid"],
-	28: ["fair_prep"], 29: ["fair_eve"], 30: ["fair", "payment_3"],
-}
+	30: ["payment_3"],
+} ## the Fair (prep, eve, evening) is not on the calendar: it follows story.fair_day (Story.fair_event)
 ## Entries implemented today: on their day the random event roll is skipped.
 const ACTIVE := ["sheriff_visit", "first_trouble", "bessie", "inspection", "loan_offer", "tornado", "train_robbery", "delegation", "bank_robbery", "elections"]
 ## Calendar entries that are also today's event (Game.event) on their day, whatever the roll (calendar id -> event id).
@@ -203,7 +203,8 @@ const VOTE_PERFECT := 0.7
 static func fresh() -> Dictionary:
 	return {"signatures": [], "evidence": [], "flags": {}, "payments": [], "help": 0, "amos": 0, "raids_won": 0,
 		"tonic": Tonic.NONE, "tonic_path": "", "tonic_day": 0, "quack_days": 0, "tornado_day": 0, "debris": [], "broken": 0,
-		"train_retry": 0, "loco_day": 0, "bank_retry": 0, "bank_day": 0, "bank_drinks": 0, "bank_prep": [], "poor_until": 0, "ghost_until": 0, "nation_retry": 0, "vander_day": 0, "votes_saloon": 0, "votes_baron": 0} ## votes_*: final election tally
+		"train_retry": 0, "loco_day": 0, "bank_retry": 0, "bank_day": 0, "bank_drinks": 0, "bank_prep": [], "poor_until": 0, "ghost_until": 0, "nation_retry": 0, "vander_day": 0, "votes_saloon": 0, "votes_baron": 0, ## votes_*: final election tally
+		"fair_day": 0, "election_retry": 0, "ending": ""} ## fair_day: the Governor's Fair (0 = not set); ending: ENDINGS id once played
 
 
 ## Today's passengers on the platform (deterministic per day): [{fake, tell, name, line, look}], tell "" when real.
@@ -394,6 +395,11 @@ static func roll_event(day: int, level: int, prev: String, help: bool, s := {}) 
 	for e: String in MANDATORY: # GDD 5.2: day 14 / 16 / 18 / 23 / 25, before the Monday raid it may fall on
 		if events(day).has(e):
 			return MANDATORY_EVENT.get(e, e)
+	match fair_event(day, s): # the Fair evening; its eve brings everything at once (the raiders ride in, the train is packed)
+		"fair":
+			return "fair"
+		"fair_eve":
+			return "raiders"
 	if day >= 2 and day == int(s.get("vander_day", 0)) and not vander_met(s):
 		return "vandermolen"
 	if day < 2 or blocks_random(day):
@@ -431,7 +437,7 @@ static func roll_event(day: int, level: int, prev: String, help: bool, s := {}) 
 
 
 ## Failed events that come back on their retry day (Game.story key), while their evidence is missing.
-const RETRIES := {"train_robbery": "train_retry", "bank_robbery": "bank_retry", "nation_market": "nation_retry"}
+const RETRIES := {"train_robbery": "train_retry", "bank_robbery": "bank_retry", "nation_market": "nation_retry", "election": "election_retry"}
 
 
 ## Points of a negotiation: `answers` are indices into each NEGOTIATION exchange's answers.
@@ -536,8 +542,17 @@ static func objective(day: int, s: Dictionary, event := "", kind := "") -> Strin
 		return "OBJ_VANDER"
 	if event == "sabotage" and not flags.has("sabotage_%d" % day):
 		return "OBJ_SABOTAGE_" + (kind if kind != "" else sabotage_kind(day)).to_upper()
-	if event == "election" and not flags.has("election_won") and not flags.has("election_lost"):
+	if event == "election" and not flags.has("election_won") and (not flags.has("election_lost") or int(s.get("election_retry", 0)) == day):
 		return "OBJ_ELECTION"
+	if String(s.get("ending", "")) != "":
+		return "OBJ_FREE" if int(s.broken) == 0 and not seized(s.payments) else ("OBJ_REPAIR" if int(s.broken) > 0 else "OBJ_SEIZED")
+	match fair_event(day, s):
+		"fair":
+			return "OBJ_FAIR"
+		"fair_eve":
+			return "OBJ_FAIR_EVE"
+		"fair_prep":
+			return "OBJ_FAIR_PREP"
 	if int(s.broken) > 0:
 		return "OBJ_REPAIR"
 	if day <= 1:
@@ -558,9 +573,77 @@ static func objective(day: int, s: Dictionary, event := "", kind := "") -> Strin
 		return "OBJ_TONIC_2"
 	if s.tonic_path == "accept" and day <= tonic_closed_day(s):
 		return "OBJ_TONIC_ACCEPT"
+	if day > BESSIE_DAYS.y and not flags.has("bessie"): # missed in Act I: she still waits on the bank porch
+		return "OBJ_BESSIE_LATE"
 	if next_payment(s.payments) >= 0:
 		return "OBJ_PAYMENT"
+	if int(s.get("fair_day", 0)) > 0:
+		return "OBJ_FAIR_SOON"
 	return "OBJ_SOON" if day <= LOAN_OFFER_DAY else "OBJ_LATER"
+
+
+# ------------------------------------------------------------------ slice 8: the Fair and the endings
+## The GDD's final word: the story accompanies the sandbox, no hard deadline. The Governor's Fair is an
+## appointment set when Act V opens (never before FAIR_DAY, always FAIR_NOTICE days ahead) that the player
+## can push back by telegram as often as needed; essential signatures and evidence all have a second chance.
+const FAIR_DAY := 30
+const FAIR_NOTICE := 2 ## prep on fair_day - 2, the eve on fair_day - 1
+const FAIR_POSTPONE := 3
+const FAIR_TARGET := 30 ## customers served on the Fair evening
+const FAIR_SWITCH_TIME := 45.0 ## seconds to throw the station switch when the Fair train runs wild
+const FAIR_HERO_REP := 0.3
+const ELECTION_RETRY := 5 ## days before the council's recount (a lost election can be won again)
+const AMENDS := 60 ## chapel: confessing the tonic business brings Hattie's signature back
+const LEGEND_REP := 4.0
+const LEGEND_LEVEL := 14
+const LEGEND_DRINKS := ["legend_royal", "legend_fire", "legend_skull", "legend_vortex"]
+## The seven endings, by precedence (ending()). Texts: ENDING_<ID>_TITLE / ENDING_<ID>_TEXT.
+const ENDINGS := ["sold", "treasure", "legend", "unmasked", "mayor", "nation", "holds"]
+
+
+## "fair_prep", "fair_eve", "fair" or "" for `day` (nothing once the campaign has ended).
+static func fair_event(day: int, s: Dictionary) -> String:
+	var fd := int(s.get("fair_day", 0))
+	if fd <= 0 or String(s.get("ending", "")) != "":
+		return ""
+	match fd - day:
+		0:
+			return "fair"
+		1:
+			return "fair_eve"
+		2:
+			return "fair_prep"
+	return ""
+
+
+## Date of the Fair announced on `day` when Act V opens.
+static func fair_date(day: int) -> int:
+	return maxi(FAIR_DAY, day + FAIR_NOTICE)
+
+
+## True when every payment of Ezra's plan is settled (the saloon is safe).
+static func plan_paid(payments: Array) -> bool:
+	return not payments.is_empty() and payments.all(func(p: int) -> bool: return p == Pay.PAID)
+
+
+## The ending earned at the end of the Fair. ctx: {"rep": float, "level": int, "money": int,
+## "legends": legendary drinks ever sold, "service": Fair target met}.
+static func ending(s: Dictionary, ctx: Dictionary) -> String:
+	var flags: Dictionary = s.flags
+	if flags.has("vander_sold") or int(ctx.get("money", 0)) < 0:
+		return "sold"
+	var unmasked: bool = s.evidence.size() >= EVIDENCE_MAX
+	var legend: bool = unmasked and plan_paid(s.payments) and float(ctx.get("rep", 0.0)) >= LEGEND_REP \
+		and int(ctx.get("level", 0)) >= LEGEND_LEVEL and s.signatures.size() >= SIGNATURES_MAX and bool(ctx.get("service", false))
+	if legend:
+		return "treasure" if int(ctx.get("legends", 0)) >= LEGEND_DRINKS.size() else "legend"
+	if unmasked:
+		return "unmasked"
+	if flags.has("election_won") and s.signatures.size() >= SIGNATURES_MAX - 1:
+		return "mayor"
+	if flags.has("nation_allied"):
+		return "nation"
+	return "holds"
 
 
 ## Rebuilds a story dictionary from save data, dropping anything malformed (v2 saves get fresh()).
@@ -586,7 +669,7 @@ static func sanitize(src) -> Dictionary:
 		for v in p:
 			s.payments.append(clampi(int(v), Pay.PENDING, Pay.MISSED))
 	for key: String in ["help", "amos", "raids_won", "tonic_day", "quack_days", "tornado_day", "broken",
-			"train_retry", "loco_day", "bank_retry", "bank_day", "bank_drinks", "poor_until", "ghost_until", "nation_retry", "vander_day", "votes_saloon", "votes_baron"]:
+			"train_retry", "loco_day", "bank_retry", "bank_day", "bank_drinks", "poor_until", "ghost_until", "nation_retry", "vander_day", "votes_saloon", "votes_baron", "fair_day", "election_retry"]:
 		var n = src.get(key, 0)
 		if n is int or n is float:
 			s[key] = clampi(int(n), 0, 100000)
@@ -605,6 +688,9 @@ static func sanitize(src) -> Dictionary:
 		for v in deb:
 			if v is String and DEBRIS.has(v) and not s.debris.has(v):
 				s.debris.append(v)
+	var ending = src.get("ending", "")
+	if ending is String and ending in ENDINGS:
+		s.ending = ending
 	s.bank_drinks = mini(s.bank_drinks, BANK_SLEEP)
 	var bp = src.get("bank_prep", [])
 	if bp is Array:

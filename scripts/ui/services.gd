@@ -469,7 +469,12 @@ static func _post(ui: GameUI, box: VBoxContainer, again: Callable) -> void:
 	_header(box, "POST_TITLE")
 	box.add_child(UITheme.muted(_t("POST_HINT") % Game.CRATE))
 	box.add_child(UITheme.label(_t("POST_INTRANSIT") % Game.orders.size(), 17, UITheme.GOLD))
-	var list := _scroll(box, 340)
+	if Game.can_postpone_fair(): # GDD final: the Fair is an appointment, never a deadline
+		box.add_child(UITheme.button(_t("POST_FAIR_POSTPONE") % [int(Game.story.fair_day), int(Game.story.fair_day) + Story.FAIR_POSTPONE], func() -> void:
+			Game.postpone_fair()
+			Game.sfx("coin")
+			again.call()))
+	var list := _scroll(box, 340 if not Game.can_postpone_fair() else 300)
 	for id: String in Catalog.all_ids():
 		var d := Catalog.get_drink(id)
 		if d.infinite or Catalog.lock_reason(id) != "":
@@ -543,3 +548,10 @@ static func _church(ui: GameUI, box: VBoxContainer, again: Callable) -> void:
 		ui.close_modal())
 	b.disabled = Game.money < 10
 	box.add_child(b)
+	if Game.can_make_amends(): # the tonic money: owning up brings Hattie's signature back
+		var a := UITheme.button(_t("CHURCH_AMENDS") % Story.AMENDS, func() -> void:
+			if Game.make_amends():
+				Game.notify(_t("CHURCH_AMENDS_DONE"))
+			ui.close_modal())
+		a.disabled = Game.money < Story.AMENDS
+		box.add_child(a)

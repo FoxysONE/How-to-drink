@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause]
+		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -530,7 +530,7 @@ func test_story() -> void:
 	for id: String in Story.ACTIVE:
 		if not Story.CALENDAR.keys().any(func(d: int) -> bool: return (d <= 5 or id in Story.MANDATORY) and Story.events(d).has(id)):
 			bad += 1
-	check(bad == 0 and Story.CALENDAR.size() == 20, "calendar: 20 days within 1..30, implemented events in Act I (and the day-14 tornado)")
+	check(bad == 0 and Story.CALENDAR.size() == 18, "calendar: 18 days within 1..30 (the Fair follows story.fair_day), implemented events in Act I (and the day-14 tornado)")
 	check(Story.blocks_random(2) and Story.blocks_random(3) and Story.blocks_random(5) and not Story.blocks_random(4) and not Story.blocks_random(7),
 		"implemented story days skip the random event")
 	check(Story.missed_payments(10, [0, 0, 0]).is_empty() and Story.missed_payments(11, [0, 0, 0]) == [0] and Story.missed_payments(31, [1, 0, 2]) == [1],
@@ -2039,6 +2039,74 @@ func test_cutscene_gives_back_pause() -> void:
 
 
 ## Slice 7 rules: the Tseheyo delegation, Vandermolen, the sabotages, the election (GDD 4.7, 4.8, 3 Act IV).
+func test_fair() -> void:
+	check(Story.fair_date(28) == 30 and Story.fair_date(40) == 42, "the Fair is set at least on day 30, two days ahead")
+	var s := Story.fresh()
+	s.fair_day = 30
+	check(Story.fair_event(28, s) == "fair_prep" and Story.fair_event(29, s) == "fair_eve" and Story.fair_event(30, s) == "fair"
+		and Story.fair_event(31, s) == "", "prep, eve, evening follow the Fair date")
+	check(Story.roll_event(30, 20, "", false, s) == "fair" and Story.roll_event(29, 20, "", false, s) == "raiders", "the Fair evening; everything at once on its eve")
+	s.fair_day = 0
+	check(Story.roll_event(30, 20, "", false, s) != "fair", "no Fair before it is announced")
+	Game.reset_new_game()
+	Game.day = 28
+	Game._story_morning()
+	check(int(Game.story.fair_day) == 30, "Act V announces the Fair")
+	check(Game.postpone_fair() and int(Game.story.fair_day) == 33, "a telegram moves the Fair (no deadline)")
+	Game.day = 33
+	check(not Game.can_postpone_fair(), "not on the evening itself")
+	# endings, by precedence
+	var e := Story.fresh()
+	e.payments = [Story.Pay.PAID, Story.Pay.PAID, Story.Pay.PAID]
+	var great := {"rep": 4.5, "level": 16, "money": 500, "legends": 0, "service": true}
+	check(Story.ending(e, great) == "holds", "nothing gathered: the saloon holds")
+	e.flags["nation_allied"] = true
+	check(Story.ending(e, great) == "nation", "allied with the Nation: the pact")
+	e.flags["election_won"] = true
+	e.signatures = ["hattie", "ambrose", "ezra", "council"]
+	check(Story.ending(e, great) == "mayor", "council won, no proof: mayor despite yourself")
+	e.evidence = ["railway_map", "fake_deed", "ezra_contract"]
+	check(Story.ending(e, great) == "unmasked", "3 evidence but 4 signatures: the broke hero")
+	e.signatures.append("aiyana")
+	check(Story.ending(e, great) == "legend", "everything: legend of the West")
+	great.legends = 4
+	check(Story.ending(e, great) == "treasure", "and the four legendary drinks: the secret ending")
+	great.money = -5
+	check(Story.ending(e, great) == "sold", "bankrupt: sold")
+	check(Story.ENDINGS.size() == 7, "seven endings")
+	# the Fair's end, then free play
+	Game.reset_new_game()
+	Game.day = 30
+	Game.story.fair_day = 30
+	var got := []
+	var cb := func(id: String) -> void: got.append(id)
+	Game.campaign_ended.connect(cb)
+	var id := Game.fair_end(true)
+	Game.campaign_ended.disconnect(cb)
+	check(id == "holds" and got == ["holds"] and Game.story_flag("fair_switch"), "the Fair ends once with an ending")
+	check(Game.fair_end(true) == "" and Story.fair_event(30, Game.story) == "" and Story.objective(31, Game.story) == "OBJ_FREE", "then free play, no second Fair")
+	var saved := Story.sanitize(JSON.parse_string(JSON.stringify(Game.story)))
+	check(saved.ending == "holds" and int(saved.fair_day) == 30, "ending and Fair date survive a save")
+	# second chances
+	Game.reset_new_game()
+	Game.day = 25
+	Game.event = "election"
+	Game.record_unhappy()
+	check(not Game.election_end() and int(Game.story.election_retry) == 30, "a lost election schedules a recount")
+	check(Story.roll_event(30, 20, "", false, Game.story) == "election", "the recount comes back")
+	Game.day = 30
+	Game.votes = [3, 0]
+	check(Game.election_end() and Game.story.signatures.has("council"), "won at the recount: the council signs")
+	Game.reset_new_game()
+	Game.story.tonic = Story.Tonic.DONE
+	Game.story.tonic_path = "accept"
+	Game.story.tonic_day = 8
+	Game.day = 12
+	Game.money = 200
+	check(Game.make_amends() and Game.story.signatures.has("hattie"), "amends at the chapel bring Hattie's signature back")
+	check(Story.objective(9, Story.fresh()) == "OBJ_BESSIE_LATE", "Bessie can still be roped after Act I")
+
+
 func test_act4() -> void:
 	check(Story.roll_event(18, 1, "", false) == "delegation" and Story.roll_event(18, 9, "", true) == "delegation"
 		and Story.roll_event(25, 15, "", false) == "election" and Story.roll_event(25, 15, "", true) == "election",

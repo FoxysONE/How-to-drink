@@ -76,11 +76,17 @@ func _on_phase(phase: int) -> void:
 				Game.notify(tr("NOTE_STORY_TROUBLE"))
 		Game.Phase.LAST_CALL:
 			_sheriff_due = Game.day == 1 and not Game.story_flag("sheriff_visit")
+			if Game.event == "fair" and Game.story.ending == "":
+				start_fair_finale()
 
 
 func _process(delta: float) -> void:
 	if not enabled:
 		return
+	if fair_switch:
+		_switch_left -= delta
+		if _switch_left <= 0.0:
+			fair_done(false)
 	sync_seized()
 	sync_broken()
 	sync_floor_repairs()
@@ -184,7 +190,7 @@ func _morning() -> void:
 	if bessie:
 		bessie.queue_free()
 		bessie = null
-	var due := Game.day >= Story.BESSIE_DAYS.x and Game.day <= Story.BESSIE_DAYS.y and not Game.story_flag("bessie")
+	var due := Game.day >= Story.BESSIE_DAYS.x and not Game.story_flag("bessie") # missed in Act I: she keeps waiting
 	var encore := Story.bessie_encore(Game.day, Game.story.flags)
 	var spot: String = "bank" if due else (Story.BESSIE_SPOTS[encore] if encore >= 0 else "")
 	if spot != "" and world.buildings.has(spot):
@@ -852,6 +858,9 @@ var delegation: Delegation
 var vander: Vandermolen
 var sabotage: Sabotage
 var _polling: Node3D
+var fair_switch: Node3D ## slice 8: the station switch while the Fair train runs wild
+var _switch_left := 0.0
+var _ending_open := false
 
 
 func _act4_morning() -> void:
@@ -913,3 +922,55 @@ func start_sabotage() -> Sabotage:
 	world.add_child(sabotage)
 	sabotage.start()
 	return sabotage
+
+
+# ------------------------------------------------------------------ slice 8: the Fair's runaway train
+## Last call on the Fair evening: Vandermolen's last trick, the Governor's train heads for the saloon. The
+## switch at the west end of the station platform sends it into the trough instead (FAIR_SWITCH_TIME).
+func start_fair_finale() -> void:
+	if fair_switch:
+		return
+	fair_switch = Node3D.new()
+	fair_switch.name = "FairSwitch"
+	world.add_child(fair_switch)
+	fair_switch.global_position = TrainRobbery.PLATFORM + Vector3(-4.5, 0, 1.0) # in the open, past the canopy, by the rails
+	var lever := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.14, 1.3, 0.14)
+	lever.mesh = bm
+	lever.material_override = Visuals.material(Color("a4452c"))
+	lever.position.y = 0.65
+	lever.rotation.z = 0.35
+	lever.name = "Lever"
+	fair_switch.add_child(lever)
+	var tag := _label3d(tr("FAIR_SWITCH_TAG"), fair_switch, 1.9)
+	tag.modulate = UITheme.GOLD
+	var it := Interactable.make(Vector3(1.4, 1.8, 1.4), Vector3(0, 0.9, 0))
+	it.prompt_key = "PROMPT_FAIR_SWITCH"
+	it.interacted.connect(func(_p: Node) -> void: fair_done(true), CONNECT_ONE_SHOT)
+	fair_switch.add_child(it)
+	_switch_left = Story.FAIR_SWITCH_TIME
+	Game.sfx("train_whistle", fair_switch.global_position + Vector3(0, 3, 4))
+	Game.notify(tr("NOTE_FAIR_TRAIN") % int(Story.FAIR_SWITCH_TIME))
+
+
+## The train ends in the trough (switched) or in the saloon's porch posts (not): either way the Governor climbs
+## out, the evidence comes out, and the ending plays.
+func fair_done(switched: bool) -> void:
+	if fair_switch == null:
+		return
+	var at := fair_switch.global_position
+	fair_switch.queue_free()
+	fair_switch = null
+	Game.sfx("train_whistle", at + Vector3(0, 3, 4))
+	FX.burst(get_tree(), "splash" if switched else "dust", world.exit_point() + Vector3(0, 1.0, 2.0))
+	Game.notify(tr("NOTE_FAIR_SWITCHED" if switched else "NOTE_FAIR_CRASH"))
+	var id := Game.fair_end(switched)
+	if id != "" and world.ui:
+		_ending_open = true
+		world.ui.open_ending(id, func() -> void: _ending_open = false)
+
+
+## The day may not end while the finale or its ending screen is on (SaloonWorld waits before finish_day).
+func holds_day_end() -> bool:
+	return fair_switch != null or _ending_open

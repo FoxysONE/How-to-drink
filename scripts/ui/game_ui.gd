@@ -785,6 +785,25 @@ func open_vandermolen(v: Vandermolen, confirm := false) -> void:
 		box.add_child(UITheme.button(tr("OPT_VANDER_LATER"), close_modal, "ghost"))
 
 
+## The end of the Fair: the ending earned (Story.ENDINGS), what led there, then free play.
+func open_ending(id: String, on_close := Callable()) -> void:
+	var box := _open_modal("incident")
+	_on_close = on_close
+	box.add_child(UITheme.overline(tr("ENDING_OVERLINE"), UITheme.GOLD))
+	box.add_child(UITheme.title(tr("ENDING_%s_TITLE" % id.to_upper()), UITheme.FS_H2))
+	var line := UITheme.label(tr("ENDING_%s_TEXT" % id.to_upper()), UITheme.FS_LEAD)
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD
+	line.custom_minimum_size.x = 520
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(line)
+	box.add_child(HSeparator.new())
+	var s := Game.story
+	box.add_child(UITheme.muted(tr("ENDING_TALLY") % [s.signatures.size(), Story.SIGNATURES_MAX, s.evidence.size(),
+		Story.EVIDENCE_MAX, Game.reputation, Game.level()]))
+	box.add_child(UITheme.muted(tr("ENDING_COUNT") % [Story.ENDINGS.find(id) + 1, Story.ENDINGS.size()]))
+	box.add_child(_wide(UITheme.button(tr("ENDING_CONTINUE"), close_modal, "primary")))
+
+
 ## The fake inspector (sabotage): pay his fine, or ask for his card.
 func open_fake_inspector(s: Sabotage, card := false) -> void:
 	var box := _open_modal("incident", not card)
