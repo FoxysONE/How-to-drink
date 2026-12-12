@@ -69,6 +69,7 @@ const EVENT_TABLE := [
 const HELP_EVENTS := ["festival", "thirsty_miners"]
 const HELP_REP := 1.5
 const HELP_DAYS := 2
+const BENEFIT := 120 ## broke: the town's benefit collection, then HELP_DAYS of busy help events (never a forced sale)
 const GOLD_RUSH_HOUR := 18.0 ## the town digs for Old Gus's gold until then
 const PHOTO_HOUR := 19.0
 const PHOTO_TIME := 30.0 ## seconds the player must stand still
@@ -204,7 +205,7 @@ static func fresh() -> Dictionary:
 	return {"signatures": [], "evidence": [], "flags": {}, "payments": [], "help": 0, "amos": 0, "raids_won": 0,
 		"tonic": Tonic.NONE, "tonic_path": "", "tonic_day": 0, "quack_days": 0, "tornado_day": 0, "debris": [], "broken": 0,
 		"train_retry": 0, "loco_day": 0, "bank_retry": 0, "bank_day": 0, "bank_drinks": 0, "bank_prep": [], "poor_until": 0, "ghost_until": 0, "nation_retry": 0, "vander_day": 0, "votes_saloon": 0, "votes_baron": 0, ## votes_*: final election tally
-		"fair_day": 0, "election_retry": 0, "ending": ""} ## fair_day: the Governor's Fair (0 = not set); ending: ENDINGS id once played
+		"fair_day": 0, "election_retry": 0, "ending": "", "ending_day": 0} ## fair_day: the Governor's Fair (0 = not set); ending: ENDINGS id once played
 
 
 ## Today's passengers on the platform (deterministic per day): [{fake, tell, name, line, look}], tell "" when real.
@@ -597,8 +598,9 @@ const AMENDS := 60 ## chapel: confessing the tonic business brings Hattie's sign
 const LEGEND_REP := 4.0
 const LEGEND_LEVEL := 14
 const LEGEND_DRINKS := ["legend_royal", "legend_fire", "legend_skull", "legend_vortex"]
-## The seven endings, by precedence (ending()). Texts: ENDING_<ID>_TITLE / ENDING_<ID>_TEXT.
-const ENDINGS := ["sold", "treasure", "legend", "unmasked", "mayor", "nation", "holds"]
+## The eight endings, by precedence (ending()). Texts: ENDING_<ID>_TITLE / ENDING_<ID>_TEXT.
+const ENDINGS := ["sold", "treasure", "legend", "unmasked", "mayor", "nation", "tycoon", "holds"]
+const TYCOON_MONEY := 1500 ## cash on hand for Vandermolen to want you as a partner (Ezra paid off too)
 
 
 ## "fair_prep", "fair_eve", "fair" or "" for `day` (nothing once the campaign has ended).
@@ -626,24 +628,37 @@ static func plan_paid(payments: Array) -> bool:
 	return not payments.is_empty() and payments.all(func(p: int) -> bool: return p == Pay.PAID)
 
 
-## The ending earned at the end of the Fair. ctx: {"rep": float, "level": int, "money": int,
-## "legends": legendary drinks ever sold, "service": Fair target met}.
-static func ending(s: Dictionary, ctx: Dictionary) -> String:
+## Every ending open at the end of the Fair, by precedence (the first is the default). Selling is only ever the
+## player's explicit choice (Vandermolen's offer): being broke on the Fair evening is not a sale. When several are
+## open the player picks one at the confrontation (GameUI.open_confrontation). ctx: {"rep": float, "level": int,
+## "money": int, "legends": legendary drinks ever sold, "service": Fair target met}.
+static func endings_open(s: Dictionary, ctx: Dictionary) -> Array:
 	var flags: Dictionary = s.flags
-	if flags.has("vander_sold") or int(ctx.get("money", 0)) < 0:
-		return "sold"
+	if flags.has("vander_sold"):
+		return ["sold"]
+	var out := []
 	var unmasked: bool = s.evidence.size() >= EVIDENCE_MAX
 	var legend: bool = unmasked and plan_paid(s.payments) and float(ctx.get("rep", 0.0)) >= LEGEND_REP \
 		and int(ctx.get("level", 0)) >= LEGEND_LEVEL and s.signatures.size() >= SIGNATURES_MAX and bool(ctx.get("service", false))
+	if legend and int(ctx.get("legends", 0)) >= LEGEND_DRINKS.size():
+		out.append("treasure")
 	if legend:
-		return "treasure" if int(ctx.get("legends", 0)) >= LEGEND_DRINKS.size() else "legend"
+		out.append("legend")
 	if unmasked:
-		return "unmasked"
+		out.append("unmasked")
 	if flags.has("election_won") and s.signatures.size() >= SIGNATURES_MAX - 1:
-		return "mayor"
+		out.append("mayor")
 	if flags.has("nation_allied"):
-		return "nation"
-	return "holds"
+		out.append("nation")
+	if plan_paid(s.payments) and int(ctx.get("money", 0)) >= TYCOON_MONEY and not flags.has("nation_allied"):
+		out.append("tycoon") # a business partner, not a buyer: the saloon stays yours
+	out.append("holds")
+	return out
+
+
+## The default ending (the first open one).
+static func ending(s: Dictionary, ctx: Dictionary) -> String:
+	return endings_open(s, ctx)[0]
 
 
 ## Rebuilds a story dictionary from save data, dropping anything malformed (v2 saves get fresh()).
@@ -669,7 +684,7 @@ static func sanitize(src) -> Dictionary:
 		for v in p:
 			s.payments.append(clampi(int(v), Pay.PENDING, Pay.MISSED))
 	for key: String in ["help", "amos", "raids_won", "tonic_day", "quack_days", "tornado_day", "broken",
-			"train_retry", "loco_day", "bank_retry", "bank_day", "bank_drinks", "poor_until", "ghost_until", "nation_retry", "vander_day", "votes_saloon", "votes_baron", "fair_day", "election_retry"]:
+			"train_retry", "loco_day", "bank_retry", "bank_day", "bank_drinks", "poor_until", "ghost_until", "nation_retry", "vander_day", "votes_saloon", "votes_baron", "fair_day", "election_retry", "ending_day"]:
 		var n = src.get(key, 0)
 		if n is int or n is float:
 			s[key] = clampi(int(n), 0, 100000)

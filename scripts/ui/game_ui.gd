@@ -785,6 +785,28 @@ func open_vandermolen(v: Vandermolen, confirm := false) -> void:
 		box.add_child(UITheme.button(tr("OPT_VANDER_LATER"), close_modal, "ghost"))
 
 
+## The confrontation with Vandermolen in front of the Governor: one button per open ending (the first is the
+## default); a single option goes straight on.
+func open_confrontation(options: Array, pick: Callable) -> void:
+	if options.size() <= 1:
+		pick.call(String(options[0]) if options else "")
+		return
+	var box := _open_modal("incident")
+	box.add_child(UITheme.overline(tr("ENDING_OVERLINE"), UITheme.GOLD))
+	box.add_child(UITheme.title(tr("CONFRONT_TITLE"), UITheme.FS_H2))
+	var line := UITheme.label(tr("CONFRONT_LINE"), UITheme.FS_LEAD)
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD
+	line.custom_minimum_size.x = 520
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(line)
+	box.add_child(HSeparator.new())
+	for id: String in options:
+		box.add_child(_wide(UITheme.button(tr("ENDING_%s_CHOICE" % id.to_upper()), func() -> void:
+			_on_close = Callable()
+			close_modal()
+			pick.call(id), "primary" if id == options[0] else "secondary")))
+
+
 ## The end of the Fair: the ending earned (Story.ENDINGS), what led there, then free play.
 func open_ending(id: String, on_close := Callable()) -> void:
 	var box := _open_modal("incident")

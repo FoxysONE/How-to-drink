@@ -1430,3 +1430,16 @@ CONVO_EVENT_FAIR_A,The Governor is coming. I washed my hat.,Le Gouverneur arrive
 CONVO_EVENT_FAIR_B,They say there will be a cake shaped like the railway.,Il paraît qu'il y aura un gâteau en forme de chemin de fer.
 EVT_FAIR,"The Great Centennial Fair is today: a packed saloon and bigger tips.","La Grande Foire du Centenaire, c'est aujourd'hui : la salle déborde, les pourboires aussi."
 EVTS_FAIR,Today: the Great Centennial Fair,Aujourd'hui : la Grande Foire du Centenaire
+CONFRONT_TITLE,"Vandermolen, cornered","Vandermolen, acculé"
+CONFRONT_LINE,"The Governor, the whole town and a very wet baron wait for you to speak. What becomes of Dusty Spur is your call.","Le Gouverneur, toute la ville et un baron très mouillé attendent que vous parliez. L'avenir de Dusty Spur est entre vos mains."
+ENDING_SOLD_CHOICE,"Hand over the keys, as agreed","Remettre les clés, comme convenu"
+ENDING_TREASURE_CHOICE,Listen to the Mysterious Stranger,Écouter le Mystérieux Étranger
+ENDING_LEGEND_CHOICE,Lay out every proof and every signature,Étaler toutes les preuves et toutes les signatures
+ENDING_UNMASKED_CHOICE,Show the Governor the evidence,Montrer les preuves au Gouverneur
+ENDING_MAYOR_CHOICE,Let the council bury his route in paperwork,Laisser le conseil enterrer son tracé sous la paperasse
+ENDING_NATION_CHOICE,Let Aiyana speak for the land,Laisser Aiyana parler au nom de la terre
+ENDING_TYCOON_CHOICE,"Shake his hand: partners, not owners","Lui serrer la main : associés, pas propriétaires"
+ENDING_HOLDS_CHOICE,Just pour the Governor a drink,Servir simplement un verre au Gouverneur
+ENDING_TYCOON_TITLE,The Business Baron,Le Baron des affaires
+ENDING_TYCOON_TEXT,"Vandermolen came to buy you and leaves as your partner. His express now stops at your door, every passenger gets a drink coupon, and the saloon's name is painted on the engine. In very small letters, his.","Vandermolen venait vous racheter, il repart en associé. Son express s'arrête désormais à votre porte, chaque passager reçoit un bon pour un verre, et le nom du saloon est peint sur la locomotive. Le sien aussi, en tout petit."
+NOTE_BENEFIT,"The saloon is broke. The town passes the hat: $%d, two buttons and a tooth. Busy days ahead to get back on your feet (the bank also lends).","Le saloon est fauché. La ville fait la quête : %d $, deux boutons et une dent. Des journées chargées s'annoncent pour vous remettre à flot (la banque prête aussi)."

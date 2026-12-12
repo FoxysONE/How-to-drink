@@ -2071,9 +2071,15 @@ func test_fair() -> void:
 	check(Story.ending(e, great) == "legend", "everything: legend of the West")
 	great.legends = 4
 	check(Story.ending(e, great) == "treasure", "and the four legendary drinks: the secret ending")
+	check(Story.endings_open(e, great) == ["treasure", "legend", "unmasked", "mayor", "nation", "holds"], "the player may choose among every open ending")
 	great.money = -5
-	check(Story.ending(e, great) == "sold", "bankrupt: sold")
-	check(Story.ENDINGS.size() == 7, "seven endings")
+	check(Story.ending(e, great) == "treasure", "being broke is not a sale")
+	e.flags["vander_sold"] = true
+	check(Story.endings_open(e, great) == ["sold"], "selling (an explicit choice) is the only ending left")
+	var t := Story.fresh()
+	t.payments = [Story.Pay.PAID, Story.Pay.PAID, Story.Pay.PAID]
+	check(Story.endings_open(t, {"money": Story.TYCOON_MONEY}) == ["tycoon", "holds"], "rich and paid off: the business baron")
+	check(Story.ENDINGS.size() == 8, "eight endings")
 	# the Fair's end, then free play
 	Game.reset_new_game()
 	Game.day = 30
@@ -2081,9 +2087,12 @@ func test_fair() -> void:
 	var got := []
 	var cb := func(id: String) -> void: got.append(id)
 	Game.campaign_ended.connect(cb)
-	var id := Game.fair_end(true)
+	Game.story.payments = [Story.Pay.PAID, Story.Pay.PAID, Story.Pay.PAID]
+	Game.money = Story.TYCOON_MONEY
+	check(Game.endings_open() == ["tycoon", "holds"], "the confrontation offers the open endings")
+	var id := Game.fair_end(true, "holds")
 	Game.campaign_ended.disconnect(cb)
-	check(id == "holds" and got == ["holds"] and Game.story_flag("fair_switch"), "the Fair ends once with an ending")
+	check(id == "holds" and got == ["holds"] and Game.story_flag("fair_switch") and int(Game.story.ending_day) == 30, "the Fair ends once with the chosen ending")
 	check(Game.fair_end(true) == "" and Story.fair_event(30, Game.story) == "" and Story.objective(31, Game.story) == "OBJ_FREE", "then free play, no second Fair")
 	var saved := Story.sanitize(JSON.parse_string(JSON.stringify(Game.story)))
 	check(saved.ending == "holds" and int(saved.fair_day) == 30, "ending and Fair date survive a save")
@@ -2105,6 +2114,29 @@ func test_fair() -> void:
 	Game.money = 200
 	check(Game.make_amends() and Game.story.signatures.has("hattie"), "amends at the chapel bring Hattie's signature back")
 	check(Story.objective(9, Story.fresh()) == "OBJ_BESSIE_LATE", "Bessie can still be roped after Act I")
+	Game.reset_new_game()
+	Game.day = 12
+	Game.money = -50
+	Game.roll_event()
+	check(Game.money == -50 + Story.BENEFIT and Game.event in Story.HELP_EVENTS, "broke: the town's benefit and busy help days (no sale)")
+	# a real save file: the Fair date, its eve, the tally and the ending come back
+	Game.reset_new_game()
+	Game.day = 29
+	Game.story.fair_day = 30
+	Game.story.votes_saloon = 7
+	Game.story.votes_baron = 4
+	Game.story.election_retry = 31
+	Game.event = "raiders"
+	Game.save_game("test")
+	Game.reset_new_game()
+	check(Game.load_game("test") and int(Game.story.fair_day) == 30 and Game.event == "raiders" and int(Game.story.votes_saloon) == 7
+		and int(Game.story.votes_baron) == 4 and int(Game.story.election_retry) == 31 and Story.fair_event(Game.day, Game.story) == "fair_eve",
+		"the Fair eve, the tally and the recount survive save/load")
+	Game.story.ending = "tycoon"
+	Game.story.ending_day = 30
+	Game.save_game("test")
+	Game.reset_new_game()
+	check(Game.load_game("test") and Game.story.ending == "tycoon" and int(Game.story.ending_day) == 30, "the ending survives save/load")
 
 
 func test_act4() -> void:

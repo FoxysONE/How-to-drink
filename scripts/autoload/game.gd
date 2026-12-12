@@ -75,6 +75,11 @@ var event := "" ## today's event id, "" = an ordinary day
 func roll_event() -> void:
 	var prev := event
 	if money < 0 or reputation < Story.HELP_REP:
+		if story.help == 0 and money < 0 and not story_flag("benefit_%d" % day): # broke: the town rallies once per slump
+			set_story_flag("benefit_%d" % day)
+			money += Story.BENEFIT # a gift, not takings: today's report stays honest
+			money_changed.emit(money)
+			notify(tr("NOTE_BENEFIT") % Story.BENEFIT)
 		story.help = Story.HELP_DAYS
 	event = Story.roll_event(day, level(), prev, story.help > 0, story)
 	story.help = maxi(0, story.help - 1)
@@ -1354,19 +1359,38 @@ func postpone_fair() -> bool:
 	return true
 
 
-## The Fair is over (StoryDirector, after the runaway train): the ending, then free play. `switched`: the player
-## threw the station switch in time. Returns the ENDINGS id ("" if already played).
-func fair_end(switched: bool) -> String:
-	if story.ending != "" or int(story.fair_day) <= 0:
-		return ""
+func _ending_ctx() -> Dictionary:
+	var legends := Story.LEGEND_DRINKS.filter(func(id: String) -> bool: return int(collection.get(id, 0)) > 0).size()
+	return {"rep": reputation, "level": level(), "money": money, "legends": legends, "service": story_flag("fair_service")}
+
+
+## The endings the player may pick from at the confrontation (Story.endings_open).
+func endings_open() -> Array:
+	return Story.endings_open(story, _ending_ctx())
+
+
+## The runaway train is over (StoryDirector): the switch result, before the confrontation.
+func fair_train(switched: bool) -> void:
+	if story_flag("fair_switch") or story_flag("fair_crash"):
+		return
 	set_story_flag("fair_switch" if switched else "fair_crash")
 	if switched:
 		change_reputation(Story.FAIR_HERO_REP)
-	var legends := Story.LEGEND_DRINKS.filter(func(id: String) -> bool: return int(collection.get(id, 0)) > 0).size()
-	story.ending = Story.ending(story, {"rep": reputation, "level": level(), "money": money, "legends": legends,
-		"service": story_flag("fair_service")})
+
+
+## The Fair is over: the chosen ending (one of endings_open(), else the default), then free play.
+## Returns the ENDINGS id ("" if already played).
+func fair_end(switched: bool, choice := "") -> String:
+	if story.ending != "" or int(story.fair_day) <= 0:
+		return ""
+	fair_train(switched)
+	var open := endings_open()
+	story.ending = choice if choice in open else String(open[0])
+	story.ending_day = day
 	if story.ending in ["treasure", "legend", "unmasked"]:
 		set_story_flag("vander_arrested")
+	elif story.ending == "tycoon":
+		set_story_flag("vander_partner")
 	campaign_ended.emit(story.ending)
 	return story.ending
 

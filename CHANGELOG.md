@@ -1,3 +1,9 @@
+## 2026-12-12 - Slice 8 narrative adjustments (owner feedback)
+
+- Eight endings: new **The Business Baron** (`tycoon`: Ezra paid off and $1500 on hand, not allied with the Nation; Vandermolen becomes a partner, flag `vander_partner`).
+- Being broke no longer sells the saloon: `sold` only follows the explicit sale. Broke mornings bring the town's benefit collection ($120, once per slump) and the existing help days.
+- `Story.endings_open`: every compatible ending; at the confrontation (`GameUI.open_confrontation`) the player picks one when several are open. `Game.fair_train` / `fair_end(switched, choice)`; `story.ending_day` saved.
+
 ## 2026-12-12 - Slice 8: the Great Fair, seven endings, free play (branch story/act1)
 
 - The Fair is an appointment, not a deadline: announced when Act V opens (`story.fair_day` = max(30, today + 2)), prep notice two days before, the eve brings the raiders, the evening is the `fair` event (packed saloon, better tips, 30 customers to serve). Post office: telegraph the Governor to push it back 3 days, as often as needed.

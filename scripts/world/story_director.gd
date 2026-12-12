@@ -965,10 +965,14 @@ func fair_done(switched: bool) -> void:
 	Game.sfx("train_whistle", at + Vector3(0, 3, 4))
 	FX.burst(get_tree(), "splash" if switched else "dust", world.exit_point() + Vector3(0, 1.0, 2.0))
 	Game.notify(tr("NOTE_FAIR_SWITCHED" if switched else "NOTE_FAIR_CRASH"))
-	var id := Game.fair_end(switched)
-	if id != "" and world.ui:
-		_ending_open = true
-		world.ui.open_ending(id, func() -> void: _ending_open = false)
+	Game.fair_train(switched)
+	if world.ui == null:
+		Game.fair_end(switched)
+		return
+	_ending_open = true
+	world.ui.open_confrontation(Game.endings_open(), func(choice: String) -> void:
+		var id := Game.fair_end(switched, choice)
+		world.ui.open_ending(id, func() -> void: _ending_open = false))
 
 
 ## The day may not end while the finale or its ending screen is on (SaloonWorld waits before finish_day).

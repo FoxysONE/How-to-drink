@@ -1,3 +1,7 @@
+## 2026-12-12 - Slice 8 adjustments
+
+- `tools/run_tests.ps1`: **1171 passed, 0 failed**. New checks: open endings and choice, broke is not a sale, tycoon, real save file round trip (Fair eve, election tally, recount day, event, ending), benefit collection.
+
 ## 2026-12-12 - Slice 8
 
 - `tools/run_tests.ps1`: **1164 passed, 0 failed**. New `test_fair` (Fair dates and events, postponement, 7 endings by precedence, fair_end once then free play, ending saved, election recount, chapel amends, late Bessie objective).

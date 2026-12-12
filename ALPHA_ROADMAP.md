@@ -4,7 +4,7 @@ Branch `story/act1`. Updated 2026-12-12. Status: [x] done and tested, [~] partia
 
 No "GDD final" file exists in the repo or around it. The reference used is `docs/GAME_SCRIPT.md` plus the owner's
 stated rules (no hard deadline, flexible appointments, recoverable essentials, 7 endings, free play after the campaign).
-**Owner validation needed:** the 7 endings below and the Fair as a postponable appointment.
+Owner validated (2026-12-12): the postponable Fair and the endings, with an 8th (Business Baron) and no forced sale.
 
 ## Audit (2026-12-12, from code)
 
@@ -31,15 +31,16 @@ stated rules (no hard deadline, flexible appointments, recoverable essentials, 7
 - Ending screen, then free play (`story.ending` saved; no second Fair; objective "free play").
 - Second chances: lost election -> council recount 5 days later (`election_retry`); Bessie waits on the bank porch until roped; tonic "accept" -> confess at the chapel ($60) brings Hattie's signature back. Evidence already had retries.
 
-### The 7 endings (precedence order, `Story.ending`)
+### The 8 endings (validated 2026-12-12; precedence order = default, the player picks among the open ones)
 
-1. **Sold!** - sold to Vandermolen, or bankrupt on the Fair evening (from GAME_SCRIPT).
+1. **Sold!** - only after the explicit sale to Vandermolen (being broke is never a sale: benefit collection + help days).
 2. **The Mysterious Stranger's Treasure** (secret) - Legend + the 4 legendary drinks sold at least once (from GAME_SCRIPT).
 3. **Legend of the West** - 3 evidence, 5 signatures, Ezra paid off, rep >= 4, level >= 14, Fair goal met (from GAME_SCRIPT).
 4. **The Broke Hero** - 3 evidence but not everything else: Vandermolen arrested anyway (new).
 5. **Mayor Despite Yourself** - election won + 4 signatures, no full proof (new).
 6. **The Tseheyo Pact** - allied with the Nation, no full proof (new).
-7. **The Saloon Holds** - everything else (from GAME_SCRIPT).
+7. **The Business Baron** - Ezra paid off, $1500 on hand, not allied with the Nation: Vandermolen becomes a partner (owner request).
+8. **The Saloon Holds** - always open (from GAME_SCRIPT).
 
 ## P1 - quality
 
