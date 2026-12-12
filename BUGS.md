@@ -9,7 +9,7 @@
 
 ## Saloon exterior
 
-- The upper storey and balcony are decorative (no stairs inside yet); the HOW TO DRINK board is small to read from across the street.
+- The upper storey and balcony are decorative (no stairs inside yet). Fixed 2026-12-12: the HOW TO DRINK board was too small to read from across the street.
 
 ## World visibility by distance
 

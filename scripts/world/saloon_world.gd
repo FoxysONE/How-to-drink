@@ -517,8 +517,11 @@ func _build_saloon() -> void:
 	var facade := _inst("saloon_exterior", Vector3.ZERO, PI) # owner's concept: two storeys, arched false front
 	_saloon_label = _label("SALOON", 150, Color("3b2416"), facade, Vector3(0, 8.72, -0.56), PI)
 	_saloon_label.outline_modulate = Color("e8d8b4")
-	var tagline := _label(tr("SIGN_SALOON_SMALL"), 62, Color("3b2416"), facade, Vector3(0, 7.53, -0.56), PI)
-	tagline.outline_modulate = Color("e8d8b4")
+	# HOW TO DRINK: a wider dark board over the model's small one, cream letters, readable across the street
+	_box(Vector3(3.7, 0.6, 0.06), Vector3(0, 7.53, 0.55), Visuals.textured("wood_dark", Color("4a2c1a"), 0.6)) # world = facade-local z flipped (rot PI)
+	var tagline := _label(tr("SIGN_SALOON_SMALL"), 88, Color("f3e3bd"), facade, Vector3(0, 7.53, -0.6), PI)
+	tagline.outline_size = 14
+	tagline.outline_modulate = Color("2b2724")
 	var porch_props := StaticBody3D.new() # porch dressing and the firewood stack of the exterior model
 	level.add_child(porch_props)
 	for box: Array in [[Vector3(0.65, 0.95, 0.65), Vector3(-4.9, 0.5, 1.0)], [Vector3(0.65, 0.95, 0.65), Vector3(5.3, 0.5, 0.75)],

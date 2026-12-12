@@ -1,3 +1,7 @@
+## 2026-12-12 - Saloon sign
+
+- HOW TO DRINK board: a wider dark board over the model's small one, larger cream letters with a dark outline; readable from across the widened street.
+
 ## 2026-12-12 - Election tally saved
 
 - The final election tally is kept in the story state (`votes_saloon`, `votes_baron`) for saves, recap and endings.
