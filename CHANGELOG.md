@@ -1,3 +1,7 @@
+## 2026-12-12 - Boot splash fits the window
+
+- `project.godot`: `boot_splash/stretch_mode=1` (keep aspect) replaces the old `fullsize=false`, which showed the 1254 px logo unscaled and cropped in the 900 px window while the game loads. Windows build re-exported.
+
 ## 2026-12-12 - The chapel rebuilt from the owner's concept sheet (branch story/act1)
 
 - New `town_church2` (`tools/forge/families/church.py`) replaces `town_church`: whitewashed stone nave on a grey rubble plinth, timber posts between four pointed stained-glass windows a side, slate shingle roof, a taller frontispiece with the pointed double door in a stone arch, a rose window and two lanterns, the bell tower (open belfry, bronze bell, pyramid roof, cross), small lancets on the front wings, a chancel gable with a tall stained window and a cross at the back, stone steps, corner buttresses. Stained glass keeps its own glowing colours.

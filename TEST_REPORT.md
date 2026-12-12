@@ -1,3 +1,7 @@
+## 2026-12-12 - Boot splash
+
+- Launched from source: screen captures during start-up show the whole logo centred, then the main menu (~8 s on this machine). `tools/export.ps1` + `tools/smoke_exe.ps1`: exe exit code 0. Test suite not affected (project setting only; last run 1140 passed).
+
 ## 2026-12-12 - Chapel
 
 - `tools/run_tests.ps1`: **1140 passed, 0 failed** (twice). New checks: chapel has the vaulted roof flag, the organ gallery, >= 5 candle lights and nothing closes the room at the lining top. The stylized-material check now accepts extra surfaces only if they glow (lanterns, stained glass).

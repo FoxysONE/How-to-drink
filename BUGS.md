@@ -1,3 +1,7 @@
+## Boot splash
+
+- Fixed: the loading splash showed the logo cropped (Godot 4.4+ reads the legacy `fullsize=false` as "no stretch").
+
 ## Chapel
 
 - Fixed during the rebuild: a frontispiece sill beam crossed the doorway at 1 m and cut the navmesh (found with a navmesh grid probe).
