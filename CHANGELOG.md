@@ -1,3 +1,9 @@
+## 2026-12-12 - Dusty Spur decompressed (branch story/act1)
+
+- New `Town` (`scripts/world/town.gd`): every hard-coded exterior coordinate is a design position on the old compact town; `Town.at()` maps it to the world. Lots (building + porch, yard or pen) move rigidly, so models, doors, interiors and props against a building keep their offsets; open ground stretches (x 1.6, street 9 m -> 15 m, facade to facade ~10 m -> ~16 m, alleys 1-2 m -> 6-8 m, more room behind the rows and before the station). Same order, orientation and zones; the saloon lot never moves.
+- Adapted: spawns, gates, stroll area, benches, lamps, animals and their pens, street props, fences, landscape scatter, railway (`Train.TRACK_Z`, `STOP_X`, longer run), intro cutscene, raid, duel, tornado (funnel path, clutter, barrels, Bessie), delegation (barricade spans the wider street with 2 more crates), sabotage, robberies, Vandermolen's siding, tonic crate and chase, debris spots, ambushes, town map (scale fits the larger town, correct street band). Saves hold no world positions: no migration.
+- `HTD_COMPACT_TOWN=1` restores the old layout. `CAPTURE_ONLY=town` writes docs/look/town/<before|after>/ (same viewpoints through Town.at, fixed aerial cameras); side-by-side boards docs/look/town/compare_*.jpg.
+
 ## 2026-12-11 - Saloon redesign, step 1: exterior and warm interior (owner's concept, branch story/act1)
 
 - New `saloon_exterior` (`tools/forge/families/saloon_exterior.py`) replaces `saloon_facade`: two storeys (upper windows with red curtains, balcony door), gable roof, brick chimney, arched false front with a bull skull, the SALOON board (Label3D, gold with the gold sign upgrade) and a HOW TO DRINK board (key SIGN_SALOON_SMALL), balcony over the porch on braced posts with a turned railing, red and cream bunting, lanterns, barrels, bench, crates, firewood stack. The ground-floor walls stay code-built (collision, windows, door); the model clads them. Porch props get colliders.

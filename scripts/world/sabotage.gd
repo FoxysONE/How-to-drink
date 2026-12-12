@@ -10,7 +10,7 @@ extends Node
 
 const RAT_FLOOR := Rect2(-3.0, -12.0, 7.0, 7.0) ## the saloon floor (x, z)
 const RATS := 5
-const BAND_SPOT := Vector3(0.0, 0, 5.2) ## in the street, facing the doors
+static var BAND_SPOT := Town.at(Vector3(0.0, 0, 6.0)) ## in the street, facing the doors
 const KEG_SPOT := Vector3(-2.3, 0, -14.9) ## the back room, by the keg rack
 const BOARD_SPOT := Vector3(2.6, 0, 3.9) ## the special-evening board by the doors
 const STAND_UP := 0.55 ## customers climb on their chairs (rats)
@@ -255,12 +255,12 @@ func _end() -> void:
 		"rats":
 			for r: Node3D in _rats:
 				var tw := r.create_tween()
-				tw.tween_property(r, "global_position", Vector3(r.global_position.x, 0, 8.0), 1.0)
+				tw.tween_property(r, "global_position", Vector3(r.global_position.x, 0, Town.wz(8.0)), 1.0)
 		"inspector":
 			if _fake:
 				_fake.pose = CharacterVisual.Pose.RUN
 				var tw := _fake.create_tween()
-				tw.tween_property(_fake, "global_position", Vector3(0.6, 0, 9.0), 2.0)
+				tw.tween_property(_fake, "global_position", Town.at(Vector3(0.6, 0, 9.0)), 2.0)
 		"brass":
 			for v: CharacterVisual in _band:
 				v.pose = CharacterVisual.Pose.WALK

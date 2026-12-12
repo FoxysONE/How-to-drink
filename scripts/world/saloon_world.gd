@@ -8,7 +8,7 @@ const M := "res://assets/models/"
 const FORGE_PILOT := ["bar_counter", "bar_counter_end", "table_round", "chair_saloon"]
 const TABLE_SLOTS := [Vector3(1.6, 0, -4.2), Vector3(3.4, 0, -7.6), Vector3(0.8, 0, -9.8),
 	Vector3(3.4, 0, -11.2), Vector3(-1.8, 0, -12.8)]
-const SPAWNS := [Vector3(-26, 0, 7), Vector3(26, 0, 7)]
+static var SPAWNS: Array = Town.all([Vector3(-26, 0, 7), Vector3(26, 0, 7)])
 const TAPS := {"cactus_fizz": -3.6, "sarsaparilla": -5.6, "golden_dust": -7.6}
 const WARM := Color("ffcf94")
 const CEILING_HEIGHT := Furniture.CEILING_Y
@@ -80,13 +80,13 @@ func _ready() -> void:
 		sim.world = self
 		add_child(sim)
 		for b: Array in [[Vector3(-15, 0, 4.4), PI], [Vector3(15, 0, 4.4), PI], [Vector3(-12, 0, 12.0), 0.0], [Vector3(12, 0, 12.0), 0.0]]:
-			sim.add_bench(b[0], b[1])
+			sim.add_bench(Town.at(b[0]), b[1])
 	Game.leveled_up.connect(func(_l: int) -> void: FX.burst(get_tree(), "sparkle", player.global_position + Vector3(0, 1.2, 0)))
 	if not menu_mode and Settings.quality >= 2: # drifting dust gusts over the street (V7 wind_gust), High and Ultra
 		var wind_fx := FX.emitter("wind", true)
-		wind_fx.position = Vector3(-4, 1.4, 8.0)
+		wind_fx.position = Town.at(Vector3(-4, 1.4, 8.0))
 		wind_fx.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-		wind_fx.emission_box_extents = Vector3(20, 1.0, 4.0)
+		wind_fx.emission_box_extents = Vector3(Town.wx(20), 1.0, 6.0)
 		wind_fx.amount = 8
 		wind_fx.lifetime = 5.0
 		wind_fx.direction = Vector3(1, 0.05, 0)
@@ -813,9 +813,10 @@ func _wall_picture(tex: String, p: Vector3, rot: float, size: Vector2, framed :=
 # ------------------------------------------------------------ build: exterior
 ## Main street runs along X at z = 8. North row faces the saloon; town_* models come from
 ## tools/refs/convert_refs.py (front = -Z), procedural props from tools/blender.
-const HALF_W := 34.0 # main street half length (fences)
-const PLAY_MIN := Vector2(-40, -24) # walkable area (x, z), includes the station and the church
-const PLAY_MAX := Vector2(54, 40)
+## Positions below are design positions (the compact town), placed through Town.at().
+const HALF_W := 34.0 # main street half length (fences), design x
+static var PLAY_MIN := Town.at2(Vector2(-40, -24)) # walkable area (world x, z), includes the station and the church
+static var PLAY_MAX := Town.at2(Vector2(54, 40))
 ## [model, x, interior kind] (kinds: scripts/world/interiors.gd)
 const NORTH_ROW := [["town_undertaker", -27.0, "undertaker"], ["town_bank", -18.0, "bank"],
 	["town_post_office", -9.0, "post_office"], ["town_store", 1.0, "general_store"],
@@ -837,33 +838,35 @@ func _build_exterior() -> void:
 		Vector3((PLAY_MAX.x + PLAY_MIN.x) / 2, -0.5, (PLAY_MAX.y + PLAY_MIN.y) / 2))
 	var street := MeshInstance3D.new()
 	var sm := PlaneMesh.new()
-	sm.size = Vector2(HALF_W * 2 + 40, 9)
+	var street_z := Vector2(Town.wz(3.5), Town.wz(12.5)) # design street: 9 m wide at z 8
+	sm.size = Vector2(Town.wx(HALF_W) * 2 + 40, street_z.y - street_z.x)
 	street.mesh = sm
 	street.material_override = Visuals.textured("street", Color("c99c74") if DayNight.WARM else Color("c9a878"), 0.3)
-	street.position = Vector3(0, -0.012, 8)
+	street.position = Vector3(0, -0.012, (street_z.x + street_z.y) / 2.0)
 	add_child(street)
 	for b: Array in NORTH_ROW:
-		_building(b[0], Vector3(b[1], 0, 16.6), 0.0, b[2])
+		_building(b[0], Town.at(Vector3(b[1], 0, 16.6)), 0.0, b[2])
 	for b: Array in SOUTH_ROW:
-		_building(b[0], Vector3(b[1], 0, -2.2), PI, b[2])
-	_building("town_church", Vector3(46, 0, 8), PI / 2, "church")
-	_building("town_depot", Vector3(-6, 0, 29.6), 0.0, "station")
-	_building("town_stable", Vector3(14, 0, 30.6), 0.0, "stable")
-	_building("town_water_tower", Vector3(4, 0, 34), 0.0)
+		_building(b[0], Town.at(Vector3(b[1], 0, -2.2)), PI, b[2])
+	_building("town_church", Town.at(Vector3(46, 0, 8)), PI / 2, "church")
+	_building("town_depot", Town.at(Vector3(-6, 0, 29.6)), 0.0, "station")
+	_building("town_stable", Town.at(Vector3(14, 0, 30.6)), 0.0, "stable")
+	_building("town_water_tower", Town.at(Vector3(4, 0, 34)), 0.0)
 	_build_railway()
-	_building("town_water_tower", Vector3(25, 0, -4), 0.0)
-	_building("town_windmill", Vector3(-24, 0, -6), 0.4)
-	_building("town_ranch_stables", Vector3(-30, 0, -16), PI, "ranch_stable") # faces the street and the pens
-	_building("town_wagon", Vector3(-20.5, 0, 3.0), 0.08)
-	_building("town_tent", Vector3(28, 0, 15.5), -0.3)
-	_prop("town_campfire", Vector3(30.5, 0, 11.5), 0.0, Vector3.ZERO)
+	_building("town_water_tower", Town.at(Vector3(25, 0, -4)), 0.0)
+	_building("town_windmill", Town.at(Vector3(-24, 0, -6)), 0.4)
+	_building("town_ranch_stables", Town.at(Vector3(-30, 0, -16)), PI, "ranch_stable") # faces the street and the pens
+	_building("town_wagon", Town.at(Vector3(-20.5, 0, 3.0)), 0.08)
+	_building("town_tent", Town.at(Vector3(28, 0, 15.5)), -0.3)
+	_prop("town_campfire", Town.at(Vector3(30.5, 0, 11.5)), 0.0, Vector3.ZERO)
 	for p: Vector3 in [Vector3(5.2, 0, 4.4), Vector3(-6.5, 0, 4.4)]:
-		_prop("trough", p, 0.0, Vector3(1.6, 0.6, 0.6))
-	_prop("barrel", Vector3(-6.6, 0, 1.0), 0.3, Vector3(0.65, 0.95, 0.65))
-	_prop("barrel", Vector3(6.6, 0, 1.2), 1.1, Vector3(0.65, 0.95, 0.65))
+		_prop("trough", Town.at(p), 0.0, Vector3(1.6, 0.6, 0.6))
+	_prop("barrel", Town.at(Vector3(-6.6, 0, 1.0)), 0.3, Vector3(0.65, 0.95, 0.65))
+	_prop("barrel", Town.at(Vector3(6.6, 0, 1.2)), 1.1, Vector3(0.65, 0.95, 0.65))
 	for x: float in [-HALF_W, HALF_W]: # broken fences mark the street ends
-		for z: float in [4.0, 6.8, 9.6, 12.4]:
-			_inst("town_fence_broken", Vector3(x, 0, z), PI / 2 + randf_range(-0.1, 0.1))
+		for i in 6:
+			var z := lerpf(street_z.x + 0.5, street_z.y - 0.5, i / 5.0)
+			_inst("town_fence_broken", Vector3(Town.wx(x), 0, z), PI / 2 + randf_range(-0.1, 0.1))
 	var bounds := StaticBody3D.new()
 	level.add_child(bounds)
 	var size := PLAY_MAX - PLAY_MIN
@@ -883,15 +886,16 @@ func _build_animals() -> void:
 	var fauna := Node3D.new()
 	fauna.name = "Animals"
 	add_child(fauna)
-	var yard := Rect2(28.0, 10.0, 5.0, 4.0)
-	var coop := Rect2(-27.5, -9.5, 3.5, 3.0)
+	var yard := Town.rect(Rect2(28.0, 10.0, 5.0, 4.0))
+	var coop := Town.rect(Rect2(-27.5, -9.5, 3.5, 3.0))
+	var street := Town.rect(Rect2(-20, 4.8, 40, 6))
 	var spec := [["chicken", Vector3(29.6, 0, 12.3), yard], ["chicken", Vector3(31.0, 0, 12.6), yard], ["chicken", Vector3(-25.0, 0, -8.2), coop],
-		["chicken", Vector3(-26.1, 0, -7.4), coop], ["dog", Vector3(-8, 0, 6), Rect2(-20, 4.8, 40, 6)], ["dog", Vector3(14, 0, 8), Rect2(-20, 4.8, 40, 6)],
-		["cat", Vector3(3.5, 0, 3.2), Rect2(-8, 3.4, 16, 3)], ["cat", Vector3(-30, 0, 3), Rect2(-31, -3, 6, 8)],
-		["cow", Vector3(-30, 0, -4), Rect2(-31, -6, 5, 6)], ["rooster", Vector3(30.2, 0, 11.2), yard],
-		["donkey", Vector3(-28.5, 0, -2.0), Rect2(-31, -6, 5, 6)], ["rabbit", Vector3(-28, 0, 1.5), Rect2(-31, -3, 6, 8)]]
+		["chicken", Vector3(-26.1, 0, -7.4), coop], ["dog", Vector3(-8, 0, 6), street], ["dog", Vector3(14, 0, 8), street],
+		["cat", Vector3(3.5, 0, 3.2), Town.rect(Rect2(-8, 3.4, 16, 3))], ["cat", Vector3(-30, 0, 3), Town.rect(Rect2(-31, -3, 6, 8))],
+		["cow", Vector3(-30, 0, -4), Town.rect(Rect2(-31, -6, 5, 6))], ["rooster", Vector3(30.2, 0, 11.2), yard],
+		["donkey", Vector3(-28.5, 0, -2.0), Town.rect(Rect2(-31, -6, 5, 6))], ["rabbit", Vector3(-28, 0, 1.5), Town.rect(Rect2(-31, -3, 6, 8))]]
 	for i in spec.size():
-		var a := Animal.make(spec[i][0], spec[i][1], spec[i][2], 77 + i)
+		var a := Animal.make(spec[i][0], Town.at(spec[i][1]), spec[i][2], 77 + i)
 		a.player = player
 		fauna.add_child(a)
 
@@ -903,13 +907,13 @@ func _build_landscape() -> void:
 		"CactusMaterial.003": Color("6e8f4e")}
 	for p: Vector3 in [Vector3(-17, 0, -8), Vector3(16, 0, -12), Vector3(-31, 0, 18), Vector3(31, 0, -18),
 			Vector3(-8, 0, -19), Vector3(9, 0, -18), Vector3(19, 0, 0)]:
-		var c := _prop("town_cactus_%d" % [1, 2, 4][r.randi() % 3], p, r.randf() * TAU, Vector3(0.5, 2.2, 0.5))
+		var c := _prop("town_cactus_%d" % [1, 2, 4][r.randi() % 3], Town.at(p), r.randf() * TAU, Vector3(0.5, 2.2, 0.5))
 		c.scale = Vector3.ONE * r.randf_range(0.8, 1.3)
 		Visuals.tint(c, cactus_tint)
 	var use_forge := OS.get_environment("HTD_LEGACY_SCENERY") != "1"
 	for i in 70: # outside the play area: decoration only
 		var a := r.randf() * TAU
-		var p := Vector3(cos(a) * r.randf_range(42.0, 85.0), 0, sin(a) * r.randf_range(26.0, 85.0))
+		var p := Town.at(Vector3(cos(a) * r.randf_range(42.0, 85.0), 0, sin(a) * r.randf_range(26.0, 85.0)))
 		if p.x > PLAY_MIN.x - 4 and p.x < PLAY_MAX.x + 4 and p.z > PLAY_MIN.y - 4 and p.z < PLAY_MAX.y + 4:
 			continue
 		var cactus := r.randf() < 0.45
@@ -922,9 +926,9 @@ func _build_landscape() -> void:
 		if cactus and not use_forge:
 			Visuals.tint(n, cactus_tint)
 	if use_forge:
-		_prop("forge4/terrain_signpost", Vector3(0.6, 0, 24.2), -0.25, Vector3(0.25, 1.65, 0.25))
-		_prop("forge4/terrain_fence", Vector3(31.5, 0, 14.8), 0.0, Vector3(2.4, 1.12, 0.24))
-		var details := [Vector3(33, 0, 17), Vector3(-31, 0, 17), Vector3(-9, 0, 23)]
+		_prop("forge4/terrain_signpost", Town.at(Vector3(0.6, 0, 24.2)), -0.25, Vector3(0.25, 1.65, 0.25))
+		_prop("forge4/terrain_fence", Town.at(Vector3(31.5, 0, 14.8)), 0.0, Vector3(2.4, 1.12, 0.24))
+		var details := Town.all([Vector3(33, 0, 17), Vector3(-31, 0, 17), Vector3(-9, 0, 23)])
 		for i in details.size():
 			_inst("forge4/terrain_scrub_2", details[i], i * 0.9)
 			_inst("forge4/terrain_grass_1", details[i] + Vector3(0.7, 0, 0.4), i * 1.4)
@@ -941,7 +945,7 @@ func _build_landscape() -> void:
 	if DayNight.WARM: # monumental rocks closer in, so the town sits in a canyon rather than an empty plain
 		for p: Array in [[Vector3(-38, 0, -78), 0.75], [Vector3(30, 0, -92), 0.9], [Vector3(88, 0, -30), 0.8],
 				[Vector3(-92, 0, 20), 0.85], [Vector3(60, 0, 95), 0.7], [Vector3(-55, 0, 100), 0.65]]:
-			var m := _inst("town_mountain_%d" % (1 + int(absf(p[0].x)) % 4), p[0], r.randf() * TAU, self)
+			var m := _inst("town_mountain_%d" % (1 + int(absf(p[0].x)) % 4), Town.at(p[0]), r.randf() * TAU, self)
 			m.scale = Vector3.ONE * float(p[1])
 			Visuals.tint(m, rock_tint)
 	for i in 8: # owner's low-poly cloud pack (tools/refs/convert_refs.py sky_cloud_*)
@@ -962,7 +966,7 @@ func _building(model: String, pos: Vector3, rot_y: float, kind := "") -> Buildin
 	return b
 
 
-## Rails behind the station (z = 37): the train itself is off-screen, passengers walk in.
+## Rails behind the station (Train.TRACK_Z): the train itself is off-screen, passengers walk in.
 func _build_railway() -> void:
 	var metal := Visuals.material(Color("55504a"))
 	for dz: float in [-0.72, 0.72]:
@@ -971,7 +975,7 @@ func _build_railway() -> void:
 		rm.size = Vector3(PLAY_MAX.x - PLAY_MIN.x + 120, 0.12, 0.1)
 		rail.mesh = rm
 		rail.material_override = metal
-		rail.position = Vector3((PLAY_MAX.x + PLAY_MIN.x) / 2, 0.16, 37.0 + dz)
+		rail.position = Vector3((PLAY_MAX.x + PLAY_MIN.x) / 2, 0.16, Train.TRACK_Z + dz)
 		add_child(rail)
 	var sleepers := MultiMeshInstance3D.new()
 	var mm := MultiMesh.new()
@@ -979,9 +983,9 @@ func _build_railway() -> void:
 	var sm := BoxMesh.new()
 	sm.size = Vector3(0.28, 0.1, 2.2)
 	mm.mesh = sm
-	mm.instance_count = 150
+	mm.instance_count = int((PLAY_MAX.x - PLAY_MIN.x + 120) / 1.4)
 	for i in mm.instance_count:
-		mm.set_instance_transform(i, Transform3D(Basis(), Vector3(PLAY_MIN.x - 60 + i * 1.4, 0.05, 37.0)))
+		mm.set_instance_transform(i, Transform3D(Basis(), Vector3(PLAY_MIN.x - 60 + i * 1.4, 0.05, Train.TRACK_Z)))
 	sleepers.multimesh = mm
 	sleepers.material_override = Visuals.textured("wood_dark", Color("6b4226"), 0.5)
 	add_child(sleepers)
@@ -996,7 +1000,7 @@ func _build_audio() -> void:
 	_crowd.play()
 	var wind := AudioStreamPlayer3D.new()
 	wind.stream = Game.looping_stream("wind_loop")
-	wind.position = Vector3(0, 2, 10)
+	wind.position = Town.at(Vector3(0, 2, 10))
 	wind.unit_size = 14.0
 	wind.volume_db = -23.0
 	wind.bus = "Ambience"

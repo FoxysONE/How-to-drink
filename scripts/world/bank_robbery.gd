@@ -10,10 +10,10 @@ extends Node
 
 enum Step { SCOUT, GONE, EXIT, DUEL, RUN, DONE }
 const BAR_SPOT := Vector3(-3.25, 0, -6.0) ## at the counter, customer side
-const TRAP_SPOTS := {"banana": Vector3(-17.4, 0, 10.4), "molasses": Vector3(-14.4, 0, 9.4)}
-const TROUGH := Vector3(-6.5, 0.45, 4.4) ## the west trough by the saloon
-const FLOUR_STOP := Vector3(-23.0, 0, 9.0)
-const FLEE := Vector3(-36.0, 0, 8.5)
+static var TRAP_SPOTS := {"banana": Town.at(Vector3(-17.4, 0, 10.4)), "molasses": Town.at(Vector3(-14.4, 0, 9.4))}
+static var TROUGH := Town.at(Vector3(-6.5, 0.45, 4.4)) ## the west trough by the saloon
+static var FLOUR_STOP := Town.at(Vector3(-23.0, 0, 9.0))
+static var FLEE := Town.at(Vector3(-36.0, 0, 8.5))
 const EXIT_WAIT := 8.0 ## seconds on the porch: the duel window
 const RUN_SPEED := 4.0
 
@@ -303,7 +303,7 @@ func duel_over(won: bool) -> void:
 	gent.visual.pose = CharacterVisual.Pose.STAND
 	gent.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).tween_property(gent.visual, "rotation:x", -PI / 2.0, 0.55)
 	gent.tag.text = tr("GENT_FAINTED")
-	StoryDirector.undertaker_measures(world, [Vector3(-27, 0, 12.5)], gent.global_position)
+	StoryDirector.undertaker_measures(world, [Town.at(Vector3(-27, 0, 12.5))], gent.global_position)
 	finish(Story.bank_outcome(Story.bank_preps(Game.story, Game.day), true))
 
 

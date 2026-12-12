@@ -6,8 +6,8 @@ extends Node
 ## residents run no per-frame code, residents are created when they first appear and are hidden
 ## (no processing) while at home. Travelers arrive with the train and are not persistent.
 
-const GATES := {"west": Vector3(-26, 0, 7), "east": Vector3(26, 0, 7)}
-const STROLL_AREA := Rect2(-24, 4.6, 48, 6.6) ## street rectangle (x, z)
+static var GATES := {"west": Town.at(Vector3(-26, 0, 7)), "east": Town.at(Vector3(26, 0, 7))}
+static var STROLL_AREA := Town.rect(Rect2(-24, 4.6, 48, 6.6)) ## street rectangle (x, z)
 const LUNCH := Vector2(12.0, 13.0)
 const FAR_ANIM := 45.0 ## beyond this distance (m) from the player animations are paused
 

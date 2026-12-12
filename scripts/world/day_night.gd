@@ -41,8 +41,8 @@ const STORM := {"top": "2e4a36", "mid": "5f7a48", "hor": "a6b06a", "ghor": "6a6e
 const NAMES := ["top", "hor", "ghor", "sun", "sun_e", "amb", "amb_e", "fog", "fog_d", "lamps", "stars"]
 const WARM_NAMES := ["top", "mid", "hor", "ghor", "sun", "sun_e", "amb", "amb_e", "fog", "fog_d", "lamps", "stars",
 	"cl_lit", "cl_shade", "clouds"]
-const LAMP_POSTS := [Vector3(-21, 0, 4.4), Vector3(-9, 0, 4.4), Vector3(9, 0, 4.4), Vector3(21, 0, 4.4),
-	Vector3(-21, 0, 12.2), Vector3(-6, 0, 12.2), Vector3(6, 0, 12.2), Vector3(21, 0, 12.2)]
+static var LAMP_POSTS: Array = Town.all([Vector3(-21, 0, 4.4), Vector3(-9, 0, 4.4), Vector3(9, 0, 4.4), Vector3(21, 0, 4.4),
+	Vector3(-21, 0, 12.2), Vector3(-6, 0, 12.2), Vector3(6, 0, 12.2), Vector3(21, 0, 12.2)])
 
 var world: SaloonWorld
 var wind := 0.5        ## 0..1 gust strength, drives dust speed and wind volume
@@ -81,7 +81,7 @@ static func build_lamps(w: SaloonWorld) -> Array[OmniLight3D]:
 		body.position = p
 		var m: Node3D = load("res://assets/models/street_lamp.glb").instantiate()
 		m.add_to_group("street_lamp") # the tornado sways them
-		m.rotation.y = 0.0 if p.z < 8.0 else PI
+		m.rotation.y = 0.0 if p.z < Town.wz(8.0) else PI
 		body.add_child(m)
 		var cs := CollisionShape3D.new()
 		var box := BoxShape3D.new()
@@ -91,7 +91,7 @@ static func build_lamps(w: SaloonWorld) -> Array[OmniLight3D]:
 		body.add_child(cs)
 		w.level.add_child(body)
 		var o := OmniLight3D.new()
-		o.position = p + Vector3(0.45 if p.z < 8.0 else -0.45, 2.9, 0.0)
+		o.position = p + Vector3(0.45 if p.z < Town.wz(8.0) else -0.45, 2.9, 0.0)
 		o.light_color = Color("ffc47a")
 		o.light_energy = 0.0
 		o.omni_range = 9.0
@@ -210,7 +210,7 @@ func _build_dust() -> void:
 	_dust.lifetime = 7.0
 	_dust.local_coords = false
 	_dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	_dust.emission_box_extents = Vector3(16, 3, 16)
+	_dust.emission_box_extents = Vector3(24, 3, 20)
 	_dust.direction = Vector3(1, 0.02, 0.15)
 	_dust.spread = 14.0
 	_dust.gravity = Vector3.ZERO
@@ -410,7 +410,7 @@ func _tumbleweed(delta: float) -> void:
 		if _tumble_t > 0.0:
 			return
 		_tumble = load("res://assets/models/tumbleweed.glb").instantiate()
-		_tumble.position = Vector3(-40, 0.4, 8 + sin(_t) * 2.0)
+		_tumble.position = Vector3(Town.wx(-40), 0.4, Town.wz(8) + sin(_t) * 2.0)
 		world.add_child(_tumble)
 		Game.sfx("wind_gust", _tumble.position, -6.0)
 		return

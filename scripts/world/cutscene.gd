@@ -178,7 +178,7 @@ func play_intro() -> void:
 		hero.look.colors.poncho_band = Color("e2c9a0")
 		hero.apply_look(hero.look)
 	world.add_child(hero)
-	hero.global_position = Vector3(-26, 0, 8)
+	hero.global_position = Town.at(Vector3(-20, 0, 8))
 	hero.rotation.y = -PI / 2.0 # walking east (+X)
 	hero.pose = CharacterVisual.Pose.WALK
 	hero.walk_speed = 2.0
@@ -186,14 +186,14 @@ func play_intro() -> void:
 		hero.face.blink = true
 	bars(true, 0.01)
 	# A: the town at dawn, from the west end of the street
-	shot(Vector3(-40, 9, 9), Vector3(20, 3, 5), 9.0, Vector3(-31, 5.5, 10), Vector3(20, 3, 6))
+	shot(Town.at(Vector3(-40, 9, 9)), Town.at(Vector3(20, 3, 5)), 9.0, Town.at(Vector3(-31, 5.5, 10)), Town.at(Vector3(20, 3, 6)))
 	fade(false, 2.5)
 	await wait(1.5)
 	say(tr("INTRO_1"))
 	await wait(6.5)
 	# B: tracking the stranger down the street, the sun rising ahead of him
 	var walk := hero.create_tween()
-	walk.tween_property(hero, "global_position", Vector3(-6, 0, 8), 10.0)
+	walk.tween_property(hero, "global_position", Town.at(Vector3(-6, 0, 8)), 10.0)
 	say(tr("INTRO_2"))
 	var t := 0.0
 	while t < 10.0 and not skipping:
@@ -205,9 +205,9 @@ func play_intro() -> void:
 	if not skipping:
 		walk = hero.create_tween()
 		walk.tween_property(hero, "rotation:y", 0.0, 0.6)
-		walk.tween_property(hero, "global_position", Vector3(0, 0, 3.6), 4.5)
+		walk.tween_property(hero, "global_position", Vector3(0, 0, 3.6), 6.0)
 		walk.tween_callback(func() -> void: hero.pose = CharacterVisual.Pose.STAND)
-		shot(Vector3(-3.5, 2.0, 13.5), Vector3(0, 3.6, -1), 7.0, Vector3(-0.8, 2.3, 9.5), Vector3(0, 4.0, -1))
+		shot(Town.at(Vector3(-3.5, 2.0, 13.5)), Vector3(0, 3.6, -1), 7.0, Town.at(Vector3(-0.8, 2.3, 9.5)), Vector3(0, 4.0, -1))
 		say(tr("INTRO_3"))
 	await wait(7.0)
 	# D: his face as he looks up at it

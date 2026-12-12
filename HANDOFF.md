@@ -1,3 +1,5 @@
+**Town spacing (2026-12-12, branch `story/act1`):** coordinates in scripts are *design* positions on the old compact town; wrap new exterior positions in `Town.at()` (`Town.wx` / `wz` for single axes, `Town.rect` for zones, `Town.shift(lot)` for a lot's move). Lots are listed in `Town.LOTS` (design rects); add a lot when a new building or yard must stay rigid. Exterior constants became `static var` because they call `Town`. Old layout: `HTD_COMPACT_TOWN=1`. Compare: `CAPTURE_ONLY=town` -> docs/look/town/.
+
 **Saloon exterior (2026-12-11):** `saloon_exterior` (`tools/forge/families/saloon_exterior.py`), placed by `SaloonWorld._build_saloon` like the old facade (origin, rot PI, Godot x = -Blender x). Its ground-floor holes copy SALOON_WINDOWS and the door: change both together. Step 2 (owner decision pending): staircase and upstairs (rooms, gallery).
 
 ## World visibility by distance

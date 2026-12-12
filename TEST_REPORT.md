@@ -1,3 +1,9 @@
+## 2026-12-12 - Town spacing
+
+- `tools/run_tests.ps1`: **1137 passed, 0 failed**. New `test_town_layout`: saloon lot fixed, rigid lots, monotonic stretch, no lot overlap, north row order with alleys > 5 m, street > 12 m, bank on its spread lot. Existing navigation, robbery, tornado, act 4 and town sim world tests pass on the spread layout.
+- Captures `CAPTURE_ONLY=town` before (`HTD_COMPACT_TOWN=1`) and after, checked by eye (aerial, street, north row). PERF lines on this machine 2.3-3.9 ms per frame in the street (not real-hardware validation).
+- Not tested by hand: playing the forced events (tornado, delegation, robberies) on the spread layout; walking times.
+
 ## World visibility by distance
 
 - The full suite passed (1130 passed, 0 failed). The town checks cover nearby speech, distance-faded furnishings and permanent room lining. Two story checks now wait for the expected state instead of assuming it arrives within three physics frames.

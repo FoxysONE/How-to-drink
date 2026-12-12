@@ -1,3 +1,9 @@
+## Town spacing (2026-12-12)
+
+- [x] Spread Dusty Spur without changing its organisation (`Town`), adapt every world-coordinate system, before/after captures.
+- [ ] Owner: walk the town and judge the distances (street width, walk saloon -> station / church).
+- [ ] Environment and canyon depth layers (lot 4).
+
 ## World visibility by distance
 
 - [x] Limit floating text range and remove abrupt interior visibility changes when backing away.

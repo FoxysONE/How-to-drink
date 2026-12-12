@@ -9,17 +9,18 @@ extends Node
 ## shake, gusts, rattling doors and lamps, and the props that get sucked in.
 
 enum Step { PREP, PASSAGE, AFTER }
-const STREET_Z := 8.0
-const PREP_X := -64.0 ## the funnel waits on the western plain during the prep
-const TO_X := 80.0
+static var STREET_Z := Town.wz(8.0)
+static var PREP_X := Town.wx(-64.0) ## the funnel waits on the western plain during the prep
+static var TO_X := Town.wx(80.0)
 const REACH_X := 7.0 ## anything loose this close to the funnel (along the street) takes off
 ## Shutters, nailed from outside: [centre on the outer face, yaw (planks along local x)]
 const WINDOWS := [[Vector3(-4.0, 1.75, 0.2), 0.0], [Vector3(4.0, 1.75, 0.2), 0.0],
 	[Vector3(-6.2, 1.75, -1.8), PI / 2.0], [Vector3(6.2, 1.75, -2.2), PI / 2.0]]
-const BARRELS := [Vector3(-2.8, 0, 5.4), Vector3(2.6, 0, 6.2), Vector3(-0.6, 0, 7.6)]
+static var BARRELS: Array = Town.all([Vector3(-2.8, 0, 5.4), Vector3(2.6, 0, 6.2), Vector3(-0.6, 0, 7.6)])
 const BARRELS_IN := [Vector3(-5.3, 0, -0.9), Vector3(-5.3, 0, -1.8), Vector3(-4.5, 0, -1.2)] ## by the front-left window
-const BESSIE_AT := Vector3(-8.8, 0, 5.6) ## by the west trough
+static var BESSIE_AT := Town.at(Vector3(-8.8, 0, 5.6)) ## by the west trough
 ## Street clutter that flies: [model, position, yaw]. The post box goes too, "whole" (GDD 4.2), and two chickens.
+## Design positions.
 const CLUTTER := [["plank_stack", Vector3(9.0, 0, 12.0), 0.3], ["hay_bale", Vector3(-13.0, 0, 11.8), 1.2],
 	["mail_cabinet", Vector3(-9.6, 0, 12.4), PI], ["crate", Vector3(-17.0, 0, 5.2), 0.4], ["crate_v2", Vector3(14.5, 0, 11.6), 1.0],
 	["chair", Vector3(-6.5, 0, 6.3), 2.1], ["chair", Vector3(12.0, 0, 5.4), 0.6], ["hay_bale", Vector3(20.0, 0, 12.2), 0.2],
@@ -72,7 +73,7 @@ func start(cinematic: bool) -> void:
 		_barrels.append(b)
 		_flyers.append(b)
 	for c: Array in CLUTTER:
-		_flyers.append(_model(c[0], c[1], c[2]))
+		_flyers.append(_model(c[0], Town.at(c[1]), c[2]))
 	if world.story.bessie: # her encore spot can wait: Bessie is in the street today
 		world.story.bessie.queue_free()
 		world.story.bessie = null
@@ -104,7 +105,7 @@ func _opening() -> void:
 	world.add_child(cs)
 	cs.bars(true, 0.3)
 	cs._fade.color.a = 0.0
-	cs.shot(Vector3(-14, 1.8, 9.5), Vector3(PREP_X, 9, STREET_Z), 3.6, Vector3(-18, 2.4, 8.5), Vector3(PREP_X, 12, STREET_Z))
+	cs.shot(Town.at(Vector3(-14, 1.8, 9.5)), Vector3(PREP_X, 9, STREET_Z), 3.6, Town.at(Vector3(-18, 2.4, 8.5)), Vector3(PREP_X, 12, STREET_Z))
 	cs.shout(tr("TORNADO_SHOUT"), UITheme.BRICK)
 	await cs.wait(2.0)
 	cs.big.modulate.a = 0.0

@@ -5,12 +5,12 @@ extends Node3D
 ## consistent with the clock and the save. When it stops it unloads travelers (TownSim) and goods
 ## (Game.train_arrived signal -> deliveries).
 
-const TRACK_Z := 37.0
-const STOP_X := 4.0       ## loco centre when stopped (the train spans the station)
+static var TRACK_Z := Town.wz(37.0) ## design z 37, moves with the station
+static var STOP_X := 4.0 + Town.shift("station").x ## loco centre when stopped (the train spans the station)
 const APPROACH := 0.8     ## hours of arrival run
 const DWELL := 1.5        ## hours stopped
 const LEAVE := 0.8        ## hours of departure run
-const RUN := 75.0         ## metres of visible approach/departure run
+const RUN := 110.0        ## metres of visible approach/departure run
 ## Wheels: [model, side x, along y (Blender), radius] - spun with the distance travelled.
 const WHEELS := [
 	["train_loco", [-0.5, 0.8, 2.1], 0.62, 0.98], ["train_loco", [3.7], 0.36, 0.98], ["train_loco", [-4.1, -5.7], 0.4, 0.98],
@@ -125,7 +125,7 @@ func _process(_delta: float) -> void:
 		_chug.stop()
 	if st.state == "arriving" and _whistled != st.slot:
 		_whistled = st.slot
-		Game.sfx("train_whistle", global_position + Vector3(-30, 3, 0), 2.0)
+		Game.sfx("train_whistle", global_position + Vector3(-45, 3, 0), 2.0)
 	if st.state == "stopped" and _fired.get(st.slot, -1) != Game.day:
 		_fired[st.slot] = Game.day
 		_unload(st.slot)

@@ -6,9 +6,9 @@ extends Node
 ## gang faints out of solidarity) or call the sheriff (Mortimer's menu). Nobody left raiding = won
 ## (Game.raid_won); the clock runs out first = the till is robbed (Game.raid_lost). Started by StoryDirector.
 
-const FROM := Vector3(-27.0, 0, 8.0) ## west end of the main street
+static var FROM := Town.at(Vector3(-27.0, 0, 8.0)) ## west end of the main street
 const DOOR := Vector3(0, 0, 3.5) ## in front of the saloon doors (SaloonWorld.exit_point)
-const BARREL := Vector3(-6.6, 0.95, 1.0) ## street barrel by the saloon: Mortimer's refuge from the dog
+static var BARREL := Town.at(Vector3(-6.6, 0.95, 1.0)) ## street barrel by the saloon: Mortimer's refuge from the dog
 const OUT_TAGS := {"served": "RAID_TAG_BREAK", "roped": "RAID_TAG_ROPED", "fainted": "", "jailed": "RAID_TAG_JAILED"}
 
 var world: SaloonWorld

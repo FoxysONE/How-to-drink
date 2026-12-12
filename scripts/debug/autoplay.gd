@@ -36,7 +36,7 @@ func run(menu: Node) -> void:
 		return
 	await _frames(60)
 	var p := world.player
-	p.global_position = Vector3(0, 0.05, 8.0)
+	p.global_position = Town.at(Vector3(0, 0.05, 8.0))
 	await _frames(5)
 	var start := p.global_position
 	Input.action_press("move_forward")

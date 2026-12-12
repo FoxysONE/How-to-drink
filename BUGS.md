@@ -1,3 +1,8 @@
+## Town spacing
+
+- Fixed: `test_town_sim` read the bubble of a resident that had none yet (intermittent script error at the end of the suite).
+- Watch: event walk-offs that use fixed distances (e.g. leaving 14 m east) may now end in view; tornado funnel crosses a longer street in the same time.
+
 ## Saloon exterior
 
 - The upper storey and balcony are decorative (no stairs inside yet); the HOW TO DRINK board is small to read from across the street.

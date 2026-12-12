@@ -6,8 +6,8 @@ extends Node
 ## the sabotages start (Story "sabotage" event); accept: the "Sold!" ending flag (Game.vandermolen_choice). Ignored all day:
 ## he takes it as a no at last call.
 
-const SIDING := Vector3(14.0, 0, Train.TRACK_Z + 4.2) ## a private siding north of the main track
-const WAIT_SPOT := Vector3(19.0, 0, Train.TRACK_Z + 4.2) ## in front of his locomotive in the morning
+static var SIDING := Vector3(Town.wx(14.0), 0, Train.TRACK_Z + 4.2) ## a private siding north of the main track
+static var WAIT_SPOT := Vector3(Town.wx(19.0), 0, Train.TRACK_Z + 4.2) ## in front of his locomotive in the morning
 const BAR_SPOT := Vector3(-3.25, 0, -6.0) ## at the counter, customer side (like the Gentleman)
 const GOLD := Color("d4a73a")
 

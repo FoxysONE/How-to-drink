@@ -90,6 +90,10 @@ func _ready() -> void:
 		await _buildings()
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "town": # layout before/after (HTD_COMPACT_TOWN=1 = before)
+		await _town()
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "robbery": # just the slice 6 shots
 		await _robbery()
 		get_tree().quit()
@@ -280,6 +284,24 @@ func _buildings() -> void:
 
 
 ## Free camera shot (elevated views the walking player cannot reach).
+## Same viewpoints in both layouts: eye and target are design positions (Town.at); the aerial
+## cameras are fixed world cameras so the two boards compare the town's footprint.
+func _town() -> void:
+	OUT = "res://docs/look/town/%s/" % ("before" if Town.compact() else "after")
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	Game.forced_hour = 16.5
+	if world.ui is CanvasLayer: (world.ui as CanvasLayer).visible = false
+	await _wait(1.0)
+	var views := [["street_west", Vector3(-15, 0, 6), Vector3(8, 2, 12)], ["street_east", Vector3(-30, 0, 8), Vector3(10, 3, 9)],
+		["north_row", Vector3(6, 0, 4), Vector3(-10, 3, 16)], ["saloon", Vector3(4, 0, 10.5), Vector3(0, 3.5, 0)],
+		["church", Vector3(10, 0, 8), Vector3(46, 4, 8)], ["alley", Vector3(-13.5, 0, 9), Vector3(-13.5, 2, 30)],
+		["behind", Vector3(-6, 0, -12), Vector3(-30, 2, -14)], ["station", Vector3(-4, 0, 22.5), Vector3(-6, 2.5, 30)]]
+	for v: Array in views:
+		await _shot(v[0], Town.at(v[1]), Town.at(v[2]))
+	await _cam_shot("aerial", Vector3(12, 105, 14.01), Vector3(12, 0, 14))
+	await _cam_shot("aerial_oblique", Vector3(10, 70, -70), Vector3(10, 0, 16))
+
+
 func _cam_shot(name: String, pos: Vector3, look: Vector3) -> void:
 	var cam := Camera3D.new()
 	cam.fov = 60.0

@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause]
+		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -1548,6 +1548,39 @@ func test_buildings() -> void:
 		var up := hotel.to_global(hotel.at(-hotel.half_width() + 2.2, 2.0, 3.3)) # corridor
 		var path := NavigationServer3D.map_get_path(map, world.SPAWNS[0], up, true)
 		check(path.size() > 1 and path[path.size() - 1].distance_to(up) < 0.8, "hotel upper floor reachable by the stairs")
+
+
+func test_town_layout() -> void:
+	check(Town.at(Vector3(0.6, 0, -2.7)) == Vector3(0.6, 0, -2.7) and Town.at(Vector3(0, 0, 3.5)) == Vector3(0, 0, 3.5),
+		"the saloon lot never moves")
+	var bank := Town.shift("bank")
+	check(Town.at(Vector3(-17.0, 1.2, 13.0)) == Vector3(-17.0, 1.2, 13.0) + bank, "a point on a lot moves with it (rigid)")
+	var mono := true
+	for i in 200:
+		var a := -70.0 + i * 0.7
+		mono = mono and Town.wx(a + 0.7) - Town.wx(a) >= 0.7 - 0.001 and Town.wz(a + 0.7) - Town.wz(a) >= 0.7 - 0.001
+	check(mono, "open ground only stretches (monotonic, slope >= 1)")
+	var lots: Array = Town.LOTS.keys()
+	var overlap := false
+	for i in lots.size():
+		for j in range(i + 1, lots.size()):
+			var ra := _lot_rect(lots[i])
+			var rb := _lot_rect(lots[j])
+			overlap = overlap or ra.grow(-0.05).intersects(rb.grow(-0.05))
+	check(not overlap, "spread lots never overlap")
+	var row := ["undertaker", "bank", "post_office", "general_store", "sheriff", "hotel"]
+	var gaps_ok := true
+	for i in range(1, row.size()):
+		gaps_ok = gaps_ok and _lot_rect(row[i]).position.x - _lot_rect(row[i - 1]).end.x > 5.0
+	check(gaps_ok, "north row keeps its order with alleys wider than 5 m")
+	check(_lot_rect("general_store").position.y - _lot_rect("saloon").end.y > 12.0, "the main street is wide (saloon porch to the store)")
+	check(world.buildings["bank"].global_position.distance_to(Vector3(-18, 0, 16.6) + bank) < 0.01, "the bank stands on its spread lot")
+
+
+func _lot_rect(id: String) -> Rect2:
+	var r: Array = Town.LOTS[id][1]
+	var s := Town.shift(id)
+	return Rect2(r[0] + s.x, r[1] + s.z, r[2] - r[0], r[3] - r[1])
 
 
 func test_town_sim() -> void:

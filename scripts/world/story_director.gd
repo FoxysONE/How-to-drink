@@ -15,7 +15,7 @@ const FAINT_TIME := 7.0
 const WALK_SPEED := 1.4
 const PHOTO_WALL := Vector3(5.84, 2.2, -5.2) ## east wall, near the doors
 const WANTED_SPOT := Vector3(5.8, 1.8, -7.7) ## inside the frame of the first WANTED poster on the east wall
-const AMBUSH_SPOTS := [Vector3(-30.0, 0, 5.4), Vector3(-31.5, 0, 11.6), Vector3(-26.0, 0, 12.8)] ## west road
+static var AMBUSH_SPOTS: Array = Town.all([Vector3(-30.0, 0, 5.4), Vector3(-31.5, 0, 11.6), Vector3(-26.0, 0, 12.8)]) ## west road
 
 var world: SaloonWorld
 var enabled := true ## tests switch the scripted scenes off
@@ -34,11 +34,11 @@ var _gus_told := false
 var raid: Raid
 var bandits: Array[CharacterVisual] = []
 var _wanted: Label3D
-const TONIC_CRATE := Vector3(17.0, 0, 34.2) ## behind the stable (town_shed), before the rails
-const GUIDE_FROM := Vector3(2.2, 0, 5.0) ## a green customer waits by the saloon doors
-const GUIDE_RANGE := 10.0 ## farther than this from the player and he loses interest (the step resets)
+static var TONIC_CRATE := Town.at(Vector3(17.0, 0, 34.2)) ## behind the stable (town_shed), before the rails
+static var GUIDE_FROM := Town.at(Vector3(2.2, 0, 5.0)) ## a green customer waits by the saloon doors
+const GUIDE_RANGE := 14.0 ## farther than this from the player and he loses interest (the step resets)
 const CHASE_HOP := 0.7 ## seconds per hop; about 28 hops = the 20 s chase around the stable
-const CHASE_LOOP := [Vector3(22.8, 0, 34.6), Vector3(23.2, 0, 26.6), Vector3(12.6, 0, 26.4), Vector3(12.2, 0, 34.6)]
+static var CHASE_LOOP: Array = Town.all([Vector3(22.8, 0, 34.6), Vector3(23.2, 0, 26.6), Vector3(12.6, 0, 26.4), Vector3(12.2, 0, 34.6)])
 var tonic_crate: Node3D
 var quack: CharacterVisual
 var guide: CharacterVisual
@@ -49,11 +49,11 @@ var tornado: Tornado
 var train_rob: TrainRobbery
 var bank_rob: BankRobbery
 var _loco: Node3D
-const LOCO_SPOT := Vector3(40.0, 0, 15.5) ## parked in the churchyard, nose against the church
+static var LOCO_SPOT := Town.at(Vector3(40.0, 0, 15.5)) ## parked in the churchyard, nose against the church
 var debris := {} ## Story.DEBRIS id -> its node in town
 ## Where each piece lands: [x, z] searched for a roof (the first collider above 2.5 m from z on), or a street spot.
 const DEBRIS_ROOF := {"piano": Vector2(1.6, 11.0), "cow": Vector2(11.4, 11.0)}
-const DEBRIS_STREET := {"tub": Vector3(-4.6, 0, 10.2), "longhorn": Vector3(3.2, 0, 6.0), "purse": Vector3(3.2, 0, 6.0)}
+static var DEBRIS_STREET := {"tub": Town.at(Vector3(-4.6, 0, 10.2)), "longhorn": Town.at(Vector3(3.2, 0, 6.0)), "purse": Town.at(Vector3(3.2, 0, 6.0))}
 const DEBRIS_MODEL := {"piano": "piano", "cow": "cow", "tub": "washtub", "longhorn": "longhorn_mount", "purse": "sack"}
 const DEBRIS_TAG := {"piano": "DEBRIS_TAG_PIANO", "cow": "BESSIE_NAME", "tub": "DEBRIS_TAG_TUB", "longhorn": "DEBRIS_TAG_SKY", "purse": "DEBRIS_TAG_SKY"}
 
@@ -351,7 +351,7 @@ func sync_debris(drop := false) -> void:
 				ezra.pose = CharacterVisual.Pose.STAND
 				_label3d(tr("EZRA_TUB"), node, 2.6).modulate = UITheme.CREAM
 				if drop:
-					undertaker_measures(world, [Vector3(-27, 0, 12.5)], node.global_position)
+					undertaker_measures(world, [Town.at(Vector3(-27, 0, 12.5))], node.global_position)
 		var tag := _label3d(tr(DEBRIS_TAG[id]), node, 2.1 if id != "piano" else 2.4)
 		tag.modulate = UITheme.GOLD
 		var height := node.global_position.y
@@ -385,14 +385,15 @@ func _sync_ezra() -> void:
 func _debris_spot(id: String) -> Vector3:
 	if DEBRIS_STREET.has(id):
 		return DEBRIS_STREET[id]
-	var at: Vector2 = DEBRIS_ROOF[id]
+	var design: Vector2 = DEBRIS_ROOF[id]
+	var at := Vector2(Town.at(Vector3(design.x, 0, 16.6)).x, Town.wz(design.y)) # x on its north-row lot
 	var space := world.get_world_3d().direct_space_state
 	for k in 24: # walk north from the street until something roof-high is under us
 		var z := at.y + 0.5 * k
 		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, 40, z), Vector3(at.x, -1, z), 1))
 		if not hit.is_empty() and hit.position.y > 2.5:
 			return hit.position + Vector3(0, 0, 0.8)
-	return Vector3(at.x, 4.0, 15.0)
+	return Vector3(at.x, 4.0, Town.wz(15.0))
 
 
 # ------------------------------------------------------------------ ambushes (GDD 4.6)
@@ -878,7 +879,7 @@ func sync_act4() -> void:
 		_polling = Node3D.new()
 		_polling.name = "PollingStation"
 		world.add_child(_polling)
-		_polling.global_position = Vector3(2.2, 0, 3.4) # by the saloon doors
+		_polling.global_position = Town.at(Vector3(2.2, 0, 3.4)) # by the saloon doors
 		var box: Node3D = load("res://assets/models/crate_v2.glb").instantiate()
 		box.scale = Vector3.ONE * 0.6
 		_polling.add_child(box)

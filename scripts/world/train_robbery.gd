@@ -6,7 +6,7 @@ extends Node
 ## "You're no lady!". Every fake unmasked before Story.TRAIN_TIME runs out = the safe opens (Game.train_robbery_won).
 ## Otherwise they board and steal the locomotive (Game.train_robbery_lost). The town clock holds meanwhile.
 
-const PLATFORM := Vector3(-13.0, 0, 34.6) ## west end of the platform (behind the station); passengers spread east
+static var PLATFORM := Town.at(Vector3(-13.0, 0, 34.6)) ## west end of the platform (behind the station); passengers spread east
 const SPACING := 2.1
 const PASTEL := ["d9a3b5", "a8c3d9", "e8d3a2", "b9d4a8", "c9a8dc", "f0c0a0"] ## travelling dresses
 

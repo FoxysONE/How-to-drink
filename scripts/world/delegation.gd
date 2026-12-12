@@ -8,11 +8,12 @@ extends Node
 ## Market day: the envoys keep a stall by the saloon; allied, Aiyana hands over a basket (Game.nation_gift); without evidence 2
 ## she agrees to talk again (the retry). The Nation is a dignified, clever neighbour: the joke is always on the settlers.
 
-const STOP := Vector3(10.5, 0, 8.0) ## where Aiyana stops, east of the barricade
-const ENTER_FROM := Vector3(34.0, 0, 8.0)
-const STALL := Vector3(9.5, 0, 5.2) ## market day: by the saloon porch
+static var STOP := Town.at(Vector3(10.5, 0, 8.0)) ## where Aiyana stops, east of the barricade
+static var ENTER_FROM := Town.at(Vector3(34.0, 0, 8.0))
+static var STALL := Town.at(Vector3(9.5, 0, 5.2)) ## market day: by the saloon porch
 const BARREL := Vector3(6.4, 0, 3.7) ## Silas's barrel, against the saloon porch
 ## Barricade across the street east of the saloon: [position, yaw, tipped over]. Visual only: nobody is really stopped.
+## Design positions, across the street.
 const BARRICADE := [[Vector3(7.6, 0, 4.6), 0.3, false], [Vector3(7.9, 0, 6.3), -0.4, true], [Vector3(7.5, 0, 9.9), 1.2, false],
 	[Vector3(7.8, 0, 11.6), 2.4, true]]
 const LENT_TABLES := 2
@@ -94,15 +95,15 @@ func _panic(cinematic: bool) -> void:
 	for b: Array in BARRICADE:
 		var chair: Node3D = load("res://assets/models/chair_saloon.glb").instantiate()
 		world.add_child(chair)
-		chair.global_position = b[0]
+		chair.global_position = _across(b[0])
 		chair.rotation = Vector3(PI / 2.0 if b[2] else 0.0, b[1], 0)
 		if b[2]:
 			chair.position.y = 0.25
 		_props.append(chair)
-	for p: Vector3 in [Vector3(7.7, 0, 8.1), Vector3(8.0, 0, 13.2)]:
+	for p: Vector3 in [Vector3(7.7, 0, 8.1), Vector3(8.0, 0, 13.2), Vector3(7.8, 0, 5.4), Vector3(7.6, 0, 10.8)]:
 		var crate: Node3D = load("res://assets/models/crate_v2.glb").instantiate()
 		world.add_child(crate)
-		crate.global_position = p
+		crate.global_position = _across(p)
 		_props.append(crate)
 	var sign := StoryDirector._label3d(tr("BARRICADE_TAG"), _props[0], 1.6)
 	sign.font_size = 30
@@ -124,7 +125,7 @@ func _rumour_scene() -> void:
 	var cs := Cutscene.new(world)
 	world.add_child(cs)
 	cs.bars(true, 0.4)
-	cs.shot(Vector3(2.0, 2.2, 15.0), Vector3(7.6, 0.6, 7.5), 6.0, Vector3(3.5, 2.0, 13.5), Vector3(7.8, 0.8, 6.0))
+	cs.shot(Town.at(Vector3(2.0, 2.2, 15.0)), _across(Vector3(7.6, 0.6, 7.5)), 6.0, Town.at(Vector3(3.5, 2.0, 13.5)), _across(Vector3(7.8, 0.8, 6.0)))
 	cs.say(tr("DELEG_RUMOUR_1"))
 	await cs.wait(3.4)
 	cs.say(tr("DELEG_RUMOUR_2"))
@@ -145,6 +146,11 @@ func _stall() -> void:
 	var t := StoryDirector._label3d(tr("MARKET_TAG"), _props.back(), 1.4)
 	t.font_size = 30
 	t.modulate = UITheme.CREAM
+
+
+## Barricade piece: its design z spans the widened street, all on one line east of the saloon.
+static func _across(p: Vector3) -> Vector3:
+	return Vector3(Town.wx(p.x), p.y, Town.wz(p.z))
 
 
 func _spots(at: Vector3) -> Array[Vector3]:

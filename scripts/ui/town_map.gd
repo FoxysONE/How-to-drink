@@ -3,9 +3,9 @@ extends Control
 ## Plan of the town drawn from the real world (building bounds, player, trains), so it always
 ## matches the game coordinates. V11 markers show the trades; a dot says open / closed.
 
-const PLAY_MIN := Vector2(-40, -24)
-const PLAY_MAX := Vector2(54, 42)
-const SALOON := Rect2(-9, -17, 18, 21)
+static var PLAY_MIN := SaloonWorld.PLAY_MIN
+static var PLAY_MAX := SaloonWorld.PLAY_MAX + Vector2(0, 2)
+const SALOON := Rect2(-9, -17, 18, 21) ## the saloon lot never moves (Town)
 const MARKER := {
 	"saloon": "saloon", "bank": "money", "sheriff": "star", "hotel": "help", "post_office": "quest", "barber": "settings",
 	"undertaker": "combat", "general_store": "loc_supplies", "church": "loc_church", "station": "tracks", "stable": "loc_wagon", "ranch_stable": "loc_wagon", "offices": "pin",
@@ -37,6 +37,7 @@ static func open(ui: GameUI) -> void:
 
 func _ready() -> void:
 	var size := PLAY_MAX - PLAY_MIN
+	_scale = minf(7.0, 720.0 / size.x) # same panel width whatever the town spacing
 	custom_minimum_size = size * _scale
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	for kind: String in world.buildings:
@@ -109,8 +110,8 @@ func _info(kind: String) -> String:
 func _draw() -> void:
 	var full := Rect2(Vector2.ZERO, (PLAY_MAX - PLAY_MIN) * _scale)
 	draw_rect(full, Color("d8bf8a"))
-	draw_rect(Rect2(_w2m(Vector2(PLAY_MIN.x, -1.5)), Vector2(full.size.x, 7.5 * _scale)), Color("e8d4a2")) # main street
-	var rail_y := _w2m(Vector2(0, 37)).y
+	draw_rect(Rect2(_w2m(Vector2(PLAY_MIN.x, Town.wz(3.5))), Vector2(full.size.x, (Town.wz(12.5) - Town.wz(3.5)) * _scale)), Color("e8d4a2")) # main street
+	var rail_y := _w2m(Vector2(0, Train.TRACK_Z)).y
 	draw_line(Vector2(0, rail_y - 4), Vector2(full.size.x, rail_y - 4), Color("55504a"), 2.0)
 	draw_line(Vector2(0, rail_y + 4), Vector2(full.size.x, rail_y + 4), Color("55504a"), 2.0)
 	for kind: String in _rects:
@@ -123,7 +124,7 @@ func _draw() -> void:
 		draw_circle(c + Vector2(13, -13), 5.0, Color("6aa84f") if open else Color("c0392b"))
 	var trn := Train.state_at(Game.hour())
 	_train_icon.visible = trn.state != "away"
-	_train_icon.position = _w2m(Vector2(clampf(trn.x, PLAY_MIN.x, PLAY_MAX.x), 37)) - _train_icon.size / 2.0
+	_train_icon.position = _w2m(Vector2(clampf(trn.x, PLAY_MIN.x, PLAY_MAX.x), Train.TRACK_Z)) - _train_icon.size / 2.0
 	_parcel_icon.visible = Game.parcels.size() > 0
 	# the player: arrow pointing where they look
 	var p := world.player

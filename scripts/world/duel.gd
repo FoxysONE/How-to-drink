@@ -5,8 +5,8 @@ extends Cutscene
 ## "DRAW!" the first to fire wins: interact draws (gun_unholster) and fires; drawing before the
 ## signal is a foul and loses. The music stops at the first shot. Result goes to Customer.resolve_incident.
 
-const P_SPOT := Vector3(-4.0, 0, 7.5) ## player, facing east down the street
-const O_SPOT := Vector3(4.0, 0, 7.5)
+static var P_SPOT := Town.at(Vector3(-4.0, 0, 7.5)) ## player, facing east down the street
+static var O_SPOT := Town.at(Vector3(4.0, 0, 7.5))
 const EYE := 1.62
 const DRAW_TIME := 0.2 ## from the click to the shot (gun out of the holster)
 const WEAPONS := ["weapon_schofield", "weapon_double_eagle", "weapon_model_29", "weapon_super_redhawk",
