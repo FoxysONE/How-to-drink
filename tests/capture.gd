@@ -102,6 +102,10 @@ func _ready() -> void:
 		await _fair()
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "circulation": # LOT 5: routes at eye height, Fair street, aerial
+		await _circulation()
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "town": # layout before/after (HTD_COMPACT_TOWN=1 = before)
 		await _town()
 		get_tree().quit()
@@ -399,6 +403,29 @@ func _town() -> void:
 		await _shot(v[0], Town.at(v[1]), Town.at(v[2]))
 	await _cam_shot("aerial", Vector3(12, 105, 14.01), Vector3(12, 0, 14))
 	await _cam_shot("aerial_oblique", Vector3(10, 70, -70), Vector3(10, 0, 16))
+
+
+## LOT 5: the routes the audit walked (design coordinates through Town.at), then the Fair evening street.
+func _circulation() -> void:
+	OUT = "res://docs/look/circulation/"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	Game.forced_hour = 16.5
+	if world.ui is CanvasLayer: (world.ui as CanvasLayer).visible = false
+	await _wait(1.0)
+	var views := [["to_ranch", Vector3(-12, 0, 4.5), Vector3(-30, 1.5, -14)], ["ranch_yard", Vector3(-24, 0, -6), Vector3(-30, 2, -16)],
+		["to_stable_alley", Vector3(14.5, 0, 14), Vector3(16, 2, 26)], ["stable_front", Vector3(14, 0, 24), Vector3(14, 2, 30.6)],
+		["to_station", Vector3(-4, 0, 12), Vector3(-6, 2, 29.6)], ["street_eye", Vector3(-25, 0, 8), Vector3(25, 1.6, 8)]]
+	for v: Array in views:
+		await _shot(v[0], Town.at(v[1]), Town.at(v[2]))
+	await _cam_shot("aerial", Vector3(12, 120, 14.01), Vector3(12, 0, 14))
+	Game.day = 30
+	Game.story.fair_day = 30
+	Game.event = "fair"
+	world.story.sync_fair()
+	await _wait(1.5)
+	await _shot("fair_street_eye", Town.at(Vector3(-28, 0, 8)), Town.at(Vector3(10, 1.6, 7)))
+	await _shot("fair_saloon_door", Town.at(Vector3(8, 0, 9)), Town.at(Vector3(0, 1.4, 5)))
+	await _cam_shot("fair_aerial", Town.at(Vector3(-4, 45, -6)), Town.at(Vector3(-4, 0, 8)))
 
 
 func _cam_shot(name: String, pos: Vector3, look: Vector3) -> void:

@@ -48,7 +48,7 @@ Owner validated (2026-12-12): the postponable Fair and the endings, with an 8th 
 - [x] LOT 2 Fair staging (dressing, Governor, finale cutscene, switch time and goal measured) - 2425de0
 - [x] LOT 3 endings identity (marks in town, pictures, recap, town talk, discovered count)
 - [x] LOT 4 free play: ending perks + flavour, residents' requests, town growth, long-run achievements, no retries after the ending; NG+ studied, deferred (docs/FREE_PLAY.md)
-- [ ] LOT 5 circulation test on foot / horse / NPC routes after the spread
+- [x] LOT 5 circulation: all routes reachable and wide, Fair/marks baked as obstacles, captures docs/look/circulation/ (no rideable horse exists)
 - [ ] LOT 6 art roadmap (below)
 - [ ] LOT 7 playtest build: local opt-in telemetry + exportable report, PLAYTEST_CHECKLIST.md
 - [x] P0 2026-12-13: daily goals follow the saloon capacity (reachable on day 200); ordinary notes dropped and important notes held during cutscenes and the ending screen.

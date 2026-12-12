@@ -1,3 +1,9 @@
+## 2026-12-13 - LOT 5
+
+- `tools/run_tests.ps1`: **1271 passed, 0 failed**. New in `test_fair_world`: a stall is a navmesh obstacle after the rebake, the street stays passable past it.
+- Nav probe (manual, headless): 12 entrances reachable, detour ratio 1.00-1.13, min street width 6 m on all routes except a 0.4 m pinch where the stable route hugs the sheriff's porch corner (open street beside it: not a choke).
+- Captures checked by eye: docs/look/circulation/. Not tested: horse riding (no rideable horse in the game), human feel of distances.
+
 ## 2026-12-13 - LOT 4
 
 - `tools/run_tests.ps1`: **1269 passed, 0 failed**. New `test_free_play`: 200 free-play days for each of the 8 endings (weekly perk, growth notes once, requests on ~60 % of days for sellable drinks, no unique campaign event, >= 8 kinds of days), bias/perk tables complete, achievement texts.

@@ -1,3 +1,9 @@
+## 2026-12-13 - LOT 5: circulation audit
+
+- Navmesh audit (`tests/nav_probe.tscn`, `NAV_PNG=<file>` writes a walkable raster): every door (11 buildings + ranch stables) reachable from the saloon, path / straight-line ratio <= 1.13, interiors reachable; streets 6-12 m wide on every route; no layout change needed.
+- Fixed: the Fair's stalls, bunting poles and podium and the ending marks were colliders the navmesh never knew (NPCs walked into them). They now live under the navigation region and `StoryDirector.sync_fair` rebakes once when they appear or go.
+- `CAPTURE_ONLY=circulation`: docs/look/circulation/ (aerial, eye-height routes to the ranch, stable, station, the Fair street, navmesh.png).
+
 ## 2026-12-13 - LOT 4: free play with a reason to stay
 
 - Weekly ending perks (`Story.ENDING_PERKS`), ending-flavoured event weights (`Story.ENDING_BIAS`), residents' requests as the 4th goal (`Game.special_order`, customers ask for the drink more), Dusty Spur growth in 5 steps (`Story.town_growth`, `Game.arrival_mult`), 11 long-run achievements (new stats days / level / friends).

@@ -923,25 +923,37 @@ func start_sabotage() -> Sabotage:
 
 # ------------------------------------------------------------------ slice 8: the Great Fair
 ## Keeps the Fair dressing (Fair) in the world while Story.fair_event is on, and on the evening of the ending.
+var _nav_dirty := false ## the Fair dressing or ending marks changed: the navmesh needs a rebake
+
+
 func sync_fair() -> void:
 	var st := Story.fair_event(Game.day, Game.story)
 	if st == "" and Game.story.ending != "" and int(Game.story.ending_day) == Game.day:
 		st = "after"
 	if fair and (st == "" or (fair.stage != st and not fair.busy and st != "after")):
+		fair.get_parent().remove_child(fair) # out of the region now, so the rebake below no longer sees it
 		fair.queue_free()
 		fair = null
+		_nav_dirty = true
 	var ending := String(Game.story.ending)
 	if marks and marks.ending != ending:
+		marks.get_parent().remove_child(marks)
 		marks.queue_free()
 		marks = null
+		_nav_dirty = true
 	if marks == null and ending != "" and not (fair and fair.busy):
 		marks = EndingMarks.new(world, ending)
-		world.add_child(marks)
+		world.level.add_child(marks) # under the navigation region: its plinths and statues are baked as obstacles
+		_nav_dirty = true
 	if fair == null and st != "":
 		Game.fair_goal = Story.fair_target(world.seat_count())
 		fair = Fair.new(world, st)
 		fair.finished.connect(_on_fair_train)
-		world.add_child(fair)
+		world.level.add_child(fair) # stalls, poles and podium become navmesh obstacles (LOT 5)
+		_nav_dirty = true
+	if _nav_dirty and not (fair and fair.busy): # one rebake once the dressing changed (never during the finale)
+		_nav_dirty = false
+		world.rebake.call_deferred()
 
 
 ## Last call on the Fair evening: Vandermolen's last trick, the Governor's train runs wild (Fair.start_finale).

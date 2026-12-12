@@ -1,3 +1,5 @@
+**LOT 5 (2026-12-13):** nav probe `tests/nav_probe.tscn` (prints paths/widths per entrance; `NAV_PNG=path.png` raster). Fair and EndingMarks are children of `world.level` (NavigationRegion3D): anything with a StaticBody that NPCs must avoid belongs there, followed by `world.rebake()`.
+
 **LOT 4 (2026-12-13):** free play in `Story` (ENDING_PERKS, ENDING_BIAS, town_growth, request_roll, GROWTH_*) and `Game` (`_free_play_morning`, `special_order` = event order or resident request, cached per day, `arrival_mult` shared by SaloonWorld spawn and `serve_capacity`). `story.growth` saved. Design and NG+ plan: docs/FREE_PLAY.md.
 
 **P0 (2026-12-13):** goals in `Game.serve_goal` / `serve_capacity` / `earn_goal` (constants GOAL_SHARE, SEAT_TURN, RUSH_GAIN; `Game.seats` set in `SaloonWorld._add_table`). Notes: use `Game.notify_minor` for routine feedback, `Game.notify` for anything the player must not miss; `Game.begin_cutscene`/`end_cutscene` (Cutscene._ready/_exit_tree, ending screen) hold them.

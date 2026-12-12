@@ -1,3 +1,8 @@
+## LOT 5
+
+- Fixed: Fair stalls / poles / podium and ending marks were not navmesh obstacles.
+- Known (pre-existing, harmless): "1 resources still in use at exit" after the test run = a `door_creak.wav` playback still alive at quit.
+
 ## LOT 4
 
 - Fixed: failed-event retries (train, bank, market, election) could still roll in free play after the ending.

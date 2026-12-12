@@ -1,3 +1,8 @@
+## LOT 5 circulation (2026-12-13)
+
+- [x] Navmesh audit of all routes, Fair and ending-mark obstacles baked, captures.
+- [ ] Owner: walk saloon -> ranch / stable / station / church and judge the distances. Horse riding does not exist yet (design decision if wanted).
+
 ## LOT 4 free play (2026-12-13)
 
 - [x] Ending perks, ending-flavoured events, residents' requests, town growth, long-run achievements, retries stopped after the ending. NG+ studied (docs/FREE_PLAY.md).

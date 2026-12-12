@@ -2363,6 +2363,16 @@ func test_fair_world() -> void:
 	Game.set_story_flag("sheriff_visit")
 	d.sync_fair()
 	check(d.fair != null and d.fair.stage == "fair" and Game.fair_goal == Story.fair_target(world.seat_count()), "the Fair is dressed on its evening, goal from the seats")
+	var nav := world.get_world_3d().navigation_map
+	var stall := Town.at(Fair.STALLS[0][0])
+	var t0 := Time.get_ticks_msec()
+	await _until(func() -> bool:
+		var p := NavigationServer3D.map_get_closest_point(nav, stall)
+		return Vector2(p.x - stall.x, p.z - stall.z).length() > 0.6, 300)
+	var cp := NavigationServer3D.map_get_closest_point(nav, stall)
+	check(Vector2(cp.x - stall.x, cp.z - stall.z).length() > 0.6, "the Fair's stalls are navmesh obstacles: walkers go around them (rebake %d ms)" % (Time.get_ticks_msec() - t0))
+	var ppath := NavigationServer3D.map_get_path(nav, stall + Vector3(-5, 0, 0), stall + Vector3(5, 0, 0), true)
+	check(ppath.size() > 1 and ppath[ppath.size() - 1].distance_to(stall + Vector3(5, 0, 0)) < 0.8, "the street stays passable past a stall")
 	d.start_fair_finale()
 	check(d.fair.switch_node != null and d.holds_day_end() and d.fair.train != null, "last call: the switch, the train, the day waits")
 	d.fair_done(true)
