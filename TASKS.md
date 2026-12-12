@@ -1,3 +1,8 @@
+## Canyon country (2026-12-12)
+
+- [x] Stratified mesas, buttes, hoodoos, a natural arch and far canyon walls in three depth layers.
+- [ ] Owner: provide the rock/canyon reference images if they exist (none found in the repo); judge the colours and the arch placement.
+
 ## Town spacing (2026-12-12)
 
 - [x] Spread Dusty Spur without changing its organisation (`Town`), adapt every world-coordinate system, before/after captures.

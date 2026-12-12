@@ -295,7 +295,7 @@ func _town() -> void:
 	var views := [["street_west", Vector3(-15, 0, 6), Vector3(8, 2, 12)], ["street_east", Vector3(-30, 0, 8), Vector3(10, 3, 9)],
 		["north_row", Vector3(6, 0, 4), Vector3(-10, 3, 16)], ["saloon", Vector3(4, 0, 10.5), Vector3(0, 3.5, 0)],
 		["church", Vector3(10, 0, 8), Vector3(46, 4, 8)], ["alley", Vector3(-13.5, 0, 9), Vector3(-13.5, 2, 30)],
-		["behind", Vector3(-6, 0, -12), Vector3(-30, 2, -14)], ["station", Vector3(-4, 0, 22.5), Vector3(-6, 2.5, 30)]]
+		["behind", Vector3(-10, 0, -12), Vector3(-30, 2, -14)], ["station", Vector3(-4, 0, 22.5), Vector3(-6, 2.5, 30)]]
 	for v: Array in views:
 		await _shot(v[0], Town.at(v[1]), Town.at(v[2]))
 	await _cam_shot("aerial", Vector3(12, 105, 14.01), Vector3(12, 0, 14))

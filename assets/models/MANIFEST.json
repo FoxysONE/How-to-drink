@@ -466,6 +466,120 @@
   ],
   "within_budget": true
  },
+ "canyon_arch": {
+  "family": "scenery",
+  "tris": 310,
+  "budget": 1200,
+  "size_m": [
+   33.05,
+   17.625,
+   18.517
+  ],
+  "materials": [
+   "rock_brick",
+   "rock_cap",
+   "rock_ochre",
+   "rock_talus",
+   "rock_terracotta",
+   "rock_wine"
+  ],
+  "within_budget": true
+ },
+ "canyon_butte": {
+  "family": "scenery",
+  "tris": 292,
+  "budget": 900,
+  "size_m": [
+   33.119,
+   34.5,
+   27.72
+  ],
+  "materials": [
+   "rock_brick",
+   "rock_cap",
+   "rock_ochre",
+   "rock_talus",
+   "rock_terracotta",
+   "rock_wine"
+  ],
+  "within_budget": true
+ },
+ "canyon_cliff_far": {
+  "family": "scenery",
+  "tris": 394,
+  "budget": 800,
+  "size_m": [
+   160.0,
+   40.5,
+   30.475
+  ],
+  "materials": [
+   "rock_brick",
+   "rock_cap",
+   "rock_ochre",
+   "rock_talus",
+   "rock_terracotta",
+   "rock_wine"
+  ],
+  "within_budget": true
+ },
+ "canyon_mesa": {
+  "family": "scenery",
+  "tris": 416,
+  "budget": 1400,
+  "size_m": [
+   96.335,
+   26.5,
+   66.213
+  ],
+  "materials": [
+   "rock_brick",
+   "rock_cap",
+   "rock_ochre",
+   "rock_talus",
+   "rock_terracotta",
+   "rock_wine"
+  ],
+  "within_budget": true
+ },
+ "canyon_mesa_long": {
+  "family": "scenery",
+  "tris": 440,
+  "budget": 1400,
+  "size_m": [
+   158.459,
+   20.5,
+   47.316
+  ],
+  "materials": [
+   "rock_brick",
+   "rock_cap",
+   "rock_ochre",
+   "rock_talus",
+   "rock_terracotta",
+   "rock_wine"
+  ],
+  "within_budget": true
+ },
+ "canyon_spire": {
+  "family": "scenery",
+  "tris": 169,
+  "budget": 600,
+  "size_m": [
+   12.453,
+   18.3,
+   10.562
+  ],
+  "materials": [
+   "rock_brick",
+   "rock_cap",
+   "rock_ochre",
+   "rock_talus",
+   "rock_terracotta",
+   "rock_wine"
+  ],
+  "within_budget": true
+ },
  "cash_register": {
   "family": "saloon",
   "tris": 440,

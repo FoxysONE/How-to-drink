@@ -1,3 +1,8 @@
+## 2026-12-12 - Canyon country
+
+- `tools/run_tests.ps1` on the shared working tree: 1135 passed, 2 failed; both failures are `test_buildings` checks on `town_church2`, the other session's uncommitted church rebuild (not in this commit). The committed tree adds scenery only.
+- `CAPTURE_ONLY=town` after shots checked by eye (street ends, behind the south row, aerial oblique). PERF 3.1-5.6 ms per frame on this machine (was 2.3-3.9 ms without the canyons; not real-hardware validation).
+
 ## 2026-12-12 - Town spacing
 
 - `tools/run_tests.ps1`: **1137 passed, 0 failed**. New `test_town_layout`: saloon lot fixed, rigid lots, monotonic stretch, no lot overlap, north row order with alleys > 5 m, street > 12 m, bank on its spread lot. Existing navigation, robbery, tornado, act 4 and town sim world tests pass on the spread layout.

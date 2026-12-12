@@ -1,3 +1,8 @@
+## 2026-12-12 - Canyon country (branch story/act1)
+
+- New scenery family `tools/forge/families/canyon.py`: stratified red rock built from jittered strata rings (terracotta, ochre, brick, wine bands, sandy caprock, talus skirt), flat-shaded: `canyon_mesa`, `canyon_mesa_long`, `canyon_butte`, `canyon_spire` (hoodoo), `canyon_arch`, `canyon_cliff_far` (169-440 tris each).
+- `SaloonWorld._build_canyons`: three depth layers with no collision: a few hoodoos just past the town, mesas / buttes / the arch at 100-130 m framing both street ends and the views over the rows, a ring of far canyon walls at 330-400 m tinted dusty rose-violet without shadows. Replaces the old blob mountains (kept with `HTD_LEGACY_SCENERY=1` and in the compact before/after mode). The plain in between stays empty on purpose.
+
 ## 2026-12-12 - Dusty Spur decompressed (branch story/act1)
 
 - New `Town` (`scripts/world/town.gd`): every hard-coded exterior coordinate is a design position on the old compact town; `Town.at()` maps it to the world. Lots (building + porch, yard or pen) move rigidly, so models, doors, interiors and props against a building keep their offsets; open ground stretches (x 1.6, street 9 m -> 15 m, facade to facade ~10 m -> ~16 m, alleys 1-2 m -> 6-8 m, more room behind the rows and before the station). Same order, orientation and zones; the saloon lot never moves.

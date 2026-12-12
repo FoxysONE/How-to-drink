@@ -932,17 +932,20 @@ func _build_landscape() -> void:
 		for i in details.size():
 			_inst("forge4/terrain_scrub_2", details[i], i * 0.9)
 			_inst("forge4/terrain_grass_1", details[i] + Vector3(0.7, 0, 0.4), i * 1.4)
+	var canyons := use_forge and not Town.compact() # the compact town keeps its old scenery (before/after)
+	if canyons:
+		_build_canyons(r)
 	var rock_tint := {}
-	if DayNight.WARM: # terracotta faces, coral tops (ART: warm look)
+	if DayNight.WARM and not canyons: # terracotta faces, coral tops (ART: warm look)
 		for sfx: String in ["", ".001", ".002", ".003"]:
 			rock_tint["DarkBrown" + sfx] = Color("b0553a")
 			rock_tint["Brown" + sfx] = Color("dc8456")
-	for i in 10:
+	for i in (0 if canyons else 10):
 		var a := i * TAU / 10 + r.randf_range(-0.15, 0.15)
 		var m := _inst("town_mountain_%d" % (1 + i % 4), Vector3(cos(a), 0, sin(a)) * r.randf_range(130, 160), r.randf() * TAU, self)
 		m.scale = Vector3.ONE * r.randf_range(0.9, 1.5)
 		Visuals.tint(m, rock_tint)
-	if DayNight.WARM: # monumental rocks closer in, so the town sits in a canyon rather than an empty plain
+	if DayNight.WARM and not canyons: # monumental rocks closer in, so the town sits in a canyon rather than an empty plain
 		for p: Array in [[Vector3(-38, 0, -78), 0.75], [Vector3(30, 0, -92), 0.9], [Vector3(88, 0, -30), 0.8],
 				[Vector3(-92, 0, 20), 0.85], [Vector3(60, 0, 95), 0.7], [Vector3(-55, 0, 100), 0.65]]:
 			var m := _inst("town_mountain_%d" % (1 + int(absf(p[0].x)) % 4), Town.at(p[0]), r.randf() * TAU, self)
@@ -953,6 +956,42 @@ func _build_landscape() -> void:
 		c.scale = Vector3.ONE * r.randf_range(2.0, 2.8) # high and big: reads as sky, not as props over the roofs
 		Visuals.set_shadows(c, false)
 		sky_clouds.append(c)
+
+
+## Canyon country in three depth layers (tools/forge/families/canyon.py, scenery only, no collision):
+## near hoodoos just past the town limits, red mesas / buttes / an arch framing the street ends,
+## and a ring of far canyon walls hazed towards violet. The open plain between them stays empty.
+const CANYON_MID := [ # [model, world x, z, yaw, scale] around the spread town
+	["canyon_arch", 138.0, 26.0, PI / 2 + 0.15, 1.15], # framed by the east street end, behind the church
+	["canyon_butte", -122.0, -6.0, 0.4, 1.15], ["canyon_butte", -140.0, 44.0, 1.9, 0.9], # west street end
+	["canyon_spire", -104.0, 24.0, 0.0, 1.0], ["canyon_spire", 118.0, -30.0, 2.0, 1.25],
+	["canyon_mesa_long", 20.0, 128.0, 0.05, 1.35], ["canyon_mesa", -95.0, 118.0, 0.6, 1.15], # beyond the railway
+	["canyon_mesa", 125.0, 112.0, 2.5, 1.05],
+	["canyon_mesa_long", -25.0, -118.0, 3.1, 1.25], ["canyon_mesa", 105.0, -112.0, 0.9, 1.1], # behind the saloon
+	["canyon_butte", -105.0, -92.0, 1.2, 1.05],
+]
+const CANYON_NEAR := [[-92.0, -40.0, 0.7], [112.0, 58.0, 0.55], [-84.0, 72.0, 0.6], [70.0, -70.0, 0.5]] ## hoodoos [x, z, scale]
+const CANYON_FAR := Color("a77a77") ## far walls: one dusty rose-violet, lost in the haze
+
+
+func _build_canyons(r: RandomNumberGenerator) -> void:
+	for c: Array in CANYON_MID:
+		var m := _inst(c[0], Vector3(c[1], 0, c[2]), c[3], self)
+		m.scale = Vector3.ONE * float(c[4])
+	for c: Array in CANYON_NEAR:
+		var s := _inst("canyon_spire", Vector3(c[0], 0, c[1]), r.randf() * TAU, self)
+		s.scale = Vector3.ONE * float(c[2])
+	var haze := {}
+	for i in 6: # keep a faint banding so the walls still read as strata
+		var key: String = ["rock_terracotta", "rock_ochre", "rock_brick", "rock_wine", "rock_cap", "rock_talus"][i]
+		haze[key] = CANYON_FAR.darkened([0.0, -0.06, 0.08, 0.16, -0.12, 0.04][i])
+	for i in 9:
+		var a := i * TAU / 9 + r.randf_range(-0.12, 0.12)
+		var d := r.randf_range(330.0, 400.0)
+		var w := _inst("canyon_cliff_far", Vector3(cos(a) * d + 11.0, 0, sin(a) * d + 9.0), -PI / 2 - a, self) # concave face (model -Y) towards the town
+		w.scale = Vector3(1.6, r.randf_range(1.0, 1.6), 1.4)
+		Visuals.set_shadows(w, false)
+		Visuals.tint(w, haze)
 
 
 ## Building or large prop with exact (trimesh) collision; enterable when `kind` is set.
