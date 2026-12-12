@@ -1329,6 +1329,8 @@ func election_end() -> bool:
 	if story_flag("election_won") or story_flag("election_lost"):
 		return story_flag("election_won")
 	var won := Story.election_won(votes)
+	story.votes_saloon = votes[0] # the tally outlives the day (recap, endings, saves)
+	story.votes_baron = votes[1]
 	set_story_flag("election_won" if won else "election_lost")
 	notify(tr("NOTE_ELECTION_WON" if won else "NOTE_ELECTION_LOST") % votes)
 	if won:

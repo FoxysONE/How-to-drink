@@ -2175,6 +2175,8 @@ func test_act4() -> void:
 	Game.phase = Game.Phase.OPEN
 	Game.last_call()
 	check(Game.story_flag("election_won") and Game.story.signatures == ["council"] and Game.election_end(), "won: the council's signature")
+	var tally := Story.sanitize(JSON.parse_string(JSON.stringify(Game.story)))
+	check(tally.votes_saloon == 2 and tally.votes_baron == 1, "the election tally survives a save")
 	Game.reset_new_game()
 	Game.day = 25
 	Game.event = "election"

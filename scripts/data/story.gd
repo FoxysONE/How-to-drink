@@ -203,7 +203,7 @@ const VOTE_PERFECT := 0.7
 static func fresh() -> Dictionary:
 	return {"signatures": [], "evidence": [], "flags": {}, "payments": [], "help": 0, "amos": 0, "raids_won": 0,
 		"tonic": Tonic.NONE, "tonic_path": "", "tonic_day": 0, "quack_days": 0, "tornado_day": 0, "debris": [], "broken": 0,
-		"train_retry": 0, "loco_day": 0, "bank_retry": 0, "bank_day": 0, "bank_drinks": 0, "bank_prep": [], "poor_until": 0, "ghost_until": 0, "nation_retry": 0, "vander_day": 0}
+		"train_retry": 0, "loco_day": 0, "bank_retry": 0, "bank_day": 0, "bank_drinks": 0, "bank_prep": [], "poor_until": 0, "ghost_until": 0, "nation_retry": 0, "vander_day": 0, "votes_saloon": 0, "votes_baron": 0} ## votes_*: final election tally
 
 
 ## Today's passengers on the platform (deterministic per day): [{fake, tell, name, line, look}], tell "" when real.
@@ -586,7 +586,7 @@ static func sanitize(src) -> Dictionary:
 		for v in p:
 			s.payments.append(clampi(int(v), Pay.PENDING, Pay.MISSED))
 	for key: String in ["help", "amos", "raids_won", "tonic_day", "quack_days", "tornado_day", "broken",
-			"train_retry", "loco_day", "bank_retry", "bank_day", "bank_drinks", "poor_until", "ghost_until", "nation_retry", "vander_day"]:
+			"train_retry", "loco_day", "bank_retry", "bank_day", "bank_drinks", "poor_until", "ghost_until", "nation_retry", "vander_day", "votes_saloon", "votes_baron"]:
 		var n = src.get(key, 0)
 		if n is int or n is float:
 			s[key] = clampi(int(n), 0, 100000)

@@ -1,3 +1,7 @@
+## 2026-12-12 - Election tally saved
+
+- The final election tally is kept in the story state (`votes_saloon`, `votes_baron`) for saves, recap and endings.
+
 ## 2026-12-12 - Canyon country (branch story/act1)
 
 - New scenery family `tools/forge/families/canyon.py`: stratified red rock built from jittered strata rings (terracotta, ochre, brick, wine bands, sandy caprock, talus skirt), flat-shaded: `canyon_mesa`, `canyon_mesa_long`, `canyon_butte`, `canyon_spire` (hoodoo), `canyon_arch`, `canyon_cliff_far` (169-440 tris each).

@@ -1,3 +1,7 @@
+## Election tally
+
+- Fixed: the election tally (`Game.votes`) was runtime only; only won/lost survived a save. `election_end` now stores it in `story.votes_saloon` / `votes_baron` (sanitized on load).
+
 ## Town spacing
 
 - Fixed: `test_town_sim` read the bubble of a resident that had none yet (intermittent script error at the end of the suite).
