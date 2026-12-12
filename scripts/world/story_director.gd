@@ -856,6 +856,7 @@ var vander: Vandermolen
 var sabotage: Sabotage
 var _polling: Node3D
 var fair: Fair ## slice 8: the Great Fair dressing and its runaway-train finale
+var marks: EndingMarks ## slice 8: what the ending changed in town, for good
 var _ending_open := false
 
 
@@ -929,6 +930,13 @@ func sync_fair() -> void:
 	if fair and (st == "" or (fair.stage != st and not fair.busy and st != "after")):
 		fair.queue_free()
 		fair = null
+	var ending := String(Game.story.ending)
+	if marks and marks.ending != ending:
+		marks.queue_free()
+		marks = null
+	if marks == null and ending != "" and not (fair and fair.busy):
+		marks = EndingMarks.new(world, ending)
+		world.add_child(marks)
 	if fair == null and st != "":
 		Game.fair_goal = Story.fair_target(world.seat_count())
 		fair = Fair.new(world, st)
@@ -960,6 +968,7 @@ func _on_fair_train(switched: bool) -> void:
 		var id := Game.fair_end(switched, choice)
 		world.ui.open_ending(id, func() -> void:
 			_ending_open = false
+			Game.notify(tr("NOTE_FREE_PLAY"))
 			if fair:
 				fair.release()))
 

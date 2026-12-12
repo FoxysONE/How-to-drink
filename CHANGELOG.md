@@ -1,3 +1,9 @@
+## 2026-12-12 - Endings with an identity
+
+- `scripts/world/ending_marks.gd` (`EndingMarks`, kept by `StoryDirector.sync_fair` once `story.ending` is set): a commemorative plinth on the street for every ending; bronze barkeep statue (legend, treasure), gold crates (treasure), Vandermolen in a cartoon cage by the sheriff's (legend, treasure, unmasked), MAYOR'S OFFICE board (mayor), Tseheyo trading post tent (nation), partner board + golden train (tycoon), VANDERMOLEN EXPRESS board + golden train (sold).
+- Ending screen: an illustration per ending (`assets/ui/endings/<id>.jpg`, shot in town with the game's own models: `CAPTURE_ONLY=endings`), recap (day, customers served, earned, till), endings discovered on this computer (`user://profile.cfg`, base for a New Game+; tests and captures never write it). Free-play note on closing.
+- Town talk remembers the ending (`CONVO_ENDING_<ID>_A/B`, 25 % of conversations).
+
 ## 2026-12-12 - The Great Fair staged in the world
 
 - `scripts/world/fair.gd` (`Fair`, kept by `StoryDirector.sync_fair`): prep = bunting strings across the street on poles + posters; eve = + market stalls (pies, ring toss, lemonade); Fair = + paper lanterns, Governor Plumtree on a tricolour podium by the saloon door (talk: 4 lines), two musicians with music, 8 visitors from the valley, the Centennial cake by the rails. Stays on the ending evening.

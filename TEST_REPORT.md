@@ -1,3 +1,8 @@
+## 2026-12-12 - Endings identity
+
+- `tools/run_tests.ps1`: **1180 passed, 0 failed**. New `test_fair_world` (Fair dressed with seat goal, finale switch + train + day hold, ending played, mark in town, packed away next day, no second Fair) and a completeness check (texts, choices, town talk, view, picture for all 8 endings).
+- Ending pictures and the ending screen checked by eye (docs/look/fair/fair_confront.png).
+
 ## 2026-12-12 - Fair staging
 
 - `tools/run_tests.ps1`: **1173 passed, 0 failed** (Fair goal by seats, switch time by distance).

@@ -812,6 +812,14 @@ func open_ending(id: String, on_close := Callable()) -> void:
 	var box := _open_modal("incident")
 	_on_close = on_close
 	box.add_child(UITheme.overline(tr("ENDING_OVERLINE"), UITheme.GOLD))
+	var pic := "res://assets/ui/endings/%s.jpg" % id
+	if ResourceLoader.exists(pic): # composed in town with the game's own models (CAPTURE_ONLY=endings)
+		var tr_ := TextureRect.new()
+		tr_.texture = load(pic)
+		tr_.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr_.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tr_.custom_minimum_size = Vector2(520, 230)
+		box.add_child(tr_)
 	box.add_child(UITheme.title(tr("ENDING_%s_TITLE" % id.to_upper()), UITheme.FS_H2))
 	var line := UITheme.label(tr("ENDING_%s_TEXT" % id.to_upper()), UITheme.FS_LEAD)
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD
@@ -822,7 +830,8 @@ func open_ending(id: String, on_close := Callable()) -> void:
 	var s := Game.story
 	box.add_child(UITheme.muted(tr("ENDING_TALLY") % [s.signatures.size(), Story.SIGNATURES_MAX, s.evidence.size(),
 		Story.EVIDENCE_MAX, Game.reputation, Game.level()]))
-	box.add_child(UITheme.muted(tr("ENDING_COUNT") % [Story.ENDINGS.find(id) + 1, Story.ENDINGS.size()]))
+	box.add_child(UITheme.muted(tr("ENDING_RECAP") % [Game.day, Game.stat_value("served"), Game.stat_value("earned"), Game.money]))
+	box.add_child(UITheme.muted(tr("ENDING_DISCOVERED") % [maxi(1, Game.endings_seen().size()), Story.ENDINGS.size()]))
 	box.add_child(_wide(UITheme.button(tr("ENDING_CONTINUE"), close_modal, "primary")))
 
 

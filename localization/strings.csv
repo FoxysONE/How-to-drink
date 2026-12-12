@@ -1456,3 +1456,28 @@ GOVERNOR_LINE_4,"Governor: ""Is it true your saloon serves a drink that tastes o
 FAIR_TRAIN_TAG,GOVERNOR'S SPECIAL,SPÉCIAL DU GOUVERNEUR
 FAIR_CS_COMING,"The Governor's Special, brakes greased, at full steam.","Le Spécial du Gouverneur, freins graissés, à toute vapeur."
 FAIR_CS_GOVERNOR,The whole town comes running. The Governor straightens his hat. Vandermolen does not look well.,Toute la ville accourt. Le Gouverneur redresse son chapeau. Vandermolen n'a pas l'air bien.
+MARK_PLATE,Day %d of the Great Fair,Jour %d de la Grande Foire
+MARK_MAYOR,MAYOR'S OFFICE,BUREAU DU MAIRE
+MARK_NATION,TSEHEYO TRADING POST,COMPTOIR TSÉHÉYO
+MARK_TYCOON,"& VANDERMOLEN, PARTNERS","& VANDERMOLEN, ASSOCIÉS"
+MARK_SOLD,VANDERMOLEN EXPRESS,VANDERMOLEN EXPRESS
+MARK_CAGE,Vandermolen (waiting for the judge),Vandermolen (en attendant le juge)
+NOTE_FREE_PLAY,"Free play: Dusty Spur goes on. The story's marks stay in town; ranks, drinks and trophies are still out there.","Mode libre : Dusty Spur continue. Les traces de l'histoire restent en ville ; il reste des rangs, des boissons et des trophées à gagner."
+ENDING_RECAP,Day %d - %d customers served - $%d earned - $%d in the till,Jour %d - %d clients servis - %d $ gagnés - %d $ en caisse
+ENDING_DISCOVERED,Endings discovered: %d of %d,Fins découvertes : %d sur %d
+CONVO_ENDING_SOLD_A,I ordered a beer and got a train ticket.,J'ai commandé une bière et on m'a donné un billet de train.
+CONVO_ENDING_SOLD_B,Same barkeep though. Wears a little cap now.,Mais c'est le même patron. Il porte une petite casquette maintenant.
+CONVO_ENDING_TREASURE_A,They say there's a gold mine under the saloon floor.,Il paraît qu'il y a une mine d'or sous le plancher du saloon.
+CONVO_ENDING_TREASURE_B,That explains the floor. It's very lumpy.,Ça explique le plancher. Il est plein de bosses.
+CONVO_ENDING_LEGEND_A,Have you seen the bronze statue? Looks just like the barkeep.,Tu as vu la statue en bronze ? C'est le patron tout craché.
+CONVO_ENDING_LEGEND_B,The statue tips better.,La statue laisse de meilleurs pourboires.
+CONVO_ENDING_UNMASKED_A,"Vandermolen's still in that cage, waiting for the judge.","Vandermolen est toujours dans sa cage, il attend le juge."
+CONVO_ENDING_UNMASKED_B,The judge took the train. Vandermolen's train. It won't start.,Le juge a pris le train. Celui de Vandermolen. Il ne démarre pas.
+CONVO_ENDING_MAYOR_A,The new mayor signed nine hundred forms today.,Le nouveau maire a signé neuf cents formulaires aujourd'hui.
+CONVO_ENDING_MAYOR_B,And poured four hundred drinks. Efficient.,Et servi quatre cents verres. Efficace.
+CONVO_ENDING_NATION_A,I traded my hat for a jar of honey at the trading post.,J'ai échangé mon chapeau contre un pot de miel au comptoir.
+CONVO_ENDING_NATION_B,Best deal you ever made. That hat was terrible.,Ta meilleure affaire. Ce chapeau était affreux.
+CONVO_ENDING_TYCOON_A,Every train ticket comes with a free drink at the saloon now.,"Chaque billet de train donne droit à un verre au saloon, maintenant."
+CONVO_ENDING_TYCOON_B,I bought six tickets. I'm not going anywhere.,J'ai acheté six billets. Je ne vais nulle part.
+CONVO_ENDING_HOLDS_A,The express goes around the saloon now. Takes the long way.,"L'express contourne le saloon, maintenant. Il fait le grand tour."
+CONVO_ENDING_HOLDS_B,Like me on my way home.,Comme moi pour rentrer chez moi.

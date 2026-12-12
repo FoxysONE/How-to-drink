@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause]
+		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_fair_world, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -2080,6 +2080,14 @@ func test_fair() -> void:
 	t.payments = [Story.Pay.PAID, Story.Pay.PAID, Story.Pay.PAID]
 	check(Story.endings_open(t, {"money": Story.TYCOON_MONEY}) == ["tycoon", "holds"], "rich and paid off: the business baron")
 	check(Story.ENDINGS.size() == 8, "eight endings")
+	var gaps := []
+	for id: String in Story.ENDINGS:
+		for k: String in ["ENDING_%s_TITLE", "ENDING_%s_TEXT", "ENDING_%s_CHOICE", "CONVO_ENDING_%s_A", "CONVO_ENDING_%s_B"]:
+			if tr(k % id.to_upper()) == k % id.to_upper():
+				gaps.append(k % id.to_upper())
+		if not EndingMarks.VIEWS.has(id) or not ResourceLoader.exists("res://assets/ui/endings/%s.jpg" % id):
+			gaps.append(id + " view/picture")
+	check(gaps.is_empty(), "every ending has its texts, town talk, view and picture (%s)" % [gaps])
 	check(Story.fair_target(4) == 14 and Story.fair_target(10) == 24 and Story.fair_target(20) == 30, "the Fair goal follows the seats")
 	check(Fair.switch_time(Fair.switch_spot()) == 30.0 and Fair.switch_time(Fair.switch_spot() + Vector3(0, 0, -60)) > 30.0, "the switch time follows the walk")
 	# the Fair's end, then free play
@@ -2323,6 +2331,39 @@ func test_act4() -> void:
 
 
 ## Slice 7 scenes: the barricade and the delegation, Vandermolen at the bar, each sabotage's counter, the polling station.
+func test_fair_world() -> void:
+	Game.reset_new_game()
+	await _frames(2)
+	var d: StoryDirector = world.story
+	Game.day = 30
+	Game.story.fair_day = 30
+	Game.event = "fair"
+	Game.set_story_flag("sheriff_visit")
+	d.sync_fair()
+	check(d.fair != null and d.fair.stage == "fair" and Game.fair_goal == Story.fair_target(world.seat_count()), "the Fair is dressed on its evening, goal from the seats")
+	d.start_fair_finale()
+	check(d.fair.switch_node != null and d.holds_day_end() and d.fair.train != null, "last call: the switch, the train, the day waits")
+	d.fair_done(true)
+	for i in 60:
+		await _frames(10)
+		if Game.story.ending != "":
+			break
+	check(Game.story.ending == "holds" and Game.story_flag("fair_switch"), "switch thrown: the ending is played (single option: straight to the ending screen)")
+	if world.ui:
+		world.ui.close_modal()
+	check(not d.holds_day_end(), "the ending screen closed: the day may end")
+	d.sync_fair()
+	check(d.marks != null and d.marks.ending == "holds", "the ending leaves its mark in town")
+	Game.day = 31
+	d.sync_fair()
+	await _frames(2)
+	check(d.fair == null and d.marks != null and Story.roll_event(31, 20, "", false, Game.story) != "fair", "next day: the Fair is packed away, the mark stays, no second Fair")
+	if d.marks:
+		d.marks.queue_free()
+		d.marks = null
+	Game.reset_new_game()
+
+
 func test_act4_world() -> void:
 	Game.reset_new_game()
 	for c in world.customers.get_children():

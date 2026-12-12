@@ -94,6 +94,10 @@ func _ready() -> void:
 		await _church()
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "endings": # slice 8: the ending illustrations (assets/ui/endings/)
+		await _endings()
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "fair": # slice 8: the runaway train switch and the ending screen
 		await _fair()
 		get_tree().quit()
@@ -326,6 +330,27 @@ func _buildings() -> void:
 
 
 ## Free camera shot (elevated views the walking player cannot reach).
+func _endings() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/ui/endings/"))
+	Game.day = 31
+	Game.set_story_flag("sheriff_visit")
+	Game.story.ending_day = 30
+	for id: String in Story.ENDINGS:
+		Game.story.ending = id
+		world.story.sync_fair()
+		await _wait(1.2)
+		var v: Array = EndingMarks.view(id)
+		_aim_player(v[0] - Vector3(0, 1.6, 0), v[1])
+		world.ui.visible = false
+		await _wait(0.8)
+		await RenderingServer.frame_post_draw
+		var img := get_viewport().get_texture().get_image()
+		img.resize(768, 432, Image.INTERPOLATE_LANCZOS)
+		img.save_jpg(ProjectSettings.globalize_path("res://assets/ui/endings/%s.jpg" % id), 0.86)
+		print("SHOT ending ", id)
+	world.ui.visible = true
+
+
 func _fair() -> void:
 	OUT = "res://docs/look/fair/"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))

@@ -1392,8 +1392,29 @@ func fair_end(switched: bool, choice := "") -> String:
 		set_story_flag("vander_arrested")
 	elif story.ending == "tycoon":
 		set_story_flag("vander_partner")
+	record_ending_seen(story.ending)
 	campaign_ended.emit(story.ending)
 	return story.ending
+
+
+## Endings seen on this computer, across every save (user://profile.cfg): the ending screen's "discovered" count,
+## and the base for a future New Game+.
+const PROFILE := "user://profile.cfg"
+
+
+func endings_seen() -> Array:
+	var cf := ConfigFile.new()
+	cf.load(PROFILE)
+	return Story.ENDINGS.filter(func(id: String) -> bool: return bool(cf.get_value("endings", id, false)))
+
+
+func record_ending_seen(id: String) -> void:
+	if id == "" or DisplayServer.get_name() == "headless" or OS.get_environment("CAPTURE_ONLY") != "": # tests and captures share user://
+		return
+	var cf := ConfigFile.new()
+	cf.load(PROFILE)
+	cf.set_value("endings", id, true)
+	cf.save(PROFILE)
 
 
 ## Chapel: owning up to the tonic business. Hattie forgives and signs after all (the signature was lost by accepting).

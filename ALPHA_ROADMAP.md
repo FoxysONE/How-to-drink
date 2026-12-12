@@ -42,6 +42,17 @@ Owner validated (2026-12-12): the postponable Fair and the endings, with an 8th 
 7. **The Business Baron** - Ezra paid off, $1500 on hand, not allied with the Nation: Vandermolen becomes a partner (owner request).
 8. **The Saloon Holds** - always open (from GAME_SCRIPT).
 
+## Slice 8 follow-up (owner brief 2026-12-12) - status
+
+- [x] LOT 1 narrative adjustments (8 endings, player choice, no forced sale, benefit rebound, save round trip) - a50eb86
+- [x] LOT 2 Fair staging (dressing, Governor, finale cutscene, switch time and goal measured) - 2425de0
+- [x] LOT 3 endings identity (marks in town, pictures, recap, town talk, discovered count)
+- [ ] LOT 4 free play / endgame audit (unique events not repeating is tested for the Fair; New Game+ study to write)
+- [ ] LOT 5 circulation test on foot / horse / NPC routes after the spread
+- [ ] LOT 6 art roadmap (below)
+- [ ] LOT 7 playtest build: local opt-in telemetry + exportable report, PLAYTEST_CHECKLIST.md
+- Known balance issue: daily HUD goal "serve 3 + 2 x day" is unreachable late (63 on day 30).
+
 ## P1 - quality
 
 | Lot | Status | Notes |
