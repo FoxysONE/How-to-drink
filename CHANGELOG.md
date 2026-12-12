@@ -1,3 +1,9 @@
+## 2026-12-13 - LOT 7: playtest tools
+
+- `Telemetry` autoload (opt-in: Settings > Game, or `-- --telemetry`; local only, user://telemetry/): play time, time per act, idle time (no input > 8 s), per-day economy / customers / satisfaction / goals met and failed / event / open time, level and ending milestones, FPS samples, script errors and warnings (Godot Logger). Exportable Markdown report (`Telemetry.export_report`, settings button).
+- `DebugCommands` + F10 `DebugConsole` (debug builds only): money, rep, xp, day, act, event, evidence, signatures, fair, finale, ending ID (any of the 8 through the real finale), freeplay ID, endtime, report.
+- `PLAYTEST_CHECKLIST.md`; balance reference and difficulty study in docs/ECONOMY.md.
+
 ## 2026-12-13 - LOT 5: circulation audit
 
 - Navmesh audit (`tests/nav_probe.tscn`, `NAV_PNG=<file>` writes a walkable raster): every door (11 buildings + ranch stables) reachable from the saloon, path / straight-line ratio <= 1.13, interiors reachable; streets 6-12 m wide on every route; no layout change needed.

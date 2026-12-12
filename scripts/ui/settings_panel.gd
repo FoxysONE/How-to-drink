@@ -67,6 +67,18 @@ func _build() -> void:
 				_rebuild())
 			_row(grid, "SET_LANGUAGE", lang)
 			_row(grid, "SET_MOTION", _slider(0.0, 1.0, Settings.motion, func(v: float) -> void: Settings.motion = v))
+			var tel := CheckBox.new() # LOT 7: local playtest telemetry, never sent anywhere
+			tel.button_pressed = Settings.telemetry
+			tel.toggled.connect(func(v: bool) -> void:
+				Settings.telemetry = v
+				_commit())
+			_row(grid, "SET_TELEMETRY", tel)
+			var rep := UITheme.button(tr("SET_TELEMETRY_EXPORT"), func() -> void:
+				var path := Telemetry.export_report()
+				Game.notify(tr("NOTE_TELEMETRY_EXPORTED") % path if path != "" else tr("NOTE_SAVE_FAILED")), "ghost")
+			rep.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			box.add_child(rep)
+			box.add_child(UITheme.muted(tr("SET_TELEMETRY_NOTE")))
 		"controls":
 			_row(grid, "SET_SENSITIVITY", _slider(0.05, 1.0, Settings.mouse_sensitivity, func(v: float) -> void: Settings.mouse_sensitivity = v))
 			var inv := CheckBox.new()

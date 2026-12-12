@@ -32,3 +32,21 @@ Cash after each payment (sim, 150/450/900 $):
 
 **Chosen: grant 150 $, payments 150 $ (day 10), 450 $ (day 20), 900 $ (day 30).** The GDD's 80/200/350 $ were 10-25 % of what even the poor profile holds, so they were no goal at all. With 200/500/900 $ the poor profile still paid, but with only 175 $ left on day 10 after spending everything on licenses; 150 $ keeps day 10 a gentle first test. The simulator is optimistic (no wages, no furniture, no lost customers, 7 s per customer), so real poor play will be tighter than the table: it should miss a payment unless it saves, which is the intent. A missed payment is recoverable (SEIZED tables until paid late). The 150 $ grant on day 6 lets a player buy the spirits license at the start of Act II.
 Human playtest must confirm: real cash on day 10 and 20 for a first-time player.
+
+## Balance reference and difficulty study (2026-12-13)
+
+Sim rerun (econ_sim, 30 days): served per evening 18 (day 1) -> 29-32 (day 20+); cash on day 30 after Ezra's plan: beginner 3430 $, average 6330 $, expert 4010 $. With the P0 goals (`Game.serve_goal`, 60 % of capacity) a day-10 saloon (rep ~3, 3 tables) asks ~12 customers, a day-20 one (rep 5, 5 tables) ~19: the sim profiles meet them with margin, a slow human should still reach them.
+
+Still the main imbalance: **money piles up after day 20** (few sinks). Free play now adds income (perks) but no sink: the next balance lot should add sinks (saloon upstairs rooms to furnish, building purchases, staff upgrades) before any difficulty mode.
+
+Difficulty modes (study only, not implemented until a human playthrough gives the reference):
+
+| Lever | Relax | Normal | Hardcore |
+|---|---|---|---|
+| `GOAL_SHARE` | 0.45 | 0.6 | 0.75 |
+| Customer patience (`EVENTS`-style multiplier) | x1.4 | x1 | x0.75 |
+| Ezra's payments | x0.6 | x1 | x1.4, no late payment |
+| Raids / ambush chance | x0.5 | x1 | x1.5 |
+| Help events (broke / low rep) | earlier, longer | as now | none |
+
+Implementation when decided: one `Game.difficulty` saved with the game, a `Story.DIFFICULTY` table read by the five places above; no new system.

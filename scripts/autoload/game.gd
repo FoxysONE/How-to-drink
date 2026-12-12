@@ -74,6 +74,7 @@ var event := "" ## today's event id, "" = an ordinary day
 const HELD_MAX := 4 ## important notes kept through a cutscene (the toast column holds 4)
 var cutscenes := 0 ## cutscenes playing (notify holds, notify_minor drops)
 var held_notes: Array[String] = []
+var debug_ending := "" ## DebugCommands: forces the next confrontation to this ending (not saved)
 var _request_day := -1 ## special_order cache (one roll per day)
 var _request := []
 var seats := 0 ## seats in the saloon (SaloonWorld keeps it current; serve_capacity)
@@ -218,6 +219,7 @@ func _process(delta: float) -> void:
 
 # ------------------------------------------------------------------ day cycle
 func reset_new_game() -> void:
+	debug_ending = ""
 	money = START_MONEY
 	reputation = 1.0
 	day = 1
@@ -1465,6 +1467,8 @@ func _ending_ctx() -> Dictionary:
 
 ## The endings the player may pick from at the confrontation (Story.endings_open).
 func endings_open() -> Array:
+	if debug_ending != "": # DebugCommands "ending ID": that ending alone, whatever the story state
+		return [debug_ending]
 	return Story.endings_open(story, _ending_ctx())
 
 
@@ -1486,6 +1490,7 @@ func fair_end(switched: bool, choice := "") -> String:
 	var open := endings_open()
 	story.ending = choice if choice in open else String(open[0])
 	story.ending_day = day
+	debug_ending = ""
 	if story.ending in ["treasure", "legend", "unmasked"]:
 		set_story_flag("vander_arrested")
 	elif story.ending == "tycoon":

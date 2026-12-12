@@ -1,3 +1,8 @@
+## 2026-12-13 - LOT 7
+
+- `tools/run_tests.ps1`: **1285 passed, 0 failed**. New `test_playtest_tools`: each of the 8 endings reached by the debug command from day 12, money/evidence/signatures/act/freeplay commands, telemetry report contents, telemetry off by default.
+- `tests/econ_sim.tscn` rerun: numbers in docs/ECONOMY.md. The F10 console and the settings toggle were not opened in a window (no human session).
+
 ## 2026-12-13 - LOT 5
 
 - `tools/run_tests.ps1`: **1271 passed, 0 failed**. New in `test_fair_world`: a stall is a navmesh obstacle after the rebake, the street stays passable past it.

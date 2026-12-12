@@ -55,6 +55,7 @@ const PAD_BUTTONS := {"jump": [JOY_BUTTON_A], "drop": [JOY_BUTTON_B], "interact"
 	"build_grab": [JOY_BUTTON_Y], "build_store": [JOY_BUTTON_B], "build_undo": [JOY_BUTTON_DPAD_LEFT],
 	"sprint": [JOY_BUTTON_LEFT_STICK], "crouch": [JOY_BUTTON_RIGHT_STICK], "pause": [JOY_BUTTON_START]}
 var fullscreen := false
+var telemetry := false ## LOT 7: local playtest telemetry (Telemetry), off by default
 var locale := ""
 var bindings := {} # action -> physical keycode overriding the primary key
 
@@ -198,6 +199,7 @@ func save() -> void:
 	c.set_value("video", "quality", quality)
 	c.set_value("video", "fullscreen", fullscreen)
 	c.set_value("general", "locale", locale)
+	c.set_value("general", "telemetry", telemetry)
 	c.save(PATH)
 
 
@@ -220,3 +222,4 @@ func _load() -> void:
 	quality = clampi(int(c.get_value("video", "quality", quality)), 0, 3)
 	fullscreen = bool(c.get_value("video", "fullscreen", fullscreen))
 	locale = str(c.get_value("general", "locale", locale))
+	telemetry = bool(c.get_value("general", "telemetry", telemetry))

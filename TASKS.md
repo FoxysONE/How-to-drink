@@ -1,3 +1,8 @@
+## LOT 7 playtest prep (2026-12-13)
+
+- [x] Local opt-in telemetry + report export, debug console, PLAYTEST_CHECKLIST.md, difficulty study.
+- [ ] Owner: first playtest with the checklist, send the exported report.
+
 ## LOT 6 art (2026-12-13)
 
 - [x] Inventory from code: remaining old models bank, barber, hotel; no houses; UI mockups missing for map, journal, ending, confrontation (docs/LOT6_ART_PLAN.md).

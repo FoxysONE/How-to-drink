@@ -1518,3 +1518,7 @@ ACH_MAXLEVEL,Living legend,Légende vivante
 ACH_MAXLEVEL_DESC,Reach level 30,Atteindre le niveau 30
 ACH_FRIENDS,Everyone's friend,L'ami de tous
 ACH_FRIENDS_DESC,Become close friends with 6 residents,Devenir ami intime de 6 habitants
+SET_TELEMETRY,Playtest statistics,Statistiques de playtest
+SET_TELEMETRY_EXPORT,Export playtest report,Exporter le rapport de playtest
+SET_TELEMETRY_NOTE,"Statistics stay on this computer (play time, days, economy, errors). Nothing is sent.","Les statistiques restent sur cet ordinateur (temps de jeu, journées, économie, erreurs). Rien n'est envoyé."
+NOTE_TELEMETRY_EXPORTED,Report written: %s,Rapport écrit : %s

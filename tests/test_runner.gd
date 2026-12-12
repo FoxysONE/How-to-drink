@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_fair_world, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause, test_free_play]
+		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_fair_world, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause, test_free_play, test_playtest_tools]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -2572,3 +2572,31 @@ func test_free_play() -> void:
 		var a: Array = Progression.ACHIEVEMENTS[id]
 		check(tr(a[0]) != a[0] and tr(a[1]) != a[1], "achievement %s has its texts" % id)
 	Game.reset_new_game()
+
+
+## LOT 7: debug commands reach every ending without a campaign; the telemetry report reads a session.
+func test_playtest_tools() -> void:
+	for id: String in Story.ENDINGS:
+		Game.reset_new_game()
+		Game.day = 12
+		var answer := DebugCommands.run(null, "ending " + id)
+		check(Game.story.ending == id and answer.contains(id) and Game.debug_ending == "", "debug: ending %s reached from day 12" % id)
+	Game.reset_new_game()
+	var m := Game.money
+	DebugCommands.run(null, "money 500")
+	DebugCommands.run(null, "evidence")
+	DebugCommands.run(null, "signatures")
+	check(Game.money == m + 500 and Game.story.evidence.size() == Story.EVIDENCE_MAX and Game.story.signatures.size() == Story.SIGNATURES_MAX, "debug: money, evidence, signatures")
+	DebugCommands.run(null, "act 4")
+	check(Story.act_index(Game.day, Game.level()) >= 3, "debug: jump to act IV")
+	check(DebugCommands.run(null, "nonsense").begins_with("unknown"), "debug: unknown commands answer with the help")
+	DebugCommands.run(null, "freeplay mayor")
+	check(Game.story.ending == "mayor", "debug: free play after any ending")
+	Game.reset_new_game()
+	var s := {"started": "2026-12-13T10:00:00", "build": "t", "play_s": 3725.0, "idle_s": 300.0, "acts": {"1": 3725.0},
+		"days": [{"day": 1, "act": 1, "event": "", "customers": 6, "served": 5, "revenue": 30, "tips": 4, "profit": 20, "money": 120,
+		"satisfaction": 0.8, "reputation": 1.1, "goals_met": 2, "goals_total": 3, "open_s": 240.0, "idle_open_s": 12.0}],
+		"events": [{"kind": "level", "t": 60.0, "level": 2}], "fps": [60.0, 45.0], "errors": [{"t": 10.0, "day": 1, "text": "boom"}], "warnings": 2}
+	var r := Telemetry.report_text(s)
+	check(r.contains("1h02m05s") and r.contains("| 1 | 1 | - | 5/6 |") and r.contains("goals met: 2/3") and r.contains("min 45") and r.contains("boom"), "telemetry report: time, day row, goals, FPS, errors")
+	check(not Telemetry.enabled() or "--telemetry" in OS.get_cmdline_user_args(), "telemetry is off by default")

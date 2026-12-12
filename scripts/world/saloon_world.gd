@@ -138,6 +138,10 @@ func _ready() -> void:
 		story.name = "StoryDirector"
 		story.world = self
 		add_child(story)
+		if OS.is_debug_build() and DisplayServer.get_name() != "headless": # LOT 7: F10 debug console
+			var dc := DebugConsole.new()
+			dc.world = self
+			add_child(dc)
 		if Game.intro_pending:
 			Game.intro_pending = false
 			var intro := Cutscene.new(self)
