@@ -1,3 +1,7 @@
+## LOT 4
+
+- Fixed: failed-event retries (train, bank, market, election) could still roll in free play after the ending.
+
 ## Fair staging
 
 - Fixed 2026-12-13: HUD notifications showed after/over cutscenes (ordinary ones now dropped, important ones held).

@@ -1,3 +1,7 @@
+## 2026-12-13 - LOT 4
+
+- `tools/run_tests.ps1`: **1269 passed, 0 failed**. New `test_free_play`: 200 free-play days for each of the 8 endings (weekly perk, growth notes once, requests on ~60 % of days for sellable drinks, no unique campaign event, >= 8 kinds of days), bias/perk tables complete, achievement texts.
+
 ## 2026-12-13 - P0
 
 - `tools/run_tests.ps1`: **1193 passed, 0 failed**. New: goal scaling on days 1/30/100/200, capacity and event effect; notes held/dropped through a cutscene and through the ending screen.

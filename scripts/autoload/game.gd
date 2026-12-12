@@ -74,6 +74,8 @@ var event := "" ## today's event id, "" = an ordinary day
 const HELD_MAX := 4 ## important notes kept through a cutscene (the toast column holds 4)
 var cutscenes := 0 ## cutscenes playing (notify holds, notify_minor drops)
 var held_notes: Array[String] = []
+var _request_day := -1 ## special_order cache (one roll per day)
+var _request := []
 var seats := 0 ## seats in the saloon (SaloonWorld keeps it current; serve_capacity)
 var fair_goal := Story.FAIR_TARGET ## customers to serve on the Fair evening (SaloonWorld sets Story.fair_target(seats))
 
@@ -345,15 +347,46 @@ func serve_goal() -> int:
 ## Customers the saloon can serve in one open evening: the lower of the arrivals (reputation, gold sign,
 ## skill, today's event, the two train rushes) and the seat turnover (a seat frees up every ~SEAT_TURN s).
 func serve_capacity() -> float:
-	var interval := 16.0 / (1.0 + reputation * 0.2) * event_mult("spawn")
-	if upgrade_level("gold_sign") > 0:
-		interval *= 0.8
-	interval /= skill_mult("customers")
+	var interval := 16.0 / (1.0 + reputation * 0.2) * event_mult("spawn") * arrival_mult()
 	var arrivals := DAY_LENGTH / maxf(interval, 1.0) * RUSH_GAIN
 	if event == "gold_rush":
 		arrivals *= 0.75 # empty saloon until 18:00
 	var s := seats if seats > 0 else 8
 	return minf(arrivals, s * DAY_LENGTH / SEAT_TURN)
+
+
+## Steady arrival speed-ups (gold sign, the customers skill, Dusty Spur growing in free play); < 1 = faster.
+func arrival_mult() -> float:
+	var m := 0.8 if upgrade_level("gold_sign") > 0 else 1.0
+	m *= 1.0 - Story.GROWTH_STEP * Story.town_growth(day, story)
+	return m / skill_mult("customers")
+
+
+## Today's special order, the day's 4th goal: an event's exceptional order, or in free play a resident's
+## request for a drink the saloon can sell [drink, count, bonus $, resident name or ""]. [] = none.
+func special_order() -> Array:
+	if event != "" and EVENTS[event].has("goal"):
+		var g: Array = EVENTS[event].goal
+		return [g[0], g[1], g[2], ""]
+	if _request_day != day:
+		_request_day = day
+		_request = _roll_request()
+	return _request
+
+
+func _roll_request() -> Array:
+	var roll := Story.request_roll(day, story)
+	if roll.is_empty():
+		return []
+	var drinks: Array = Catalog.all_ids().filter(func(id: String) -> bool:
+		return Catalog.lock_reason(id) == "" and Catalog.container_owned(id))
+	var who: Array = Residents.ROSTER.filter(func(r: Dictionary) -> bool: return bool(r.get("drinker", true)))
+	if drinks.is_empty() or who.is_empty():
+		return []
+	var id: String = drinks[int(float(roll[1]) * drinks.size()) % drinks.size()]
+	var n := clampi(serve_goal() / 4, 3, 10)
+	var price := int(Catalog.get_drink(id).get("price", 6))
+	return [id, n, n * maxi(price, 5), String(who[int(roll[0]) % who.size()].name)]
 
 
 ## The money goal: the serve goal times what a served customer has really brought so far (price + tip),
@@ -373,10 +406,11 @@ func day_goals() -> Array:
 		{"text": tr("GOAL_EARN") % eg, "target": eg, "value": stats.revenue + stats.tips},
 		{"text": tr("GOAL_PEACE"), "target": 1, "value": stats.peaceful},
 	]
-	if event != "" and EVENTS[event].has("goal"): # exceptional order: its own goal and bonus
-		var g: Array = EVENTS[event].goal
-		goals.append({"text": tr("GOAL_EVENT_ORDER") % [g[1], tr(DRINKS[g[0]].name), g[2]], "target": g[1],
-			"value": int(stats.get("event_drinks", 0)), "bonus": g[2]})
+	var g := special_order() # exceptional order or a resident's request: its own goal and bonus
+	if not g.is_empty():
+		var text := tr("GOAL_EVENT_ORDER") % [g[1], tr(DRINKS[g[0]].name), g[2]] if String(g[3]) == "" \
+			else tr("GOAL_REQUEST") % [g[3], g[1], tr(DRINKS[g[0]].name), g[2]]
+		goals.append({"text": text, "target": g[1], "value": int(stats.get("event_drinks", 0)), "bonus": g[2]})
 	return goals
 
 
@@ -497,6 +531,9 @@ func stat_value(stat: String) -> int:
 		"served": return int(total_stats.get("served", 0)) + int(stats.get("served", 0))
 		"peaceful": return int(total_stats.get("peaceful", 0)) + int(stats.get("peaceful", 0))
 		"collection": return collection.size()
+		"days": return day
+		"level": return level()
+		"friends": return friendship.values().filter(func(f: float) -> bool: return f >= 1.0).size()
 		"earned": return int(total_stats.get("earned", 0)) + int(stats.get("revenue", 0)) + int(stats.get("tips", 0))
 	return 0
 
@@ -527,7 +564,8 @@ func finish_minigame(id: String, score: int) -> void:
 
 ## A drink was served: collection book, XP.
 func record_drink(id: String, perfect: bool) -> void:
-	if event != "" and EVENTS[event].has("goal") and id == EVENTS[event].goal[0]:
+	var so := special_order()
+	if not so.is_empty() and id == so[0]:
 		stats.event_drinks = int(stats.get("event_drinks", 0)) + 1
 	if not collection.has(id):
 		collection[id] = 0
@@ -1001,10 +1039,32 @@ func _story_morning() -> void:
 			notify(tr("NOTE_FAIR_EVE"))
 		"fair":
 			notify(tr("NOTE_FAIR_DAY") % fair_goal)
+	_free_play_morning()
 	for i: int in Story.missed_payments(day, story.payments):
 		story.payments[i] = Story.Pay.MISSED
 		set_story_flag("missed_payment_%d" % (i + 1))
 		notify(tr("NOTE_PAYMENT_MISSED") % Story.payment_due(i, story))
+
+
+## Free play (LOT 4): the ending's Monday perk, Dusty Spur growing, the resident's request of the day.
+func _free_play_morning() -> void:
+	var ending := String(story.ending)
+	if ending == "" or day <= int(story.ending_day):
+		return
+	if Story.weekday(day) == 0 and Story.ENDING_PERKS.has(ending):
+		var p: Array = Story.ENDING_PERKS[ending]
+		money += int(p[0])
+		money_changed.emit(money)
+		if float(p[1]) > 0.0:
+			change_reputation(float(p[1]))
+		notify(tr("PERK_" + ending.to_upper()) % int(p[0]))
+	var growth := Story.town_growth(day, story)
+	if growth > int(story.get("growth", 0)):
+		story.growth = growth
+		notify(tr("NOTE_TOWN_GROW_%d" % growth))
+	var r := special_order()
+	if not r.is_empty() and String(r[3]) != "":
+		notify(tr("NOTE_REQUEST") % [r[3], r[1], tr(DRINKS[r[0]].name)])
 
 
 ## Ezra hands over the cash and the plan. Saves that skipped the day-6 morning (older builds) get it on load,

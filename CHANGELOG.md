@@ -1,3 +1,9 @@
+## 2026-12-13 - LOT 4: free play with a reason to stay
+
+- Weekly ending perks (`Story.ENDING_PERKS`), ending-flavoured event weights (`Story.ENDING_BIAS`), residents' requests as the 4th goal (`Game.special_order`, customers ask for the drink more), Dusty Spur growth in 5 steps (`Story.town_growth`, `Game.arrival_mult`), 11 long-run achievements (new stats days / level / friends).
+- Fixed: train / bank / market / election retries could fire after the campaign ended.
+- `docs/FREE_PLAY.md`: audit, what was added, what remains, New Game+ architecture (deferred).
+
 ## 2026-12-13 - P0: reachable daily goals, quiet cutscenes
 
 - Daily customer goal: `Game.serve_goal` keeps the gentle start (3 + 2 x day) but caps it at 60 % of `serve_capacity` (arrivals from reputation, gold sign, skill, event, train rushes vs seat turnover, `Game.seats` kept by SaloonWorld). Day 30/100/200 goals stay reachable; a bigger, famous saloon gets a bigger goal; a sandstorm lowers it.

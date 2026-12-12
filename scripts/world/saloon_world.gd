@@ -211,9 +211,7 @@ func _spawn_interval() -> float:
 		base *= 0.45 # train crowd: arrivals come in a wave
 	elif Game.is_rush(Game.hour() - 0.6):
 		base *= 1.5 # the wave just ended: a breather to clear tables and restock
-	if Game.upgrade_level("gold_sign") > 0:
-		base *= 0.8
-	return base / Game.skill_mult("customers") * rng.randf_range(0.7, 1.3)
+	return base * Game.arrival_mult() * rng.randf_range(0.7, 1.3)
 
 
 func can_admit_resident() -> bool:

@@ -1481,3 +1481,40 @@ CONVO_ENDING_TYCOON_A,Every train ticket comes with a free drink at the saloon n
 CONVO_ENDING_TYCOON_B,I bought six tickets. I'm not going anywhere.,J'ai acheté six billets. Je ne vais nulle part.
 CONVO_ENDING_HOLDS_A,The express goes around the saloon now. Takes the long way.,"L'express contourne le saloon, maintenant. Il fait le grand tour."
 CONVO_ENDING_HOLDS_B,Like me on my way home.,Comme moi pour rentrer chez moi.
+GOAL_REQUEST,%s: %d x %s (bonus $%d),%s : %d x %s (bonus %d $)
+NOTE_REQUEST,%s drops by: they want %d %s served tonight. Check your stock.,%s passe vous voir : il faut servir %d %s ce soir. Vérifiez votre stock.
+PERK_SOLD,Monday: the Vandermolen Express pays its employee. +$%d,Lundi : le Vandermolen Express paie son employé. +%d $
+PERK_TREASURE,Monday: a cart of gold comes up from the mine under the saloon. +$%d,Lundi : un chariot d'or remonte de la mine sous le saloon. +%d $
+PERK_LEGEND,Monday: the mayor-for-life's allowance (and a statue polish). +$%d,Lundi : l'indemnité du maire à vie (et un coup de chiffon sur la statue). +%d $
+PERK_UNMASKED,"Monday: grateful townsfolk leave a collection jar on the bar. +$%d","Lundi : les habitants reconnaissants laissent un bocal de dons sur le comptoir. +%d $"
+PERK_MAYOR,Monday: the mayor's salary. Nobody knows who voted for it. +$%d,Lundi : le salaire du maire. Personne ne sait qui l'a voté. +%d $
+PERK_NATION,Monday: the trading post shares its week with the saloon. +$%d,Lundi : le comptoir de traite partage sa semaine avec le saloon. +%d $
+PERK_TYCOON,Monday: your partner's dividend arrives in a very small envelope. +$%d,Lundi : le dividende de votre associé arrive dans une toute petite enveloppe. +%d $
+PERK_HOLDS,Monday: the hourly express leaves its drink coupons at the bar. +$%d,Lundi : l'express de chaque heure laisse ses bons de boisson au comptoir. +%d $
+NOTE_TOWN_GROW_1,Dusty Spur grows: a family settles behind the chapel. More customers come by.,Dusty Spur grandit : une famille s'installe derrière la chapelle. Plus de clients passent.
+NOTE_TOWN_GROW_2,Dusty Spur grows: the stagecoach now stops twice a day.,Dusty Spur grandit : la diligence s'arrête maintenant deux fois par jour.
+NOTE_TOWN_GROW_3,Dusty Spur grows: prospectors keep coming for the stories they heard.,Dusty Spur grandit : des prospecteurs arrivent pour les histoires qu'on raconte.
+NOTE_TOWN_GROW_4,Dusty Spur grows: the valley calls it a town now. Nobody says village any more.,Dusty Spur grandit : la vallée parle maintenant d'une ville. Plus personne ne dit village.
+NOTE_TOWN_GROW_5,Dusty Spur is a real town now. Your saloon is its living room.,Dusty Spur est une vraie ville. Votre saloon en est le salon.
+ACH_500,Saloon of record,Saloon de référence
+ACH_500_DESC,Serve 500 customers,Servir 500 clients
+ACH_1000,A thousand glasses,Mille verres
+ACH_1000_DESC,Serve 1000 customers,Servir 1000 clients
+ACH_2500,Town institution,Institution locale
+ACH_2500_DESC,Serve 2500 customers,Servir 2500 clients
+ACH_FORTUNE,Small fortune,Petite fortune
+ACH_FORTUNE_DESC,Earn $10000 in total,Gagner 10000 $ au total
+ACH_BARON,Saloon baron,Baron du saloon
+ACH_BARON_DESC,Earn $40000 in total,Gagner 40000 $ au total
+ACH_PEACE2,The sheriff's friend,L'ami du shérif
+ACH_PEACE2_DESC,Calm 50 incidents peacefully,Calmer 50 incidents pacifiquement
+ACH_COLLECTOR2,Connoisseur,Connaisseur
+ACH_COLLECTOR2_DESC,Serve 25 different drinks,Servir 25 boissons différentes
+ACH_SEASON,A full season,Une saison entière
+ACH_SEASON_DESC,Keep the saloon open 60 days,Tenir le saloon ouvert 60 jours
+ACH_YEAR,Old-timer,Vieux de la vieille
+ACH_YEAR_DESC,Keep the saloon open 150 days,Tenir le saloon ouvert 150 jours
+ACH_MAXLEVEL,Living legend,Légende vivante
+ACH_MAXLEVEL_DESC,Reach level 30,Atteindre le niveau 30
+ACH_FRIENDS,Everyone's friend,L'ami de tous
+ACH_FRIENDS_DESC,Become close friends with 6 residents,Devenir ami intime de 6 habitants

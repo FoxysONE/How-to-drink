@@ -185,12 +185,16 @@ static func ing_pack_price(id: String) -> int:
 ## Weighted random order: house taps always, shelf drinks when stocked, favourites of the archetype x3.
 static func pick(arch: String, rng: RandomNumberGenerator) -> String:
 	var ids := orderable(arch)
+	var so := Game.special_order() # a request or exceptional order: more customers ask for that drink
+	var wanted := String(so[0]) if not so.is_empty() else ""
 	var total := 0.0
 	var w: Array[float] = []
 	for id: String in ids:
 		var d := get_drink(id)
 		var x := 3.0 if d.infinite else 1.0
 		if arch in d.likes:
+			x *= 3.0
+		if id == wanted:
 			x *= 3.0
 		w.append(x)
 		total += x

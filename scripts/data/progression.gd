@@ -34,6 +34,18 @@ const ACHIEVEMENTS := {
 	"peacemaker": ["ACH_PEACE", "ACH_PEACE_DESC", "peaceful", 5, "cowboy", 60],
 	"collector": ["ACH_COLLECTOR", "ACH_COLLECTOR_DESC", "collection", 10, "accuracy", 80],
 	"rich": ["ACH_RICH", "ACH_RICH_DESC", "earned", 1500, "wealth", 150],
+	# long run (LOT 4): goals for the second half of the campaign and free play
+	"five_hundred": ["ACH_500", "ACH_500_DESC", "served", 500, "saloon", 200],
+	"thousand": ["ACH_1000", "ACH_1000_DESC", "served", 1000, "saloon", 300],
+	"institution": ["ACH_2500", "ACH_2500_DESC", "served", 2500, "saloon", 500],
+	"fortune": ["ACH_FORTUNE", "ACH_FORTUNE_DESC", "earned", 10000, "wealth", 400],
+	"baron": ["ACH_BARON", "ACH_BARON_DESC", "earned", 40000, "wealth", 800],
+	"sheriff_friend": ["ACH_PEACE2", "ACH_PEACE2_DESC", "peaceful", 50, "cowboy", 250],
+	"connoisseur": ["ACH_COLLECTOR2", "ACH_COLLECTOR2_DESC", "collection", 25, "accuracy", 300],
+	"season": ["ACH_SEASON", "ACH_SEASON_DESC", "days", 60, "customers", 200],
+	"old_timer": ["ACH_YEAR", "ACH_YEAR_DESC", "days", 150, "customers", 500],
+	"legend_rank": ["ACH_MAXLEVEL", "ACH_MAXLEVEL_DESC", "level", 30, "saloon", 600],
+	"everyones_friend": ["ACH_FRIENDS", "ACH_FRIENDS_DESC", "friends", 6, "customers", 300],
 }
 
 

@@ -205,7 +205,7 @@ static func fresh() -> Dictionary:
 	return {"signatures": [], "evidence": [], "flags": {}, "payments": [], "help": 0, "amos": 0, "raids_won": 0,
 		"tonic": Tonic.NONE, "tonic_path": "", "tonic_day": 0, "quack_days": 0, "tornado_day": 0, "debris": [], "broken": 0,
 		"train_retry": 0, "loco_day": 0, "bank_retry": 0, "bank_day": 0, "bank_drinks": 0, "bank_prep": [], "poor_until": 0, "ghost_until": 0, "nation_retry": 0, "vander_day": 0, "votes_saloon": 0, "votes_baron": 0, ## votes_*: final election tally
-		"fair_day": 0, "election_retry": 0, "ending": "", "ending_day": 0} ## fair_day: the Governor's Fair (0 = not set); ending: ENDINGS id once played
+		"fair_day": 0, "election_retry": 0, "ending": "", "ending_day": 0, "growth": 0} ## growth: free-play town growth announced (town_growth); fair_day: the Governor's Fair (0 = not set); ending: ENDINGS id once played
 
 
 ## Today's passengers on the platform (deterministic per day): [{fake, tell, name, line, look}], tell "" when real.
@@ -407,9 +407,10 @@ static func roll_event(day: int, level: int, prev: String, help: bool, s := {}) 
 		return ""
 	if raid_due(day, level, help): # GDD 5.3: Mondays override the weighted roll
 		return "raiders"
-	for e: String in RETRIES:
+	var ended := String(s.get("ending", "")) != ""
+	for e: String in RETRIES: # the campaign is over in free play: no retry for evidence or votes any more
 		var retry := int(s.get(RETRIES[e], 0))
-		if not help and retry > 0 and day >= retry:
+		if not help and not ended and retry > 0 and day >= retry:
 			return e
 	var w := {}
 	if help:
@@ -422,6 +423,11 @@ static func roll_event(day: int, level: int, prev: String, help: bool, s := {}) 
 			w.erase("sabotage")
 		if day <= DELEGATION_DAY: # market visits only after the first delegation
 			w.erase("nation_market")
+		if ended:
+			var bias: Dictionary = ENDING_BIAS.get(String(s.ending), {})
+			for k: String in bias:
+				if w.has(k):
+					w[k] = float(w[k]) * float(bias[k])
 	if prev != "" and w.size() > 1:
 		w.erase(prev)
 	var r := RandomNumberGenerator.new()
@@ -435,6 +441,39 @@ static func roll_event(day: int, level: int, prev: String, help: bool, s := {}) 
 		if x < 0.0:
 			return k
 	return w.keys().back()
+
+
+# ------------------------------------------------------------------ free play (LOT 4)
+## What each ending keeps doing for the saloon every Monday morning of free play: [cash, reputation].
+## Note PERK_<ID>. The cash follows the story (a wage, a dividend, gold from the mine...).
+const ENDING_PERKS := {
+	"sold": [60, 0.0], "treasure": [140, 0.0], "legend": [90, 0.05], "unmasked": [40, 0.1],
+	"mayor": [70, 0.05], "nation": [50, 0.05], "tycoon": [120, 0.0], "holds": [50, 0.05],
+}
+## Free-play event weights by ending (multiplies EVENT_TABLE column V): the town the ending made.
+const ENDING_BIAS := {
+	"sold": {"big_order": 2.0}, "treasure": {"gold_rush": 3.0}, "legend": {"famous_guest": 3.0},
+	"unmasked": {"photographer": 3.0}, "mayor": {"festival": 3.0}, "nation": {"nation_market": 3.0},
+	"tycoon": {"thirsty_miners": 2.0, "big_order": 2.0}, "holds": {"musician_visit": 2.0, "thirsty_miners": 2.0},
+}
+const GROWTH_DAYS := 10 ## free play: Dusty Spur grows one step every GROWTH_DAYS days after the Fair
+const GROWTH_MAX := 5
+const GROWTH_STEP := 0.05 ## arrivals come 5 % faster per growth step (newcomers settle)
+const REQUEST_SHARE := 0.6 ## share of free-play days with a resident's request
+
+
+## Free play: how far Dusty Spur has grown since the Fair (0..GROWTH_MAX).
+static func town_growth(day: int, s: Dictionary) -> int:
+	if String(s.get("ending", "")) == "":
+		return 0
+	return clampi((day - int(s.get("ending_day", day))) / GROWTH_DAYS, 0, GROWTH_MAX)
+
+
+## Free play: today's resident request, deterministic per day: [resident index, drink pick 0..1] or [].
+static func request_roll(day: int, s: Dictionary) -> Array:
+	if String(s.get("ending", "")) == "" or day <= int(s.get("ending_day", day)) or _chance("request%d" % day) >= REQUEST_SHARE:
+		return []
+	return [int(_chance("request_who%d" % day) * 1000.0), _chance("request_drink%d" % day)]
 
 
 ## Failed events that come back on their retry day (Game.story key), while their evidence is missing.
@@ -691,7 +730,7 @@ static func sanitize(src) -> Dictionary:
 		for v in p:
 			s.payments.append(clampi(int(v), Pay.PENDING, Pay.MISSED))
 	for key: String in ["help", "amos", "raids_won", "tonic_day", "quack_days", "tornado_day", "broken",
-			"train_retry", "loco_day", "bank_retry", "bank_day", "bank_drinks", "poor_until", "ghost_until", "nation_retry", "vander_day", "votes_saloon", "votes_baron", "fair_day", "election_retry", "ending_day"]:
+			"train_retry", "loco_day", "bank_retry", "bank_day", "bank_drinks", "poor_until", "ghost_until", "nation_retry", "vander_day", "votes_saloon", "votes_baron", "fair_day", "election_retry", "ending_day", "growth"]:
 		var n = src.get(key, 0)
 		if n is int or n is float:
 			s[key] = clampi(int(n), 0, 100000)

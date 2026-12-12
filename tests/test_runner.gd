@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_fair_world, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause]
+		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_fair_world, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause, test_free_play]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -2506,3 +2506,59 @@ func _test_day_goal_scaling() -> void:
 	Game.event = ""
 	check(storm < Game.serve_goal(), "a sandstorm lowers the day's goal")
 	Game.day = keep[0]; Game.reputation = keep[1]; Game.seats = keep[2]; Game.event = keep[3]
+
+
+## LOT 4: 200 days of free play after each ending: perks on Mondays, the town grows once per step, residents'
+## requests, the ending's bias, and no unique campaign event comes back.
+func test_free_play() -> void:
+	var unique := ["vandermolen", "fair", "delegation", "election", "train_robbery", "bank_robbery"]
+	for ending: String in Story.ENDINGS:
+		Game.reset_new_game()
+		Game.day = 30
+		Game.story.fair_day = 30
+		Game.story.ending = ending
+		Game.story.ending_day = 30
+		Game.story.flags["vander_refused"] = true
+		Game.story.election_retry = 40 # a lost election must not come back after the campaign
+		Game.story.train_retry = 35
+		Game.reputation = 3.0 # a saloon that won the Fair (below HELP_REP only help days roll)
+		Game.money = 500
+		var notes: Array[String] = []
+		var rec := func(t: String) -> void: notes.append(t)
+		Game.notified.connect(rec)
+		var counts := {}
+		var requests := 0
+		var bad_request := 0
+		var money0 := Game.money
+		for d in range(31, 231):
+			Game.day = d
+			Game._free_play_morning()
+			Game.roll_event()
+			counts[Game.event] = int(counts.get(Game.event, 0)) + 1
+			var so := Game.special_order()
+			if not so.is_empty() and String(so[3]) != "":
+				requests += 1
+				if Catalog.lock_reason(so[0]) != "" or int(so[1]) < 3 or Game.day_goals().size() != 4:
+					bad_request += 1
+		Game.notified.disconnect(rec)
+		var perk := tr("PERK_" + ending.to_upper()).split("%")[0]
+		var perks := notes.filter(func(t: String) -> bool: return t.begins_with(perk)).size()
+		var grow_texts := range(1, Story.GROWTH_MAX + 1).map(func(i: int) -> String: return tr("NOTE_TOWN_GROW_%d" % i))
+		var grows := notes.filter(func(t: String) -> bool: return t in grow_texts).size()
+		var repeated := unique.filter(func(e: String) -> bool: return counts.has(e) and e in ["vandermolen", "fair", "delegation", "election"])
+		check(perks >= 28 and Game.money > money0, "%s: a Monday perk every week of free play (%d)" % [ending, perks])
+		check(grows == Story.GROWTH_MAX and int(Game.story.growth) == Story.GROWTH_MAX, "%s: Dusty Spur grows step by step, each note once (%d)" % [ending, grows])
+		check(requests > 80 and requests < 160 and bad_request == 0, "%s: residents' requests on most days, always for a drink on sale (%d)" % [ending, requests])
+		check(repeated.is_empty(), "%s: no unique campaign event in 200 free-play days (%s)" % [ending, repeated])
+		check(counts.size() >= 8, "%s: free play keeps varied days (%d kinds)" % [ending, counts.size()])
+		check(Game.arrival_mult() < 0.8, "%s: the grown town brings customers faster" % ending)
+	var w := Story.event_weights(4)
+	var bias := Story.ENDING_BIAS
+	check(bias.keys().size() == Story.ENDINGS.size() and Story.ENDING_PERKS.size() == Story.ENDINGS.size(), "every ending has a perk and a free-play flavour")
+	for e: String in bias:
+		for k: String in bias[e]:
+			check(w.has(k), "%s bias names a real free-play event (%s)" % [e, k])
+	for id: String in Progression.ACHIEVEMENTS:
+		var a: Array = Progression.ACHIEVEMENTS[id]
+		check(tr(a[0]) != a[0] and tr(a[1]) != a[1], "achievement %s has its texts" % id)
+	Game.reset_new_game()

@@ -47,7 +47,7 @@ Owner validated (2026-12-12): the postponable Fair and the endings, with an 8th 
 - [x] LOT 1 narrative adjustments (8 endings, player choice, no forced sale, benefit rebound, save round trip) - a50eb86
 - [x] LOT 2 Fair staging (dressing, Governor, finale cutscene, switch time and goal measured) - 2425de0
 - [x] LOT 3 endings identity (marks in town, pictures, recap, town talk, discovered count)
-- [ ] LOT 4 free play / endgame audit (unique events not repeating is tested for the Fair; New Game+ study to write)
+- [x] LOT 4 free play: ending perks + flavour, residents' requests, town growth, long-run achievements, no retries after the ending; NG+ studied, deferred (docs/FREE_PLAY.md)
 - [ ] LOT 5 circulation test on foot / horse / NPC routes after the spread
 - [ ] LOT 6 art roadmap (below)
 - [ ] LOT 7 playtest build: local opt-in telemetry + exportable report, PLAYTEST_CHECKLIST.md

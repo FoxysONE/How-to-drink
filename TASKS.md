@@ -1,3 +1,9 @@
+## LOT 4 free play (2026-12-13)
+
+- [x] Ending perks, ending-flavoured events, residents' requests, town growth, long-run achievements, retries stopped after the ending. NG+ studied (docs/FREE_PLAY.md).
+- [ ] Owner: play 10+ free-play days and judge whether the requests and perks feel worth it.
+- [ ] Later: visible town growth (houses, residents), secrets/rare collectibles, NG+ after the reference balance.
+
 ## P0 balance and cutscene notes (2026-12-13)
 
 - [x] Daily goals follow the saloon's capacity; notes quiet during cutscenes and the ending screen.
