@@ -1,3 +1,8 @@
+## P0 balance and cutscene notes (2026-12-13)
+
+- [x] Daily goals follow the saloon's capacity; notes quiet during cutscenes and the ending screen.
+- [ ] Owner: play a late day (day 30+) and judge whether the goal feels fair.
+
 ## Slice 8 (2026-12-12)
 
 - [x] Fair appointment + postponement, runaway-train switch, 7 endings, free play, recount / Bessie / amends recoveries. Tests `test_fair`.

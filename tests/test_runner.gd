@@ -71,6 +71,7 @@ func test_economy() -> void:
 	Game.event = "big_order"
 	check(Game.day_goals().size() == 4 and Game.day_goals()[3].bonus == 40, "an exceptional order adds its own goal")
 	Game.event = ""
+	_test_day_goal_scaling()
 	var ins := Game.day_insights({"unhappy": 2, "wrong": 1, "served": 6, "satisfaction": 0.5}, 0)
 	check(ins.size() == 3 and ins[0].contains("2") and ins[1].contains("1"), "day summary names its causes, most important first")
 	check(Game.day_insights({"served": 1}, 3).size() == 1, "a quiet day still gets one line")
@@ -2034,6 +2035,27 @@ func test_cutscene_gives_back_pause() -> void:
 	check(get_tree().paused, "pause opens after a cutscene")
 	w.ui.close_modal()
 	check(not get_tree().paused, "pause closes after a cutscene")
+	# notes: ordinary ones are dropped during a cutscene, important ones wait and come out after (P0)
+	var got: Array[String] = []
+	var rec := func(t: String) -> void: got.append(t)
+	Game.notified.connect(rec)
+	var cs2 := Cutscene.new(w)
+	w.add_child(cs2)
+	await _frames(1)
+	Game.notify_minor("minor")
+	Game.notify("important")
+	Game.notify("important")
+	check(got.is_empty(), "no toast while a cutscene plays")
+	cs2.finish()
+	await _frames(2)
+	check(got == ["important"] and Game.cutscenes == 0, "an important note survives the cutscene once, the ordinary one is dropped")
+	got.clear()
+	w.ui.open_ending("holds")
+	Game.notify("during ending")
+	check(got.is_empty(), "the ending screen holds notes too")
+	w.ui.close_modal()
+	check(got == ["during ending"] and Game.cutscenes == 0, "closing the ending screen releases its notes")
+	Game.notified.disconnect(rec)
 	w.queue_free()
 	await _frames(2)
 
@@ -2459,3 +2481,28 @@ func test_act4_world() -> void:
 	Game.reset_new_game()
 	await _frames(2)
 
+
+
+## P0: the customer goal follows the saloon's capacity, gentle on day 1, reachable on day 30, 100 and 200.
+func _test_day_goal_scaling() -> void:
+	var keep := [Game.day, Game.reputation, Game.seats, Game.event]
+	Game.event = ""
+	Game.seats = 8
+	Game.reputation = 1.0
+	Game.day = 1
+	check(Game.serve_goal() == 5, "day 1 goal stays the gentle 5 customers (%d)" % Game.serve_goal())
+	for d: int in [30, 100, 200]:
+		Game.day = d
+		var cap := Game.serve_capacity()
+		check(Game.serve_goal() <= cap * 0.7 and Game.serve_goal() >= 3, "day %d goal %d is reachable (capacity %.0f)" % [d, Game.serve_goal(), cap])
+		check(Game.earn_goal() <= 30 + 20 * d and Game.earn_goal() >= 30, "day %d money goal bounded (%d)" % [d, Game.earn_goal()])
+	Game.day = 200
+	var low := Game.serve_goal()
+	Game.reputation = 5.0
+	Game.seats = 16
+	check(Game.serve_goal() > low, "a bigger, famous saloon gets a bigger goal (%d > %d)" % [Game.serve_goal(), low])
+	Game.event = "sandstorm"
+	var storm := Game.serve_goal()
+	Game.event = ""
+	check(storm < Game.serve_goal(), "a sandstorm lowers the day's goal")
+	Game.day = keep[0]; Game.reputation = keep[1]; Game.seats = keep[2]; Game.event = keep[3]

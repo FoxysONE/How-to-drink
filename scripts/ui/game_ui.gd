@@ -810,7 +810,11 @@ func open_confrontation(options: Array, pick: Callable) -> void:
 ## The end of the Fair: the ending earned (Story.ENDINGS), what led there, then free play.
 func open_ending(id: String, on_close := Callable()) -> void:
 	var box := _open_modal("incident")
-	_on_close = on_close
+	Game.begin_cutscene() # the ending screen is a moment of its own: notes wait until it is closed
+	_on_close = func() -> void:
+		Game.end_cutscene()
+		if on_close.is_valid():
+			on_close.call()
 	box.add_child(UITheme.overline(tr("ENDING_OVERLINE"), UITheme.GOLD))
 	var pic := "res://assets/ui/endings/%s.jpg" % id
 	if ResourceLoader.exists(pic): # composed in town with the game's own models (CAPTURE_ONLY=endings)

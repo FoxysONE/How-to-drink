@@ -95,7 +95,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_refresh_prompt(true)
 	elif event.is_action_pressed("drop") and held != "":
 		if held in Game.DRINKS:
-			Game.notify(tr("NOTE_POURED"))
+			Game.notify_minor(tr("NOTE_POURED"))
 		Game.sfx("pour" if held in Game.DRINKS else "thud", global_position, -12.0)
 		set_held("")
 

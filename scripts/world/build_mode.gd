@@ -52,7 +52,7 @@ func toggle() -> void:
 func enter() -> void:
 	var p := world.player.global_position
 	if not Furniture.ROOM.grow(1.0).has_point(Vector2(p.x, p.z)):
-		Game.notify(tr("LAYOUT_OUTSIDE"))
+		Game.notify_minor(tr("LAYOUT_OUTSIDE"))
 		return
 	active = true
 	Game.build_active = true
@@ -443,7 +443,7 @@ func _place() -> void:
 	if world.reachable_seats() < base: # the piece cuts a seat off: refuse and restore the navmesh
 		Game.remove_placed(id)
 		await world.rebake()
-		Game.notify(tr("BUILD_BLOCKS"))
+		Game.notify_minor(tr("BUILD_BLOCKS"))
 		Game.sfx("grumble", null, -8.0)
 		_busy = false
 		return

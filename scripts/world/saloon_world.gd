@@ -667,7 +667,7 @@ func _build_bar() -> void:
 		if p.held == "dirty_mugs":
 			p.set_held("")
 			Game.change_reputation(0.02)
-			Game.notify(tr("NOTE_CLEANED"))
+			Game.notify_minor(tr("NOTE_CLEANED"))
 			FX.burst(get_tree(), "splash", tub.global_position + Vector3(0, 0.9, 0))
 			Game.sfx("serve", tub.global_position))
 	_inst("glass_rack", Vector3(-5.86, 2.35, -12.2), -PI / 2)
@@ -755,6 +755,7 @@ func _add_table(pos: Vector3) -> SaloonTable:
 		t.seats.append({"pos": pos + Vector3(side * 0.85, 0, 0), "approach": pos + Vector3(side * 1.65, 0, 0),
 			"facing": yaw, "occupant": null})
 	tables.append(t)
+	Game.seats = seat_count()
 	return t
 
 

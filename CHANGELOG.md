@@ -1,3 +1,9 @@
+## 2026-12-13 - P0: reachable daily goals, quiet cutscenes
+
+- Daily customer goal: `Game.serve_goal` keeps the gentle start (3 + 2 x day) but caps it at 60 % of `serve_capacity` (arrivals from reputation, gold sign, skill, event, train rushes vs seat turnover, `Game.seats` kept by SaloonWorld). Day 30/100/200 goals stay reachable; a bigger, famous saloon gets a bigger goal; a sandstorm lowers it.
+- Money goal: `Game.earn_goal` = serve goal x what a served customer really brought so far (x0.85), capped by the old ramp.
+- Notes: `Game.notify_minor` for ordinary feedback (served, poured, saved, bought, cleaned...) is dropped during cutscenes; `Game.notify` is held during cutscenes and the ending screen, then shown (deduplicated, last 4).
+
 ## 2026-12-12 - Endings with an identity
 
 - `scripts/world/ending_marks.gd` (`EndingMarks`, kept by `StoryDirector.sync_fair` once `story.ending` is set): a commemorative plinth on the street for every ending; bronze barkeep statue (legend, treasure), gold crates (treasure), Vandermolen in a cartoon cage by the sheriff's (legend, treasure, unmasked), MAYOR'S OFFICE board (mayor), Tseheyo trading post tent (nation), partner board + golden train (tycoon), VANDERMOLEN EXPRESS board + golden train (sold).

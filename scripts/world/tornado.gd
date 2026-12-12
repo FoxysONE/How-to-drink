@@ -423,7 +423,7 @@ func _not_mine() -> void:
 			l.modulate = UITheme.CREAM
 			get_tree().create_timer(6.0).timeout.connect(l.queue_free)
 			return
-	Game.notify(tr("NOTE_NOT_MINE"))
+	Game.notify_minor(tr("NOTE_NOT_MINE"))
 
 
 ## Camera shake with roll: summed sines (a rumble, not white noise), scaled by distance and gusts.

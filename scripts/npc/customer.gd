@@ -297,7 +297,7 @@ func _go_rowdy() -> void:
 	rowdy_time = 0.0
 	global_position = table.seats[seat].approach
 	visual.pose = CharacterVisual.Pose.ANGRY
-	Game.notify(tr("NOTE_INCIDENT"))
+	Game.notify_minor(tr("NOTE_INCIDENT"))
 	Game.sfx("grumble", global_position)
 
 
@@ -356,7 +356,7 @@ func leave(happy: bool, penalize := true) -> void:
 	var was_seated := table != null
 	if not happy and penalize:
 		Game.record_unhappy()
-		Game.notify(tr("NOTE_UNHAPPY"))
+		Game.notify_minor(tr("NOTE_UNHAPPY"))
 		Game.sfx("grumble", global_position, -4.0)
 	if was_seated:
 		global_position = table.seats[seat].approach
@@ -398,7 +398,7 @@ func serve(player: Player) -> void:
 	if player.held != order:
 		patience -= 8.0
 		Game.record_wrong_drink()
-		Game.notify(tr("NOTE_WRONG_DRINK"))
+		Game.notify_minor(tr("NOTE_WRONG_DRINK"))
 		Game.sfx("grumble", global_position, -6.0)
 		react("emote_wrong", 1.4)
 		return
@@ -417,7 +417,7 @@ func deliver(drink: String, tip_share := 1.0) -> void:
 	Game.earn(price, tip)
 	Game.record_customer_served(satisfaction)
 	Game.record_drink(order, satisfaction > 0.8)
-	Game.notify(tr("NOTE_SERVED") % [price + tip, tr(Game.DRINKS[order].name)])
+	Game.notify_minor(tr("NOTE_SERVED") % [price + tip, tr(Game.DRINKS[order].name)])
 	Game.sfx("coin", global_position)
 	Game.sfx("glass_clink", global_position, -6.0)
 	FX.burst(get_tree(), "sparkle", global_position + Vector3(0, 2.0, 0))

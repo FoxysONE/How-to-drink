@@ -51,7 +51,7 @@ Owner validated (2026-12-12): the postponable Fair and the endings, with an 8th 
 - [ ] LOT 5 circulation test on foot / horse / NPC routes after the spread
 - [ ] LOT 6 art roadmap (below)
 - [ ] LOT 7 playtest build: local opt-in telemetry + exportable report, PLAYTEST_CHECKLIST.md
-- Known balance issue: daily HUD goal "serve 3 + 2 x day" is unreachable late (63 on day 30).
+- [x] P0 2026-12-13: daily goals follow the saloon capacity (reachable on day 200); ordinary notes dropped and important notes held during cutscenes and the ending screen.
 
 ## P1 - quality
 

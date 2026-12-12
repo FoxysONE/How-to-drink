@@ -1,3 +1,7 @@
+## 2026-12-13 - P0
+
+- `tools/run_tests.ps1`: **1193 passed, 0 failed**. New: goal scaling on days 1/30/100/200, capacity and event effect; notes held/dropped through a cutscene and through the ending screen.
+
 ## 2026-12-12 - Endings identity
 
 - `tools/run_tests.ps1`: **1180 passed, 0 failed**. New `test_fair_world` (Fair dressed with seat goal, finale switch + train + day hold, ending played, mark in town, packed away next day, no second Fair) and a completeness check (texts, choices, town talk, view, picture for all 8 endings).

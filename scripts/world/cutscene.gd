@@ -34,6 +34,7 @@ func _ready() -> void:
 	world.ui.visible = false
 	world.ui.process_mode = Node.PROCESS_MODE_DISABLED
 	Game.ui_blocking = true
+	Game.begin_cutscene()
 	_layer = CanvasLayer.new()
 	_layer.layer = 50
 	add_child(_layer)
@@ -131,6 +132,11 @@ func _aim(pos: Vector3, look: Vector3) -> void:
 
 
 ## Gives the screen back to the player.
+## Freed by finish() or with its scene: either way the held notes come out once the UI is back.
+func _exit_tree() -> void:
+	Game.end_cutscene()
+
+
 func finish() -> void:
 	if _cam_tw:
 		_cam_tw.kill()

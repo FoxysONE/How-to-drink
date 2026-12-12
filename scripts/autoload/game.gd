@@ -24,6 +24,9 @@ const DAY_START := 6.0
 const OPEN_HOUR := 16.0
 const START_MONEY := 60
 const GOAL_BONUS := 25
+const GOAL_SHARE := 0.6 ## share of the evening's capacity the customer goal asks for (serve_goal)
+const SEAT_TURN := 75.0 ## seconds a seat stays taken (walk in, order, drink, leave)
+const RUSH_GAIN := 1.25 ## the two train rushes add about a quarter more arrivals
 
 var DRINKS: Dictionary = Catalog.table() ## all serveable drinks (see scripts/data/catalog.gd)
 const UPGRADES := {
@@ -68,6 +71,10 @@ const EVENTS := {
 }
 
 var event := "" ## today's event id, "" = an ordinary day
+const HELD_MAX := 4 ## important notes kept through a cutscene (the toast column holds 4)
+var cutscenes := 0 ## cutscenes playing (notify holds, notify_minor drops)
+var held_notes: Array[String] = []
+var seats := 0 ## seats in the saloon (SaloonWorld keeps it current; serve_capacity)
 var fair_goal := Story.FAIR_TARGET ## customers to serve on the Fair evening (SaloonWorld sets Story.fair_target(seats))
 
 
@@ -196,7 +203,7 @@ func _process(delta: float) -> void:
 		if brewing[id] <= 0.0:
 			brewing.erase(id)
 			inventory[id] = stock(id) + Catalog.BATCH
-			notify(tr("NOTE_BREWED") % [Catalog.BATCH, tr(DRINKS[id].name)])
+			notify_minor(tr("NOTE_BREWED") % [Catalog.BATCH, tr(DRINKS[id].name)])
 	if clock_hold:
 		pass
 	elif phase == Phase.PREP:
@@ -326,13 +333,44 @@ func next_day(slot := "slot1") -> void:
 	_begin_prep()
 	roll_event()
 	if save_game(slot):
-		notify(tr("NOTE_SAVED"))
+		notify_minor(tr("NOTE_SAVED"))
+
+
+## The day's customer goal: the first days keep the gentle ramp (3 + 2 x day), then it follows what the saloon
+## can really serve in one evening (serve_capacity) so it stays reachable on day 30 as on day 200.
+func serve_goal() -> int:
+	return clampi(mini(3 + 2 * day, roundi(serve_capacity() * GOAL_SHARE)), 3, 3 + 2 * day)
+
+
+## Customers the saloon can serve in one open evening: the lower of the arrivals (reputation, gold sign,
+## skill, today's event, the two train rushes) and the seat turnover (a seat frees up every ~SEAT_TURN s).
+func serve_capacity() -> float:
+	var interval := 16.0 / (1.0 + reputation * 0.2) * event_mult("spawn")
+	if upgrade_level("gold_sign") > 0:
+		interval *= 0.8
+	interval /= skill_mult("customers")
+	var arrivals := DAY_LENGTH / maxf(interval, 1.0) * RUSH_GAIN
+	if event == "gold_rush":
+		arrivals *= 0.75 # empty saloon until 18:00
+	var s := seats if seats > 0 else 8
+	return minf(arrivals, s * DAY_LENGTH / SEAT_TURN)
+
+
+## The money goal: the serve goal times what a served customer has really brought so far (price + tip),
+## so it follows the menu and the prices instead of the calendar.
+func earn_goal() -> int:
+	var per := 8.0
+	if int(total_stats.get("served", 0)) >= 10:
+		per = clampf(float(total_stats.earned) / total_stats.served * 0.85, 5.0, 40.0)
+	return clampi(mini(30 + 20 * day, roundi(serve_goal() * per / 5.0) * 5), 30, 30 + 20 * day)
 
 
 func day_goals() -> Array:
+	var sg := serve_goal()
+	var eg := earn_goal()
 	var goals := [
-		{"text": tr("GOAL_SERVE") % (3 + 2 * day), "target": 3 + 2 * day, "value": stats.served},
-		{"text": tr("GOAL_EARN") % (30 + 20 * day), "target": 30 + 20 * day, "value": stats.revenue + stats.tips},
+		{"text": tr("GOAL_SERVE") % sg, "target": sg, "value": stats.served},
+		{"text": tr("GOAL_EARN") % eg, "target": eg, "value": stats.revenue + stats.tips},
 		{"text": tr("GOAL_PEACE"), "target": 1, "value": stats.peaceful},
 	]
 	if event != "" and EVENTS[event].has("goal"): # exceptional order: its own goal and bonus
@@ -482,7 +520,7 @@ func finish_minigame(id: String, score: int) -> void:
 	add_xp("minigame")
 	if score >= 100:
 		add_xp("minigame")
-	notify(tr("NOTE_MINIGAME") % [score, prize])
+	notify_minor(tr("NOTE_MINIGAME") % [score, prize])
 	if id == "memory" and story_flag("piano_duel_%d" % day): # Rosalie's piano duel against the brass band
 		counter_sabotage()
 
@@ -728,11 +766,11 @@ func buy_upgrade(id: String) -> bool:
 	if cost < 0:
 		return false
 	if not spend(cost):
-		notify(tr("NOTE_NO_MONEY"))
+		notify_minor(tr("NOTE_NO_MONEY"))
 		return false
 	upgrades[id] = upgrade_level(id) + 1
 	upgrades_changed.emit()
-	notify(tr("NOTE_BOUGHT") % tr(UPGRADES[id].name))
+	notify_minor(tr("NOTE_BOUGHT") % tr(UPGRADES[id].name))
 	return true
 
 
@@ -757,7 +795,7 @@ func _pay(price: int) -> bool:
 	if spend(price):
 		tutorial_event("buy")
 		return true
-	notify(tr("NOTE_NO_MONEY"))
+	notify_minor(tr("NOTE_NO_MONEY"))
 	return false
 
 
@@ -1123,7 +1161,7 @@ func repair_table() -> bool:
 	if int(story.broken) <= 0 or not _pay(Story.REPAIR_COST):
 		return false
 	story.broken -= 1
-	notify(tr("NOTE_REPAIRED"))
+	notify_minor(tr("NOTE_REPAIRED"))
 	return true
 
 
@@ -1463,8 +1501,34 @@ func pay_installment() -> bool:
 	return true
 
 
+## An important note: during a cutscene it is held back, then shown once the cutscene is over.
 func notify(text: String) -> void:
+	if cutscenes > 0:
+		if not held_notes.has(text):
+			held_notes.append(text)
+		return
 	notified.emit(text)
+
+
+## An ordinary feedback note (served, poured, saved...): dropped while a cutscene plays.
+func notify_minor(text: String) -> void:
+	if cutscenes == 0:
+		notified.emit(text)
+
+
+func begin_cutscene() -> void:
+	cutscenes += 1
+
+
+## The last cutscene is over: the held important notes come out, the latest ones last (at most HELD_MAX).
+func end_cutscene() -> void:
+	cutscenes = maxi(0, cutscenes - 1)
+	if cutscenes > 0:
+		return
+	var notes := held_notes.slice(maxi(0, held_notes.size() - HELD_MAX))
+	held_notes.clear()
+	for t: String in notes:
+		notified.emit(t)
 
 
 # ------------------------------------------------------------------ save/load

@@ -1,7 +1,7 @@
 ## Fair staging
 
-- Known: HUD notifications stay visible over Fair cutscene frames (separate layer). Minor.
-- Known: the daily HUD goal "Serve 3 + 2 x day" (63 on day 30) is far above what a 240 s evening allows; balancing lot P0.3.
+- Fixed 2026-12-13: HUD notifications showed after/over cutscenes (ordinary ones now dropped, important ones held).
+- Fixed 2026-12-13: the daily HUD goal "Serve 3 + 2 x day" is now capped by the saloon capacity (`Game.serve_goal`).
 
 ## Slice 8
 
