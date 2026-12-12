@@ -31,6 +31,7 @@ const FACE := {Pose.ANGRY: "annoyed", Pose.CHEER: "surprised", Pose.DRUNK: "drun
 	Pose.DRINK: "satisfied", Pose.SIT_DRINK: "satisfied", Pose.WORK: "tired", Pose.DUEL: "annoyed", Pose.AIM: "annoyed"} ## expression per pose, else neutral
 const FACE_RANGE := 14.0 ## beyond this the face rig sleeps (expressions are not readable anyway)
 var face: FaceRig
+var suspend_gaze := false
 var _idle_anim := "idle" ## one of three idle stances, fixed per person so a crowd does not move in step
 
 
@@ -135,12 +136,13 @@ static func _arrays(mi: MeshInstance3D, i: int) -> Array:
 
 
 ## Puts `item` in the right hand (follows the hand bone; a weapon model's barrel is its -Z).
-func hold(item: Node3D) -> void:
+func hold(item: Node3D) -> BoneAttachment3D:
 	var skel: Skeleton3D = _model.find_children("*", "Skeleton3D", true, false)[0]
 	var at := BoneAttachment3D.new()
 	at.bone_name = "hand_r"
 	skel.add_child(at)
 	at.add_child(item)
+	return at
 
 
 ## Convenience: a random person of an archetype.
@@ -161,7 +163,7 @@ func _process(delta: float) -> void:
 	if face and player:
 		face.active = global_position.distance_squared_to(player.global_position) < FACE_RANGE * FACE_RANGE
 	var want := false
-	if player and is_visible_in_tree() and not (pose in NO_GAZE) and global_position.distance_squared_to(player.global_position) < GAZE_RANGE * GAZE_RANGE:
+	if player and is_visible_in_tree() and not suspend_gaze and not (pose in NO_GAZE) and global_position.distance_squared_to(player.global_position) < GAZE_RANGE * GAZE_RANGE:
 		var cam: Node3D = player.get("camera")
 		want = cam != null
 		if want:

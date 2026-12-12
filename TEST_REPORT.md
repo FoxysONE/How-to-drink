@@ -43,6 +43,12 @@
 - Layout JSONs: only town_shed and town_store changed on purpose. The other files only changed window order and `top_step_z` on buildings without `ramp_in` (unused): the cluster order depends on Python's string hashing.
 - Not tested: windmill speed on screen at real time (the test only checks that it turns), real-hardware FPS.
 
+## Saloon art pass
+
+- "tools/run_tests.ps1" finished with **932 passed, 0 failed** with isolated test logs. An earlier run failed the tonic guide restart check. The successful run still reported the known resource-in-use message on exit.
+- The blue-hour capture rendered the counter, Cactus Fizz in hand and the reaction after service. Reviewed the counter and reaction images in `docs/look/blue_hour/`.
+- The customer flow checks cover the house glass, first-sip pause, glance and attachment cleanup. The story world checks cover Ezra's notice before and after the late instalment is paid.
+
 ## 2026-12-11 - Slice 6 robberies
 - `tools/run_tests.ps1`: **932 passed, 0 failed** (was 844). New: test_robberies (days 16 / 23 mandatory even while catching up, weights, free-play frequency over 1000 days, none in Acts I-II, none while catching up, retry after a lost day-16 robbery and none once the map is found, passengers 4-6 / fakes 2-3 / one tell each, accusation reputation, locomotive sermon morning, 3 drinks and the notebook, Amos refuses without it, outcome priority, each outcome's money / reputation / tips / ghost mornings / evidence / signature / -30 % payment paid at the bank, save/load and sanitising, strings) and test_robbery_world (platform passengers, clock hold, outraged lady, talk window, all fakes unmasked, departure lost, locomotive decor, Gentleman prompts, sleep, notebook, traps, flour swap, he leaves at opening, 17:00 exit, run into the trough with flour, duel at the exit). A first version of the world test called `StoryDirector._morning()` and left two "Lambda capture was freed" errors at exit (older scenes freed mid-tween); it now calls `sync_loco()` only and the final run is clean.
 - `CAPTURE_ONLY=robbery` capture: screenshots 50-53 (see HANDOFF).

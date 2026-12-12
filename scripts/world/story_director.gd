@@ -28,6 +28,8 @@ var photographer: CharacterVisual
 var photo_left := -1.0 ## seconds left holding still, < 0 = no photo running
 var _photo_tag: Label3D
 var _photo_hung := false
+var _seizure_notice: Node3D
+var _floor_repairs: Node3D
 var _gus_told := false
 var raid: Raid
 var bandits: Array[CharacterVisual] = []
@@ -44,12 +46,12 @@ var guide_walking := false
 var _guide_tw: Tween
 var _guide_tag: Label3D
 var tornado: Tornado
-var debris := {} ## Story.DEBRIS id -> its node in town
-## Where each piece lands: [x, z] searched for a roof (the first collider above 2.5 m from z on), or a street spot.
 var train_rob: TrainRobbery
 var bank_rob: BankRobbery
 var _loco: Node3D
 const LOCO_SPOT := Vector3(40.0, 0, 15.5) ## parked in the churchyard, nose against the church
+var debris := {} ## Story.DEBRIS id -> its node in town
+## Where each piece lands: [x, z] searched for a roof (the first collider above 2.5 m from z on), or a street spot.
 const DEBRIS_ROOF := {"piano": Vector2(1.6, 11.0), "cow": Vector2(11.4, 11.0)}
 const DEBRIS_STREET := {"tub": Vector3(-4.6, 0, 10.2), "longhorn": Vector3(3.2, 0, 6.0), "purse": Vector3(3.2, 0, 6.0)}
 const DEBRIS_MODEL := {"piano": "piano", "cow": "cow", "tub": "washtub", "longhorn": "longhorn_mount", "purse": "sack"}
@@ -81,6 +83,7 @@ func _process(delta: float) -> void:
 		return
 	sync_seized()
 	sync_broken()
+	sync_floor_repairs()
 	sync_debris()
 	sync_ambush()
 	sync_tonic()
@@ -96,9 +99,6 @@ func _process(delta: float) -> void:
 			and not world.ui.is_modal_open() and not Game.build_active \
 			and not world.get_children().any(func(n: Node) -> bool: return n is Cutscene):
 		start_raid(true)
-	if Game.phase == Game.Phase.OPEN and Game.event == "photographer" and photographer == null \
-			and not Game.story_flag("photo_%d" % Game.day) and Game.hour() >= Story.PHOTO_HOUR:
-		start_photo()
 	if train_rob == null and Game.event == "train_robbery" and not Game.story_flag("train_%d" % Game.day) \
 			and TrainRobbery.due(Game.hour()) and not world.ui.is_modal_open() and not Game.build_active \
 			and not world.get_children().any(func(n: Node) -> bool: return n is Cutscene):
@@ -106,6 +106,9 @@ func _process(delta: float) -> void:
 	if bank_rob == null and Game.event == "bank_robbery" and not Game.story_flag("bank_%d" % Game.day) \
 			and (Game.phase == Game.Phase.PREP or Game.phase == Game.Phase.OPEN):
 		start_bank_robbery()
+	if Game.phase == Game.Phase.OPEN and Game.event == "photographer" and photographer == null \
+			and not Game.story_flag("photo_%d" % Game.day) and Game.hour() >= Story.PHOTO_HOUR:
+		start_photo()
 	if photo_left >= 0.0:
 		photo_left -= delta
 		_photo_tag.text = tr("PHOTO_TAG") % ceili(maxf(photo_left, 0.0))
@@ -172,15 +175,15 @@ func _morning() -> void:
 	if tornado:
 		tornado.queue_free()
 		tornado = null
-	if bessie:
-		bessie.queue_free()
-		bessie = null
 	for n: Variant in [train_rob, bank_rob]: # they free themselves after the scene: the reference may be stale
 		if is_instance_valid(n):
 			n.queue_free()
 	train_rob = null
 	bank_rob = null
 	sync_loco()
+	if bessie:
+		bessie.queue_free()
+		bessie = null
 	var due := Game.day >= Story.BESSIE_DAYS.x and Game.day <= Story.BESSIE_DAYS.y and not Game.story_flag("bessie")
 	var encore := Story.bessie_encore(Game.day, Game.story.flags)
 	var spot: String = "bank" if due else (Story.BESSIE_SPOTS[encore] if encore >= 0 else "")
@@ -247,9 +250,6 @@ func sync_wanted() -> void:
 	_wanted.text = "%s\n\n%s\n%s" % [tr("RAID_BOSS"), price, tr("WANTED_BANDAGES") % won]
 
 
-# ------------------------------------------------------------------ the tornado (GDD 4.2)
-static func tornado_hour() -> float:
-	return Story.TORNADO_HOUR_FORCED if Game.forced_event() == "tornado" else Story.TORNADO_HOUR
 # ------------------------------------------------------------------ robberies (GDD 4.3, 4.4)
 func start_train_robbery() -> TrainRobbery:
 	train_rob = TrainRobbery.new()
@@ -288,6 +288,9 @@ func sync_loco() -> void:
 	tag.font_size = 34
 
 
+# ------------------------------------------------------------------ the tornado (GDD 4.2)
+static func tornado_hour() -> float:
+	return Story.TORNADO_HOUR_FORCED if Game.forced_event() == "tornado" else Story.TORNADO_HOUR
 
 
 func start_tornado(cinematic: bool) -> Tornado:
@@ -646,11 +649,43 @@ static func _hop(t: float, v: Node3D, a: Vector3, b: Vector3) -> void:
 ## While a payment is late the first SEIZED_TABLES tables carry a SEIZED label (customers refuse them).
 func sync_seized() -> void:
 	var on := Story.seized(Game.story.payments)
+	if on and not is_instance_valid(_seizure_notice):
+		var paper := QuadMesh.new()
+		paper.size = Vector2(0.54, 0.70)
+		var notice := MeshInstance3D.new()
+		notice.mesh = paper
+		notice.material_override = Visuals.material(Color("d4b68c"))
+		notice.position = Vector3(-3.25, 2.12, -15.80)
+		notice.rotation.z = -0.07
+		world.add_child(notice)
+		var title := world._label(tr("SEIZED"), 48, Color("702e23"), notice, Vector3(0, 0.15, 0.004))
+		title.pixel_size = 0.0032
+		title.outline_size = 0
+		var signature := world._label("Ezra", 28, Color("432b26"), notice, Vector3(0.14, -0.18, 0.004))
+		signature.pixel_size = 0.0028
+		signature.outline_size = 0
+		_seizure_notice = notice
+	if is_instance_valid(_seizure_notice):
+		_seizure_notice.visible = on
 	for i in world.tables.size():
 		var t: SaloonTable = world.tables[i]
 		var want := on and i < Story.SEIZED_TABLES
 		if t.seized != want:
 			t.set_seized(want)
+
+
+func sync_floor_repairs() -> void:
+	var repaired := int(Game.story.tornado_day) > 0
+	if repaired and not is_instance_valid(_floor_repairs):
+		_floor_repairs = Node3D.new()
+		world.add_child(_floor_repairs)
+		var wood := Visuals.textured("wood_medium", Color("aa7c52"), 0.5)
+		for i in 4:
+			var plank := world._box(Vector3(0.16, 0.006, 0.71 + i * 0.14),
+				Vector3(-2.70 + i * 0.165, 0.006, -2.05 + (i % 2) * 0.13), wood)
+			plank.reparent(_floor_repairs)
+	if is_instance_valid(_floor_repairs):
+		_floor_repairs.visible = repaired
 
 
 # ------------------------------------------------------------------ day 5: hygiene inspection
@@ -736,7 +771,7 @@ func _end_photo(sharp: bool) -> void:
 func hang_photo() -> void:
 	if not _photo_hung:
 		_photo_hung = true
-		world._wall_picture("ui/illustrations/saloon_night.png", PHOTO_WALL, PI / 2, Vector2(0.9, 0.6))
+		world._wall_picture("ui/illustrations/saloon_night.png", PHOTO_WALL, PI / 2, Vector2(0.9, 0.6), true, -0.10)
 
 
 # ------------------------------------------------------------------ running gag (GDD 6)

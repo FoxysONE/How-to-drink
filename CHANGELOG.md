@@ -1,11 +1,11 @@
-## World visibility by distance
-
-- Street conversations and floating gameplay text shrink with distance and disappear outside a short range. Distant rooms retain their structure while furnishings and lighting fade.
-
 ## 2026-12-11 - Saloon redesign, step 1: exterior and warm interior (owner's concept, branch story/act1)
 
 - New `saloon_exterior` (`tools/forge/families/saloon_exterior.py`) replaces `saloon_facade`: two storeys (upper windows with red curtains, balcony door), gable roof, brick chimney, arched false front with a bull skull, the SALOON board (Label3D, gold with the gold sign upgrade) and a HOW TO DRINK board (key SIGN_SALOON_SMALL), balcony over the porch on braced posts with a turned railing, red and cream bunting, lanterns, barrels, bench, crates, firewood stack. The ground-floor walls stay code-built (collision, windows, door); the model clads them. Porch props get colliders.
 - Inside: warm plank walls instead of the green striped wallpaper, bunting swags over the back bar and the windows (new prop `bunting_swag`). Floor plan, bar, tables, mini-games, build mode untouched.
+
+## World visibility by distance
+
+- Street conversations and floating gameplay text shrink with distance and disappear outside a short range. Distant rooms retain their structure while furnishings and lighting fade.
 
 ## Windmill rotor
 
@@ -61,6 +61,12 @@
 - Fixed the general store and the barber (`town_store`): the interior cut was taller than the flat roof and removed it. New `under_roof` option.
 - Windmill: the rotor is split from the tower at conversion (`split_rotor`, node `Rotor`) and `Building` spins every `Rotor*` part around its axis, faster with `DayNight.wind` and much faster in the tornado storm.
 - `CAPTURE_ONLY=buildings` capture mode: docs/look/buildings/ (one 3/4 shot per building, plus the stable and store interiors).
+
+## Saloon art pass
+
+- Focused amber lighting on the counter, cooled the view through the windows and added polished wood, mug rings and register nicks.
+- Gave the three house drinks distinct silhouettes and motion, with a timed first sip and side-eye after serving.
+- Crooked photo frame, Ezra's notice while a payment is overdue and new floorboards after the tornado.
 
 ## 2026-12-11 - Slice 6: the train robbery and the bank robbery (branch story/act1)
 

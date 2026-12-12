@@ -457,6 +457,11 @@ func _build_saloon() -> void:
 	var body := StaticBody3D.new()
 	body.name = "SaloonWalls"
 	level.add_child(body)
+	var outer_glass := Visuals.glass().duplicate() as StandardMaterial3D
+	outer_glass.cull_mode = BaseMaterial3D.CULL_BACK
+	var inner_glass := outer_glass.duplicate() as StandardMaterial3D
+	inner_glass.albedo_color = Color(0.65, 0.78, 0.86, 0.08)
+	inner_glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var w := WIN_SIZE
 	var hole := func(c: float) -> Rect2: return Rect2(c - w.x / 2, WIN_Y - w.y / 2, w.x, w.y)
 	var front: Array = SALOON_WINDOWS.front.map(hole) + [Rect2(-1.0, -0.1, 2.0, 2.9)]
@@ -489,10 +494,16 @@ func _build_saloon() -> void:
 			var q := QuadMesh.new()
 			q.size = w
 			g.mesh = q
-			g.material_override = Visuals.glass()
+			g.material_override = outer_glass
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			g.position = Vector3(mid, WIN_Y, wl[1]) if ax else Vector3(wl[1], WIN_Y, mid)
-			g.rotation.y = 0.0 if ax else PI / 2
+			var facing: float = wl[2]
+			g.rotation.y = (0.0 if facing < 0 else PI) if ax else -facing * PI / 2
 			body.add_child(g)
+			var inside := g.duplicate() as MeshInstance3D
+			inside.rotation.y += PI
+			inside.material_override = inner_glass
+			body.add_child(inside)
 	# door frame trim
 	for x: float in [-1.06, 1.06]:
 		_box(Vector3(0.12, 2.9, 0.34), Vector3(x, 1.45, 0), Visuals.textured("wood_dark", Color("4a3020"), 0.5))
@@ -551,7 +562,7 @@ func _build_saloon() -> void:
 	# lights: oil lamps on the walls, wagon-wheel chandeliers over the room
 	for p: Vector3 in [Vector3(-5.86, 2.3, -10.6), Vector3(-5.86, 2.3, -15.0)]:
 		_inst("wall_lamp", p, -PI / 2)
-		_light(p + Vector3(0.3, 0.1, 0), 1.2, 6.0)
+		_light(p + Vector3(0.3, 0.1, 0), 0.95, 4.8)
 	for p: Vector3 in [Vector3(5.86, 2.3, -4.4), Vector3(5.86, 2.3, -11.0)]:
 		_inst("wall_lamp", p, PI / 2)
 		_light(p - Vector3(0.3, -0.1, 0), 1.2, 6.0)
@@ -599,13 +610,15 @@ func _hanging_lantern(p: Vector3) -> Node3D:
 func _build_bar() -> void:
 	for z: float in [-4.5, -7.5]:
 		_inst("bar_counter", Vector3(-4, 0, z), -PI / 2)
-		_inst("back_bar", Vector3(-5.86, 0, z), -PI / 2)
+		var shelves := _inst("back_bar", Vector3(-5.86, 0, z), -PI / 2)
+		Visuals.tint(shelves, {"mirror": Color("413a33")})
 	_inst("bar_counter_end", Vector3(-4, 0, -9.4), -PI / 2)
 	var cbody := StaticBody3D.new()
 	level.add_child(cbody)
 	_shape(cbody, Vector3(0.82, 1.1, 6.8), Vector3(-4, 0.55, -6.4))
 	_shape(cbody, Vector3(0.58, 3.1, 6.0), Vector3(-5.6, 1.55, -6))
 	_back_bar_bottles()
+	_dress_service_counter()
 	_inst("cash_register", Vector3(-4.15, 1.1, -8.8), PI / 2 + PI)
 	_inst("beer_tower", Vector3(-4.2, 1.1, -6.6), -PI / 2)
 	for z: float in [-2.9, -9.3]:
@@ -673,9 +686,37 @@ func _build_bar() -> void:
 
 
 ## Bottles on the two back bars: one MultiMesh per bottle style, tinted with the drink colours.
+func _dress_service_counter() -> void:
+	var key := _light(Vector3(-3.75, 2.45, -5.9), 2.4, 4.2)
+	key.light_color = Color("ffc582")
+	var fill := _light(Vector3(-5.05, 2.0, -7.3), 0.95, 2.5)
+	fill.light_color = Color("ffe0a6")
+	var polish := Visuals.material(Color("94613e")).duplicate() as StandardMaterial3D
+	polish.roughness = 0.35
+	for z: float in [-4.5, -7.5]:
+		_box(Vector3(0.035, 0.003, 2.6), Vector3(-4.29, 1.101, z), polish)
+	var stain := Visuals.material(Color("6e402b"))
+	for spot: Vector3 in [Vector3(-4.16, 1.103, -5.3), Vector3(-4.20, 1.103, -5.47), Vector3(-4.05, 1.103, -7.96)]:
+		var ring := TorusMesh.new()
+		ring.inner_radius = 0.037
+		ring.outer_radius = 0.042
+		ring.rings = 12
+		ring.ring_segments = 5
+		var mark := MeshInstance3D.new()
+		mark.mesh = ring
+		mark.material_override = stain
+		mark.position = spot
+		mark.scale = Vector3(1.0, 0.15, 0.92)
+		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mark)
+	for i in 3:
+		var nick := _box(Vector3(0.04 - i * 0.009, 0.001, 0.003), Vector3(-4.01, 1.103, -8.67 + i * 0.025), stain)
+		nick.rotation.y = 0.3 + i * 0.15
+
+
 func _back_bar_bottles() -> void:
 	var styles := ["bottle_whiskey", "bottle_spirit", "bottle_wine", "bottle_round", "bottle_jug", "bottle_beer"]
-	var tints := [Color("b8732e"), Color("8fa37e"), Color("5e8c5a"), Color("a4452c"), Color("cfe0d8"), Color("6b4226"), Color("e0b54a")]
+	var tints := [Color("b8732e"), Color("7fa387"), Color("437e6b"), Color("a4452c"), Color("a9ccc2"), Color("6b4226"), Color("e0b54a")]
 	var xf := {}
 	var col := {}
 	var r := RandomNumberGenerator.new()
@@ -750,10 +791,11 @@ func _build_decor() -> void:
 
 
 ## GPT painting in a gilt frame (or a bare poster) on a wall; `rot` turns the picture's front (-Z).
-func _wall_picture(tex: String, p: Vector3, rot: float, size: Vector2, framed := true) -> void:
+func _wall_picture(tex: String, p: Vector3, rot: float, size: Vector2, framed := true, tilt := 0.0) -> void:
 	var root := Node3D.new()
 	root.position = p
 	root.rotation.y = rot + PI
+	root.rotate_object_local(Vector3.BACK, tilt)
 	add_child(root)
 	if framed:
 		var f := _inst("picture_frame", Vector3.ZERO, PI, root)

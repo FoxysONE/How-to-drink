@@ -419,6 +419,20 @@
   ],
   "within_budget": true
  },
+ "bunting_swag": {
+  "family": "decor",
+  "tris": 348,
+  "budget": 600,
+  "size_m": [
+   1.92,
+   0.562,
+   0.06
+  ],
+  "materials": [
+   "ForgePalette_town"
+  ],
+  "within_budget": true
+ },
  "cactus": {
   "family": "legacy",
   "tris": 376,
@@ -1857,6 +1871,21 @@
   ],
   "within_budget": true
  },
+ "saloon_exterior": {
+  "family": "town",
+  "tris": 12572,
+  "budget": 16000,
+  "size_m": [
+   13.941,
+   10.975,
+   20.585
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
  "saloon_facade": {
   "family": "saloon",
   "tris": 3200,
@@ -2826,35 +2855,6 @@
    "wood_dark",
    "wood_light",
    "wood_pale"
-  ],
-  "within_budget": true
- },
- "saloon_exterior": {
-  "family": "town",
-  "tris": 12572,
-  "budget": 16000,
-  "size_m": [
-   13.941,
-   10.975,
-   20.585
-  ],
-  "materials": [
-   "ForgePalette_town",
-   "lamp_glow"
-  ],
-  "within_budget": true
- },
- "bunting_swag": {
-  "family": "decor",
-  "tris": 348,
-  "budget": 600,
-  "size_m": [
-   1.92,
-   0.562,
-   0.06
-  ],
-  "materials": [
-   "ForgePalette_town"
   ],
   "within_budget": true
  }

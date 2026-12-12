@@ -1,10 +1,10 @@
-## World visibility by distance
-
-- Fixed: fixed-size labels displayed street conversations at long range, and hiding the entire furnished room at 16 m caused visible pop-in through openings.
-
 ## Saloon exterior
 
 - The upper storey and balcony are decorative (no stairs inside yet); the HOW TO DRINK board is small to read from across the street.
+
+## World visibility by distance
+
+- Fixed: fixed-size labels displayed street conversations at long range, and hiding the entire furnished room at 16 m caused visible pop-in through openings.
 
 ## Windmill rotor
 
@@ -47,6 +47,11 @@
 - The stable interior is smaller than before (7 x 3.7 m instead of 7.8 x 4.6 m): the old volume included the roof overhang. The horses fit, but it is tight.
 - The water tower, windmill and fence get their colours from the centre UV of each face of the old texture: a face that crossed two colours of the atlas takes one of them.
 - The saloon facade and the furniture still use the painted wood textures (`Visuals.TEXTURES`), while the town buildings are now flat colour, as the style sheet asks. Owner decision pending.
+
+## Saloon art pass
+
+- Fixed opaque-looking interior panes. The saloon now uses a separate, low-opacity interior glass surface.
+- The photographer's frame still displays the bundled saloon illustration.
 
 ## Slice 6 Robberies
 

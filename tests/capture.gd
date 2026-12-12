@@ -4,10 +4,15 @@ extends Node
 
 var OUT := "res://docs/screenshots/"
 var world: SaloonWorld
+var _capture_blue_hour := false
 
 
 func _ready() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED) # uncapped fps for PERF lines
+	var mode := OS.get_environment("CAPTURE_ONLY")
+	if mode in ["blue_hour", "blue_hour_play"]:
+		await _blue_hour(mode == "blue_hour_play")
+		return
 	if OS.get_environment("CAPTURE_UI") != "":
 		OUT = "res://docs/screenshots/res_%s/" % OS.get_environment("CAPTURE_UI")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
@@ -81,10 +86,6 @@ func _ready() -> void:
 		await _tornado()
 		get_tree().quit()
 		return
-	if OS.get_environment("CAPTURE_ONLY") == "robbery": # just the slice 6 shots
-		await _robbery()
-		get_tree().quit()
-		return
 	if OS.get_environment("CAPTURE_ONLY") == "buildings": # style audit: one 3/4 front shot per town building
 		await _buildings()
 		get_tree().quit()
@@ -140,19 +141,83 @@ func _wait(sec: float) -> void:
 	await get_tree().create_timer(sec, true, false, true).timeout
 
 
-func _shot(name: String, pos: Vector3, look: Vector3) -> void:
+func _blue_hour(play: bool) -> void:
+	_capture_blue_hour = not play
+	OUT = "res://docs/look/blue_hour/"
+	if not play:
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	Game.reset_new_game()
+	Game.forced_hour = 20.25
+	world = load("res://scenes/game.tscn").instantiate()
+	add_child(world)
+	world.story.enabled = false
+	await _wait(0.5)
+	Game.open_saloon()
+	Game.clock_hold = true
+	world.day_night.update_now()
+	world._trouble_sent = true
+	world._spawn_timer = 60.0
+	var guest := world.spawn_customer("traveler")
+	guest.data = guest.data.duplicate()
+	guest.data.drink = "cactus_fizz"
+	Engine.time_scale = 4.0
+	for i in 200:
+		if guest.state == Customer.State.ORDERING:
+			break
+		await _wait(0.05)
+	Engine.time_scale = 1.0
+	if guest.state != Customer.State.ORDERING:
+		push_error("Blue-hour guest could not reach a table.")
+		get_tree().quit(1)
+		return
 	var p := world.player
-	p.global_position = pos + Vector3(0, 0.05, 0)
-	var eye := pos + Vector3(0, 1.6, 0)
-	var d := look - eye
-	p.rotation.y = atan2(-d.x, -d.z)
-	p.camera.rotation.x = atan2(d.y, Vector2(d.x, d.z).length())
+	p.set_held("cactus_fizz")
+	var at := guest.global_position - guest.basis.z * 1.1 + Vector3(0, 0, 0.95)
+	var toward := guest.global_position + Vector3(0, 1.2, 0)
+	if play:
+		_aim_player(at, toward)
+		return
+	await _shot("counter", Vector3(-2.2, 0, -9.4), Vector3(-4.15, 1.35, -3.2))
+	_aim_player(at, toward)
+	await _wait(0.3)
+	await _blue_hour_frame("cactus_fizz")
+	guest.serve(p)
+	await _wait(guest._first_sip_left + 0.9)
+	await _blue_hour_frame("first_sip_reaction")
+	get_tree().quit()
+
+
+func _input(_event: InputEvent) -> void:
+	if _capture_blue_hour:
+		get_viewport().set_input_as_handled()
+
+
+func _blue_hour_frame(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	var result := get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + name + ".png"))
+	if result == OK:
+		print("SHOT ", name)
+	else:
+		push_error("Blue-hour capture failed: %s" % error_string(result))
+
+
+func _shot(name: String, pos: Vector3, look: Vector3) -> void:
+	_aim_player(pos, look)
 	await _wait(0.6)
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(ProjectSettings.globalize_path(OUT + name + ".png"))
 	print("SHOT ", name)
 	await _perf(name)
+
+
+func _aim_player(pos: Vector3, look: Vector3) -> void:
+	var p := world.player
+	p.global_position = pos + Vector3(0, 0.05, 0)
+	var eye := pos + Vector3(0, 1.6, 0)
+	var d := look - eye
+	p.rotation.y = atan2(-d.x, -d.z)
+	p.camera.rotation.x = atan2(d.y, Vector2(d.x, d.z).length())
 
 
 ## docs/look/buildings/<name>.png: every Building of the town from its front 3/4, at noon.

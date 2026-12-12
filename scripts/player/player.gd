@@ -5,6 +5,7 @@ extends CharacterBody3D
 
 signal target_changed(prompt: String)
 signal held_changed(item: String)
+const HouseDrink := preload("res://scripts/world/house_drink.gd")
 
 const WALK := 3.6
 const RUN := 6.2
@@ -201,7 +202,10 @@ func set_held(item: String) -> void:
 		tw.tween_property(old, "position", old.position + Vector3(0.05, -0.28, 0.06), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_property(old, "scale", old.scale * 0.7, 0.16)
 		tw.chain().tween_callback(old.queue_free)
-	if item in Game.DRINKS:
+	if item in HouseDrink.STYLES:
+		_held_visual = HouseDrink.new(item)
+		_held_visual.scale = Vector3.ONE * 1.65
+	elif item in Game.DRINKS:
 		var d: Dictionary = Game.DRINKS[item]
 		var model: String = "bottle" if d.infinite else Catalog.CONTAINERS[d.container][0]
 		_held_visual = load("res://assets/models/%s.glb" % model).instantiate()

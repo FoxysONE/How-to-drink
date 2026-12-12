@@ -1337,6 +1337,7 @@ func test_story_world() -> void:
 	Game.story.payments = [Story.Pay.MISSED, 0, 0]
 	d.sync_seized()
 	check(world.tables[0].seized and world.tables[1].seized and not world.tables[2].seized, "a missed payment: 2 tables labelled SEIZED")
+	check(is_instance_valid(d._seizure_notice) and d._seizure_notice.visible, "missed payment posts the wall notice")
 	for t: SaloonTable in world.tables:
 		t.set_dirty(false)
 		for st: Dictionary in t.seats:
@@ -1353,6 +1354,7 @@ func test_story_world() -> void:
 	Game.story.payments = [Story.Pay.PAID, 0, 0]
 	d.sync_seized()
 	check(not world.tables.any(func(t: SaloonTable) -> bool: return t.seized), "paid at the bank: labels removed")
+	check(is_instance_valid(d._seizure_notice) and not d._seizure_notice.visible, "paid instalment hides the wall notice")
 	# comic events
 	Game.event = "gold_rush"
 	Game.open_saloon()
@@ -1564,8 +1566,9 @@ func test_town_sim() -> void:
 	check(furniture.any(func(mesh: MeshInstance3D) -> bool:
 		return mesh.visibility_range_end > 0.0 and mesh.visibility_range_end_margin > 0.0),
 		"furnished interiors use a gradual distance fade")
-	var speech := sim.residents[0].bubble
-	check(not speech.fixed_size and speech.visibility_range_end < 10.0 and speech.visibility_range_end > 0.0,
+	var talkers := sim.residents.filter(func(r: Node) -> bool: return r.bubble != null)
+	var speech: Label3D = talkers[0].bubble if not talkers.is_empty() else null
+	check(speech != null and not speech.fixed_size and speech.visibility_range_end < 10.0 and speech.visibility_range_end > 0.0,
 		"street speech shrinks in perspective and only renders nearby")
 	world.player.global_position = bank.global_transform * bank.interior.get_center()
 	world.player.global_position.y = bank.global_position.y + 0.05
@@ -1768,14 +1771,20 @@ func test_customer_flow() -> void:
 	if c.state != Customer.State.ORDERING:
 		return
 	var money := Game.money
+	c.order = "cactus_fizz"
 	world.player.set_held(c.order)
+	check(world.player._held_visual.get_script() == Customer.HouseDrink, "house drink uses its own silhouette in hand")
 	c.serve(world.player)
 	check(Game.money > money, "serving earns money")
 	check(c.state == Customer.State.CONSUMING, "consuming after service")
 	check(world.player.held == "", "drink handed over")
+	check(is_instance_valid(c._served_glass) and c.visual.suspend_gaze, "served glass attaches and starts the first sip")
+	check(await _until(func() -> bool: return c._sip_pause_left > 0.0 and not c.visual.suspend_gaze),
+		"first sip gives way to a pause and a glance")
 	var t := c.table
 	check(await _until(func() -> bool: return c.state == Customer.State.LEAVING), "leaves after drinking")
 	check(t.dirty, "table left dirty")
+	check(not is_instance_valid(c._served_glass), "leaving clears the held glass")
 	t.interact(world.player)
 	check(world.player.held == "dirty_mugs" and not t.dirty, "collect mugs")
 	var ref: WeakRef = weakref(c)

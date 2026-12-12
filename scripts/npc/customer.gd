@@ -8,6 +8,7 @@ enum State { ENTERING, WAITING_SEAT, TO_SEAT, ORDERING, CONSUMING, ROWDY, LEAVIN
 
 const BASE_PATIENCE := 55.0
 const ROWDY_LIMIT := 35.0
+const HouseDrink := preload("res://scripts/world/house_drink.gd")
 
 var type_id := "traveler"
 var data: Dictionary = {}
@@ -22,6 +23,9 @@ var table: SaloonTable
 var seat := -1
 var timer := 0.0
 var seated_time := 0.0
+var _served_glass: BoneAttachment3D
+var _first_sip_left := 0.0
+var _sip_pause_left := 0.0
 const DUEL_REP := 0.25
 const DUEL_BOUNTY := 20
 const DUEL_DOCTOR := 25
@@ -210,7 +214,7 @@ func _physics_process(delta: float) -> void:
 		State.CONSUMING:
 			seated_time += delta
 			timer -= delta
-			visual.pose = CharacterVisual.Pose.SIT_DRINK
+			_update_sip(delta)
 			if trouble_at > 0.0 and seated_time > trouble_at:
 				_go_rowdy()
 			elif timer <= 0.0:
@@ -286,6 +290,7 @@ func _exit_tree() -> void:
 
 
 func _go_rowdy() -> void:
+	_clear_sip()
 	trouble_at = -1.0
 	_resume_state = state
 	state = State.ROWDY
@@ -347,6 +352,7 @@ func _sit_back() -> void:
 func leave(happy: bool, penalize := true) -> void:
 	if state == State.LEAVING:
 		return
+	_clear_sip()
 	var was_seated := table != null
 	if not happy and penalize:
 		Game.record_unhappy()
@@ -422,6 +428,42 @@ func deliver(drink: String, tip_share := 1.0) -> void:
 		Game.notify(tr("NOTE_MYSTERY"))
 	state = State.CONSUMING
 	timer = rng.randf_range(9.0, 14.0)
+	if drink in HouseDrink.STYLES:
+		var glass := HouseDrink.new(drink)
+		glass.position = Vector3(0, 0.045, 0)
+		_served_glass = visual.hold(glass)
+		visual.pose = CharacterVisual.Pose.SIT_DRINK
+		visual.anim.seek(0.0, true)
+		_first_sip_left = visual.anim.current_animation_length
+		visual.suspend_gaze = true
+
+
+func _update_sip(delta: float) -> void:
+	if _first_sip_left > 0.0:
+		_first_sip_left -= delta
+		if _first_sip_left > 0.0:
+			return
+		_sip_pause_left = 1.4
+		visual.pose = CharacterVisual.Pose.SIT
+		if visual.face:
+			visual.face.expression = "neutral"
+	if _sip_pause_left > 0.0:
+		_sip_pause_left -= delta
+		if _sip_pause_left < 0.95 and visual.suspend_gaze:
+			visual.suspend_gaze = false
+			if visual.face:
+				visual.face.expression = "side"
+		return
+	visual.pose = CharacterVisual.Pose.SIT_DRINK
+
+
+func _clear_sip() -> void:
+	_first_sip_left = 0.0
+	_sip_pause_left = 0.0
+	visual.suspend_gaze = false
+	if is_instance_valid(_served_glass):
+		_served_glass.queue_free()
+		_served_glass = null
 
 
 ## Short reaction above the head (game feel): the emote pops in, holds `seconds`, then the normal bubble returns.

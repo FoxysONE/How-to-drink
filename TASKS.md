@@ -15,6 +15,12 @@
 - [x] Delegation day 18 + market visits and retry, Vandermolen's arrival and offer, 5 sabotages with counters, the day-25 election, journal objectives, save/load, tests, screenshots 54-59.
 - [ ] Owner playtest: negotiation tone, the barricade read, sabotage difficulty, election margin; slice 8 builds the "Sold!" ending from `vander_sold`.
 
+## Saloon art pass
+
+- [x] Counter, house drinks, first-sip reaction and story-dependent decoration.
+- [x] Blue-hour capture and playable setup in the capture scene.
+- [ ] Owner playtest for reaction timing and readability across graphics profiles.
+
 ## Warm environment look
 
 - [x] Sky, lighting, palette, horizon rocks; before/after boards (docs/look/).
