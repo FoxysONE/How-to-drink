@@ -1,3 +1,9 @@
+## LOT 6 art (2026-12-13)
+
+- [x] Inventory from code: remaining old models bank, barber, hotel; no houses; UI mockups missing for map, journal, ending, confrontation (docs/LOT6_ART_PLAN.md).
+- [ ] Owner: drop the concept sheets for bank, barber, hotel, houses in assets/concepts/ville/.
+- [ ] Owner: pick the saloon upstairs option (A interior stair + gallery, recommended / B exterior stair).
+
 ## LOT 5 circulation (2026-12-13)
 
 - [x] Navmesh audit of all routes, Fair and ending-mark obstacles baked, captures.
