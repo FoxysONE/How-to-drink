@@ -1,3 +1,8 @@
+## Chapel (2026-12-12)
+
+- [x] Rebuild the church exterior and interior from the owner's concept sheet (Blender generator, Godot furnishing).
+- [ ] Owner: judge the chapel in game (exterior colours, tower proportions, interior light at night).
+
 ## Canyon country (2026-12-12)
 
 - [x] Stratified mesas, buttes, hoodoos, a natural arch and far canyon walls in three depth layers.

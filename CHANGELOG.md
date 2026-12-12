@@ -1,3 +1,8 @@
+## 2026-12-12 - The chapel rebuilt from the owner's concept sheet (branch story/act1)
+
+- New `town_church2` (`tools/forge/families/church.py`) replaces `town_church`: whitewashed stone nave on a grey rubble plinth, timber posts between four pointed stained-glass windows a side, slate shingle roof, a taller frontispiece with the pointed double door in a stone arch, a rose window and two lanterns, the bell tower (open belfry, bronze bell, pyramid roof, cross), small lancets on the front wings, a chancel gable with a tall stained window and a cross at the back, stone steps, corner buttresses. Stained glass keeps its own glowing colours.
+- Inside: open timber roof in the shell (arched trusses, purlins, plank-clad gables; new JSON flag `vault` skips the generic flat ceiling and lamps), plank walls, red aisle runner, 8 pews, altar on a dais with candles and a big cross before the stained window, two candelabras, pulpit, confessional, hooded saint, timber pillars with red banners, two iron ring chandeliers with candle lights, organ gallery over the door. New props `church_*` (12).
+
 ## 2026-12-12 - Saloon sign
 
 - HOW TO DRINK board: a wider dark board over the model's small one, larger cream letters with a dark outline; readable from across the widened street.

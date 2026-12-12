@@ -1,3 +1,8 @@
+## Chapel
+
+- Fixed during the rebuild: a frontispiece sill beam crossed the doorway at 1 m and cut the navmesh (found with a navmesh grid probe).
+- Known: the organ gallery and the bell tower are decorative (no stairs); window openings in the room lining are rectangular, so the plaster corners above the pointed arches show inside.
+
 ## Election tally
 
 - Fixed: the election tally (`Game.votes`) was runtime only; only won/lost survived a save. `election_end` now stores it in `story.votes_saloon` / `votes_baron` (sanitized on load).

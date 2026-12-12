@@ -171,3 +171,5 @@ P3 townsfolk (TASKS.md), then TASKS.md #1: owner playtest, then customer avoidan
 - V4 candidate continues in the independent integration worktree. The first merge from Claude preserves all three Forge animals and the historical building identities.
 
 - Final V4 candidate includes all committed upstream work through `a5abbd6` on the integration worktree. See [the V4 report](docs/forge-integration/V4.md) for asset selections, performance, Windows build validation and the human checklist. Preserve the historical building and character setups when applying the convergence commits.
+
+- 2026-12-12 chapel: `tools/forge/families/church.py` builds `town_church2` (+ JSON with `vault: true`, windows `glass: false`) and the `church_*` props; `Interiors._church` furnishes it; `CAPTURE_ONLY=church` shoots it. Masonry courses sit on a 0.35 m grid (`ROW`): keep window sills / arch tops on it (`snap_up`).

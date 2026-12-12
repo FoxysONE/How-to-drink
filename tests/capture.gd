@@ -90,6 +90,10 @@ func _ready() -> void:
 		await _buildings()
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "church": # the chapel rebuilt from the owner's concept sheet
+		await _church()
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "town": # layout before/after (HTD_COMPACT_TOWN=1 = before)
 		await _town()
 		get_tree().quit()
@@ -225,6 +229,24 @@ func _aim_player(pos: Vector3, look: Vector3) -> void:
 
 
 ## docs/look/buildings/<name>.png: every Building of the town from its front 3/4, at noon.
+## The chapel (owner's concept sheet): front, 3/4, side, back, nave towards the altar and towards the door.
+func _church() -> void:
+	OUT = "res://docs/look/buildings/"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	Game.forced_hour = 11.5
+	if world.ui is CanvasLayer: (world.ui as CanvasLayer).visible = false
+	world.sim.set_doors_locked(false)
+	await _wait(1.0)
+	var ch: Building = world.buildings["church"]
+	await _cam_shot("church_front", ch.to_global(Vector3(0, 4.5, -19)), ch.to_global(Vector3(0, 6.0, 0)))
+	await _cam_shot("church_34", ch.to_global(Vector3(-13, 6.5, -15)), ch.to_global(Vector3(0, 5.0, 0)))
+	await _cam_shot("church_side", ch.to_global(Vector3(-20, 4.5, 1.5)), ch.to_global(Vector3(0, 5.0, 1.5)))
+	await _cam_shot("church_back", ch.to_global(Vector3(7, 5.0, 19)), ch.to_global(Vector3(0, 5.0, 2)))
+	await _shot("church_in", ch.to_global(ch.at(0.4, ch.depth() - 0.5)), ch.to_global(ch.at(0.0, 0.0, 1.9)))
+	await _shot("church_in_door", ch.to_global(ch.at(0.0, 2.2)), ch.to_global(ch.at(0.0, ch.depth(), 2.6)))
+	await _shot("church_in_side", ch.to_global(ch.at(-1.0, 5.0)), ch.to_global(ch.at(3.9, 2.4, 2.4)))
+
+
 func _buildings() -> void:
 	OUT = "res://docs/look/buildings/"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))

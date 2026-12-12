@@ -851,7 +851,7 @@ func _build_exterior() -> void:
 		_building(b[0], Town.at(Vector3(b[1], 0, 16.6)), 0.0, b[2])
 	for b: Array in SOUTH_ROW:
 		_building(b[0], Town.at(Vector3(b[1], 0, -2.2)), PI, b[2])
-	_building("town_church", Town.at(Vector3(46, 0, 8)), PI / 2, "church")
+	_building("town_church2", Town.at(Vector3(46, 0, 8)), PI / 2, "church") # owner concept sheet (tools/forge/families/church.py)
 	_building("town_depot", Town.at(Vector3(-6, 0, 29.6)), 0.0, "station")
 	_building("town_stable", Town.at(Vector3(14, 0, 30.6)), 0.0, "stable")
 	_building("town_water_tower", Town.at(Vector3(4, 0, 34)), 0.0)

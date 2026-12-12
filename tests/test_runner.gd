@@ -1482,14 +1482,24 @@ func test_buildings() -> void:
 		var faces := sheriff.interior_root.find_children("*", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return n.has_meta("wanted_face"))
 		check(faces.size() == 3 and faces.all(func(f: MeshInstance3D) -> bool:
 			return (f.material_override as StandardMaterial3D).albedo_texture != null), "wanted board shows 3 printed portraits (%d)" % faces.size())
+	var chapel: Building = world.buildings.get("church")
+	if chapel: # owner concept: open timber roof (no flat ceiling), organ gallery, candle-lit chandeliers
+		check(chapel.info.get("vault", false) and chapel.interior_root.find_child("OrganGallery", false, false) != null
+			and chapel.lights.size() >= 5, "chapel: vaulted roof, organ gallery, %d candle lights" % chapel.lights.size())
+		var up := world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
+			chapel.to_global(chapel.at(0.0, 2.0, 4.0)), chapel.to_global(chapel.at(0.0, 2.0, 5.2)), 1))
+		check(up.is_empty(), "chapel: nothing closes the room at the lining top (open roof)")
 	# style pass (tools/refs/convert_refs.py stylize): one vertex-coloured palette material per building
 	for b: Node in world.level.get_children():
 		if not b is Building:
 			continue
 		for mi: MeshInstance3D in b.get_child(0).find_children("*", "MeshInstance3D", true, false):
-			var m := mi.mesh.surface_get_material(0) as BaseMaterial3D # extra surfaces: lantern glow only
+			var m := mi.mesh.surface_get_material(0) as BaseMaterial3D # extra surfaces: glowing ones only (lanterns, stained glass)
+			var lit := range(1, mi.mesh.get_surface_count()).all(func(i: int) -> bool:
+				var e := mi.mesh.surface_get_material(i) as BaseMaterial3D
+				return e != null and e.emission_enabled)
 			check(m != null and m.resource_name == "ForgePalette_town" and m.vertex_color_use_as_albedo
-				and mi.mesh.get_surface_count() <= 2, "%s/%s uses the stylized town material" % [b.name, mi.name])
+				and lit and mi.mesh.get_surface_count() <= 7, "%s/%s uses the stylized town material" % [b.name, mi.name])
 	var gazette: Building = world.buildings.get("offices")
 	if gazette:
 		var labels := gazette.find_children("*", "Label3D", true, false).map(func(l: Label3D) -> String: return l.text)

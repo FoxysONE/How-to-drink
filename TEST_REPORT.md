@@ -1,3 +1,8 @@
+## 2026-12-12 - Chapel
+
+- `tools/run_tests.ps1`: **1140 passed, 0 failed** (twice). New checks: chapel has the vaulted roof flag, the organ gallery, >= 5 candle lights and nothing closes the room at the lining top. The stylized-material check now accepts extra surfaces only if they glow (lanterns, stained glass).
+- `CAPTURE_ONLY=church` (new): docs/look/buildings/church_front, _34, _side, _back, _in, _in_door, _in_side checked by eye against the concept sheet. Night lighting and real-hardware FPS not checked.
+
 ## 2026-12-12 - Canyon country
 
 - `tools/run_tests.ps1` on the shared working tree: 1135 passed, 2 failed; both failures are `test_buildings` checks on `town_church2`, the other session's uncommitted church rebuild (not in this commit). The committed tree adds scenery only.

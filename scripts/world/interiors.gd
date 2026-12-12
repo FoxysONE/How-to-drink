@@ -23,7 +23,7 @@ const STYLE := {
 	"hotel": {"wall": ["", "f2dcc0"], "floor": "parquet", "fc": "b88a5a", "wain": "a4452c", "hours": Vector2i(0, 24)},
 	"stable": {"wall": ["wood_weathered", "8c5f3c"], "floor": "wood_weathered", "fc": "a07850", "wain": "6b4226", "hours": Vector2i(6, 21)},
 	"ranch_stable": {"wall": ["wood_weathered", "936440"], "floor": "wood_weathered", "fc": "a87c50", "wain": "6b4226", "hours": Vector2i(6, 21)},
-	"church": {"wall": ["", "f4f1ea"], "floor": "stone_tiles", "fc": "e8d5b0", "wain": "6b4226", "hours": Vector2i(7, 21)},
+	"church": {"wall": ["wood_medium", "9a6440"], "floor": "wood_medium", "fc": "a87448", "wain": "5c3a21", "hours": Vector2i(7, 21)},
 	"station": {"wall": ["wood_weathered", "9a6a44"], "floor": "wood_weathered", "fc": "a87c52", "wain": "6b3a26", "hours": Vector2i(6, 23)},
 }
 
@@ -79,6 +79,8 @@ static func _shell(b: Building, st: Dictionary) -> void:
 			_box(b, Vector3(seg.y - seg.x, h, t), Vector3((seg.x + seg.y) / 2, fl + h / 2, a.position.z + i), wain)
 	var rail := Visuals.material(Color(st.wain).darkened(0.25))
 	_box(b, Vector3(a.size.x - 2 * LINING, 0.06, 0.07), Vector3(a.get_center().x, fl + h, a.end.z - LINING - 0.035), rail)
+	if b.info.get("vault", false): # open timber roof modelled in the shell (the chapel): no flat ceiling, own lights
+		return
 	var top := a.end.y if b.info.get("floors", 1) == 1 else fl + 3.3
 	var planks := Visuals.textured("wood_dark", Color("6b4226"), 0.5)
 	_box(b, Vector3(a.size.x, 0.06, a.size.z), Vector3(a.get_center().x, a.end.y + 0.03, a.get_center().z), planks) # ceiling
@@ -661,21 +663,63 @@ static func _ranch_stable(b: Building) -> void:
 	visit(b, [Vector2(0.4, 3.6), Vector2(-0.6, 5.4)])
 
 
+## The chapel (owner's concept sheet): red runner down the centre aisle between two blocks of pews, the
+## altar on its dais before the tall stained window with the big cross, candelabras either side, the
+## pulpit and the confessional on the left, the hooded saint on the right, timber pillars between the
+## windows carrying red banners near the altar, two iron ring chandeliers hung from the trusses and the
+## organ gallery over the door. The open roof is in the shell (info.vault).
 static func _church(b: Building) -> void:
+	var hw := b.half_width()
 	var d := b.depth()
-	put(b, "altar", b.at(0.0, 0.7), 0.0, Vector3(1.6, 1.0, 0.7))
-	put(b, "lectern", b.at(1.3, 1.7), -0.6, Vector3(0.5, 1.2, 0.4))
-	for u: float in [-1.5, 1.5]:
-		put(b, "candle_stand", b.at(u, 0.5), 0.0, Vector3(0.3, 1.6, 0.3))
-	var v := 2.6
-	while v < d - 1.3:
-		for u: float in [-1.25, 1.25]:
-			var pew := put(b, "pew", b.at(u, v), PI, Vector3(1.45, 1.0, 0.5))
-			pew.get_child(1).scale.x = 0.6 # child 0 is the collider
-		v += 1.1
-	usable(b, b.at(0.0, 3.0), Vector3(3.6, 1.0, 0.6), "PROMPT_PEW", service(b, "church"))
-	owner_at(b, 0.0, 1.4)
-	visit(b, [Vector2(0.0, 3.0), Vector2(0.0, 4.6), Vector2(-0.6, 1.6)]) # centre aisle, front of the altar
+	put(b, "church_carpet", b.at(0.0, d / 2 + 0.6, 0.03)) # on top of the 3 cm shell floor
+	put(b, "church_altar", b.at(0.0, 1.1), 0.0, Vector3(2.5, 1.1, 1.3))
+	put(b, "church_cross", back_wall(b, 0.0, 0.55))
+	for u: float in [-1.7, 1.7]:
+		put(b, "church_candelabra", b.at(u, 1.0), 0.0, Vector3(0.4, 1.5, 0.4))
+		_candle_light(b, b.at(u, 1.0, 1.6), 0.6, 3.5)
+	_candle_light(b, b.at(0.0, 1.0, 1.4), 0.7, 4.0)
+	put(b, "church_pulpit", b.at(-1.9, 2.1), 0.35, Vector3(0.8, 1.2, 0.7))
+	put(b, "church_confessional", b.at(-hw + 0.5, 1.2), -PI / 2, Vector3(1.5, 2.5, 0.9))
+	put(b, "church_statue", b.at(hw - 0.45, 1.3), PI / 2 + 0.3, Vector3(0.65, 1.9, 0.65))
+	for v: float in [3.1, 4.15, 5.2, 6.25]:
+		for u: float in [-2.05, 2.05]:
+			put(b, "church_pew", b.at(u, v), PI, Vector3(2.7, 1.1, 0.55))
+	for v: float in [1.775, 3.725, 5.675]: # posts between the windows (shell: SIDE_Y)
+		for right: bool in [true, false]:
+			put(b, "church_pillar", side_wall(b, right, v), RIGHT_WALL if right else LEFT_WALL)
+	for right: bool in [true, false]: # banners on the posts nearest the altar
+		var p := side_wall(b, right, 1.775, 3.9) + Vector3(-0.27 if right else 0.27, 0, 0)
+		put(b, "church_banner", p, RIGHT_WALL if right else LEFT_WALL)
+	for v: float in [3.725, 5.675]: # chandeliers under the collar beams (shell: trusses, 5.85 m above the floor)
+		var c := put(b, "church_chandelier", b.at(0.0, v, 4.7))
+		var chain := MeshInstance3D.new()
+		var cm := BoxMesh.new()
+		cm.size = Vector3(0.03, 0.75, 0.03)
+		chain.mesh = cm
+		chain.material_override = Visuals.material(Color("3e3a36"))
+		chain.position.y = 0.85
+		c.add_child(chain)
+		_candle_light(b, b.at(0.0, v, 3.4), 1.5, 8.0)
+	var gal := put(b, "church_gallery", Vector3(b.interior.get_center().x, b.interior.position.y, b.interior.position.z + LINING))
+	gal.name = "OrganGallery"
+	usable(b, b.at(0.0, 4.0), Vector3(3.6, 1.0, 0.6), "PROMPT_PEW", service(b, "church"))
+	owner_at(b, 0.0, 2.1)
+	visit(b, [Vector2(0.0, 3.6), Vector2(0.0, 5.4), Vector2(-0.6, 2.5)]) # centre aisle, before the altar
+
+
+## Warm candle glow (no shadows), registered with the building's lights.
+static func _candle_light(b: Building, p: Vector3, energy: float, reach: float) -> void:
+	var o := OmniLight3D.new()
+	o.position = p
+	o.light_color = LAMP_COLOR
+	o.light_energy = energy
+	o.omni_range = reach
+	o.omni_attenuation = 1.3
+	o.distance_fade_enabled = true
+	o.distance_fade_begin = 30.0
+	o.distance_fade_length = 10.0
+	b.interior_root.add_child(o)
+	b.lights.append(o)
 
 
 ## Dusty Spur station (owner's concept sheet): the ticket counter with its BILLETS board along the
