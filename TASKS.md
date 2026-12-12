@@ -1,3 +1,8 @@
+## North row redesigns (2026-12-12)
+
+- [x] General store, post office and undertaker from the owner's concept sheets.
+- [ ] Owner: judge them in game (chimney of the store sits on the viewer's right, over the stove; coffins by the undertaker's door are dark under the noon porch shadow).
+
 ## Chapel (2026-12-12)
 
 - [x] Rebuild the church exterior and interior from the owner's concept sheet (Blender generator, Godot furnishing).

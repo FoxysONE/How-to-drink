@@ -19,7 +19,7 @@ const STYLE := {
 	"post_office": {"wall": ["wood_light", "c8a070"], "floor": "wood_light", "fc": "b88a5a", "wain": "6b4226", "hours": Vector2i(8, 18)},
 	"general_store": {"wall": ["wood_medium", "b07a48"], "floor": "wood_medium", "fc": "9c6b3f", "wain": "6b4226", "hours": Vector2i(8, 20)},
 	"barber": {"wall": ["", "f4f1ea"], "floor": "stone_tiles", "fc": "efe3c8", "wain": "a4452c", "hours": Vector2i(9, 20)},
-	"undertaker": {"wall": ["wood_dark", "6b4226"], "floor": "wood_dark", "fc": "6b4226", "wain": "2b2724", "hours": Vector2i(10, 19)},
+	"undertaker": {"wall": ["wood_dark", "523428"], "floor": "wood_dark", "fc": "5e3a28", "wain": "3a2630", "hours": Vector2i(10, 19)},
 	"hotel": {"wall": ["", "f2dcc0"], "floor": "parquet", "fc": "b88a5a", "wain": "a4452c", "hours": Vector2i(0, 24)},
 	"stable": {"wall": ["wood_weathered", "8c5f3c"], "floor": "wood_weathered", "fc": "a07850", "wain": "6b4226", "hours": Vector2i(6, 21)},
 	"ranch_stable": {"wall": ["wood_weathered", "936440"], "floor": "wood_weathered", "fc": "a87c50", "wain": "6b4226", "hours": Vector2i(6, 21)},
@@ -425,34 +425,86 @@ static func _offices(b: Building) -> void:
 	visit(b, [Vector2(0.0, 5.3), Vector2(-0.4, 4.6)])
 
 
+## The post office (owner's concept sheet, tools/forge/families/post_office.py): a long counter with
+## letters and parcels before two pigeon-hole cabinets on the back wall, the telegraph corner (desk,
+## key, lamp) under the -x side window, the stove under the chimney, crates and mail sacks in the far
+## -x corner, parcels behind the big front window, a red rug, a bench along the +x wall. Facing the
+## back wall the viewer's right is -u. The facade's painted words (MAIL, TELEGRAPH) come from the JSON.
 static func _post_office(b: Building) -> void:
 	var hw := b.half_width()
-	put(b, "shop_counter", b.at(1.1, 1.9), 0.0, Vector3(2.5, 1.1, 0.75))
-	put(b, "mail_cabinet", b.at(1.1, 0.25), 0.0, Vector3(1.6, 2.0, 0.4))
+	var dp := b.depth()
+	put(b, "shop_counter", b.at(1.15, 1.9), 0.0, Vector3(2.5, 1.1, 0.75))
+	put(b, "shop_counter", b.at(-1.35, 1.9), 0.0, Vector3(2.5, 1.1, 0.75))
+	for u: float in [-0.85, 0.85]: # pigeon-hole wall behind the counter
+		put(b, "mail_cabinet", b.at(u, 0.25), 0.0, Vector3(1.6, 2.0, 0.4))
+	put(b, "parcel", b.at(1.9, 2.05, 1.06), 0.2)
+	put(b, "parcel", b.at(-2.1, 2.0, 1.06), -0.3)
+	put(b, "newspaper", b.at(-0.9, 1.95, 1.06), 0.3) # letters being sorted
+	put(b, "lantern", b.at(0.35, 1.85, 1.06))
+	put(b, "stove", b.at(hw - 0.55, 1.95), 0.0, Vector3(0.6, 1.0, 0.6)) # under the chimney
 	put(b, "parcel", b.at(hw - 0.4, 0.4), 0.3)
 	put(b, "parcel", b.at(hw - 0.45, 0.45, 0.26), -0.2)
 	put(b, "parcel", b.at(hw - 0.35, 1.0), 0.1)
-	put(b, "sack", b.at(-0.5, 0.4), 0.5, Vector3(0.5, 0.6, 0.4))
-	put(b, "sack", b.at(-0.9, 0.5), 2.0)
-	put(b, "bench", side_wall(b, false, 1.6) + Vector3(0.3, 0, 0), LEFT_WALL, Vector3(1.8, 0.5, 0.45))
-	put(b, "parcel", b.at(1.6, 2.05, 1.06), 0.2)
-	usable(b, b.at(1.1, 2.4), Vector3(2.5, 1.2, 0.3), "PROMPT_POST", service(b, "post"))
-	owner_at(b, 1.1, 1.2)
-	visit(b, [Vector2(0.9, 2.9), Vector2(-1.4, 2.6)])
+	put(b, "crate", b.at(-hw + 0.42, 0.42), 0.15, Vector3(0.6, 0.6, 0.6))
+	put(b, "crate", b.at(-hw + 0.42, 0.42, 0.6), -0.25)
+	put(b, "parcel", b.at(-hw + 1.1, 0.35), 0.4)
+	put(b, "post_mail_sack", b.at(-2.3, 0.4), 0.3, Vector3(0.5, 0.7, 0.4))
+	put(b, "post_mail_sack", b.at(-hw + 1.0, 0.95), -0.6)
+	# telegraph corner: desk against the -x wall under its window, key, lamp, stool
+	var tv := 3.4
+	put(b, "desk", side_wall(b, false, tv) + Vector3(0.4, 0, 0), RIGHT_WALL, Vector3(1.5, 0.85, 0.75))
+	put(b, "post_telegraph", side_wall(b, false, tv + 0.1, 0.8) + Vector3(0.45, 0, 0), LEFT_WALL)
+	var lamp := side_wall(b, false, tv - 0.5, 0.8) + Vector3(0.3, 0, 0)
+	put(b, "lantern", lamp)
+	_candle_light(b, lamp + Vector3(0, 0.25, 0), 0.9, 3.5)
+	put(b, "newspaper", side_wall(b, false, tv + 0.55, 0.8) + Vector3(0.4, 0, 0), 1.2)
+	put(b, "stool", side_wall(b, false, tv) + Vector3(1.15, 0, 0), 0.0, Vector3(0.38, 0.75, 0.38))
+	# parcels on crates behind the big front window, the bench, the rug
+	for u: float in [0.55, 1.45]:
+		put(b, "crate", b.at(u, dp - 0.4), 0.05, Vector3(0.6, 0.6, 0.6))
+	put(b, "parcel", b.at(0.5, dp - 0.4, 0.62), 0.1)
+	put(b, "parcel", b.at(1.5, dp - 0.45, 0.62), -0.25)
+	put(b, "parcel", b.at(1.45, dp - 0.4, 0.88), 0.4)
+	put(b, "bench", side_wall(b, true, 3.7) - Vector3(0.3, 0, 0), RIGHT_WALL, Vector3(1.8, 0.5, 0.45))
+	put(b, "rug", b.at(0.1, 3.5, 0.025))
+	for w: Dictionary in b.info.get("labels", []): # painted words on the facade (MAIL box, TELEGRAPH board)
+		var c: Array = w.center
+		var l := label(b, _t(w.text), Vector3(c[0], c[1], c[2]), 0.0, int(w.size), Color(w.get("color", "2b2724")))
+		l.double_sided = false
+	usable(b, b.at(1.15, 2.4), Vector3(2.5, 1.2, 0.3), "PROMPT_POST", service(b, "post"))
+	owner_at(b, 1.15, 1.2)
+	visit(b, [Vector2(0.9, 2.9), Vector2(-1.2, 2.8), Vector2(2.6, 3.6)])
 
 
+## The general store (owner's concept sheet): jar shelves on the back and side walls, the counter with
+## its runner, scale, till and lantern, a red rug before it, the swinging back-room doors under the
+## pickaxe banner, the stove under the chimney, barrels, sacks, apples and a coiled rope. Facing the
+## back wall the viewer's right is -u. Shell: tools/forge/families/general_store.py.
 static func _general_store(b: Building) -> void:
 	var hw := b.half_width()
-	put(b, "shop_counter", b.at(1.4, 2.0), 0.0, Vector3(2.5, 1.1, 0.75))
-	put(b, "shelf_goods", b.at(1.4, 0.3), 0.0, Vector3(2.0, 2.2, 0.5))
-	put(b, "shelf_goods", b.at(-1.4, 0.3), 0.0, Vector3(2.0, 2.2, 0.5))
-	put(b, "shelf_goods", side_wall(b, false, 2.4) + Vector3(0.25, 0, 0), LEFT_WALL, Vector3(2.0, 2.2, 0.5))
-	put(b, "barrel", b.at(-hw + 0.5, b.depth() - 0.5), 0.4, Vector3(0.65, 0.95, 0.65))
-	put(b, "crate", b.at(hw - 0.45, b.depth() - 0.5), 0.2, Vector3(0.6, 0.6, 0.6))
-	put(b, "crate", b.at(hw - 0.45, b.depth() - 0.5, 0.6), 0.6)
-	put(b, "sack", b.at(-0.6, 1.4), 0.3, Vector3(0.5, 0.6, 0.4))
-	put(b, "sack", b.at(-0.2, 1.3), 1.7)
-	picture(b, "ui/signs/general_store.png", back_wall(b, 0.0, 2.75), 0.0, Vector2(1.1, 0.75))
+	var dp := b.depth()
+	put(b, "gstore_counter", b.at(1.4, 2.0), 0.0, Vector3(3.0, 1.0, 0.7))
+	put(b, "gstore_scale", b.at(0.35, 2.0, 1.0), 0.3)
+	put(b, "cash_register", b.at(2.3, 1.95, 1.0))
+	put(b, "lantern", b.at(0.95, 2.1, 1.0))
+	put(b, "gstore_jar_shelf", back_wall(b, 2.75) - Vector3(0, 0, 0.21), 0.0, Vector3(1.6, 2.4, 0.42))
+	put(b, "gstore_jar_shelf", side_wall(b, true, 2.3) - Vector3(0.21, 0, 0), RIGHT_WALL, Vector3(1.6, 2.4, 0.42))
+	put(b, "gstore_jar_shelf", side_wall(b, false, 2.0) + Vector3(0.21, 0, 0), LEFT_WALL, Vector3(1.6, 2.4, 0.42))
+	var doors := put(b, "gstore_back_doors", back_wall(b, -1.6), 0.0)
+	doors.scale.y = 0.85 # the room is 2.7 m high: leave space for the banner
+	var banner := put(b, "gstore_banner", back_wall(b, -1.6, 2.6), 0.0)
+	banner.scale = Vector3(0.85, 0.85, 1.0)
+	put(b, "stove", b.at(-hw + 0.5, 0.55), 0.0, Vector3(0.6, 1.0, 0.6))
+	put(b, "gstore_rug", b.at(0.0, 3.6, 0.025)) # the shell floor is 3 cm thick
+	put(b, "barrel", b.at(-hw + 0.5, dp - 0.5), 0.4, Vector3(0.65, 0.95, 0.65))
+	put(b, "barrel", b.at(-0.5, 0.5), 1.2, Vector3(0.65, 0.95, 0.65))
+	put(b, "crate", b.at(hw - 0.45, dp - 0.5), 0.2, Vector3(0.6, 0.6, 0.6))
+	put(b, "crate", b.at(hw - 0.45, dp - 0.5, 0.6), 0.6)
+	put(b, "gstore_apple_crate", b.at(hw - 0.45, 3.75), 0.1, Vector3(0.6, 0.4, 0.45))
+	put(b, "sack", b.at(-hw + 0.45, 3.3), 0.3, Vector3(0.5, 0.6, 0.4))
+	put(b, "sack", b.at(-hw + 0.5, 3.75), 1.7)
+	put(b, "sack", b.at(0.1, 0.45), 2.4)
+	put(b, "lasso", side_wall(b, false, dp - 0.6, 1.4), LEFT_WALL)
 	usable(b, b.at(1.4, 2.45), Vector3(2.5, 1.2, 0.3), "PROMPT_SHOP", service(b, "general_store"))
 	owner_at(b, 1.4, 1.2)
 	visit(b, [Vector2(-1.0, 1.0), Vector2(0.4, 2.9), Vector2(-1.6, 2.6)])
@@ -474,18 +526,41 @@ static func _barber(b: Building) -> void:
 	visit(b, [Vector2(-1.6, 1.2), Vector2(-2.6, 3.0), Vector2(0.8, 3.0)])
 
 
+## The undertaker's parlour (owner's concept sheet): the casket on its stand under a purple cloth in the
+## middle, a red rug before it and the wheel chandelier above (open roof in the shell: info.vault);
+## shelves of jars with a skull, a chest of drawers and a draped table on the left of the back wall, the
+## skeleton before purple drapes at the left window, the cross and a portrait on the back wall, standing
+## coffins and one on the floor on the right, candles everywhere. Facing the back wall the viewer's
+## right is -u. tools/forge/families/undertaker.py builds the shell and the undertaker_* props.
 static func _undertaker(b: Building) -> void:
 	var hw := b.half_width()
-	put(b, "coffin", b.at(-1.0, 1.4), 0.0, Vector3(0.65, 0.55, 2.0))
-	put(b, "coffin", b.at(hw - 0.5, 2.6), 0.0, Vector3(0.65, 0.55, 2.0))
-	put(b, "workbench", b.at(0.9, 0.45), 0.0, Vector3(2.0, 0.95, 0.75))
-	put(b, "plank_stack", side_wall(b, false, 3.0) + Vector3(0.25, 0, 0), 0.0, Vector3(0.35, 0.45, 2.2))
-	put(b, "candle_stand", b.at(-hw + 0.4, 0.4), 0.0, Vector3(0.3, 1.6, 0.3))
-	label(b, _t("UNDERTAKER_SIGN"), back_wall(b, -0.9, 2.3), 0.0, 40, Color("efe3c8")).outline_size = 10
-	picture(b, "ui/decor/bull_skull.png", side_wall(b, true, 1.1, 2.2), RIGHT_WALL, Vector2(0.7, 0.7))
-	usable(b, b.at(-1.0, 1.4), Vector3(0.8, 0.7, 2.1), "PROMPT_COFFIN", service(b, "undertaker"))
-	owner_at(b, 0.9, 1.1, PI)
-	visit(b, [Vector2(-0.1, 2.8), Vector2(-1.4, 3.2)])
+	var d := b.depth()
+	put(b, "undertaker_casket", b.at(-0.3, 2.15), 0.0, Vector3(2.1, 1.2, 0.75))
+	put(b, "undertaker_chandelier", b.at(-0.3, 2.15, 2.52)) # hangs from the middle tie beam
+	_candle_light(b, b.at(-0.3, 2.15, 1.95), 1.8, 7.0)
+	put(b, "rug", b.at(-0.3, 3.55, 0.025)) # on top of the 3 cm shell floor
+	put(b, "candle_stand", b.at(-1.6, 1.45), 0.0, Vector3(0.3, 1.6, 0.3))
+	_candle_light(b, b.at(-1.6, 1.45, 1.9), 0.6, 3.0)
+	put(b, "undertaker_shelves", b.at(1.0, 0.27), 0.0, Vector3(2.0, 2.1, 0.38))
+	put(b, "undertaker_chest", b.at(hw - 0.55, 0.33), 0.0, Vector3(0.9, 0.85, 0.45))
+	_candle_light(b, b.at(hw - 0.3, 0.33, 1.15), 0.5, 3.0)
+	put(b, "undertaker_table", b.at(1.6, 1.15), 0.15, Vector3(0.7, 0.8, 0.7))
+	put(b, "undertaker_skeleton", b.at(hw - 0.65, 1.9), 0.45, Vector3(0.5, 1.75, 0.4))
+	put(b, "undertaker_drapes", side_wall(b, true, 2.35, 2.42), RIGHT_WALL)
+	put(b, "undertaker_cross", back_wall(b, -0.8, 1.5))
+	picture(b, "ui/portraits/gentleman.png", back_wall(b, -2.0, 1.6), 0.0, Vector2(0.6, 0.6))
+	label(b, _t("UNDERTAKER_SIGN"), back_wall(b, -1.4, 2.3), 0.0, 30, Color("efe3c8")).outline_size = 8
+	for v: float in [0.55, 1.3]: # coffin stock on the right wall
+		put(b, "undertaker_coffin_upright", side_wall(b, false, v) + Vector3(0.19, 0, 0), LEFT_WALL, Vector3(0.66, 1.95, 0.34))
+	put(b, "coffin", b.at(-hw + 0.4, d - 1.05), 0.0, Vector3(0.65, 0.55, 2.0))
+	put(b, "undertaker_candles", b.at(-hw + 0.4, d - 0.5, 0.54))
+	_candle_light(b, b.at(-hw + 0.4, d - 0.5, 0.9), 0.4, 2.5)
+	put(b, "crate", b.at(hw - 0.55, d - 0.55), 0.2, Vector3(0.6, 0.6, 0.6))
+	put(b, "undertaker_candles", b.at(hw - 0.55, d - 0.55, 0.62), 0.5)
+	_candle_light(b, b.at(hw - 0.55, d - 0.55, 0.95), 0.5, 3.0)
+	usable(b, b.at(-0.3, 2.15), Vector3(2.2, 1.2, 0.95), "PROMPT_COFFIN", service(b, "undertaker"))
+	owner_at(b, -0.3, 1.2)
+	visit(b, [Vector2(-0.3, 3.3), Vector2(1.5, 3.4)])
 
 
 static func _hotel(b: Building) -> void:

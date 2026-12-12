@@ -1,3 +1,7 @@
+## North row redesigns
+
+- Minor: the undertaker skeleton's eye sockets read a bit like sunglasses; small steps show under the general store's side eaves.
+
 ## Boot splash
 
 - Fixed: the loading splash showed the logo cropped (Godot 4.4+ reads the legacy `fullsize=false` as "no stretch").

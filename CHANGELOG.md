@@ -1,3 +1,10 @@
+## 2026-12-12 - General store, post office and undertaker rebuilt from the owner's concepts (branch story/act1)
+
+- `town_general_store` (`tools/forge/families/general_store.py`, 8192 tris + `gstore_*` props): red planks, arched GENERAL STORE board with a flour sack, striped awning, jar shelves, counter with scale and register, back-room swinging doors, pickaxe banner. The barber keeps `town_store`.
+- `town_post_office2` (`post_office.py`, 6366 tris + `post_telegraph`, `post_mail_sack`): arched false front with envelope and wax seal, POST OFFICE board, 12-pane window, double door, red MAIL box, TELEGRAPH board; inside counters, pigeon-hole cabinets, telegraph corner.
+- `town_undertaker2` (`undertaker.py`, 5868 tris + `undertaker_*` props): dark planks, UNDERTAKER board with bull skull and crow, hexagonal cross sign, purple swags, coffins at the door; inside casket on its stand, candle wheel, skeleton, standing coffins, open rafters (`vault`).
+- Interiors restyled in `Interiors._general_store` / `_post_office` / `_undertaker`; every interactable, owner spot and visitor spot kept. New sign keys `SIGN_GENERAL_STORE`, `SIGN_POST_OFFICE`, `POST_SIGN_TELEGRAPH`, `POST_SIGN_MAIL`, `SIGN_UNDERTAKER`. `Town.LOTS` rects grown to the new footprints.
+
 ## 2026-12-12 - Boot splash fits the window
 
 - `project.godot`: `boot_splash/stretch_mode=1` (keep aspect) replaces the old `fullsize=false`, which showed the 1254 px logo unscaled and cropped in the 900 px window while the game loads. Windows build re-exported.

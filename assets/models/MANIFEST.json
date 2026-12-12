@@ -1324,6 +1324,137 @@
   ],
   "within_budget": true
  },
+ "gstore_apple_crate": {
+  "family": "building_kit",
+  "tris": 176,
+  "budget": 3000,
+  "size_m": [
+   0.62,
+   0.35,
+   0.435
+  ],
+  "materials": [
+   "apple",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "gstore_back_doors": {
+  "family": "building_kit",
+  "tris": 280,
+  "budget": 3000,
+  "size_m": [
+   1.8,
+   2.46,
+   0.14
+  ],
+  "materials": [
+   "charcoal",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "gstore_banner": {
+  "family": "building_kit",
+  "tris": 104,
+  "budget": 3000,
+  "size_m": [
+   1.45,
+   0.697,
+   0.061
+  ],
+  "materials": [
+   "charcoal",
+   "cloth_red",
+   "cream",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "gstore_counter": {
+  "family": "building_kit",
+  "tris": 400,
+  "budget": 3000,
+  "size_m": [
+   3.08,
+   1.014,
+   0.76
+  ],
+  "materials": [
+   "cloth_red",
+   "cream",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "gstore_jar_shelf": {
+  "family": "building_kit",
+  "tris": 1576,
+  "budget": 3000,
+  "size_m": [
+   1.72,
+   2.4,
+   0.48
+  ],
+  "materials": [
+   "brass",
+   "brick",
+   "cloth_green",
+   "cloth_red",
+   "cream",
+   "glass_amber",
+   "hay",
+   "metal",
+   "ochre",
+   "paper",
+   "sage",
+   "sand",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "gstore_rug": {
+  "family": "building_kit",
+  "tris": 300,
+  "budget": 3000,
+  "size_m": [
+   2.76,
+   0.019,
+   1.7
+  ],
+  "materials": [
+   "brick",
+   "cloth_red",
+   "cream",
+   "ochre"
+  ],
+  "within_budget": true
+ },
+ "gstore_scale": {
+  "family": "building_kit",
+  "tris": 164,
+  "budget": 3000,
+  "size_m": [
+   0.36,
+   0.39,
+   0.342
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "iron",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
  "gun_rack": {
   "family": "building_kit",
   "tris": 324,
@@ -1924,6 +2055,43 @@
    "wood",
    "wood_dark",
    "wood_light"
+  ],
+  "within_budget": true
+ },
+ "post_mail_sack": {
+  "family": "building_kit",
+  "tris": 96,
+  "budget": 3000,
+  "size_m": [
+   0.532,
+   0.81,
+   0.404
+  ],
+  "materials": [
+   "charcoal",
+   "cream",
+   "leather",
+   "po_sack"
+  ],
+  "within_budget": true
+ },
+ "post_telegraph": {
+  "family": "building_kit",
+  "tris": 404,
+  "budget": 3000,
+  "size_m": [
+   0.722,
+   0.23,
+   0.31
+  ],
+  "materials": [
+   "brass",
+   "charcoal",
+   "glass_clear",
+   "iron",
+   "metal",
+   "paper",
+   "wood_dark"
   ],
   "within_budget": true
  },
@@ -2685,6 +2853,36 @@
   ],
   "within_budget": true
  },
+ "town_general_store": {
+  "family": "town",
+  "tris": 8192,
+  "budget": 10000,
+  "size_m": [
+   10.1,
+   6.63,
+   8.69
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "town_post_office2": {
+  "family": "town",
+  "tris": 6366,
+  "budget": 11000,
+  "size_m": [
+   9.22,
+   6.8,
+   8.478
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
  "town_ranch_stables": {
   "family": "town",
   "tris": 5636,
@@ -2723,6 +2921,21 @@
    10.879,
    6.45,
    10.297
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "town_undertaker2": {
+  "family": "town",
+  "tris": 5868,
+  "budget": 12000,
+  "size_m": [
+   8.678,
+   6.202,
+   7.873
   ],
   "materials": [
    "ForgePalette_town",
@@ -2956,6 +3169,194 @@
   ],
   "materials": [
    "dry"
+  ],
+  "within_budget": true
+ },
+ "undertaker_candles": {
+  "family": "building_kit",
+  "tris": 148,
+  "budget": 3000,
+  "size_m": [
+   0.3,
+   0.425,
+   0.3
+  ],
+  "materials": [
+   "brass",
+   "lamp_glow",
+   "ut_candle"
+  ],
+  "within_budget": true
+ },
+ "undertaker_casket": {
+  "family": "building_kit",
+  "tris": 392,
+  "budget": 3000,
+  "size_m": [
+   2.1,
+   1.16,
+   0.785
+  ],
+  "materials": [
+   "brass",
+   "ut_casket",
+   "ut_casket_l",
+   "ut_purple",
+   "ut_purple_d",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "undertaker_chandelier": {
+  "family": "building_kit",
+  "tris": 544,
+  "budget": 3000,
+  "size_m": [
+   1.09,
+   0.5,
+   1.1
+  ],
+  "materials": [
+   "brass",
+   "iron",
+   "lamp_glow",
+   "ut_candle",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "undertaker_chest": {
+  "family": "building_kit",
+  "tris": 384,
+  "budget": 3000,
+  "size_m": [
+   0.96,
+   1.165,
+   0.527
+  ],
+  "materials": [
+   "brass",
+   "charcoal",
+   "lamp_glow",
+   "ut_bone",
+   "ut_candle",
+   "ut_purple",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "undertaker_coffin_upright": {
+  "family": "building_kit",
+  "tris": 64,
+  "budget": 3000,
+  "size_m": [
+   0.66,
+   1.96,
+   0.404
+  ],
+  "materials": [
+   "ut_sign",
+   "ut_trim",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "undertaker_cross": {
+  "family": "building_kit",
+  "tris": 112,
+  "budget": 3000,
+  "size_m": [
+   0.62,
+   1.1,
+   0.095
+  ],
+  "materials": [
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "undertaker_drapes": {
+  "family": "building_kit",
+  "tris": 388,
+  "budget": 3000,
+  "size_m": [
+   2.052,
+   2.351,
+   0.115
+  ],
+  "materials": [
+   "brass",
+   "iron",
+   "ut_purple",
+   "ut_purple_d",
+   "ut_sign"
+  ],
+  "within_budget": true
+ },
+ "undertaker_shelves": {
+  "family": "building_kit",
+  "tris": 1584,
+  "budget": 3000,
+  "size_m": [
+   2.1,
+   2.42,
+   0.433
+  ],
+  "materials": [
+   "brass",
+   "brick",
+   "charcoal",
+   "cream",
+   "glass",
+   "glass_amber",
+   "lamp_glow",
+   "leather",
+   "metal",
+   "sage",
+   "ut_bone",
+   "ut_candle",
+   "ut_purple_d",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "undertaker_skeleton": {
+  "family": "building_kit",
+  "tris": 812,
+  "budget": 3000,
+  "size_m": [
+   0.544,
+   1.695,
+   0.44
+  ],
+  "materials": [
+   "charcoal",
+   "iron",
+   "ut_bone"
+  ],
+  "within_budget": true
+ },
+ "undertaker_table": {
+  "family": "building_kit",
+  "tris": 232,
+  "budget": 3000,
+  "size_m": [
+   0.695,
+   1.03,
+   0.695
+  ],
+  "materials": [
+   "glass",
+   "leather",
+   "ut_purple",
+   "ut_purple_d",
+   "wood",
+   "wood_dark"
   ],
   "within_budget": true
  },

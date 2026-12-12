@@ -303,6 +303,22 @@ func _buildings() -> void:
 	await _shot("sheriff_in", sh.to_global(sh.at(0.9, sh.depth() - 0.35)), sh.to_global(sh.at(-0.5, 0.0, 1.0)))
 	await _shot("sheriff_in_door", sh.to_global(sh.at(-0.9, 2.4)), sh.to_global(sh.at(sh.half_width(), sh.depth(), 0.9)))
 	await _cam_shot("gazette_in", gz.to_global(gz.at(1.6, gz.depth() - 0.4, 1.7)), gz.to_global(gz.at(-1.0, 0.3, 1.0)))
+	var gs: Building = world.buildings["general_store"] # the general store, as on its concept sheet
+	await _cam_shot("general_store_front", gs.to_global(Vector3(0.5, 3.0, -13)), gs.to_global(Vector3(0.5, 3.2, 0)))
+	await _cam_shot("general_store_34", gs.to_global(Vector3(9, 4.5, -9)), gs.to_global(Vector3(0, 2.6, 0)))
+	await _cam_shot("general_store_back", gs.to_global(Vector3(-8, 4.0, 10)), gs.to_global(Vector3(0, 2.6, 0)))
+	await _cam_shot("general_store_in", gs.to_global(gs.at(-1.6, gs.depth() - 0.3, 1.7)), gs.to_global(gs.at(0.8, 0.0, 1.0)))
+	var po: Building = world.buildings["post_office"] # the post office, as on its concept sheet
+	await _cam_shot("post_office_front", po.to_global(Vector3(0, 3.0, -13)), po.to_global(Vector3(0, 3.2, 0)))
+	await _cam_shot("post_office_34", po.to_global(Vector3(-9, 4.5, -9)), po.to_global(Vector3(0, 2.6, 0)))
+	await _cam_shot("post_office_in", po.to_global(po.at(1.2, po.depth() - 0.3, 1.7)), po.to_global(po.at(-0.6, 0.0, 1.0)))
+	await _cam_shot("post_office_in_tel", po.to_global(po.at(0.8, 1.6, 1.6)), po.to_global(po.at(-po.half_width(), 3.6, 0.9)))
+	var ut: Building = world.buildings["undertaker"] # the undertaker, as on its concept sheet
+	await _cam_shot("undertaker_front", ut.to_global(Vector3(0, 3.0, -12.5)), ut.to_global(Vector3(0, 3.2, 0)))
+	await _cam_shot("undertaker_34", ut.to_global(Vector3(-9, 4.5, -9)), ut.to_global(Vector3(0, 2.6, 0)))
+	await _cam_shot("undertaker_back", ut.to_global(Vector3(8, 4.0, 10)), ut.to_global(Vector3(0, 2.6, 0)))
+	await _cam_shot("undertaker_in", ut.to_global(ut.at(-0.4, ut.depth() - 0.3, 1.7)), ut.to_global(ut.at(0.3, 0.0, 1.0)))
+	await _cam_shot("undertaker_in_side", ut.to_global(ut.at(-2.0, 3.3, 1.6)), ut.to_global(ut.at(ut.half_width(), 1.2, 1.0)))
 
 
 ## Free camera shot (elevated views the walking player cannot reach).

@@ -18,10 +18,10 @@ const Z_SLOPE_ABOVE := 1.0 ## beyond the railway
 ## lot -> [anchor (x, z), rect (x0, z0, x1, z1)] in design coordinates. First match wins.
 const LOTS := {
 	"saloon": [Vector2(0, 0), [-8.0, -17.0, 8.0, 5.5]],
-	"undertaker": [Vector2(-27, 16.6), [-30.4, 12.0, -23.6, 20.5]],
+	"undertaker": [Vector2(-27, 16.6), [-31.9, 12.0, -22.9, 21.3]],
 	"bank": [Vector2(-18, 16.6), [-21.5, 12.0, -14.5, 20.5]],
-	"post_office": [Vector2(-9, 16.6), [-12.5, 11.8, -5.5, 20.5]],
-	"general_store": [Vector2(1, 16.6), [-3.5, 11.8, 5.5, 20.5]],
+	"post_office": [Vector2(-9, 16.6), [-13.7, 11.8, -4.3, 21.6]],
+	"general_store": [Vector2(1, 16.6), [-3.85, 11.8, 6.4, 21.7]],
 	"sheriff": [Vector2(11, 16.6), [6.6, 12.4, 15.5, 22.2]],
 	"hotel": [Vector2(21, 16.6), [17.0, 12.0, 25.0, 20.5]],
 	"offices": [Vector2(-13, -2.2), [-17.1, -8.5, -8.9, 2.5]],

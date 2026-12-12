@@ -1,3 +1,8 @@
+## 2026-12-12 - General store, post office, undertaker
+
+- `tools/run_tests.ps1` after integration (all three builders rerun in one Blender pass, reimport): **1140 passed, 0 failed**. Town layout checks pass with the grown lots (no overlap, alleys > 5 m).
+- Captures checked by eye: docs/look/buildings/general_store*, post_office*, undertaker* and docs/look/town/after/street_west.png.
+
 ## 2026-12-12 - Boot splash
 
 - Launched from source: screen captures during start-up show the whole logo centred, then the main menu (~8 s on this machine). `tools/export.ps1` + `tools/smoke_exe.ps1`: exe exit code 0. Test suite not affected (project setting only; last run 1140 passed).
