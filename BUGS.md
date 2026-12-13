@@ -1,3 +1,11 @@
+## Alpha finalisation (2026-12-13)
+
+- Fixed: the pre-playtest driver wrote the 8 endings into the real user profile (user://profile.cfg); the file did not exist before and was removed; the driver now backs up and restores it.
+- Fixed: debug console text unreadable over the HUD cards (now on a dark plate).
+- Known: ending pictures (assets/ui/endings/*.jpg) show a grey placeholder plaque in the street.
+- Known: the rider is not drawn (first person only); a parked horse blocks the player but residents walk through it (layer 6 by design, avoids NPCs getting stuck).
+- Known: exported templates refuse a scene path on the command line, so the exe smoke uses the menu and `-- --autoplay`.
+
 ## Saloon upstairs
 
 - Known: upstairs windows show the facade's dark panes from inside (no view out).

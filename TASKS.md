@@ -1,3 +1,17 @@
+## Alpha 1.0 finalisation (2026-12-13)
+
+- [x] Saloon upstairs, option A (stair, gallery, rooms, owner's room, balcony, layout fitting).
+- [x] Visible town growth (cabins, fences, outbuildings, settlers) on the five steps.
+- [x] Rideable horse v1 (mount, three gaits, doorway blocks, rails at the saloon and the stable, saved).
+- [x] Money sinks with a use (rooms to let, brass taps, icebox, booked evenings, homestead fund) + sim before/after.
+- [x] UI mockups: map, journal, ending, confrontation (docs/ui_figma/13-16) + consistency review.
+- [x] Game feel: serve streak, riding bob and dust, residents shout at galloping horses.
+- [x] Playtest build (`tools/export_playtest.ps1`) and real-window check (69/69).
+- [ ] Owner: concept sheets for bank, barber, hotel, houses in assets/concepts/ville/ (then redesign + swap the growth cabins).
+- [ ] UI refit of map, journal, ending, confrontation from the mockups.
+- [ ] Recompose the ending pictures (grey placeholder plaque in the street).
+- [ ] Owner: first human playtest with builds/playtest/ and PLAYTEST_CHECKLIST.md; send the exported report.
+
 ## LOT 7 playtest prep (2026-12-13)
 
 - [x] Local opt-in telemetry + report export, debug console, PLAYTEST_CHECKLIST.md, difficulty study.

@@ -48,8 +48,8 @@ Owner validated (2026-12-12): the postponable Fair and the endings, with an 8th 
 - [x] LOT 2 Fair staging (dressing, Governor, finale cutscene, switch time and goal measured) - 2425de0
 - [x] LOT 3 endings identity (marks in town, pictures, recap, town talk, discovered count)
 - [x] LOT 4 free play: ending perks + flavour, residents' requests, town growth, long-run achievements, no retries after the ending; NG+ studied, deferred (docs/FREE_PLAY.md)
-- [x] LOT 5 circulation: all routes reachable and wide, Fair/marks baked as obstacles, captures docs/look/circulation/ (no rideable horse exists)
-- [~] LOT 6 art: inventory and plan in docs/LOT6_ART_PLAN.md; blocked on the owner: concept sheets for bank/barber/hotel/houses (not in the repo) and the saloon upstairs option (A interior stair, recommended / B exterior)
+- [x] LOT 5 circulation: all routes reachable and wide, Fair/marks baked as obstacles, captures docs/look/circulation/ (horse added 2026-12-13)
+- [~] LOT 6 art: inventory and plan in docs/LOT6_ART_PLAN.md; saloon upstairs done (option A); still blocked on the owner: concept sheets for bank/barber/hotel/houses (assets/concepts/ville/ is empty)
 - [x] LOT 7 playtest tools: local opt-in telemetry + report, F10 debug console (8 endings on demand), PLAYTEST_CHECKLIST.md, difficulty study (docs/ECONOMY.md)
 - [x] P0 2026-12-13: daily goals follow the saloon capacity (reachable on day 200); ordinary notes dropped and important notes held during cutscenes and the ending screen.
 
