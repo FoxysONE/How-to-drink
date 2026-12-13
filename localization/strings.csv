@@ -1581,3 +1581,59 @@ SUM_RENT,Rooms let,Chambres louées
 PROMPT_ROOM_LET,Room %s - let,Chambre %s - louée
 NOTE_ROOM_LET,"A traveller's room tonight: $%d a night, linen extra.","Une chambre de voyageur ce soir : %d $ la nuit, linge en plus."
 SHOP_PAYMENT_SOON,"Keep $%d for Ezra's installment, due on day %d.","Gardez %d $ pour l'échéance d'Ezra, due le jour %d."
+MOCK_MAP_HERE,you are here (and a bit tipsy),vous êtes ici (et un peu gris)
+MOCK_MAP_SUB,Sheriff's plan - scale: one horse,Plan du shérif - échelle : un cheval
+MOCK_LEGEND,Legend,Légende
+MOCK_LEG_STREET,Main street,Grand-rue
+MOCK_LEG_RAIL,Railroad,Chemin de fer
+MOCK_LEG_YOU,You,Vous
+MOCK_LEG_HORSE,Your horse,Votre cheval
+MOCK_LEG_SALE,Lots for sale,Terrains à vendre
+MOCK_SHOW,Show,Afficher
+MOCK_F_OPEN,Open now,Ouvert
+MOCK_F_FRIENDS,Friends,Amis
+MOCK_F_ORDERS,Orders,Commandes
+MOCK_F_HOMES,Homes,Maisons
+MOCK_GOTO,Mark on the map,Marquer sur la carte
+MOCK_GOTO_HORSE,Where is my horse?,Où est mon cheval ?
+MOCK_MAP_TIP,A marked place gets a flag in town and a pointer on the HUD.,Un lieu marqué reçoit un fanion en ville et une flèche sur le HUD.
+MOCK_K_CLOSE,Close,Fermer
+MOCK_K_MARK,Mark,Marquer
+MOCK_K_FILTER,Filters,Filtres
+MOCK_K_PREV,Previous tab,Onglet précédent
+MOCK_K_NEXT,Next tab,Onglet suivant
+MOCK_K_CHOOSE,Choose,Choisir
+MOCK_K_PROOF,Your evidence,Vos preuves
+MOCK_ACT,Act %s,Acte %s
+MOCK_ACT2_NAME,The town wakes up,La ville se réveille
+MOCK_ACT2_LINE,"Dusty Spur has noticed the new saloon. Now it has to trust it.","Dusty Spur a remarqué le nouveau saloon. Reste à lui faire confiance."
+MOCK_NOW,Right now,En ce moment
+MOCK_OBJ,Pay Ezra at the bank: $200 before the end of day 20.,Payer Ezra à la banque : 200 $ avant la fin du jour 20.
+MOCK_OBJ_SUB,$120 of $200 in the till - 3 days left,120 $ sur 200 $ en caisse - 3 jours
+MOCK_SIGNATURES,Notables' signatures,Signatures des notables
+MOCK_JOURNAL_QUOTE,"""A saloon is a promise with a roof."" - Mabel","« Un saloon, c'est une promesse avec un toit. » - Mabel"
+MOCK_TAB_OBJ,Objective,Objectif
+MOCK_TAB_PROOF,Evidence,Preuves
+MOCK_TAB_TOWN,Townsfolk,Habitants
+MOCK_TAB_EZRA,Ezra,Ezra
+MOCK_EZRA_TITLE,Ezra's loan,Le prêt d'Ezra
+MOCK_EZRA_LINE,"Three installments, paid at the bank counter. Late means interest, and Ezra's long face.","Trois traites, à régler au guichet de la banque. En retard : des intérêts, et la mine d'Ezra."
+MOCK_DAY,Day %d,Jour %d
+MOCK_PAY_PAID,Paid,Payée
+MOCK_PAY_DUE,Due in 3 days,Dans 3 jours
+MOCK_PAY_LATER,Later,Plus tard
+MOCK_EZRA_NOTE,Keep the money aside: the shop reminds you 5 days before.,Mettez l'argent de côté : la boutique vous le rappelle 5 jours avant.
+MOCK_ENDING_N,Ending %d / %d,Fin %d / %d
+MOCK_ST_DAYS,Days,Jours
+MOCK_ST_SERVED,Served,Servis
+MOCK_ST_EARNED,Earned,Gagné
+MOCK_ST_FRIENDS,Friends,Amis
+MOCK_ST_PROOF,Evidence,Preuves
+MOCK_ENDINGS_FOUND,Endings found: %d / %d,Fins découvertes : %d / %d
+MOCK_FREE_PLAY,Keep the saloon open,Garder le saloon ouvert
+MOCK_TO_MENU,Main menu,Menu principal
+MOCK_FREE_PLAY_SUB,"Free play: the town keeps growing, your regulars keep drinking, and the other endings wait for a new game.","Mode libre : la ville continue de grandir, vos habitués continuent de boire, et les autres fins attendent une nouvelle partie."
+MOCK_CROWD,The crowd,La foule
+MOCK_YOU,You,Vous
+MOCK_LOCK_MONEY,Needs $1500,Il faut 1500 $
+MOCK_LOCK_NATION,Needs the Tseheyo's trust,Il faut la confiance des Tseheyo

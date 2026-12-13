@@ -1,3 +1,9 @@
+## 2026-12-13 - UI mockups and consistency pass
+
+- In-engine mockups (real RAW WESTERN skin, fonts and strings, FR + EN) for the four screens the kit lacked: town map, journal, ending, final confrontation (`tests/ui_mockups.tscn` -> docs/ui_figma/13..16).
+- Focus style: a gold rule under the plank instead of the generic white outline box.
+- docs/UI_DESIGN_SYSTEM.md: direction updated to RAW WESTERN, refit table per screen, consistency review (titles, key caps, modal widths, toasts, ending pictures).
+
 ## 2026-12-13 - Money sinks with a use
 
 - Saloon upgrades: **Let a room upstairs** (3 levels, 260/380/520 $: each let room pays 16 $ + 2 $ per star a night minus 3 $ linen, shown in the day report; the room shows its traveller: hat, suitcase, lamp on), **Brass taps** (300/560 $: mixing x0.8 then x0.65), **Icebox** (340 $: +0.08 satisfaction), **Fund a homestead** (free play, 450..1250 $: a family settles at once = next TownGrowth step, +5 % arrivals, no saloon upkeep).

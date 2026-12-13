@@ -3,10 +3,13 @@
 Source of truth: `scripts/ui/ui_theme.gd` (tokens + components). Every screen is built from these
 helpers; do not hard-code colours, sizes or fonts in panels.
 
-## Direction
-Sober dark-ink base, cream text, **one** gold accent. Western flavour is kept to three controlled
-touches: the Rye display face for screen titles only, Bitter slab serif for headings and numbers, and a
-thin brass rim on modal panels. No wood-plank panels, no gradients on controls, no decorative glyphs.
+## Direction (RAW WESTERN, since 2026-12-11)
+Rough-cut planks, beige paper tags, slab type; hard shadows, no glow, no gradient, no rounded corners,
+every board a little crooked on purpose (kit: docs/ui_figma/00_design_system.png). Panels, cards, buttons,
+tabs, key caps, toasts and bars are 9-slice textures from `assets/ui/skin` (generator
+`tools/ui/generate_ui_skin.py`). Wood carries cream text; paper carries ink text. Red plank = primary
+action, the only one per screen. The V0.7 tokens below still name the colours used by code.
+Focus (keyboard / pad): a hard gold rule under the plank (`_focus_box`), never a generic outline box.
 
 ## Tokens
 | Group | Tokens |
@@ -49,3 +52,19 @@ thin brass rim on modal panels. No wood-plank panels, no gradients on controls, 
 - No icon font: icons are the GPT V-pack PNGs (`assets/ui/icons`, `progress`, `furniture`...).
 - Resolutions checked by capture at 1600x900 only (see TEST_REPORT.md); 1280x720 and ultrawide need a human pass.
 - Mini-game boards (darts, memory, dominoes) keep their own drawing; only their shell was restyled.
+
+## Screens still to refit (mockups 2026-12-13)
+In-engine mockups with the real skin, fonts and strings (`tests/ui_mockups.tscn`, FR + `_en`):
+
+| Screen | Mockup | Today | Refit |
+|---|---|---|---|
+| Town map | `docs/ui_figma/13_map.png` | 760 px modal, unnamed brown boxes, blue arrow, help sentence | Paper sheet drawn from `Town.LOTS`, paper name tags, red X "you are here", horse dot, growth lots dashed, legend + filters + "mark on the map" on a plank, key bar |
+| Journal | `14_journal.png` | One column on a plank | Ledger: left page = act, objective card with progress, signature stamps; right page = tabs (objective, evidence, townsfolk, Ezra) and installments with paid / due stamps |
+| Ending | `15_ending.png` | Modal with picture and three grey lines | Full screen letterbox: framed photo, title plank, epilogue on paper, run numbers as tags, the 8 endings as slots, "keep the saloon open" (red) / main menu (ghost) + what free play means |
+| Final confrontation | `16_confrontation.png` | Modal with buttons | Kit dialog box over the scene: baron's portrait, numbered replies = open endings, locked ones greyed with what was missing (needs a `Story` lock-reason helper), crowd meter, HUD hidden, toasts held |
+
+## Consistency review (2026-12-13)
+- Fixed: the white focus rectangle around the default button (generic Godot look) -> gold rule.
+- To fix with the refit: screen titles are Bitter gold on wood, the kit puts display type in cream on a title plank; "Escape" key caps should read "Esc"; modal widths vary (480-760 px) without a rule, use 3 sizes (S 480, M 760, L full); help sentences in gold body text should become a key bar.
+- Toasts: several stacked during the Fair scenes in older captures; since P0 ordinary notes wait for the end of cutscenes, to verify in the confrontation by a human.
+- The ending pictures (`assets/ui/endings/*.jpg`) show a grey placeholder plaque in the middle of the street: recompose with a real sign model before the alpha.

@@ -133,9 +133,15 @@ static func _tex(name: String, slice: int, margin := 14.0, h_margin := -1.0, sha
 	return s
 
 
+## Keyboard / pad focus: a hard gold rule under the plank (RAW WESTERN: no glow, no generic outline box).
 static func _focus_box() -> StyleBoxFlat:
-	var b := _box(Color.TRANSPARENT, CREAM, 0, 0.0, 2)
-	b.set_expand_margin_all(3)
+	var b := StyleBoxFlat.new()
+	b.bg_color = Color.TRANSPARENT
+	b.border_color = GOLD
+	b.border_width_bottom = 3
+	b.expand_margin_bottom = 5.0
+	b.expand_margin_left = -6.0
+	b.expand_margin_right = -6.0
 	return b
 
 

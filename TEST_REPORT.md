@@ -1,3 +1,8 @@
+## 2026-12-13 - UI mockups
+
+- `tools/run_tests.ps1`: **1343 passed, 0 failed** after the focus style change.
+- Mockups rendered and checked by eye (docs/ui_figma/13..16, FR and EN). The new focus rule was not seen on screen yet (menu capture is taken before the buttons appear): to look at during the playtest pass.
+
 ## 2026-12-13 - Money sinks
 
 - `tools/run_tests.ps1`: **1343 passed, 0 failed**. New `test_money_sinks`: rent needs a name (rep 1.5), rent and linen in the report and cash, taps prep x0.8, homestead locked until free play then +1 growth step without upkeep, one booking that becomes the next event, sinks saved, let rooms show their guests (4 props each).
