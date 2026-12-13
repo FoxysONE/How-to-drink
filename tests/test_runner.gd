@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_fair_world, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause, test_free_play, test_playtest_tools, test_upstairs]
+		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_fair_world, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause, test_free_play, test_playtest_tools, test_upstairs, test_town_growth]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -2656,4 +2656,55 @@ func test_upstairs() -> void:
 	Game.placed.clear()
 	Game.reset_new_game() # while the world still listens (its lambdas must not outlive it)
 	world.queue_free()
+	await _frames(2)
+
+
+## Visible growth: expansion sites stay off every lot and the main street, cabins and settlers appear step by
+## step (once), the new homes are reachable.
+func test_town_growth() -> void:
+	var street := Rect2(SaloonWorld.PLAY_MIN.x, Town.wz(3.5), SaloonWorld.PLAY_MAX.x - SaloonWorld.PLAY_MIN.x, Town.wz(12.5) - Town.wz(3.5))
+	var play := Rect2(SaloonWorld.PLAY_MIN, SaloonWorld.PLAY_MAX - SaloonWorld.PLAY_MIN)
+	var bad := []
+	for id: String in TownGrowth.SITES:
+		var y := TownGrowth.yard_rect(id)
+		if y.intersects(street) or not play.encloses(y.grow(2.0)):
+			bad.append(id)
+		for lot: String in Town.LOTS:
+			if y.grow(1.5).intersects(_lot_rect(lot)):
+				bad.append("%s/%s" % [id, lot])
+		for other: String in TownGrowth.SITES:
+			if other != id and y.intersects(TownGrowth.yard_rect(other)):
+				bad.append("%s/%s" % [id, other])
+	check(bad.is_empty(), "growth sites keep off the lots, the street and each other (%s)" % [bad])
+	Game.reset_new_game()
+	var w: SaloonWorld = load("res://scenes/game.tscn").instantiate()
+	add_child(w)
+	w.story.enabled = false
+	w._spawn_timer = 99999.0
+	await _frames(3)
+	check(w.growth == null, "no growth during the campaign")
+	Game.story.ending = "holds"
+	Game.story.ending_day = 30
+	Game.day = 52 # two steps
+	w.sync_growth()
+	check(w.growth != null and w.growth.step == 2 and w.growth.get_node_or_null("cabin_a") != null and w.growth.get_node_or_null("cabin_c") == null,
+		"day 52 of free play: two cabins")
+	var n := w.sim.residents.size()
+	Game.day = 90
+	w.sync_growth()
+	w.sync_growth()
+	check(w.growth.step == 5 and w.sim.residents.size() == n + 4 and w.sim.residents.filter(func(r: Resident) -> bool: return r.data.id == "settler_abner").size() == 1,
+		"all five steps, each settler once (%d residents)" % w.sim.residents.size())
+	var map := w.get_world_3d().navigation_map
+	var far := TownGrowth.door_point("cabin_d")
+	await _until(func() -> bool: return NavigationServer3D.map_get_path(map, Town.at(Vector3(0, 0, 6)), far, true).size() > 1 \
+		and NavigationServer3D.map_get_path(map, Town.at(Vector3(0, 0, 6)), far, true)[-1].distance_to(far) < 0.8, 600)
+	for id: String in TownGrowth.SITES:
+		var dp := TownGrowth.door_point(id)
+		var path := NavigationServer3D.map_get_path(map, Town.at(Vector3(0, 0, 6)), dp, true)
+		check(path.size() > 1 and path[-1].distance_to(dp) < 0.8, "the door of %s is reachable through its gate" % id)
+	for k: String in ["DLG_SETTLER_ABNER_1", "DLG_SETTLER_ROSA_F", "GROWTH_SIGN_LOTS"]:
+		check(tr(k) != k, "%s is written" % k)
+	Game.reset_new_game()
+	w.queue_free()
 	await _frames(2)

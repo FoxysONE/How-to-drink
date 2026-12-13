@@ -1,3 +1,8 @@
+## 2026-12-13 - Town growth
+
+- `tools/run_tests.ps1`: **1314 passed, 0 failed**. New `test_town_growth`: sites off lots/street/each other and inside the play area, no growth during the campaign, 2 cabins at day 52, all 5 steps and each settler once at day 90, every cabin door reachable on the navmesh.
+- Captures checked by eye: docs/look/growth/ (aerial, cabins). Placeholder cabins: final look waits for the house concepts.
+
 ## 2026-12-13 - Saloon upstairs
 
 - `tools/run_tests.ps1`: **1302 passed, 0 failed**. New `test_upstairs`: rooms, landing and balcony on the navmesh from the hall, all seats reachable, no seat approach on the stair, the player's body climbs the stair with real physics (driven directly: headless has no captured mouse), layout fitting (moved / stored / idempotent), build mode refuses the stair and the void.

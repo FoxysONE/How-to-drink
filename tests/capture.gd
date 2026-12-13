@@ -102,6 +102,23 @@ func _ready() -> void:
 		await _fair()
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "growth": # free play: Dusty Spur grown to step 5
+		OUT = "res://docs/look/growth/"
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+		if world.ui is CanvasLayer: (world.ui as CanvasLayer).visible = false
+		Game.forced_hour = 16.5
+		Game.story.ending = "holds"
+		Game.story.ending_day = 30
+		Game.day = 90
+		world.sync_growth()
+		await _wait(2.0)
+		await _cam_shot("aerial", Vector3(12, 120, 14.01), Vector3(12, 0, 14))
+		await _shot("cabin_a", Town.at(Vector3(6, 0, -6)), Town.at(Vector3(12, 1.5, -14)))
+		await _shot("cabins_south", Town.at(Vector3(2, 0, -21)), Town.at(Vector3(18, 1.5, -14)))
+		await _shot("cabin_c_wagon", Town.at(Vector3(-12, 0, 22.5)), Town.at(Vector3(-24, 1.5, 28)))
+		await _shot("cabin_d_smithy", Town.at(Vector3(26, 0, 21)), Town.at(Vector3(33, 1.5, 28)))
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "upstairs": # saloon step 2: stair, gallery, rooms, balcony
 		await _upstairs()
 		get_tree().quit()

@@ -53,6 +53,17 @@ Owner validated (2026-12-12): the postponable Fair and the endings, with an 8th 
 - [x] LOT 7 playtest tools: local opt-in telemetry + report, F10 debug console (8 endings on demand), PLAYTEST_CHECKLIST.md, difficulty study (docs/ECONOMY.md)
 - [x] P0 2026-12-13: daily goals follow the saloon capacity (reachable on day 200); ordinary notes dropped and important notes held during cutscenes and the ending screen.
 
+## Alpha 1.0 finalisation (owner brief 2026-12-13) - status
+
+- [x] 1 Saloon upstairs, option A (stair, gallery, trusses, chandelier, rooms, owner's room, balcony, layout fitting)
+- [ ] 2 Bank, barber, hotel, houses: waiting for the concept sheets in assets/concepts/ville/
+- [x] 3 Visible town growth (cabins, fences, outbuildings, settlers, business signs) on the 5 steps
+- [ ] 4 Rideable horse
+- [ ] 5 Money sinks with visible benefits, sim before/after
+- [ ] 6 HUD/GUI mockups: map, journal, ending, confrontation
+- [ ] 7 Game feel and audio pass
+- [ ] 8 Final playtest prep (F10, commands, report button, telemetry toggle, saves, 8 endings, free play), launchable build
+
 ## P1 - quality
 
 | Lot | Status | Notes |

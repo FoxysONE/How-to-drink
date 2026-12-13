@@ -1,3 +1,9 @@
+## 2026-12-13 - Dusty Spur grows where you can see it
+
+- `TownGrowth` (`scripts/world/town_growth.gd`, built by `SaloonWorld.sync_growth` each morning of free play): the 5 growth steps now settle a family each on an expansion site at the edge of town: a cabin (code-built placeholder until the owner's house concepts), a fenced yard with a gate, sheds, a laundry line, a wagon and goods by the station, a smithy corner (trough, anvil), a LOTS FOR SALE sign; six newcomers (`TownSim.add_settler`) live in the cabins, with their own lines (DLG_SETTLER_*).
+- Sites never touch a lot, the main street or each other (tested); the navmesh is rebaked once per step.
+- Captures: docs/look/growth/.
+
 ## 2026-12-13 - Saloon step 2: the upper floor (owner option A)
 
 - `SaloonUpstairs` (`scripts/world/saloon_upstairs.gd`): 18-step wooden stair on the right wall (1.4 m, ramp collider, balusters, newels, handrail), U-shaped upper floor around a void over the hall (back corridor, gallery over the bar, front landing) with turned balustrades, edge beams and knee braces, exposed trusses (tie beams, king posts, rafters, ridge beam), grand chandelier, the owner's room (bed: sleep until opening, desk, safe, wardrobe), three rooms ready for renting (plates, door signs), panel doors, wall lamps, lined upper walls with the facade's windows, the balcony reachable through its door (deck and railings collide).

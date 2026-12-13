@@ -26,6 +26,7 @@ var env: Environment
 var sun: DirectionalLight3D
 var lights: Array[OmniLight3D] = []
 var upstairs: SaloonUpstairs
+var growth: TownGrowth ## free play: the visible growth of Dusty Spur (sync_growth)
 var rng := RandomNumberGenerator.new()
 
 var staff_root: Node3D
@@ -308,6 +309,7 @@ func _on_phase(phase: int) -> void:
 		_sign_label.text = tr("SIGN_OPEN") if phase == Game.Phase.OPEN else tr("SIGN_CLOSED")
 		_sign_label.modulate = Color("8fa37e") if phase == Game.Phase.OPEN else Color("e8735a")
 	if phase == Game.Phase.PREP:
+		sync_growth()
 		for t in tables:
 			t.set_dirty(false)
 		_trouble_sent = Game.day < Story.FIRST_TROUBLE_DAY # day 1 is the tutorial: no troublemaker yet
@@ -1099,6 +1101,21 @@ func _refresh_layout() -> void:
 			body.collision_layer = 0
 	_shown_ids = shown
 	_layout_shown = true
+
+
+## Free play: builds the town growth steps reached so far (Story.town_growth), then rebakes once.
+func sync_growth() -> void:
+	if menu_mode or sim == null:
+		return
+	var s := Story.town_growth(Game.day, Game.story)
+	if growth == null:
+		if s <= 0:
+			return
+		growth = TownGrowth.new(self)
+		level.add_child(growth)
+	if s > growth.step:
+		growth.grow_to(s)
+		rebake()
 
 
 ## Rebuilds the navmesh and waits until the navigation server has the new map.

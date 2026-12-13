@@ -519,6 +519,18 @@ func visitor_count() -> int:
 	return residents.filter(func(r: Resident) -> bool: return r.visitor and r.visible).size()
 
 
+## Free play: a newcomer settles in a growth cabin (TownGrowth.SETTLERS); they live there like the residents.
+func add_settler(s: Dictionary) -> void:
+	if residents.any(func(r: Resident) -> bool: return r.data.id == s.id):
+		return
+	var d := {"id": s.id, "name": s.name, "arch": s.arch, "job": "", "shift": [0.0, 0.0], "home": s.home,
+		"sociable": 0.7, "drinker": true, "prefs": s.prefs, "seed": s.seed}
+	var r := Resident.new()
+	r.setup(d, self)
+	r.name = "R_" + s.id
+	residents.append(r)
+
+
 func spawn_visitors(count: int, depart_hour: float) -> void:
 	var arches := ["traveler", "cowboy", "merchant", "miner", "commoner", "traveler"]
 	for i in count:
