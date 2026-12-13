@@ -74,6 +74,7 @@ var event := "" ## today's event id, "" = an ordinary day
 const HELD_MAX := 4 ## important notes kept through a cutscene (the toast column holds 4)
 var cutscenes := 0 ## cutscenes playing (notify holds, notify_minor drops)
 var held_notes: Array[String] = []
+var _layout_note := "" ## fit_layout_to_upstairs result, told once the world is up (SaloonWorld)
 var debug_ending := "" ## DebugCommands: forces the next confrontation to this ending (not saved)
 var _request_day := -1 ## special_order cache (one roll per day)
 var _request := []
@@ -1500,6 +1501,65 @@ func fair_end(switched: bool, choice := "") -> String:
 	return story.ending
 
 
+## Saloon upstairs (2026-12-13): older layouts may hold furniture where the stair now stands, or ceiling pieces
+## over the new void. Floor pieces move to the nearest free spot of the hall; what cannot move (wall pieces behind
+## the stair, ceiling pieces in the void, no room left) goes back to storage: nothing bought is lost. -> [moved, stored]
+func fit_layout_to_upstairs() -> Array:
+	var moved := 0
+	var stored := 0
+	var bar := Rect2(-5.9, -10.0, 2.7, 7.4)
+	var door := Rect2(-1.4, -2.8, 2.8, 2.8)
+	var keep_out: Array[Rect2] = [SaloonUpstairs.STAIR_BLOCK, bar, door]
+	for i in mini(3 + upgrade_level("extra_table"), SaloonWorld.TABLE_SLOTS.size()):
+		var t: Vector3 = SaloonWorld.TABLE_SLOTS[i]
+		keep_out.append(Rect2(t.x - 2.1, t.z - 0.9, 4.2, 1.8)) # table, chairs and the seats' approach
+	for e: Dictionary in placed.duplicate():
+		var size: Vector3 = Furniture.ITEMS[e.item][6]
+		var fp := BuildMode._ceiling_footprint(Vector3(e.x, e.y, e.z), e.rot, size)
+		var out := false
+		if Furniture.is_ceiling(e.item):
+			out = fp.intersects(SaloonUpstairs.VOID)
+		elif Furniture.is_wall(e.item):
+			out = SaloonUpstairs.STAIR_BLOCK.grow(0.3).has_point(Vector2(e.x, e.z))
+		elif fp.intersects(SaloonUpstairs.STAIR_BLOCK):
+			var spot: Variant = _free_floor_spot(e, size, keep_out)
+			if spot != null:
+				e.x = spot.x
+				e.z = spot.y
+				moved += 1
+			else:
+				out = true
+		if out:
+			placed.erase(e)
+			stored += 1
+	if moved + stored > 0:
+		layout_changed.emit()
+	return [moved, stored]
+
+
+func _free_floor_spot(e: Dictionary, size: Vector3, keep_out: Array[Rect2]) -> Variant:
+	var others: Array[Rect2] = []
+	for o: Dictionary in placed:
+		if o != e and not Furniture.is_wall(o.item) and not Furniture.is_ceiling(o.item):
+			others.append(BuildMode._ceiling_footprint(Vector3(o.x, 0, o.z), o.rot, Furniture.ITEMS[o.item][6]).grow(0.1))
+	var best: Variant = null
+	var best_d := INF
+	var room := Furniture.ROOM
+	var x := room.position.x
+	while x <= room.end.x:
+		var z := room.position.y
+		while z <= room.end.y:
+			var fp := BuildMode._ceiling_footprint(Vector3(x, 0, z), e.rot, size)
+			var d := Vector2(x, z).distance_squared_to(Vector2(e.x, e.z))
+			if d < best_d and room.encloses(fp) and not keep_out.any(func(r: Rect2) -> bool: return r.intersects(fp)) \
+					and not others.any(func(r: Rect2) -> bool: return r.intersects(fp)):
+				best = Vector2(x, z)
+				best_d = d
+			z += 0.2
+		x += 0.2
+	return best
+
+
 ## Endings seen on this computer, across every save (user://profile.cfg): the ending screen's "discovered" count,
 ## and the base for a future New Game+.
 const PROFILE := "user://profile.cfg"
@@ -1668,6 +1728,9 @@ func from_dict(d: Dictionary) -> bool:
 			if Furniture.LEGACY_SLOTS.has(k) and e is Dictionary and Furniture.ITEMS.has(str(e.get("item", ""))) \
 					and Furniture.ITEMS[str(e.item)][0] == Furniture.LEGACY_SLOTS[k][0]:
 				place_item(str(e.item), Furniture.LEGACY_SLOTS[k][1], float(Furniture.LEGACY_SLOTS[k][2]) + int(e.get("turn", 0)) * PI / 2.0, 0)
+	var fit := fit_layout_to_upstairs()
+	if fit[0] + fit[1] > 0:
+		_layout_note = tr("NOTE_LAYOUT_STAIR") % [fit[0], fit[1]]
 	tutorial = clampi(int(d.get("tutorial", TUTORIAL.size())), 0, TUTORIAL.size())
 	xp = clampi(int(d.get("xp", 0)), 0, 10000000)
 	minigame_best = _ids(d.get("minigame_best"), {"darts": 1, "memory": 1, "dominoes": 1})

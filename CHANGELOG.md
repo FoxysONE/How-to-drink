@@ -1,3 +1,11 @@
+## 2026-12-13 - Saloon step 2: the upper floor (owner option A)
+
+- `SaloonUpstairs` (`scripts/world/saloon_upstairs.gd`): 18-step wooden stair on the right wall (1.4 m, ramp collider, balusters, newels, handrail), U-shaped upper floor around a void over the hall (back corridor, gallery over the bar, front landing) with turned balustrades, edge beams and knee braces, exposed trusses (tie beams, king posts, rafters, ridge beam), grand chandelier, the owner's room (bed: sleep until opening, desk, safe, wardrobe), three rooms ready for renting (plates, door signs), panel doors, wall lamps, lined upper walls with the facade's windows, the balcony reachable through its door (deck and railings collide).
+- `saloon_exterior`: the balcony doorway is open (Godot hangs the door).
+- Tables 2 and 4 moved off the stair (`TABLE_SLOTS`); hall ceiling beams/joists only under the floors; the lanterns upgrade hangs under the floors; navmesh baked up to 7.2 m.
+- Old layouts: `Game.fit_layout_to_upstairs` on load moves floor pieces off the stair to the nearest free spot, sends wall pieces behind the stair and ceiling pieces over the void to storage (nothing lost, one note). Build mode refuses the stair and the void.
+- Captures: docs/look/upstairs/.
+
 ## 2026-12-13 - LOT 7: playtest tools
 
 - `Telemetry` autoload (opt-in: Settings > Game, or `-- --telemetry`; local only, user://telemetry/): play time, time per act, idle time (no input > 8 s), per-day economy / customers / satisfaction / goals met and failed / event / open time, level and ending milestones, FPS samples, script errors and warnings (Godot Logger). Exportable Markdown report (`Telemetry.export_report`, settings button).

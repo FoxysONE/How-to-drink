@@ -1,3 +1,8 @@
+## Saloon upstairs
+
+- Known: upstairs windows show the facade's dark panes from inside (no view out).
+- Known (test harness): "Lambda capture ... was freed" errors after test worlds are freed (GameUI / SaloonWorld lambdas connected to Game signals); a runtime SCRIPT ERROR does not fail run_tests.ps1 (only parse errors do).
+
 ## LOT 5
 
 - Fixed: Fair stalls / poles / podium and ending marks were not navmesh obstacles.

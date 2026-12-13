@@ -11,6 +11,12 @@ func _ready() -> void:
 		if NavigationServer3D.map_get_iteration_id(map) > 0 and NavigationServer3D.map_get_path(map, Vector3(0,0,6), Vector3(0,0,8), true).size() > 1:
 			break
 	var start := Town.at(Vector3(0, 0, 5.5))
+	for t: Vector3 in [Vector3(-3.7, 4.25, -14.0), Vector3(0.3, 4.25, -13.5), Vector3(4.0, 4.25, -13.5), Vector3(4.0, 4.25, -1.6), Vector3(0, 4.2, 1.6), Vector3(-5.3, 4.25, -6.0)]:
+		var up := NavigationServer3D.map_get_path(map, Vector3(0, 0, -5), t, true)
+		var ul := 0.0
+		for j in range(1, up.size()):
+			ul += up[j - 1].distance_to(up[j])
+		print("UP %s len=%.1f end_gap=%.2f" % [t, ul, up[up.size() - 1].distance_to(t) if up.size() > 0 else -1.0])
 	print("PLAY ", SaloonWorld.PLAY_MIN, SaloonWorld.PLAY_MAX)
 	for kind: String in world.buildings:
 		var b: Building = world.buildings[kind]

@@ -102,6 +102,10 @@ func _ready() -> void:
 		await _fair()
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "upstairs": # saloon step 2: stair, gallery, rooms, balcony
+		await _upstairs()
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "circulation": # LOT 5: routes at eye height, Fair street, aerial
 		await _circulation()
 		get_tree().quit()
@@ -403,6 +407,29 @@ func _town() -> void:
 		await _shot(v[0], Town.at(v[1]), Town.at(v[2]))
 	await _cam_shot("aerial", Vector3(12, 105, 14.01), Vector3(12, 0, 14))
 	await _cam_shot("aerial_oblique", Vector3(10, 70, -70), Vector3(10, 0, 16))
+
+
+func _upstairs() -> void:
+	OUT = "res://docs/look/upstairs/"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	if world.ui is CanvasLayer: (world.ui as CanvasLayer).visible = false
+	for h: float in [13.0, 21.5]:
+		Game.forced_hour = h
+		await _wait(1.0)
+		var tag := "day" if h < 18.0 else "night"
+		await _shot("hall_stair_" + tag, Vector3(-2.5, 0, -1.2), Vector3(4.5, 3.0, -9.0))
+		await _shot("hall_gallery_" + tag, Vector3(3.0, 0, -1.0), Vector3(-2.0, 4.6, -11.0))
+		await _shot("from_gallery_" + tag, Vector3(-5.2, 4.25, -3.6), Vector3(2.0, 0.5, -8.0))
+		await _shot("trusses_" + tag, Vector3(-1.0, 4.25, -11.0), Vector3(1.0, 8.5, -4.0))
+	Game.forced_hour = 21.5
+	await _shot("stair_top", Vector3(2.0, 4.25, -11.2), Vector3(5.0, 2.5, -6.0))
+	await _shot("owner_room", Vector3(-3.7, 4.25, -12.4), Vector3(-4.5, 4.6, -15.5))
+	await _shot("room1", Vector3(0.3, 4.25, -12.4), Vector3(-0.5, 4.6, -15.5))
+	await _shot("room3", Vector3(1.9, 4.25, -0.8), Vector3(5.5, 4.6, -2.5))
+	await _shot("landing_balcony_door", Vector3(-1.0, 4.25, -2.6), Vector3(0.0, 5.3, 0.5))
+	Game.forced_hour = 17.5
+	await _shot("balcony", Vector3(-3.0, 4.2, 1.6), Vector3(6.0, 3.0, 10.0))
+	await _cam_shot("facade", Vector3(-9, 4.0, 16), Vector3(0, 4.5, 0))
 
 
 ## LOT 5: the routes the audit walked (design coordinates through Town.at), then the Fair evening street.

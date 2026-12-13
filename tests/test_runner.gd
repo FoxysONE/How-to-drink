@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_fair_world, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause, test_free_play, test_playtest_tools]
+		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_fair_world, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause, test_free_play, test_playtest_tools, test_upstairs]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -2600,3 +2600,60 @@ func test_playtest_tools() -> void:
 	var r := Telemetry.report_text(s)
 	check(r.contains("1h02m05s") and r.contains("| 1 | 1 | - | 5/6 |") and r.contains("goals met: 2/3") and r.contains("min 45") and r.contains("boom"), "telemetry report: time, day row, goals, FPS, errors")
 	check(not Telemetry.enabled() or "--telemetry" in OS.get_cmdline_user_args(), "telemetry is off by default")
+
+
+## Saloon step 2: the stair and the upper floor are walkable (navmesh and the real player), old layouts fit
+## around the stair without losing furniture, build mode keeps the stair and the void free.
+func test_upstairs() -> void:
+	Game.reset_new_game()
+	var world: SaloonWorld = load("res://scenes/game.tscn").instantiate()
+	add_child(world)
+	world.story.enabled = false
+	world._spawn_timer = 99999.0
+	var map := world.get_world_3d().navigation_map
+	await _until(func() -> bool: return NavigationServer3D.map_get_path(map, Vector3(0, 0, -5), Vector3(0, 4.2, 1.6), true).size() > 1 \
+		and NavigationServer3D.map_get_path(map, Vector3(0, 0, -5), Vector3(0, 4.2, 1.6), true)[-1].y > 3.5, 600)
+	for t: Vector3 in [SaloonUpstairs.ROOMS.owner[1] + Vector3(0, 0, -1.5), SaloonUpstairs.ROOMS.room3[1] + Vector3(1.2, 0, 0), Vector3(0, 4.2, 1.6)]:
+		var path := NavigationServer3D.map_get_path(map, Vector3(0, 0, -5), t, true)
+		check(path.size() > 1 and path[path.size() - 1].distance_to(t) < 0.5, "upstairs on the navmesh: %s reachable from the hall" % t)
+	check(world.reachable_seats() == world.seat_count(), "every seat still reachable with the stair (%d/%d)" % [world.reachable_seats(), world.seat_count()])
+	for t: SaloonTable in world.tables:
+		for seat: Dictionary in t.seats:
+			check(not SaloonUpstairs.STAIR_BLOCK.has_point(Vector2(seat.approach.x, seat.approach.z)), "no seat approach on the stair")
+	# the player walks up the stair (real physics)
+	var p := world.player
+	p.global_position = Vector3(5.15, 0.1, -3.9)
+	p.rotation.y = 0.0 # -Z: up the stair
+	p.set_physics_process(false) # headless: no captured mouse, so the body is driven here with the player's own collider
+	for i in 400:
+		p.velocity = Vector3(0, p.velocity.y - 20.0 / 60.0 if not p.is_on_floor() else 0.0, -Player.WALK)
+		p.move_and_slide()
+		await get_tree().physics_frame
+		if p.global_position.z < -10.6:
+			break
+	p.set_physics_process(true)
+	check(p.global_position.y > 4.0 and p.global_position.z < -9.5, "the player climbs the stair to the gallery (%s)" % p.global_position)
+	p.global_position = Vector3(0, 0.05, -3)
+	# old layouts: a bench where the stair stands moves, a clock behind it and a ceiling piece in the void go to storage
+	Game.money = 5000
+	for id: String in ["bench", "clock", "chandelier"]:
+		Game.buy_furniture(id)
+	Game.placed.clear()
+	Game.place_item("bench", Vector3(5.0, 0, -7.0), PI / 2, 0)
+	Game.place_item("clock", Vector3(5.85, 2.3, -7.8), -PI / 2, 0)
+	Game.place_item("chandelier", Vector3(0.0, Furniture.CEILING_Y, -6.0), 0.0, 0)
+	var fit := Game.fit_layout_to_upstairs()
+	var bench: Dictionary = Game.placed.filter(func(e: Dictionary) -> bool: return e.item == "bench")[0] if Game.placed.size() > 0 else {}
+	check(fit == [1, 2] and Game.placed.size() == 1 and Game.free_count("clock") == 1 and Game.free_count("chandelier") == 1,
+		"old layout fitted: 1 moved, 2 stored, nothing lost (%s)" % [fit])
+	check(not bench.is_empty() and not BuildMode._ceiling_footprint(Vector3(bench.x, 0, bench.z), bench.rot, Furniture.ITEMS.bench[6]).intersects(SaloonUpstairs.STAIR_BLOCK),
+		"the moved bench is off the stair")
+	check(Game.fit_layout_to_upstairs() == [0, 0], "fitting twice changes nothing")
+	# build mode: no floor piece on the stair, no ceiling piece over the void
+	check(not world.build._floor_free(Vector3(5.1, 0, -7.0), 0.0, Vector3(0.6, 0.8, 0.6), false), "build mode: the stair is not floor space")
+	check(not world.build._ceiling_free(Vector3(0.5, Furniture.CEILING_Y, -6.5), 0.0, Furniture.ITEMS.chandelier[6]), "build mode: nothing hangs over the void")
+	check(world.build._ceiling_free(Vector3(-2.0, Furniture.CEILING_Y, -12.6), 0.0, Furniture.ITEMS.chandelier[6]), "build mode: the back floor still holds ceiling pieces")
+	Game.placed.clear()
+	Game.reset_new_game() # while the world still listens (its lambdas must not outlive it)
+	world.queue_free()
+	await _frames(2)

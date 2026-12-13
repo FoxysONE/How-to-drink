@@ -6,15 +6,15 @@ extends Node3D
 
 const M := "res://assets/models/"
 const FORGE_PILOT := ["bar_counter", "bar_counter_end", "table_round", "chair_saloon"]
-const TABLE_SLOTS := [Vector3(1.6, 0, -4.2), Vector3(3.4, 0, -7.6), Vector3(0.8, 0, -9.8),
-	Vector3(3.4, 0, -11.2), Vector3(-1.8, 0, -12.8)]
+const TABLE_SLOTS := [Vector3(1.6, 0, -4.2), Vector3(2.2, 0, -7.6), Vector3(0.8, 0, -9.8),
+	Vector3(3.0, 0, -11.4), Vector3(-1.8, 0, -12.8)] ## the 2nd and 4th moved off the stair (SaloonUpstairs, 2026-12-13)
 static var SPAWNS: Array = Town.all([Vector3(-26, 0, 7), Vector3(26, 0, 7)])
 const TAPS := {"cactus_fizz": -3.6, "sarsaparilla": -5.6, "golden_dust": -7.6}
 const WARM := Color("ffcf94")
 const CEILING_HEIGHT := Furniture.CEILING_Y
-const CEILING_BEAM_ROWS := [-2.0, -6.0, -10.0, -14.0]
+const CEILING_BEAM_ROWS := [-2.0, -14.0] ## under the upper floors; the void has its edge beams (SaloonUpstairs)
 const CEILING_BEAM_COLUMNS := [-3.0, 3.0]
-const FIXED_CHANDELIERS := [Vector3(1.8, CEILING_HEIGHT, -5.6), Vector3(1.0, CEILING_HEIGHT, -11.4)]
+const FIXED_CHANDELIERS := [Vector3(1.0, CEILING_HEIGHT, -11.4)] ## + the grand chandelier over the void (SaloonUpstairs)
 
 var menu_mode := false
 var level: NavigationRegion3D
@@ -25,6 +25,7 @@ var ui: Node # GameUI
 var env: Environment
 var sun: DirectionalLight3D
 var lights: Array[OmniLight3D] = []
+var upstairs: SaloonUpstairs
 var rng := RandomNumberGenerator.new()
 
 var staff_root: Node3D
@@ -66,7 +67,7 @@ func _ready() -> void:
 	nm.cell_height = 0.1
 	nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	nm.geometry_collision_mask = 1
-	nm.filter_baking_aabb = AABB(Vector3(PLAY_MIN.x, -1, PLAY_MIN.y), Vector3(PLAY_MAX.x - PLAY_MIN.x, 5.6, PLAY_MAX.y - PLAY_MIN.y))
+	nm.filter_baking_aabb = AABB(Vector3(PLAY_MIN.x, -1, PLAY_MIN.y), Vector3(PLAY_MAX.x - PLAY_MIN.x, 8.2, PLAY_MAX.y - PLAY_MIN.y)) # up to 7.2: the saloon upstairs
 	level.navigation_mesh = nm
 	add_child(level)
 	_build_saloon()
@@ -138,6 +139,9 @@ func _ready() -> void:
 		story.name = "StoryDirector"
 		story.world = self
 		add_child(story)
+		if Game._layout_note != "": # an old layout was fitted around the new stair (Game.fit_layout_to_upstairs)
+			Game.notify.call_deferred(Game._layout_note)
+			Game._layout_note = ""
 		if OS.is_debug_build() and DisplayServer.get_name() != "headless": # LOT 7: F10 debug console
 			var dc := DebugConsole.new()
 			dc.world = self
@@ -510,12 +514,14 @@ func _build_saloon() -> void:
 	for x: float in [-1.06, 1.06]:
 		_box(Vector3(0.12, 2.9, 0.34), Vector3(x, 1.45, 0), Visuals.textured("wood_dark", Color("4a3020"), 0.5))
 	_box(Vector3(2.24, 0.16, 0.34), Vector3(0, 2.88, 0), Visuals.textured("wood_dark", Color("4a3020"), 0.5))
-	# ceiling and beams
-	_box(Vector3(12.4, 0.2, 16.4), Vector3(0, 4.15, -8), Visuals.textured("wood_dark", Color("5c4130"), 0.45))
+	# upper floor (stair, gallery, rooms, trusses, balcony): its slabs are the hall's ceiling around the void
+	upstairs = SaloonUpstairs.new(self)
+	upstairs.build()
 	for z: float in CEILING_BEAM_ROWS:
 		_box(Vector3(12.0, 0.26, 0.3), Vector3(0, 3.92, z), Visuals.textured("wood_dark", Color("4a3020"), 0.5))
-	for x: float in CEILING_BEAM_COLUMNS:
-		_box(Vector3(0.24, 0.2, 16.0), Vector3(x, 3.95, -8), Visuals.textured("wood_dark", Color("4a3020"), 0.5))
+	for x: float in CEILING_BEAM_COLUMNS: # joists under the back floor and the front landing only
+		for zz: Vector2 in [Vector2(-16.0, SaloonUpstairs.VOID.position.y), Vector2(SaloonUpstairs.VOID.end.y, 0.0)]:
+			_box(Vector3(0.24, 0.2, zz.y - zz.x), Vector3(x, 3.95, (zz.x + zz.y) / 2.0), Visuals.textured("wood_dark", Color("4a3020"), 0.5))
 	var facade := _inst("saloon_exterior", Vector3.ZERO, PI) # owner's concept: two storeys, arched false front
 	_saloon_label = _label("SALOON", 150, Color("3b2416"), facade, Vector3(0, 8.72, -0.56), PI)
 	_saloon_label.outline_modulate = Color("e8d8b4")
@@ -1132,7 +1138,7 @@ func _apply_upgrades(rebake: bool) -> void:
 	if _music and has_piano != _music.playing:
 		_music.playing = has_piano
 	if Game.upgrade_level("lanterns") > 0 and _bonus_lights.is_empty():
-		for p: Vector3 in [Vector3(3.8, 3.0, -3.0), Vector3(-1.2, 3.0, -8.6)]:
+		for p: Vector3 in [Vector3(3.8, 3.0, -2.4), Vector3(-1.2, 3.0, -11.0)]: # under the upper floors
 			_bonus_lights.append(_hanging_lantern(p))
 		if day_night:
 			day_night.scale_base(1.2)

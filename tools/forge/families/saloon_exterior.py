@@ -171,11 +171,7 @@ def saloon_exterior():
     for c in U_BACK:
         _frame(p, True, YB, -1, c, uz, uw, uh, True, True)
     p.add("box", "sl_trim_d", (0, YB - 0.06, TOP1 + 0.05), (2 * HW + 0.2, 0.14, 0.18), bevel=-1)
-    # balcony door (closed, two leaves with panels)
-    p.add("box", "sl_trim_d", (0, YF + 0.05, TOP1 + 1.15), (1.2, 0.06, 2.3))
-    for x in (-0.3, 0.3):
-        for z in (TOP1 + 0.6, TOP1 + 1.6):
-            p.add("box", "sl_wood_l", (x, YF + 0.1, z), (0.44, 0.04, 0.75), bevel=-1)
+    # balcony doorway: open, Godot hangs a swinging panel door in it (SaloonUpstairs); trims only here
     for x in (-0.68, 0.68):
         p.add("box", "sl_trim", (x, YF + 0.12, TOP1 + 1.2), (0.14, 0.12, 2.45))
     p.add("box", "sl_trim", (0, YF + 0.12, TOP1 + 2.45), (1.55, 0.12, 0.18))

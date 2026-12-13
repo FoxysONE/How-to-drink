@@ -58,7 +58,7 @@ Owner validated (2026-12-12): the postponable Fair and the endings, with an 8th 
 | Lot | Status | Notes |
 |---|---|---|
 | Building art: bank, barber, hotel, offices, sheriff, station, stables, ranch, houses | [~] | done: saloon facade, chapel, general store, post office, undertaker, sheriff2, gazette, station |
-| Saloon interior: stairs, gallery, upstairs rooms, owner's room, balcony, cellar, room-rental data | [ ] | owner decision pending on step 2 |
+| Saloon interior: stairs, gallery, upstairs rooms, owner's room, balcony, cellar, room-rental data | [x] | option A done 2026-12-13 (docs/look/upstairs/); cellar and rental management later |
 | Fair dressing: bunting, stalls, Governor NPC, the train in the trough | [x] (H) | `Fair`, docs/look/fair/ |
 | Environment: sky, clouds, weather variety, vegetation | [~] | canyons done |
 | HUD/GUI design system + mockups, then menus, journal, map, ending screen | [ ] | |

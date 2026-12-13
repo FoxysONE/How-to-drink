@@ -1,3 +1,8 @@
+## 2026-12-13 - Saloon upstairs
+
+- `tools/run_tests.ps1`: **1302 passed, 0 failed**. New `test_upstairs`: rooms, landing and balcony on the navmesh from the hall, all seats reachable, no seat approach on the stair, the player's body climbs the stair with real physics (driven directly: headless has no captured mouse), layout fitting (moved / stored / idempotent), build mode refuses the stair and the void.
+- Captures checked by eye: docs/look/upstairs/ (day/night hall, gallery, trusses, rooms, landing, balcony, facade). Not played by a human: stair feel, camera on the steps, light levels.
+
 ## 2026-12-13 - LOT 7
 
 - `tools/run_tests.ps1`: **1285 passed, 0 failed**. New `test_playtest_tools`: each of the 8 endings reached by the debug command from day 12, money/evidence/signatures/act/freeplay commands, telemetry report contents, telemetry off by default.

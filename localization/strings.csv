@@ -1522,3 +1522,9 @@ SET_TELEMETRY,Playtest statistics,Statistiques de playtest
 SET_TELEMETRY_EXPORT,Export playtest report,Exporter le rapport de playtest
 SET_TELEMETRY_NOTE,"Statistics stay on this computer (play time, days, economy, errors). Nothing is sent.","Les statistiques restent sur cet ordinateur (temps de jeu, journées, économie, erreurs). Rien n'est envoyé."
 NOTE_TELEMETRY_EXPORTED,Report written: %s,Rapport écrit : %s
+ROOM_OWNER_PLATE,OWNER,PATRON
+PROMPT_SLEEP,Sleep until opening time,Dormir jusqu'à l'ouverture
+NOTE_SLEPT,"You sleep like a log. The saloon opens soon.","Vous dormez comme une souche. Le saloon ouvre bientôt."
+PROMPT_ROOM,Room %s,Chambre %s
+NOTE_ROOM_SOON,"An empty room, made up and waiting for its first guest.","Une chambre vide, faite, qui attend son premier client."
+NOTE_LAYOUT_STAIR,"The new staircase needed space: %d piece(s) of furniture moved, %d back in storage.","Le nouvel escalier a demandé de la place : %d meuble(s) déplacé(s), %d rangé(s) dans la réserve."

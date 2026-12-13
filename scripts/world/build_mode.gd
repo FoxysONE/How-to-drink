@@ -322,12 +322,13 @@ func _ceiling_target(hit: Dictionary) -> Variant:
 	if reach > REACH or (not hit.is_empty() and origin.distance_to(hit.position) < reach):
 		return null
 	var target := origin + direction * reach
-	return target if Furniture.ROOM.has_point(Vector2(target.x, target.z)) else null
+	var p2 := Vector2(target.x, target.z)
+	return target if Furniture.ROOM.has_point(p2) and not SaloonUpstairs.in_void(p2) else null
 
 
 func _ceiling_free(pos: Vector3, yaw: float, size: Vector3) -> bool:
 	var footprint := _ceiling_footprint(pos, yaw, size)
-	if not Furniture.ROOM.encloses(footprint) or pos.y - size.y < 2.6:
+	if not Furniture.ROOM.encloses(footprint) or pos.y - size.y < 2.6 or footprint.intersects(SaloonUpstairs.VOID):
 		return false
 	for z: float in SaloonWorld.CEILING_BEAM_ROWS:
 		if footprint.position.y < z + 0.15 and footprint.end.y > z - 0.15:
@@ -346,7 +347,8 @@ func _ceiling_free(pos: Vector3, yaw: float, size: Vector3) -> bool:
 
 
 func _floor_free(pos: Vector3, yaw: float, size: Vector3, solid: bool) -> bool:
-	if not Furniture.ROOM.encloses(_ceiling_footprint(pos, yaw, size)):
+	var fp := _ceiling_footprint(pos, yaw, size)
+	if not Furniture.ROOM.encloses(fp) or fp.intersects(SaloonUpstairs.STAIR_BLOCK):
 		return false
 	if not solid:
 		return true
@@ -387,7 +389,8 @@ func _wall_free(pos: Vector3, size: Vector3) -> bool:
 	for e: Dictionary in Game.placed:
 		if Furniture.is_wall(e.item) and Vector3(e.x, e.y, e.z).distance_to(pos) < (Furniture.ITEMS[e.item][6].x + size.x) * 0.5:
 			return false
-	return Furniture.ROOM.grow(0.2).has_point(Vector2(pos.x, pos.z))
+	return Furniture.ROOM.grow(0.2).has_point(Vector2(pos.x, pos.z)) and pos.y < Furniture.CEILING_Y \
+		and not SaloonUpstairs.STAIR_BLOCK.grow(0.3).has_point(Vector2(pos.x, pos.z))
 
 
 # ------------------------------------------------------------------ input
