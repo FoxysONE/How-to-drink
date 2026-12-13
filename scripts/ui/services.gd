@@ -256,12 +256,27 @@ static func _store(ui: GameUI, box: VBoxContainer, tab: String, again: Callable)
 				list.get_child(list.get_child_count() - 1).set_meta("search", (_t(f[5]) + " " + id).to_lower())
 			_apply_search(list)
 		"decor":
+			# Ezra's next installment, so a big purchase does not eat the money owed in a few days
+			var pi := Story.next_payment(Game.story.get("payments", []))
+			if pi >= 0 and int(Story.PAYMENTS[pi][0]) - Game.day <= 5:
+				list.add_child(UITheme.label(_t("SHOP_PAYMENT_SOON") % [Story.payment_due(pi, Game.story), Story.PAYMENTS[pi][0]], UITheme.FS_BODY, UITheme.GOLD))
 			for id: String in Game.UPGRADES:
 				var u: Dictionary = Game.UPGRADES[id]
 				var cost := Game.next_upgrade_cost(id)
-				_row(list, "", _t(u.name), _t(u.desc), _t("LEDGER_MAXED") if cost < 0 else _t("SHOP_BUY") % cost,
-					cost >= 0 and cost <= Game.money, func() -> void:
+				var lock := Game.upgrade_lock(id)
+				var lvl_txt := "" if u.costs.size() < 2 else "   " + _t("UPG_LEVEL") % [Game.upgrade_level(id), u.costs.size()]
+				_row(list, "", _t(u.name), _t(u.desc) + lvl_txt, _t(lock) if lock != "" else (_t("LEDGER_MAXED") if cost < 0 else _t("SHOP_BUY") % cost),
+					lock == "" and cost >= 0 and cost <= Game.money, func() -> void:
 						if Game.buy_upgrade(id):
+							Game.sfx("coin")
+						again.call())
+			# book tomorrow's evening (Game.BOOKINGS): one at a time
+			var booked := String(Game.story.get("booked", ""))
+			for id: String in Game.BOOKINGS:
+				var price: int = Game.BOOKINGS[id]
+				_row(list, "", _t("BOOK_" + id.to_upper()), _t("BOOK_" + id.to_upper() + "_DESC"),
+					_t("BOOK_DONE") if booked == id else _t("BOOK_BUY") % price, booked == "" and price <= Game.money, func() -> void:
+						if Game.book_event(id):
 							Game.sfx("coin")
 						again.call())
 

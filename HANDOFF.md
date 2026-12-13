@@ -1,3 +1,5 @@
+**Money sinks (2026-12-13):** `Game.UPGRADES` rooms / brass_taps / icebox / homestead (`upgrade_lock`), `Game.BOOKINGS` + `book_event` (story.booked), `rooms_let/room_rent/prep_mult`, `SaloonUpstairs.sync_guests`. Sim: `SIM_BASELINE=1` for the old set; table in docs/ECONOMY.md.
+
 **Horse (2026-12-13):** `Horse` + `Player.mount_horse/dismount`, `SaloonWorld._add_horse` (rails `Hitch_saloon`, `Hitch_stable`), `Game.horse` saved, layers 5/6 (CLAUDE.md). Next: horse tuning after playtest; stall service in the stable could feed/brush it.
 
 **Town growth (2026-12-13):** `TownGrowth.SITES / EXTRAS / SETTLERS` (design coordinates through `Town.at`), `SaloonWorld.sync_growth()` (PREP + load), settlers use `TownSim.GATES[<site>]` as home. Replace `TownGrowth._cabin` with the house model when the concepts land.

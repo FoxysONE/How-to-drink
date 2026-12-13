@@ -34,7 +34,17 @@ const UPGRADES := {
 	"lanterns": {"name": "UPG_LANTERNS", "desc": "UPG_LANTERNS_DESC", "costs": [90]},
 	"piano": {"name": "UPG_PIANO", "desc": "UPG_PIANO_DESC", "costs": [250]},
 	"gold_sign": {"name": "UPG_SIGN", "desc": "UPG_SIGN_DESC", "costs": [160]},
+	# money sinks with a use (balance lot 2026-12-13, docs/ECONOMY.md)
+	"rooms": {"name": "UPG_ROOMS", "desc": "UPG_ROOMS_DESC", "costs": [260, 380, 520]}, ## one more upstairs room let per level
+	"brass_taps": {"name": "UPG_TAPS", "desc": "UPG_TAPS_DESC", "costs": [300, 560]},   ## mixing time x0.8, then x0.65
+	"icebox": {"name": "UPG_ICEBOX", "desc": "UPG_ICEBOX_DESC", "costs": [340]},        ## cold drinks: +0.08 satisfaction
+	"homestead": {"name": "UPG_HOMESTEAD", "desc": "UPG_HOMESTEAD_DESC", "costs": [450, 650, 850, 1050, 1250], "free_play": true}, ## fund a family: one growth step sooner
 }
+const ROOM_RENT := 16        ## a night upstairs (+ 2 $ per reputation star)
+const ROOM_LINEN := 3        ## washing and candles per let room and night
+const TAPS_PREP := [1.0, 0.8, 0.65]
+## Evenings the owner can book for tomorrow (an EVENTS id and its price). One booking at a time.
+const BOOKINGS := {"festival": 170, "musician_visit": 90, "thirsty_miners": 130}
 
 ## Hireable staff (V0.8): daily wage (fictional $), saloon level needed, look, and what they take off your hands.
 const STAFF := {
@@ -100,6 +110,11 @@ func roll_event() -> void:
 		event = "festival"
 		notify(tr("NOTE_WEDDING"))
 		return
+	var booked := String(story.get("booked", ""))
+	if booked != "":
+		story.erase("booked")
+		if not Story.blocks_random(day) and day > 1:
+			event = booked
 	_force_event()
 	if event == "love_letter":
 		notify(tr("EVT_LOVE_LETTER") % tr(Story.letter_clue(day)[1]))
@@ -303,12 +318,15 @@ func finish_day() -> Dictionary:
 			bonus += int(g.get("bonus", GOAL_BONUS))
 	var upkeep := 10 + 5 * upgrade_count()
 	var pay := wages()
-	money += bonus - upkeep - pay
+	var rooms := rooms_let()
+	var rent := rooms * room_rent()
+	upkeep += rooms * ROOM_LINEN
+	money += bonus + rent - upkeep - pay
 	bank += int(bank * 0.03)
 	loan += ceili(loan * 0.1)
 	stats.expenses += upkeep
 	stats.expenses += pay
-	var income: int = stats.revenue + stats.tips + bonus
+	var income: int = stats.revenue + stats.tips + bonus + rent
 	total_stats.customers += stats.customers
 	total_stats.served += stats.served
 	total_stats.peaceful += stats.peaceful
@@ -316,7 +334,7 @@ func finish_day() -> Dictionary:
 	total_stats.earned += income
 	var report := {
 		"day": day, "customers": stats.customers, "served": stats.served, "revenue": stats.revenue,
-		"tips": stats.tips, "bonus": bonus, "expenses": stats.expenses - pay, "wages": pay,
+		"tips": stats.tips, "bonus": bonus, "rent": rent, "rooms": rooms, "expenses": stats.expenses - pay, "wages": pay,
 		"profit": income - stats.expenses,
 		"satisfaction": (stats.satisfaction_sum / stats.served) if stats.served > 0 else 0.0,
 		"rep_start": stats.rep_start, "reputation": reputation, "incidents": stats.incidents, "goals": goals,
@@ -794,7 +812,8 @@ func upgrade_level(id: String) -> int:
 func upgrade_count() -> int:
 	var n := 0
 	for k: String in upgrades:
-		n += int(upgrades[k])
+		if k != "homestead": # the town's houses, not the saloon's upkeep
+			n += int(upgrades[k])
 	return n
 
 
@@ -804,14 +823,47 @@ func next_upgrade_cost(id: String) -> int:
 	return costs[lvl] if lvl < costs.size() else -1
 
 
+## Upstairs rooms let tonight: one per "rooms" level, filled when the saloon has a name (rep >= 1.5).
+func rooms_let() -> int:
+	return upgrade_level("rooms") if reputation >= 1.5 else 0
+
+
+func room_rent() -> int:
+	return ROOM_RENT + roundi(2.0 * reputation)
+
+
+func prep_mult() -> float:
+	return TAPS_PREP[upgrade_level("brass_taps")]
+
+
+## Books tomorrow's evening (BOOKINGS): paid now, it replaces tomorrow's random event (story days keep theirs).
+func book_event(id: String) -> bool:
+	if not BOOKINGS.has(id) or String(story.get("booked", "")) != "":
+		return false
+	if not _pay(BOOKINGS[id]):
+		return false
+	story.booked = id
+	notify_minor(tr("NOTE_BOOKED") % tr("BOOK_" + id.to_upper()))
+	return true
+
+
+## Why an upgrade cannot be bought yet ("" = it can): the homestead fund waits for free play.
+func upgrade_lock(id: String) -> String:
+	if UPGRADES[id].get("free_play", false) and String(story.get("ending", "")) == "":
+		return "UPG_AFTER_FAIR"
+	return ""
+
+
 func buy_upgrade(id: String) -> bool:
 	var cost := next_upgrade_cost(id)
-	if cost < 0:
+	if cost < 0 or upgrade_lock(id) != "":
 		return false
 	if not spend(cost):
 		notify_minor(tr("NOTE_NO_MONEY"))
 		return false
 	upgrades[id] = upgrade_level(id) + 1
+	if id == "homestead":
+		story.funded = upgrade_level(id)
 	upgrades_changed.emit()
 	notify_minor(tr("NOTE_BOUGHT") % tr(UPGRADES[id].name))
 	return true
@@ -877,7 +929,7 @@ func start_mix(id: String) -> String:
 			return "MIX_NO_INGREDIENTS"
 	for ing: String in d.recipe:
 		pantry[ing] = int(pantry[ing]) - int(d.recipe[ing])
-	brewing[id] = float(d.prep)
+	brewing[id] = float(d.prep) * prep_mult()
 	add_xp("mix")
 	return ""
 

@@ -1,3 +1,8 @@
+## 2026-12-13 - Money sinks
+
+- `tools/run_tests.ps1`: **1343 passed, 0 failed**. New `test_money_sinks`: rent needs a name (rep 1.5), rent and linen in the report and cash, taps prep x0.8, homestead locked until free play then +1 growth step without upkeep, one booking that becomes the next event, sinks saved, let rooms show their guests (4 props each).
+- econ_sim before/after: see docs/ECONOMY.md. Capture: docs/look/upstairs/room1_let.png.
+
 ## 2026-12-13 - Horse
 
 - `tools/run_tests.ps1`: **1330 passed, 0 failed**. New `test_horse`: waits at the saloon rail, jointed model, mount, gallop covers more than running, horse follows the rider, saloon doorway blocks the rider, dismount beside it, on-foot shape restored, open-ground and stable hitch saved, whistle back, save round trip.

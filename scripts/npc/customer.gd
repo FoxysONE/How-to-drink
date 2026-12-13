@@ -411,7 +411,7 @@ func deliver(drink: String, tip_share := 1.0) -> void:
 	if state != State.ORDERING or drink != order:
 		return
 	_release()
-	satisfaction = clampf(0.35 + 0.65 * patience / patience_max + (0.1 if Game.upgrade_level("lanterns") > 0 else 0.0), 0.0, 1.0)
+	satisfaction = clampf(0.35 + 0.65 * patience / patience_max + (0.1 if Game.upgrade_level("lanterns") > 0 else 0.0) + (0.08 if Game.upgrade_level("icebox") > 0 else 0.0), 0.0, 1.0)
 	var price: int = roundi(Game.DRINKS[order].price * Game.skill_mult("earnings"))
 	var tip := roundi(price * 0.5 * satisfaction * data.tip * rng.randf_range(0.6, 1.2) * Game.tip_mult() * tip_share)
 	Game.earn(price, tip)

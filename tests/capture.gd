@@ -102,6 +102,16 @@ func _ready() -> void:
 		await _fair()
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "room_let": # balance lot: a room let to a traveller
+		OUT = "res://docs/look/upstairs/"
+		Game.forced_hour = 21.0
+		Game.reputation = 3.0
+		Game.upgrades["rooms"] = 1
+		Game.upgrades_changed.emit()
+		await _wait(1.5)
+		await _shot("room1_let", Vector3(1.4, 4.25, -12.5), Vector3(-0.8, 4.5, -14.6))
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "horse": # the rideable horse
 		OUT = "res://docs/look/horse/"
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))

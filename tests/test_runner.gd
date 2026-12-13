@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_fair_world, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause, test_free_play, test_playtest_tools, test_upstairs, test_town_growth, test_horse]
+		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_fair_world, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause, test_free_play, test_playtest_tools, test_upstairs, test_town_growth, test_horse, test_money_sinks]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -2771,6 +2771,52 @@ func test_horse() -> void:
 	Game.horse = {}
 	Game.from_dict(saved)
 	check(Game.horse.get("at", "") == "saloon", "the horse's place is saved")
+	Game.reset_new_game()
+	w.queue_free()
+	await _frames(2)
+
+
+## Balance lot: rooms to let (rent minus linen in the report), brass taps, icebox, booked evenings,
+## the homestead fund (free play only, brings growth sooner, no saloon upkeep).
+func test_money_sinks() -> void:
+	Game.reset_new_game()
+	Game.money = 5000
+	Game.reputation = 1.0
+	check(Game.buy_upgrade("rooms") and Game.rooms_let() == 0, "a room bought, but nobody knows the saloon yet (rep 1)")
+	Game.reputation = 3.0
+	check(Game.rooms_let() == 1 and Game.room_rent() == Game.ROOM_RENT + 6, "rep 3: one room let at %d $" % Game.room_rent())
+	Game.phase = Game.Phase.LAST_CALL
+	var before := Game.money
+	var r := Game.finish_day()
+	check(int(r.get("rent", 0)) == Game.room_rent() and int(r.get("rooms", 0)) == 1, "the day report shows the rent")
+	check(Game.money - before == int(r.bonus) + Game.room_rent() - (10 + 5 * Game.upgrade_count() + Game.ROOM_LINEN) - Game.wages(), "rent in, linen out")
+	check(is_equal_approx(Game.prep_mult(), 1.0) and Game.buy_upgrade("brass_taps") and is_equal_approx(Game.prep_mult(), 0.8), "brass taps: mixing x0.8")
+	check(Game.upgrade_lock("homestead") == "UPG_AFTER_FAIR" and not Game.buy_upgrade("homestead"), "the homestead fund waits for free play")
+	Game.story.ending = "holds"
+	Game.story.ending_day = Game.day
+	var n := Game.upgrade_count()
+	check(Story.town_growth(Game.day, Game.story) == 0 and Game.buy_upgrade("homestead"), "free play: a homestead funded")
+	check(Story.town_growth(Game.day, Game.story) == 1 and Game.upgrade_count() == n, "a family settles at once, no saloon upkeep for it")
+	check(Game.book_event("musician_visit") and not Game.book_event("festival"), "one booking at a time")
+	Game.day = 12
+	Game.roll_event()
+	check(Game.event == "musician_visit" and not Game.story.has("booked"), "the booked evening happens the next morning")
+	var saved := Game.to_dict()
+	Game.reset_new_game()
+	Game.from_dict(saved)
+	check(Game.upgrade_level("rooms") == 1 and int(Game.story.get("funded", 0)) == 1, "sinks are saved")
+	# upstairs: a let room shows its guest
+	var w: SaloonWorld = load("res://scenes/game.tscn").instantiate()
+	add_child(w)
+	w.story.enabled = false
+	w._spawn_timer = 99999.0
+	await _frames(3)
+	var guests := w.upstairs._guests
+	check(guests.get_child_count() == 4 and SaloonUpstairs.is_let("room1") and not SaloonUpstairs.is_let("room2"), "room 1 shows its traveller (%d props)" % guests.get_child_count())
+	Game.money = 5000
+	Game.buy_upgrade("rooms")
+	await _frames(2)
+	check(guests.get_child_count() == 8, "a second room let: its guest appears")
 	Game.reset_new_game()
 	w.queue_free()
 	await _frames(2)

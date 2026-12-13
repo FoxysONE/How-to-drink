@@ -59,7 +59,7 @@ Owner validated (2026-12-12): the postponable Fair and the endings, with an 8th 
 - [ ] 2 Bank, barber, hotel, houses: waiting for the concept sheets in assets/concepts/ville/
 - [x] 3 Visible town growth (cabins, fences, outbuildings, settlers, business signs) on the 5 steps
 - [x] 4 Rideable horse (v1: mount, 3 gaits, doorway blocks, rails at saloon and stable, saved)
-- [ ] 5 Money sinks with visible benefits, sim before/after
+- [x] 5 Money sinks with visible benefits, sim before/after (docs/ECONOMY.md)
 - [ ] 6 HUD/GUI mockups: map, journal, ending, confrontation
 - [ ] 7 Game feel and audio pass
 - [ ] 8 Final playtest prep (F10, commands, report button, telemetry toggle, saves, 8 endings, free play), launchable build

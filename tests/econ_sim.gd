@@ -15,6 +15,11 @@ const PROFILES := {
 	"expert": {"serve": 7.0, "sat": 0.95, "saves": true, "buys": "expert"},
 }
 const SAVE_AHEAD := 4 ## days before a due date a saving player stops buying upgrades
+## SIM_BASELINE=1: replay the money sinks as they were before the 2026-12-13 balance lot (no rooms, taps,
+## icebox, homestead or bookings) to compare before / after on the same customers.
+var baseline := OS.get_environment("SIM_BASELINE") == "1"
+const NEW_SINKS := ["rooms", "brass_taps", "icebox", "homestead"]
+var spent := {}
 
 
 func _ready() -> void:
@@ -39,6 +44,7 @@ func _ready() -> void:
 
 
 func _run(name: String) -> void:
+	spent = {}
 	var prof: Dictionary = PROFILES[name]
 	var profile: String = prof.buys
 	Game.reset_new_game()
@@ -55,9 +61,14 @@ func _run(name: String) -> void:
 		var t := 0.0
 		var served := 0
 		var revenue := 0
+		var booked := String(Game.story.get("booked", ""))
+		Game.story.erase("booked")
+		var spawn := float(Game.EVENTS[booked].get("spawn", 1.0)) if booked != "" else 1.0
+		var tips := float(Game.EVENTS[booked].get("tips", 1.0)) if booked != "" else 1.0
+		var patient := float(Game.EVENTS[booked].get("patience", 1.0)) if booked != "" else 1.0
 		while t < OPEN_SECONDS:
-			t += (16.0 / (1.0 + Game.reputation * 0.2)) * rng.randf_range(0.7, 1.3)
-			if t >= OPEN_SECONDS or served * float(prof.serve) > t + 30.0:
+			t += (16.0 / (1.0 + Game.reputation * 0.2)) * rng.randf_range(0.7, 1.3) * spawn
+			if t >= OPEN_SECONDS or served * float(prof.serve) * Game.prep_mult() ** 0.3 > t + 30.0 * patient:
 				continue # player saturated: customer walks away
 			var arch: String = ["miner", "cowboy", "farmer", "merchant", "banker", "traveler", "outlaw", "commoner"][rng.randi() % 8]
 			var id := Catalog.pick(arch, rng)
@@ -66,14 +77,15 @@ func _run(name: String) -> void:
 				Game.inventory[id] = Game.stock(id) - 1
 			else:
 				Game.money -= d.tap_cost
-			var sat: float = prof.sat
-			var tip := roundi(d.price * 0.5 * sat * 1.0)
+			var sat: float = minf(1.0, prof.sat + (0.08 if Game.upgrade_level("icebox") > 0 else 0.0))
+			var tip := roundi(d.price * 0.5 * sat * tips)
 			Game.money += d.price + tip
 			revenue += d.price + tip
 			served += 1
 			Game.reputation = minf(5.0, Game.reputation + 0.012 * sat)
-		var upkeep := 10 + 5 * Game.upgrade_count()
+		var upkeep := 10 + 5 * Game.upgrade_count() + Game.rooms_let() * Game.ROOM_LINEN
 		Game.money -= upkeep
+		Game.money += Game.rooms_let() * Game.room_rent()
 		for p: Array in Story.PAYMENTS:
 			if day == int(p[0]):
 				var ok := Game.money >= int(p[1])
@@ -81,7 +93,7 @@ func _run(name: String) -> void:
 					Game.money -= int(p[1])
 				plan.append("day %d %s %d $ (cash left %d)" % [day, "PAID" if ok else "MISSED", p[1], Game.money])
 		if day % 5 == 0 or day == 1:
-			log.append("day %2d: served %2d revenue %4d money %5d rep %.2f licenses %s" % [day, served, revenue, Game.money, Game.reputation, Game.licenses])
+			log.append("day %2d: served %2d revenue %4d money %5d rep %.2f licenses %s upgrades %s" % [day, served, revenue, Game.money, Game.reputation, Game.licenses, Game.upgrades])
 		var reserve := 0
 		if prof.saves:
 			for p: Array in Story.PAYMENTS:
@@ -90,7 +102,8 @@ func _run(name: String) -> void:
 		Game.money -= reserve
 		_buy_progress(profile)
 		Game.money += reserve
-	print("== profile: ", name)
+	print("== profile: ", name, " (baseline sinks)" if baseline else " (with the new sinks)")
+	print("PERF-ECON spent ", spent)
 	for l in log:
 		print("PERF-ECON ", l)
 	for l in plan:
@@ -138,7 +151,15 @@ func _buy_progress(profile: String) -> void:
 			Game.money -= Catalog.CONTAINERS[id][1]
 			Game.containers.append(id)
 	for id: String in Game.UPGRADES:
+		if baseline and id in NEW_SINKS:
+			continue
 		var c := Game.next_upgrade_cost(id)
-		if c > 0 and Game.money > c + 60:
+		if c > 0 and Game.money > c + 60 and Game.upgrade_lock(id) == "":
 			Game.money -= c
 			Game.upgrades[id] = Game.upgrade_level(id) + 1
+			spent[id] = int(spent.get(id, 0)) + c
+	# a comfortable saloon books a busy evening now and then (average: once a week, expert: twice)
+	if not baseline and Game.money > 700 and Game.day > 3 and Game.day % (7 if profile == "average" else 4) == 0:
+		Game.money -= Game.BOOKINGS.festival
+		Game.story.booked = "festival"
+		spent.booked = int(spent.get("booked", 0)) + Game.BOOKINGS.festival

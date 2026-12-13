@@ -50,3 +50,20 @@ Difficulty modes (study only, not implemented until a human playthrough gives th
 | Help events (broke / low rep) | earlier, longer | as now | none |
 
 Implementation when decided: one `Game.difficulty` saved with the game, a `Story.DIFFICULTY` table read by the five places above; no new system.
+
+## Money sinks lot (2026-12-13): before / after
+
+Audit before: 4 one-off upgrades (840 $ in all), licenses (550 $), glassware, furniture (comfort), staff wages, upkeep 10 + 5 per upgrade, a few services (barber, courier, buffs). Nothing big to buy after day ~12 for an average player.
+
+Added (each with a visible or functional return): rooms to let (3 levels, nightly rent, guests visible upstairs), brass taps (faster mixing), icebox (satisfaction), booked evenings (EVENTS on demand), homestead fund (free play: next growth step at once, a new family and +5 % arrivals). Upkeep grows with every saloon upgrade (+5 $ a day each) and linen per let room.
+
+econ_sim, same customers (`SIM_BASELINE=1` = old sinks):
+
+| Profile | Day 20 before | Day 20 after | Day 30 before | Day 30 after | Ezra |
+|---|---|---|---|---|---|
+| poor (impulsive) | 560 | 280 | 1689 | 726 | after: misses the day-20 installment (spent on rooms); the shop now shows the due installment |
+| beginner (taps only) | 2478 | 2478 | 3430 | 3430 | unchanged (buys nothing) |
+| average | 3125 | 836 | 6330 | 4889 | paid |
+| expert | 1807 | 415 | 4010 | 3061 | paid |
+
+Reading: the new sinks absorb about 2 700 $ between days 10 and 20 for an average player, when money used to pile up. After day 20 the rooms pay back (about 70 $ a night with three rooms), so cash grows again (about 400 $ a day): the free-play homestead fund (4 250 $ over five families), booked evenings and furniture are the later sinks. Not modelled in the sim: furniture, staff, barber/courier, horse. Still to check by a human: whether 260-520 $ rooms feel worth it, and whether the poor profile's missed installment is a fair lesson or a trap.

@@ -205,7 +205,7 @@ static func fresh() -> Dictionary:
 	return {"signatures": [], "evidence": [], "flags": {}, "payments": [], "help": 0, "amos": 0, "raids_won": 0,
 		"tonic": Tonic.NONE, "tonic_path": "", "tonic_day": 0, "quack_days": 0, "tornado_day": 0, "debris": [], "broken": 0,
 		"train_retry": 0, "loco_day": 0, "bank_retry": 0, "bank_day": 0, "bank_drinks": 0, "bank_prep": [], "poor_until": 0, "ghost_until": 0, "nation_retry": 0, "vander_day": 0, "votes_saloon": 0, "votes_baron": 0, ## votes_*: final election tally
-		"fair_day": 0, "election_retry": 0, "ending": "", "ending_day": 0, "growth": 0} ## growth: free-play town growth announced (town_growth); fair_day: the Governor's Fair (0 = not set); ending: ENDINGS id once played
+		"fair_day": 0, "election_retry": 0, "ending": "", "ending_day": 0, "growth": 0, "funded": 0} ## growth: free-play town growth announced (town_growth); fair_day: the Governor's Fair (0 = not set); ending: ENDINGS id once played
 
 
 ## Today's passengers on the platform (deterministic per day): [{fake, tell, name, line, look}], tell "" when real.
@@ -466,7 +466,8 @@ const REQUEST_SHARE := 0.6 ## share of free-play days with a resident's request
 static func town_growth(day: int, s: Dictionary) -> int:
 	if String(s.get("ending", "")) == "":
 		return 0
-	return clampi((day - int(s.get("ending_day", day))) / GROWTH_DAYS, 0, GROWTH_MAX)
+	# the homestead fund (Game "homestead" upgrade) brings each family GROWTH_DAYS sooner
+	return clampi((day - int(s.get("ending_day", day))) / GROWTH_DAYS + int(s.get("funded", 0)), 0, GROWTH_MAX)
 
 
 ## Free play: today's resident request, deterministic per day: [resident index, drink pick 0..1] or [].
@@ -730,10 +731,14 @@ static func sanitize(src) -> Dictionary:
 		for v in p:
 			s.payments.append(clampi(int(v), Pay.PENDING, Pay.MISSED))
 	for key: String in ["help", "amos", "raids_won", "tonic_day", "quack_days", "tornado_day", "broken",
-			"train_retry", "loco_day", "bank_retry", "bank_day", "bank_drinks", "poor_until", "ghost_until", "nation_retry", "vander_day", "votes_saloon", "votes_baron", "fair_day", "election_retry", "ending_day", "growth"]:
+			"train_retry", "loco_day", "bank_retry", "bank_day", "bank_drinks", "poor_until", "ghost_until", "nation_retry", "vander_day", "votes_saloon", "votes_baron", "fair_day", "election_retry", "ending_day", "growth", "funded"]:
 		var n = src.get(key, 0)
 		if n is int or n is float:
 			s[key] = clampi(int(n), 0, 100000)
+	s.funded = mini(int(s.get("funded", 0)), GROWTH_MAX)
+	var bk = src.get("booked", "")
+	if bk is String and bk in ["festival", "musician_visit", "thirsty_miners"]:
+		s.booked = bk # tomorrow's booked evening (Game.BOOKINGS)
 	var t = src.get("tonic", 0)
 	if t is int or t is float:
 		s.tonic = clampi(int(t), Tonic.NONE, Tonic.DONE)

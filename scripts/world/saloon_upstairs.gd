@@ -238,6 +238,41 @@ func _lights() -> void:
 		world._light(p[0] + Vector3(0, 0.1, 0) - Vector3(sin(p[1]), 0, cos(p[1])) * 0.3, 0.8, 5.0)
 
 
+const LET_ORDER := ["room1", "room2", "room3"] ## the "rooms" upgrade opens them in this order
+var _guests: Node3D
+const GUEST_SPOTS := {
+	"room1": [Vector2(-0.1, -15.55), Vector2(-1.0, -12.8), Vector2(-0.95, -14.3)],
+	"room2": [Vector2(4.4, -15.55), Vector2(5.4, -12.8), Vector2(5.25, -14.3)],
+	"room3": [Vector2(4.4, -2.65), Vector2(3.0, -1.0), Vector2(5.25, -2.0)],
+}
+
+
+static func is_let(id: String) -> bool:
+	var i := LET_ORDER.find(id)
+	return i >= 0 and i < Game.upgrade_level("rooms")
+
+
+## A let room shows its traveller: a carpet bag (trunk), a hat on the bed and a lamp left on.
+func sync_guests() -> void:
+	if not is_instance_valid(_guests):
+		return
+	for c in _guests.get_children():
+		c.queue_free()
+	for id: String in LET_ORDER:
+		if not is_let(id):
+			continue
+		var g: Array = GUEST_SPOTS[id] # nightstand, bag on the floor, hat on the bed
+		world._inst("lantern", Vector3(g[0].x, FLOOR_Y + 0.62, g[0].y), 0.0, _guests)
+		world._inst("suitcase", Vector3(g[1].x, FLOOR_Y, g[1].y), 0.5, _guests)
+		world._inst("hat_cowboy", Vector3(g[2].x, FLOOR_Y + 0.62, g[2].y), 0.7, _guests)
+		var l := OmniLight3D.new()
+		l.light_color = Color("ffc070")
+		l.light_energy = 0.9
+		l.omni_range = 4.0
+		l.position = Vector3(g[0].x, FLOOR_Y + 1.1, g[0].y)
+		_guests.add_child(l)
+
+
 func _furnish() -> void:
 	var y := FLOOR_Y
 	# [model, x, z, yaw, collider size or ZERO]
@@ -278,7 +313,12 @@ func _furnish() -> void:
 		if Game.phase == Game.Phase.PREP:
 			Game.prep_time = Game.PREP_LENGTH - 2.0
 			Game.notify(tr("NOTE_SLEPT")))
-	# room doors: the future rental desk reads here (Game.rooms comes with the economy lot)
+	_guests = Node3D.new()
+	_guests.name = "Guests"
+	body.add_child(_guests)
+	Game.upgrades_changed.connect(sync_guests)
+	sync_guests()
+	# room doors: let rooms (Game "rooms" upgrade, LET_ORDER) show their guest; the others wait for the upgrade
 	for id: String in ROOMS:
 		if ROOMS[id][2]:
 			continue
@@ -288,8 +328,10 @@ func _furnish() -> void:
 		sign.collision_layer = 8
 		body.add_child(sign)
 		var rid := id
-		sign.prompt_fn = func(_p: Player) -> String: return tr("PROMPT_ROOM") % rid.trim_prefix("room")
-		sign.interacted.connect(func(_p: Player) -> void: Game.notify(tr("NOTE_ROOM_SOON")))
+		sign.prompt_fn = func(_p: Player) -> String:
+			return (tr("PROMPT_ROOM_LET") if is_let(rid) else tr("PROMPT_ROOM")) % rid.trim_prefix("room")
+		sign.interacted.connect(func(_p: Player) -> void:
+			Game.notify(tr("NOTE_ROOM_LET") % Game.room_rent() if is_let(rid) else tr("NOTE_ROOM_SOON")))
 
 
 # ------------------------------------------------------------------ helpers

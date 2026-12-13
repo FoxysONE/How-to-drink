@@ -932,6 +932,10 @@ func _open_summary(r: Dictionary) -> void:
 		["SUM_CUSTOMERS", str(r.customers)], ["SUM_SERVED", str(r.served)],
 		["SUM_REVENUE", "$ %d" % r.revenue], ["SUM_TIPS", "$ %d" % r.tips], ["SUM_GOAL_BONUS", "$ %d" % r.bonus],
 		["SUM_EXPENSES", "- $ %d" % r.expenses], ["SUM_WAGES", "- $ %d" % r.wages],
+	]
+	if int(r.get("rooms", 0)) > 0:
+		rows.append(["SUM_RENT", "$ %d  (%d)" % [r.rent, r.rooms]])
+	rows += [
 		["SUM_PROFIT", "$ %d" % r.profit], ["SUM_SATISFACTION", "%d %%" % roundi(r.satisfaction * 100)],
 		["SUM_REPUTATION", "%.1f  >  %.1f" % [r.rep_start, r.reputation]], ["SUM_INCIDENTS", str(r.incidents)],
 	]

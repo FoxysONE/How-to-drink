@@ -1558,3 +1558,26 @@ PROMPT_HITCH,Hitch the horse here,Attacher le cheval ici
 PROMPT_WHISTLE,Whistle for your horse,Siffler votre cheval
 NOTE_HORSE_COMES,Your horse trots back to the rail.,Votre cheval revient au trot jusqu'à la barre.
 NOTE_NO_ROOM_DISMOUNT,No room to get off here.,Pas la place de descendre ici.
+UPG_ROOMS,Let a room upstairs,Louer une chambre à l'étage
+UPG_ROOMS_DESC,"Fix up one more room for travellers: a night's rent every evening, minus linen.","Remettre une chambre en état pour les voyageurs : un loyer chaque soir, moins le linge."
+UPG_TAPS,Brass taps,Robinets en laiton
+UPG_TAPS_DESC,"Better taps and a bigger counter sink: mixing goes faster.","De meilleurs robinets et un plus grand évier : les mélanges vont plus vite."
+UPG_ICEBOX,Icebox,Glacière
+UPG_ICEBOX_DESC,"Ice from the station every morning: cold drinks, happier customers.","De la glace de la gare chaque matin : boissons fraîches, clients plus contents."
+UPG_HOMESTEAD,Fund a homestead,Financer une ferme
+UPG_HOMESTEAD_DESC,"Pay for a family's land and lumber: they settle on the edge of town tomorrow and drink at your bar.","Payer la terre et le bois d'une famille : elle s'installe en bordure de ville demain et boit à votre comptoir."
+UPG_AFTER_FAIR,After the Fair,Après la Foire
+UPG_LEVEL,(%d / %d),(%d / %d)
+BOOK_FESTIVAL,Book a poker night,Organiser une soirée poker
+BOOK_FESTIVAL_DESC,"Tomorrow: posters all over town, more customers, bigger tips.","Demain : des affiches partout, plus de clients, de plus gros pourboires."
+BOOK_MUSICIAN_VISIT,Book a travelling fiddler,Engager un violoneux de passage
+BOOK_MUSICIAN_VISIT_DESC,"Tomorrow: music all evening, customers wait longer.","Demain : de la musique toute la soirée, les clients patientent plus."
+BOOK_THIRSTY_MINERS,Send word to the mine,Prévenir la mine
+BOOK_THIRSTY_MINERS_DESC,"Tomorrow: payday at the mine, the diggers come down thirsty.","Demain : jour de paie à la mine, les mineurs descendent assoiffés."
+BOOK_BUY,Book $%d,Réserver %d $
+BOOK_DONE,Booked,Réservé
+NOTE_BOOKED,Booked for tomorrow: %s.,Réservé pour demain : %s.
+SUM_RENT,Rooms let,Chambres louées
+PROMPT_ROOM_LET,Room %s - let,Chambre %s - louée
+NOTE_ROOM_LET,"A traveller's room tonight: $%d a night, linen extra.","Une chambre de voyageur ce soir : %d $ la nuit, linge en plus."
+SHOP_PAYMENT_SOON,"Keep $%d for Ezra's installment, due on day %d.","Gardez %d $ pour l'échéance d'Ezra, due le jour %d."

@@ -1,3 +1,10 @@
+## 2026-12-13 - Money sinks with a use
+
+- Saloon upgrades: **Let a room upstairs** (3 levels, 260/380/520 $: each let room pays 16 $ + 2 $ per star a night minus 3 $ linen, shown in the day report; the room shows its traveller: hat, suitcase, lamp on), **Brass taps** (300/560 $: mixing x0.8 then x0.65), **Icebox** (340 $: +0.08 satisfaction), **Fund a homestead** (free play, 450..1250 $: a family settles at once = next TownGrowth step, +5 % arrivals, no saloon upkeep).
+- Book tomorrow's evening: poker night (festival, 170 $), travelling fiddler (90 $), word to the mine (130 $); replaces the random event, never a story day; one booking at a time.
+- The upgrade shop reminds Ezra's next installment when it is due within 5 days; multi-level upgrades show their level.
+- econ_sim models the new sinks (`SIM_BASELINE=1` replays the old set) - before/after in docs/ECONOMY.md.
+
 ## 2026-12-13 - Rideable horse (v1)
 
 - New jointed `riding_horse` model (forge, nature.py: Body/Head/Tail/Leg*, saddle, bridle, googly eyes; 960 tris).
