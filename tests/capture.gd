@@ -102,6 +102,32 @@ func _ready() -> void:
 		await _fair()
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "horse": # the rideable horse
+		OUT = "res://docs/look/horse/"
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+		Game.forced_hour = 16.0
+		await _wait(1.5)
+		var h := world.horse
+		await _cam_shot("hitched_saloon", h.global_position + Vector3(3.2, 1.6, 3.4), h.global_position + Vector3(0, 1.0, 0))
+		await _cam_shot("side", h.global_position + Vector3(4.0, 1.2, 0.01), h.global_position + Vector3(0, 1.1, 0))
+		world.player.mount_horse(h)
+		world.player.set_physics_process(false)
+		world.player.global_position = Town.at(Vector3(-6, 0.05, 8))
+		world.player.rotation.y = -PI / 2.0
+		world.player.camera.position.y = Player.RIDE_EYE
+		world.player.camera.rotation.x = -0.12
+		h.gait_speed = Horse.GALLOP
+		await _wait(0.5)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "riding_view.png"))
+		print("SHOT riding_view")
+		h.set_process(false)
+		h.gait_speed = Horse.GALLOP
+		h._phase = 1.2
+		h._animate(0.0)
+		await _cam_shot("gallop_pose", h.global_position + Vector3(0.01, 1.8, 5.0), h.global_position + Vector3(0, 1.2, 0))
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "growth": # free play: Dusty Spur grown to step 5
 		OUT = "res://docs/look/growth/"
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))

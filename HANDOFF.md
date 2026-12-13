@@ -1,3 +1,5 @@
+**Horse (2026-12-13):** `Horse` + `Player.mount_horse/dismount`, `SaloonWorld._add_horse` (rails `Hitch_saloon`, `Hitch_stable`), `Game.horse` saved, layers 5/6 (CLAUDE.md). Next: horse tuning after playtest; stall service in the stable could feed/brush it.
+
 **Town growth (2026-12-13):** `TownGrowth.SITES / EXTRAS / SETTLERS` (design coordinates through `Town.at`), `SaloonWorld.sync_growth()` (PREP + load), settlers use `TownSim.GATES[<site>]` as home. Replace `TownGrowth._cabin` with the house model when the concepts land.
 
 **LOT 7 (2026-12-13):** `Telemetry` autoload (`scripts/autoload/telemetry.gd`, logger `telemetry_logger.gd`), `Settings.telemetry`; `DebugCommands.run(world, line)` (`scripts/debug/`), console added by SaloonWorld in debug builds; `Game.debug_ending` forces the confrontation (cleared by `fair_end`). Checklist: PLAYTEST_CHECKLIST.md.

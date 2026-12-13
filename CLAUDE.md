@@ -28,7 +28,7 @@
 - Interactables: any node with `get_prompt(player) -> String` and `interact(player)`. Use `Interactable.make()` for props; no per-object input code.
 - Every user-facing string goes through `tr()` with a key in `localization/strings.csv` (en + fr).
 - Avoid fancy Unicode glyphs in UI text (default font coverage); use plain ASCII markers.
-- Physics layers: 1 world, 2 player, 3 npc, 4 interact-only.
+- Physics layers: 1 world, 2 player, 3 npc, 4 interact-only, 5 mount-block (doorways, mounted player only), 6 parked horse (player on foot only).
 - Run `tools/run_tests.ps1` before every commit; add a test for new non-trivial logic.
 - After each step update CHANGELOG.md, TASKS.md, TEST_REPORT.md, BUGS.md and HANDOFF.md, then commit.
 - Never claim a test ran if it did not. Gameplay fun and real-hardware FPS need human testing.

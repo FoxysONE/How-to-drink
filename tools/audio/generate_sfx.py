@@ -188,3 +188,39 @@ write("wind_loop", loop_noise(8.0, 0.02, 0.25, 0.7))
 write("piano_loop", piano_loop())
 write("piano_night", piano_loop(78, NIGHT_CHORDS, NIGHT_MELODY, 0.42, 0.3))
 write("success", jingle())
+
+
+def hoof(seed, hard=True):
+    """One hoof clop: a hollow wooden knock (two resonances) over a short gritty thump."""
+    r = random.Random(seed)
+    n = int(SR * 0.14)
+    noise = lowpass([r.uniform(-1, 1) for _ in range(n)], 0.35 if hard else 0.12)
+    f1, f2 = r.uniform(380, 460), r.uniform(900, 1100)
+    out = []
+    for i in range(n):
+        t = i / SR
+        knock = (math.sin(2 * math.pi * f1 * t) * 0.7 + math.sin(2 * math.pi * f2 * t) * 0.3) * math.exp(-t / 0.018)
+        out.append((knock * (1.0 if hard else 0.35) + noise[i] * 0.5) * env(i, n, 0.001, 0.035))
+    return out
+
+
+def snort(seed):
+    """Horse snort: a breathy noise burst through a fluttering lip filter, then a low rumble tail."""
+    r = random.Random(seed)
+    n = int(SR * 0.75)
+    raw = [r.uniform(-1, 1) for _ in range(n)]
+    out, y = [], 0.0
+    for i in range(n):
+        t = i / SR
+        k = 0.08 + 0.06 * (0.5 + 0.5 * math.sin(2 * math.pi * 28 * t))  # lip flutter
+        y += k * (raw[i] - y)
+        rumble = math.sin(2 * math.pi * (70 + 20 * math.sin(2 * math.pi * 3 * t)) * t) * 0.3
+        out.append((y * 1.4 + rumble * min(1.0, t * 4)) * env(i, n, 0.02, 0.25))
+    return out
+
+
+# horse (horse.gd): clops on hard ground, softer on sand, and a snort on mount / dismount
+for k in range(1, 4):
+    write("hoof_%d" % k, hoof(400 + k))
+    write("hoof_sand_%d" % k, hoof(410 + k, hard=False))
+write("horse_snort", snort(420))

@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_fair_world, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause, test_free_play, test_playtest_tools, test_upstairs, test_town_growth]
+		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_fair_world, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause, test_free_play, test_playtest_tools, test_upstairs, test_town_growth, test_horse]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -2705,6 +2705,72 @@ func test_town_growth() -> void:
 		check(path.size() > 1 and path[-1].distance_to(dp) < 0.8, "the door of %s is reachable through its gate" % id)
 	for k: String in ["DLG_SETTLER_ABNER_1", "DLG_SETTLER_ROSA_F", "GROWTH_SIGN_LOTS"]:
 		check(tr(k) != k, "%s is written" % k)
+	Game.reset_new_game()
+	w.queue_free()
+	await _frames(2)
+
+
+## The horse: mount, gallop (faster than running), doorways blocked on horseback, dismount beside it,
+## hitch at the stable and whistle back to the saloon, saved position.
+func test_horse() -> void:
+	Game.reset_new_game()
+	var w: SaloonWorld = load("res://scenes/game.tscn").instantiate()
+	add_child(w)
+	w.story.enabled = false
+	w._spawn_timer = 99999.0
+	await _frames(3)
+	var h := w.horse
+	var p := w.player
+	check(h != null and h.global_position.distance_to(Horse.SALOON_HITCH) < 0.1, "the horse waits at the saloon rail")
+	check(h._legs.size() == 4 and h._head != null and h._tail != null, "the riding horse model is jointed")
+	check(h._prompt.get_prompt(p) == tr("PROMPT_MOUNT"), "it offers a ride")
+	p.global_position = h.global_position + Vector3(1.5, 0.05, 0)
+	p.mount_horse(h)
+	check(p.mount == h and h.rider == p and p.collision_mask & Player.MOUNT_BLOCK, "mounted")
+	p.set_physics_process(false)
+	# gallop down the street for one second
+	p.global_position = Town.at(Vector3(0, 0.05, 8))
+	p.rotation.y = -PI / 2.0 # facing +X
+	for i in 60:
+		p.velocity = p.transform.basis * Vector3(0, 0, -Horse.GALLOP)
+		p.velocity.y = -1.0
+		p.move_and_slide()
+		await get_tree().physics_frame
+	await _frames(1)
+	var ran := Town.at(Vector3(0, 0, 8)).distance_to(Vector3(p.global_position.x, 0, p.global_position.z))
+	check(ran > Player.RUN * 1.2, "galloping covers more ground than running (%.1f m in 1 s)" % ran)
+	check(h.global_position.distance_to(p.global_position) < 0.01 and h.gait_speed > Horse.TROT, "the horse follows the rider at a gallop")
+	# a doorway stops a rider: push into the saloon's front door from the street
+	p.global_position = Vector3(0, 0.05, 2.0)
+	p.rotation.y = 0.0
+	for i in 60:
+		p.velocity = Vector3(0, -1.0, -Horse.TROT)
+		p.move_and_slide()
+		await get_tree().physics_frame
+	check(p.global_position.z > 0.0, "no riding into the saloon (z %.2f)" % p.global_position.z)
+	# dismount in the street: beside the horse, on foot again
+	p.global_position = Town.at(Vector3(0, 0.05, 8))
+	await get_tree().physics_frame
+	check(p.dismount(), "dismount in the street")
+	check(p.mount == null and h.rider == null and p._shape.height == Player.STAND_HEIGHT and p.collision_mask == 1 | Horse.BODY_LAYER, "on foot again")
+	var gap := Vector2(p.global_position.x - h.global_position.x, p.global_position.z - h.global_position.z).length()
+	check(gap > 1.0 and gap < 2.5, "stepped down beside the horse (%.2f m)" % gap)
+	check(Game.horse.get("at", "x") == "" and absf(float(Game.horse.x) - h.global_position.x) < 0.05, "left in the open: saved there")
+	# hitch at the stable, then whistle it back to the saloon
+	h.park("stable")
+	check(Game.horse.at == "stable" and h.global_position.distance_to(h.hitch("stable")[0]) < 0.1, "hitched at the stable")
+	var map := w.get_world_3d().navigation_map
+	var st: Vector3 = h.hitch("stable")[0]
+	var near := NavigationServer3D.map_get_closest_point(map, st)
+	check(Vector2(near.x - st.x, near.z - st.z).length() < 2.0, "the stable rail stands by open ground")
+	var post := w.get_node("Hitch_saloon") as Interactable
+	check(post.get_prompt(p) == tr("PROMPT_WHISTLE"), "the saloon rail offers a whistle")
+	post.interact(p)
+	check(Game.horse.at == "saloon" and h.global_position.distance_to(Horse.SALOON_HITCH) < 0.1, "the horse comes back to the saloon")
+	var saved := Game.to_dict()
+	Game.horse = {}
+	Game.from_dict(saved)
+	check(Game.horse.get("at", "") == "saloon", "the horse's place is saved")
 	Game.reset_new_game()
 	w.queue_free()
 	await _frames(2)

@@ -49,11 +49,17 @@ var _roll := 0.0      # camera lean into strafes
 var tilt := 0.0 ## extra camera roll set from outside (tornado shake)
 var _base_fov := 75.0
 var _last_prompt := ""
+var mount: Horse = null ## riding (mount_horse / dismount)
+var _ride_box: CollisionShape3D
+const RIDE_EYE := 2.5
+const RIDE_HEIGHT := 2.7
+const RIDE_ACCEL := 3.2 ## a horse picks up speed and stops with some weight
+const MOUNT_BLOCK := 16 ## physics layer 5: doorways a horse cannot go through (Building, saloon door)
 
 
 func _ready() -> void:
 	collision_layer = 2
-	collision_mask = 1
+	collision_mask = 1 | Horse.BODY_LAYER
 	_shape = CapsuleShape3D.new()
 	_shape.radius = 0.32
 	_shape.height = STAND_HEIGHT
@@ -93,6 +99,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if target and target.has_method("interact") and target.get_prompt(self) != "":
 			target.interact(self)
 			_refresh_prompt(true)
+		elif mount:
+			dismount()
 	elif event.is_action_pressed("drop") and held != "":
 		if held in Game.DRINKS:
 			Game.notify_minor(tr("NOTE_POURED"))
@@ -111,20 +119,23 @@ func _physics_process(delta: float) -> void:
 			_pitch = clampf(_pitch - look.y * delta * 2.0 * Settings.look_speed * (-1.0 if Settings.invert_y else 1.0), -1.45, 1.45)
 			camera.rotation.x = _pitch
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if active else Vector2.ZERO
-	var want_crouch := active and Input.is_action_pressed("crouch")
+	var want_crouch := active and Input.is_action_pressed("crouch") and mount == null
 	if want_crouch != crouching and (want_crouch or not test_move(global_transform, Vector3.UP * (STAND_HEIGHT - CROUCH_HEIGHT))):
 		crouching = want_crouch
 		_shape.height = CROUCH_HEIGHT if crouching else STAND_HEIGHT
 		_col.position.y = _shape.height / 2
 	_air_t = 0.0 if is_on_floor() else _air_t + delta
 	_jump_buf = JUMP_BUFFER if active and Input.is_action_just_pressed("jump") else maxf(0.0, _jump_buf - delta)
-	if _jump_buf > 0.0 and _air_t < COYOTE and not crouching and velocity.y <= 0.01:
+	if _jump_buf > 0.0 and _air_t < COYOTE and not crouching and velocity.y <= 0.01 and mount == null:
 		velocity.y = JUMP
 		_jump_buf = 0.0
 		_air_t = COYOTE # no second jump from the coyote window
 	var speed := (CROUCH if crouching else (RUN if active and Input.is_action_pressed("sprint") else WALK)) * Game.skill_mult("speed")
+	if mount: # crouch = walk, default = trot, sprint = gallop; no strafing gallop
+		speed = Horse.WALK if active and Input.is_action_pressed("crouch") else (Horse.GALLOP if active and Input.is_action_pressed("sprint") else Horse.TROT)
+		input.x *= 0.4
 	var dir := (transform.basis * Vector3(input.x, 0, input.y)).normalized()
-	var k := (ACCEL if dir != Vector3.ZERO else DECEL) if is_on_floor() else AIR
+	var k := ((ACCEL if dir != Vector3.ZERO else DECEL) if mount == null else RIDE_ACCEL) if is_on_floor() else AIR
 	var w := 1.0 - exp(-k * delta) # frame-rate independent ease toward the wanted velocity
 	velocity.x = lerpf(velocity.x, dir.x * speed, w)
 	velocity.z = lerpf(velocity.z, dir.z * speed, w)
@@ -140,7 +151,7 @@ func _physics_process(delta: float) -> void:
 		if _walked > 4.0:
 			Game.tutorial_event("moved")
 	_bob += delta * flat_speed * 2.2 if moving else 0.0
-	var eye := CROUCH_EYE if crouching else EYE
+	var eye := RIDE_EYE if mount else (CROUCH_EYE if crouching else EYE)
 	var m := Settings.motion
 	if is_on_floor() and _was_air:
 		_dip = clampf(_fall_v * 0.012, 0.015, 0.09) # a small hop barely dips, a real fall lands heavier
@@ -151,6 +162,9 @@ func _physics_process(delta: float) -> void:
 	camera.rotation.z = _roll + tilt
 	camera.position.y = lerpf(camera.position.y, eye + (sin(_bob) * 0.035 * m if moving else 0.0) - _dip * m, clampf(delta * 12, 0, 1))
 	var running := active and Input.is_action_pressed("sprint") and flat_speed > 4.0
+	if mount: # the horse's own rhythm replaces the walking bob and the boots
+		running = flat_speed > Horse.TROT + 1.0
+		_step_dist = 0.0
 	camera.fov = lerpf(camera.fov, _base_fov + (5.0 * m if running else 0.0), clampf(delta * 6, 0, 1))
 	_kick = move_toward(_kick, 0.0, delta * 7.0)
 	_pop = move_toward(_pop, 0.0, delta * 5.0)
@@ -229,6 +243,77 @@ func held_name() -> String:
 	if held == "dirty_mugs":
 		return tr("ITEM_DIRTY")
 	return ""
+
+
+## Gets on the horse: taller body (capsule + a box for its length), no doors (MOUNT_BLOCK), higher camera.
+func mount_horse(h: Horse) -> void:
+	if mount or h == null or h.rider:
+		return
+	set_held("")
+	mount = h
+	global_position = Vector3(h.global_position.x, global_position.y, h.global_position.z)
+	rotation.y = h.rotation.y
+	velocity = Vector3.ZERO
+	_shape.height = RIDE_HEIGHT
+	_shape.radius = 0.4
+	_col.position.y = RIDE_HEIGHT / 2
+	if _ride_box == null:
+		_ride_box = CollisionShape3D.new()
+		var b := BoxShape3D.new()
+		b.size = Vector3(0.7, 0.9, Horse.LENGTH - 0.2)
+		_ride_box.shape = b
+		_ride_box.position = Vector3(0, 1.3, 0)
+		add_child(_ride_box)
+	_ride_box.disabled = false
+	collision_mask = 1 | MOUNT_BLOCK
+	h.set_rider(self)
+	_refresh_prompt(true)
+
+
+## Gets off: the horse stays where it is (or hitched at `hitch_id`), the player steps down beside it.
+## Returns false when there is no room on either side (try again elsewhere).
+func dismount(hitch_id := "", force := false) -> bool:
+	if mount == null:
+		return false
+	var h := mount
+	var spot := Vector3.INF
+	for side: Vector3 in [-basis.x, basis.x, basis.z, -basis.z]:
+		var p := global_position + side.normalized() * (1.3 if absf(side.normalized().dot(basis.z)) < 0.5 else 1.9)
+		if force or _stand_free(p):
+			spot = p
+			break
+	if spot == Vector3.INF:
+		Game.notify_minor(tr("NOTE_NO_ROOM_DISMOUNT"))
+		return false
+	var horse_at := global_position
+	mount = null
+	_ride_box.disabled = true
+	_shape.radius = 0.32
+	_shape.height = STAND_HEIGHT
+	_col.position.y = STAND_HEIGHT / 2
+	collision_mask = 1 | Horse.BODY_LAYER
+	velocity = Vector3.ZERO
+	global_position = spot
+	h.set_rider(null)
+	h.global_position = Vector3(horse_at.x, 0.0, horse_at.z) if horse_at.y < 0.5 else horse_at
+	if hitch_id != "":
+		h.park(hitch_id)
+	else:
+		Game.set_horse(h.global_position, h.rotation.y, "")
+	_refresh_prompt(true)
+	return true
+
+
+func _stand_free(p: Vector3) -> bool:
+	var q := PhysicsShapeQueryParameters3D.new()
+	var c := CapsuleShape3D.new()
+	c.radius = 0.34
+	c.height = STAND_HEIGHT
+	q.shape = c
+	q.transform = Transform3D(Basis(), p + Vector3(0, STAND_HEIGHT / 2 + 0.05, 0))
+	q.collision_mask = 1
+	q.exclude = [get_rid()]
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
 
 
 ## Wooden floor under the player: the saloon or any building interior (footstep sound by surface).

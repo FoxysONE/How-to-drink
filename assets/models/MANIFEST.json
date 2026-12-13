@@ -2321,6 +2321,27 @@
   ],
   "within_budget": true
  },
+ "riding_horse": {
+  "family": "animals",
+  "tris": 960,
+  "budget": 2500,
+  "size_m": [
+   0.93,
+   3.154,
+   2.107
+  ],
+  "materials": [
+   "charcoal",
+   "cloth_red",
+   "cream",
+   "fur",
+   "fur_dark",
+   "iron",
+   "leather",
+   "white"
+  ],
+  "within_budget": true
+ },
  "rock": {
   "family": "legacy",
   "tris": 60,

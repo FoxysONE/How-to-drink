@@ -28,6 +28,8 @@ func _ready() -> void:
 	cam.fov = 50.0
 	world.add_child(cam)
 	cam.make_current()
+	if world.player.mount: # cutscenes stage the owner on foot
+		world.player.dismount("", true)
 	_player_mode = world.player.process_mode
 	_ui_mode = world.ui.process_mode
 	world.player.process_mode = Node.PROCESS_MODE_DISABLED

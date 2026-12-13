@@ -127,6 +127,50 @@ def cow():
         _leg(root, n, x, y, 0.82, 0.07, 0.15, "fur", hoof="charcoal", hock=hk)
 
 
+@asset(family="animals", budget=2500)
+def riding_horse():
+    """The player's mount, 2.3 m long, withers 1.5 m: deep barrel, arched neck, big goofy head, saddle and
+    bridle. Jointed like the other animals (Body, Head, Tail, Leg*) so animal.gd and horse.gd animate it."""
+    root = empty("riding_horse")
+    b = Part("Body")
+    b.loft("fur", [((0, -0.95, 1.18), 0, 0), ((0, -0.9, 1.2), 0.24, 0.26), ((0, -0.62, 1.24), 0.34, 0.36),
+                   ((0, -0.15, 1.2), 0.36, 0.38), ((0, 0.3, 1.24), 0.35, 0.4), ((0, 0.62, 1.32), 0.28, 0.34),
+                   ((0, 0.78, 1.42), 0.18, 0.22)], seg=8)
+    # neck rises to the poll; mane along its crest
+    b.loft("fur", [((0, 0.55, 1.35), 0.2, 0.24), ((0, 0.8, 1.6), 0.16, 0.2), ((0, 0.98, 1.86), 0.13, 0.15),
+                   ((0, 1.06, 1.98), 0.11, 0.12)], seg=7)
+    b.loft("fur_dark", [((0, 0.5, 1.6), 0.03, 0.05), ((0, 0.74, 1.8), 0.05, 0.08), ((0, 0.95, 2.04), 0.04, 0.07),
+                        ((0, 1.02, 2.12), 0, 0)], seg=4, side=(1, 0, 0))
+    # saddle: blanket draped over the back, seat, cantle, horn, stirrups
+    b.add("box", "cloth_red", (0, -0.1, 1.47), (0.8, 0.6, 0.06), bevel=0.02)
+    for sx in (-1, 1):
+        b.add("box", "cloth_red", (sx * 0.38, -0.1, 1.3), (0.05, 0.6, 0.34))
+    b.add("box", "leather", (0, -0.12, 1.53), (0.5, 0.5, 0.1), bevel=0.04)
+    b.add("box", "leather", (0, -0.34, 1.62), (0.42, 0.08, 0.16), bevel=0.03)
+    b.add("cyl", "leather", (0, 0.12, 1.63), (0.08, 0.08, 0.14))
+    for sx in (-1, 1):
+        b.add("box", "leather", (sx * 0.42, -0.1, 1.2), (0.03, 0.06, 0.4))
+        b.add("box", "iron", (sx * 0.44, -0.1, 0.98), (0.05, 0.14, 0.04), bevel=-1)
+    b.build(parent=root)
+    h = Part("Head")
+    h.loft("fur", [((0, 1.02, 2.0), 0.13, 0.13), ((0, 1.18, 1.98), 0.15, 0.15), ((0, 1.38, 1.84), 0.13, 0.13),
+                   ((0, 1.5, 1.74), 0.13, 0.11), ((0, 1.55, 1.71), 0.08, 0.07), ((0, 1.57, 1.7), 0, 0)], seg=8,
+           materials=["fur", "fur", "cream", "cream", "cream"])
+    _eyes(h, 0.12, 1.14, 2.04, 0.045)  # big googly eyes: caricature
+    for sx in (-1, 1):
+        h.add("cone", "fur", (sx * 0.07, 1.04, 2.17), (0.08, 0.06, 0.14))
+        h.add("box", "leather", (sx * 0.13, 1.3, 1.9), (0.02, 0.32, 0.03))  # bridle cheek strap
+    h.add("box", "leather", (0, 1.3, 2.01), (0.28, 0.03, 0.03))
+    h.loft("leather", [((0, 1.4, 1.9), 0.012, 0.012), ((0, 0.95, 1.7), 0.012, 0.012), ((0, 0.3, 1.74), 0.012, 0.012)], seg=4)  # reins
+    h.build(parent=root, origin=(0, 1.0, 1.95))
+    t = Part("Tail")
+    t.loft("fur_dark", [((0, -0.92, 1.28), 0.05, 0.05), ((0, -1.06, 1.1), 0.09, 0.07), ((0, -1.1, 0.8), 0.08, 0.06),
+                        ((0, -1.08, 0.6), 0.04, 0.03), ((0, -1.07, 0.55), 0, 0)], seg=5)
+    t.build(parent=root, origin=(0, -0.92, 1.28))
+    for n, x, y, hk in (("LegFL", -0.2, 0.5, 0.0), ("LegFR", 0.2, 0.5, 0.0), ("LegBL", -0.21, -0.62, -0.1), ("LegBR", 0.21, -0.62, -0.1)):
+        _leg(root, n, x, y, 1.02, 0.075, 0.16, "fur", hoof="charcoal", hock=hk)
+
+
 # ------------------------------------------------------------------ vegetation
 @asset(family="vegetation", budget=600)
 def saguaro():

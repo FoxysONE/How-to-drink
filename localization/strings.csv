@@ -1553,3 +1553,8 @@ DLG_SETTLER_ROSA_2,"Last house on the street. Best view of the canyon.","Derniè
 DLG_SETTLER_ROSA_3,"They say this town was nothing before you.","On dit que cette ville n'était rien avant vous."
 DLG_SETTLER_ROSA_F,"Dusty Spur feels like home. Thanks to you.","Dusty Spur, c'est chez moi maintenant. Grâce à vous."
 GROWTH_SIGN_LOTS,LOTS FOR SALE,TERRAINS À VENDRE
+PROMPT_MOUNT,Ride the horse,Monter à cheval
+PROMPT_HITCH,Hitch the horse here,Attacher le cheval ici
+PROMPT_WHISTLE,Whistle for your horse,Siffler votre cheval
+NOTE_HORSE_COMES,Your horse trots back to the rail.,Votre cheval revient au trot jusqu'à la barre.
+NOTE_NO_ROOM_DISMOUNT,No room to get off here.,Pas la place de descendre ici.

@@ -58,7 +58,7 @@ Owner validated (2026-12-12): the postponable Fair and the endings, with an 8th 
 - [x] 1 Saloon upstairs, option A (stair, gallery, trusses, chandelier, rooms, owner's room, balcony, layout fitting)
 - [ ] 2 Bank, barber, hotel, houses: waiting for the concept sheets in assets/concepts/ville/
 - [x] 3 Visible town growth (cabins, fences, outbuildings, settlers, business signs) on the 5 steps
-- [ ] 4 Rideable horse
+- [x] 4 Rideable horse (v1: mount, 3 gaits, doorway blocks, rails at saloon and stable, saved)
 - [ ] 5 Money sinks with visible benefits, sim before/after
 - [ ] 6 HUD/GUI mockups: map, journal, ending, confrontation
 - [ ] 7 Game feel and audio pass

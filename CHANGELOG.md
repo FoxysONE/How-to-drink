@@ -1,3 +1,12 @@
+## 2026-12-13 - Rideable horse (v1)
+
+- New jointed `riding_horse` model (forge, nature.py: Body/Head/Tail/Leg*, saddle, bridle, googly eyes; 960 tris).
+- `Horse` (scripts/npc/horse.gd): E to mount; ride at walk (crouch), trot (default) or gallop (sprint); procedural gaits (diagonal pairs, gallop sequence, body rock, head nod, tail lift); hoof clops (wood vs sand) and a snort, generated in tools/audio/generate_sfx.py.
+- Player riding mode: taller capsule plus a body-length box, eye 2.5 m, heavier acceleration, FOV kick at a gallop; E with nothing targeted gets off beside the horse (checks room on both sides).
+- Doorways: every SwingDoor carries a wall on physics layer 5 that only a mounted player hits, so no riding into buildings. Cutscenes and duels put the owner on foot first.
+- Hitching rails at the saloon and the stable: hitch there, or whistle the horse back from the other rail. Position and rail saved in `Game.horse`.
+- Captures: docs/look/horse/.
+
 ## 2026-12-13 - Dusty Spur grows where you can see it
 
 - `TownGrowth` (`scripts/world/town_growth.gd`, built by `SaloonWorld.sync_growth` each morning of free play): the 5 growth steps now settle a family each on an expansion site at the edge of town: a cabin (code-built placeholder until the owner's house concepts), a fenced yard with a gate, sheds, a laundry line, a wagon and goods by the station, a smithy corner (trough, anvil), a LOTS FOR SALE sign; six newcomers (`TownSim.add_settler`) live in the cabins, with their own lines (DLG_SETTLER_*).

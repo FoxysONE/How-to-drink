@@ -47,6 +47,8 @@ static func outcome(player_shot: float, draw_at: float, opponent_shot: float) ->
 
 
 func run() -> void:
+	if world.player.mount:
+		world.player.dismount("", true)
 	rng.randomize()
 	reaction = rng.randf_range(0.42, 0.7)
 	customer.visible = false

@@ -59,6 +59,17 @@ func _ready() -> void:
 	add_child(area)
 	area.body_entered.connect(_on_enter)
 	area.body_exited.connect(func(b: Node3D) -> void: _bodies.erase(b))
+	# no horse through a doorway: a wall on physics layer 5 that only a mounted player collides with
+	var block := StaticBody3D.new()
+	block.collision_layer = Player.MOUNT_BLOCK
+	block.collision_mask = 0
+	var bs := CollisionShape3D.new()
+	var bb := BoxShape3D.new()
+	bb.size = Vector3(width + 0.4, 3.2, 0.3)
+	bs.shape = bb
+	bs.position.y = 1.6
+	block.add_child(bs)
+	add_child(block)
 
 
 ## A shove from outside (tornado gusts): the leaves swing and spring back.

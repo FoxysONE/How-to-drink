@@ -26,6 +26,7 @@ var env: Environment
 var sun: DirectionalLight3D
 var lights: Array[OmniLight3D] = []
 var upstairs: SaloonUpstairs
+var horse: Horse ## the player's mount (_add_horse)
 var growth: TownGrowth ## free play: the visible growth of Dusty Spur (sync_growth)
 var rng := RandomNumberGenerator.new()
 
@@ -131,6 +132,7 @@ func _ready() -> void:
 		player.name = "Player"
 		add_child(player)
 		player.global_position = Vector3(0, 0.05, -2.8)
+		_add_horse()
 		for an: Animal in $Animals.get_children():
 			an.player = player
 		ui = GameUI.new()
@@ -1101,6 +1103,35 @@ func _refresh_layout() -> void:
 			body.collision_layer = 0
 	_shown_ids = shown
 	_layout_shown = true
+
+
+## The player's horse (Horse) and the two rails where it can be hitched or fetched with a whistle.
+func _add_horse() -> void:
+	horse = Horse.new()
+	horse.world = self
+	add_child(horse)
+	horse.place_from_save()
+	for id: String in ["saloon", "stable"]:
+		var t := horse.hitch(id)
+		var post := Interactable.make(Vector3(2.4, 1.6, 1.6), Vector3(0, 0.8, 0))
+		post.name = "Hitch_" + id
+		post.collision_layer = 8
+		add_child(post)
+		post.global_position = t[0] + Vector3(-sin(t[1]), 0, -cos(t[1])) * 1.4 # at the rail, in front of the horse
+		post.prompt_fn = func(p: Node) -> String:
+			if not p is Player:
+				return ""
+			if (p as Player).mount:
+				return tr("PROMPT_HITCH")
+			return tr("PROMPT_WHISTLE") if horse.rider == null and horse.parked_at() != id else ""
+		post.interacted.connect(func(p: Node) -> void:
+			var pl := p as Player
+			if pl.mount:
+				pl.dismount(id)
+			elif horse.rider == null:
+				horse.park(id)
+				Game.sfx("horse_snort", horse.global_position, -4.0)
+				Game.notify_minor(tr("NOTE_HORSE_COMES")))
 
 
 ## Free play: builds the town growth steps reached so far (Story.town_growth), then rebakes once.

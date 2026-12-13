@@ -176,6 +176,7 @@ var skills := {}        # skill id -> level
 var spent_points := 0
 var achievements := {}  # id -> true
 var collection := {}    # drink id -> servings sold (the collection book)
+var horse := {}         # the player's horse: {"x", "z", "yaw", "at": hitch id or ""} (Horse), saved
 var reserved := {}   # drink id -> customers waiting for it (runtime only)
 var _rested_day := 0
 var total_stats := {"customers": 0, "earned": 0}
@@ -239,6 +240,7 @@ func reset_new_game() -> void:
 	spent_points = 0
 	achievements = {}
 	collection = {}
+	horse = {}
 	buffs = {}
 	inventory = {}
 	pantry = {"wheat": 6, "hops": 6}
@@ -1657,12 +1659,17 @@ func end_cutscene() -> void:
 
 
 # ------------------------------------------------------------------ save/load
+## Where the horse is (Horse): position and yaw, and the rail it is hitched to ("" = left in the open).
+func set_horse(pos: Vector3, yaw: float, at := "") -> void:
+	horse = {"x": snappedf(pos.x, 0.01), "z": snappedf(pos.z, 0.01), "yaw": snappedf(yaw, 0.001), "at": at}
+
+
 func to_dict() -> Dictionary:
 	return {"version": SAVE_VERSION, "money": money, "reputation": reputation, "day": day,
 		"upgrades": upgrades, "total_stats": total_stats, "friendship": friendship,
 		"inventory": inventory, "pantry": pantry, "containers": containers, "licenses": licenses, "bank": bank, "loan": loan,
 		"brewing": brewing, "orders": orders, "parcels": parcels,
-		"furniture": furniture, "staff": staff, "event": event, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "story": story, "saved_at": Time.get_datetime_string_from_system()}
+		"furniture": furniture, "staff": staff, "event": event, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "horse": horse, "story": story, "saved_at": Time.get_datetime_string_from_system()}
 
 
 func from_dict(d: Dictionary) -> bool:
@@ -1671,6 +1678,7 @@ func from_dict(d: Dictionary) -> bool:
 		return false
 	money = int(d.get("money", START_MONEY))
 	reputation = clampf(float(d.get("reputation", 1.0)), 0.0, 5.0)
+	horse = d.get("horse", {}) if d.get("horse") is Dictionary else {}
 	day = maxi(1, int(d.get("day", 1)))
 	upgrades = {}
 	var u = d.get("upgrades", {})

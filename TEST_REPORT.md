@@ -1,3 +1,8 @@
+## 2026-12-13 - Horse
+
+- `tools/run_tests.ps1`: **1330 passed, 0 failed**. New `test_horse`: waits at the saloon rail, jointed model, mount, gallop covers more than running, horse follows the rider, saloon doorway blocks the rider, dismount beside it, on-foot shape restored, open-ground and stable hitch saved, whistle back, save round trip.
+- Not tested by a human: riding feel, camera comfort, gallop speed in the streets.
+
 ## 2026-12-13 - Town growth
 
 - `tools/run_tests.ps1`: **1314 passed, 0 failed**. New `test_town_growth`: sites off lots/street/each other and inside the play area, no growth during the campaign, 2 cabins at day 52, all 5 steps and each settler once at day 90, every cabin door reachable on the navmesh.
