@@ -1,3 +1,12 @@
+## 2026-12-13 - Owner playtest 1: drinking, the endless tray, dominoes at a table, the hitch rope
+
+- Drinking: H or right click drinks the glass in hand (or the tray's top glass): it rises to the mouth and is gone. Drunkenness (`Player.drunk`, 0..3, shots hit harder, wears off): the view rolls, the legs drift, the FOV widens.
+- Tray (`Tray`): take one from the counter by the taps, the taps and the bar menu then fill it without limit. Glasses fill a layer of 7, then stack; the stack sways like a spring as you start, stop and turn (more when drunk), and a stack of 3+ layers that swings too far drops its top glass, which breaks. Customers are served from it; G throws the whole tray; putting it back returns bought drinks to the shelf.
+- Dominoes: a real table in the front-right corner with an old-timer seated behind his tiles and the line of play; E on the near chair (the old nightstand by the stair is gone).
+- Horse: a hitched horse shows its lead rope from the bridle to the rail.
+- Price board narrowed and recentred clear of the open/closed sign; captures in docs/look/playtest1/ (`CAPTURE_ONLY=playtest1`).
+- Owner concept sheets added: assets/concepts/ville/armurerie.png, cave.png, mine.png.
+
 ## 2026-12-13 - Bank, barber, hotel and houses from the owner's concept sheets
 
 - New models from assets/concepts/ville/: town_bank2, town_barber, town_hotel2 (with their hall props) and the six-house pack (house_pioneer, house_family, house_baywindow, house_duplex, house_rancher, house_stilts) + yard accessories (outhouse, woodshed, laundry, gate, log pile, pergola).

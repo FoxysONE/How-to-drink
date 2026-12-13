@@ -1,3 +1,8 @@
+## 2026-12-13 - Drinking, tray, dominoes, rope
+
+- Headless suite (private log): **1391 passed, 0 failed**. New `test_tray_drink_dominoes`: drinking raises drunkenness, 31 glasses in 5 layers, a customer served from the tray, a tall stack shoved back and forth drops its top glass while a single layer never does, the tray goes back, the domino table has its opponent, the rope shows only while hitched and reaches the rail.
+- Looked at on screen (docs/look/playtest1/): hall from the door and from the back (wallpaper, 5 tables), domino table, price board, wash tub, facade name board, horse rope, tray with 24 glasses. Not played by a human: the feel of the sway and of drunkenness needs the owner.
+
 ## 2026-12-13 - Concept buildings
 
 - `tools/run_tests.ps1`: **1377 passed, 0 failed** (after the navigation fixes; first run had 4 failures: bank/hotel interiors unreachable, hotel upper floor, banker route).

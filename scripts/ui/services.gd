@@ -304,7 +304,7 @@ static func _bar(ui: GameUI, box: VBoxContainer, again: Callable) -> void:
 			(have > 0 and _hands_free(ui)) or (have == 0 and mixable), func() -> void:
 				if have > 0:
 					if Game.take_serving(id):
-						_player(ui).set_held(id)
+						_player(ui).take_drink(id)
 						ui.close_modal()
 					return
 				var err := Game.start_mix(id)
@@ -325,7 +325,7 @@ static func _player(ui: GameUI) -> Player:
 
 static func _hands_free(ui: GameUI) -> bool:
 	var p := _player(ui)
-	return p != null and p.held == ""
+	return p != null and (p.held == "" or p.held == "tray")
 
 
 static func _has_ingredients(d: Dictionary) -> bool:

@@ -24,6 +24,11 @@ const JUMP_BUFFER := 0.12 ## a jump pressed this long before landing still fires
 const STEP_MAX := 0.32   ## ledges up to this high (stairs, thresholds, porches) are walked up without a jump
 
 var held := ""
+var tray: Tray ## while held == "tray": the drinks on it (Tray.drinks)
+## Owner playtest 2026-12-13: the owner can drink. 0 sober .. 3 legless; each drink adds, it wears off with time.
+var drunk := 0.0
+const DRUNK_DECAY := 0.012 ## per second
+const DRUNK_MAX := 3.0
 var target: Node = null
 var crouching := false
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
@@ -107,6 +112,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			Game.notify_minor(tr("NOTE_POURED"))
 		Game.sfx("whoosh", global_position, -14.0)
 		throw_held()
+	elif event.is_action_pressed("drink"):
+		drink()
 
 
 func _physics_process(delta: float) -> void:
@@ -136,6 +143,8 @@ func _physics_process(delta: float) -> void:
 		speed = Horse.WALK if active and Input.is_action_pressed("crouch") else (Horse.GALLOP if active and Input.is_action_pressed("sprint") else Horse.TROT)
 		input.x *= 0.4
 	var dir := (transform.basis * Vector3(input.x, 0, input.y)).normalized()
+	if drunk > 0.05 and dir != Vector3.ZERO and mount == null: # the legs have their own idea of straight
+		dir = dir.rotated(Vector3.UP, sin(Time.get_ticks_msec() * 0.0011) * 0.22 * minf(drunk, 2.0))
 	var k := ((ACCEL if dir != Vector3.ZERO else DECEL) if mount == null else RIDE_ACCEL) if is_on_floor() else AIR
 	var w := 1.0 - exp(-k * delta) # frame-rate independent ease toward the wanted velocity
 	velocity.x = lerpf(velocity.x, dir.x * speed, w)
@@ -161,14 +170,18 @@ func _physics_process(delta: float) -> void:
 	_was_air = not is_on_floor()
 	_dip = lerpf(_dip, 0.0, 1.0 - exp(-7.0 * delta))
 	_roll = lerpf(_roll, -input.x * 0.022 * m, 1.0 - exp(-6.0 * delta))
-	camera.rotation.z = _roll + tilt
+	drunk = maxf(0.0, drunk - DRUNK_DECAY * delta)
+	var tipsy_roll := sin(Time.get_ticks_msec() * 0.0008) * 0.045 * drunk * m
+	camera.rotation.z = _roll + tilt + tipsy_roll
+	if tray:
+		tray.step(delta, velocity, rotation.y, drunk)
 	var bob_y := (mount.ride_bob() if mount else (sin(_bob) * 0.035 if moving else 0.0)) * m
 	camera.position.y = lerpf(camera.position.y, eye + bob_y - _dip * m, clampf(delta * 12, 0, 1))
 	var running := active and Input.is_action_pressed("sprint") and flat_speed > 4.0
 	if mount: # the horse's own rhythm replaces the walking bob and the boots
 		running = flat_speed > Horse.TROT + 1.0
 		_step_dist = 0.0
-	camera.fov = lerpf(camera.fov, _base_fov + (5.0 * m if running else 0.0), clampf(delta * 6, 0, 1))
+	camera.fov = lerpf(camera.fov, _base_fov + (5.0 * m if running else 0.0) + drunk * 2.5 * m, clampf(delta * 6, 0, 1))
 	_kick = move_toward(_kick, 0.0, delta * 7.0)
 	_pop = move_toward(_pop, 0.0, delta * 5.0)
 	_sway = _sway.lerp(Vector2.ZERO, clampf(delta * 8.0, 0, 1))
@@ -185,7 +198,7 @@ func _physics_process(delta: float) -> void:
 
 	_update_target()
 	if _held_visual:
-		_held_visual.position.y = sin(_bob * 0.5) * 0.01 * Settings.motion - _pop * 0.22 * Settings.motion
+		_held_visual.position.y = (-0.12 if held == "tray" else 0.0) + sin(_bob * 0.5) * 0.01 * Settings.motion - _pop * 0.22 * Settings.motion
 
 
 func _update_target() -> void:
@@ -212,6 +225,8 @@ func set_held(item: String) -> void:
 	_pop = 1.0 if item != "" else 0.0
 	if item != "":
 		Game.tutorial_event("held")
+	if item != "tray" and tray:
+		tray = null # its node is the held visual, tweened away below
 	if _held_visual: # put down: the item slips out of view instead of vanishing
 		var old := _held_visual
 		_held_visual = null
@@ -228,6 +243,11 @@ func set_held(item: String) -> void:
 		_held_visual = load("res://assets/models/%s.glb" % model).instantiate()
 		_held_visual.scale = Vector3.ONE * (0.95 if d.infinite else 1.6)
 		Visuals.tint(_held_visual, {"glass": d.color, "liquid": d.color})
+	elif item == "tray":
+		tray = Tray.new()
+		tray.glass_fell.connect(func(_d: String) -> void: Game.notify_minor(tr("NOTE_TRAY_FELL")))
+		tray.position = Vector3(-0.3, -0.12, -0.2) # low in the view, a bit to the left of the hand
+		_held_visual = tray
 	elif item == "dirty_mugs":
 		_held_visual = Node3D.new()
 		for i in 2:
@@ -240,10 +260,72 @@ func set_held(item: String) -> void:
 	_refresh_prompt(true)
 
 
+## A drink from the bar, taps or menu: onto the tray when carrying it, else into the hand.
+func take_drink(id: String) -> void:
+	if held == "tray" and tray:
+		tray.add(id)
+		_pop = 0.4
+		held_changed.emit(held)
+		_refresh_prompt(true)
+	else:
+		set_held(id)
+
+
+## True when the owner has `id` to hand over (in the hand or on the tray).
+func carries(id: String) -> bool:
+	return held == id or (held == "tray" and tray != null and tray.drinks.has(id))
+
+
+## True when anything servable is carried (a drink in hand or a non-empty tray).
+func has_drink() -> bool:
+	return held in Game.DRINKS or (held == "tray" and tray != null and tray.count() > 0)
+
+
+## Hands `id` over (a customer takes it): from the hand, or one off the tray.
+func give(id: String) -> bool:
+	if held == id:
+		set_held("")
+		return true
+	if held == "tray" and tray and tray.take(id):
+		held_changed.emit(held)
+		_refresh_prompt(true)
+		return true
+	return false
+
+
+## Drink key: the owner drinks the glass in hand (or the top one of the tray). Strong drinks hit harder.
+func drink() -> bool:
+	var id := held if held in Game.DRINKS else (tray.top() if held == "tray" and tray else "")
+	if id == "":
+		return false
+	var d: Dictionary = Game.DRINKS[id]
+	drunk = minf(DRUNK_MAX, drunk + (0.55 if d.get("container", "") == "shot" else 0.3))
+	Game.sfx("pour", global_position, -10.0, 0.7)
+	Game.notify_minor(tr("NOTE_DRANK") % tr(d.name))
+	if held == "tray":
+		tray.take(id)
+		held_changed.emit(held)
+		_refresh_prompt(true)
+		return true
+	if _held_visual and Settings.motion > 0.0: # glass up to the mouth, tipped back, gone
+		var vis := _held_visual
+		_held_visual = null
+		var tw := vis.create_tween().set_parallel()
+		tw.tween_property(vis, "position", Vector3(-0.3, 0.3, 0.25), 0.35).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(vis, "rotation", Vector3(1.3, 0.0, 0.4), 0.35)
+		tw.chain().tween_interval(0.35)
+		tw.chain().tween_callback(vis.queue_free)
+	held = "" # set_held("") below must not tween the glass a second time
+	set_held("")
+	return true
+
+
 ## Drop key: the held item flies from the hand along the view as a ThrownItem (bounces, glass breaks).
 func throw_held() -> ThrownItem:
 	var t: ThrownItem = null
-	if _held_visual and is_inside_tree():
+	if held == "tray" and tray and is_inside_tree(): # the whole tray goes: every glass flies
+		tray.scatter(-camera.global_basis.z * ThrownItem.THROW_SPEED * 0.6 + Vector3(velocity.x, 0, velocity.z))
+	if _held_visual and is_inside_tree() and held != "tray":
 		var vis := _held_visual
 		_held_visual = null # set_held must not tween it away: it is the thrown body's mesh now
 		var vel := -camera.global_basis.z * ThrownItem.THROW_SPEED + Vector3.UP * ThrownItem.LOFT + Vector3(velocity.x, 0, velocity.z)
@@ -257,6 +339,8 @@ func held_name() -> String:
 		return tr(Game.DRINKS[held].name)
 	if held == "dirty_mugs":
 		return tr("ITEM_DIRTY")
+	if held == "tray":
+		return tr("ITEM_TRAY") % (tray.count() if tray else 0)
 	return ""
 
 

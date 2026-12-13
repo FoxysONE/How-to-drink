@@ -4,7 +4,8 @@
 - [x] First saloon items: wallpaper, price board, saloon name, more tables, throw physics, street dust motes.
 - [ ] Saloon: bunting bug, design defects and boarded windows (needs captures), drinking, hotbar and tray, glasses and sip animation, stains and broom, 3D darts.
 - [ ] World: church arch, map refit, dialogue in the world (no window), stove and tumbleweed models.
-- [ ] Owner answers: dominoes (what is illogical), horse (what made it leave), gunsmith, cellar, mine, scope of drinking / tray.
+- [x] Owner answers (2026-12-13): dominoes at a real table vs a seated opponent, a visible rope for the hitched horse, drinking with drunkenness, an endless tray that sways; concept sheets for gunsmith (lots of guns: room), cellar + secret game room, mine.
+- [x] Dominoes table, hitch rope, drinking, tray.
 - [ ] New content after the go: gunsmith, lasso with physics, coloured snakes, liquor cellar, mine.
 
 ## Alpha 1.0 finalisation (2026-12-13)

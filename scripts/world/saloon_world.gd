@@ -591,8 +591,8 @@ func _build_saloon() -> void:
 		_light(p - Vector3(0.3, -0.1, 0), 1.2, 6.0)
 	for p: Vector3 in FIXED_CHANDELIERS:
 		_chandelier(p)
-	# the price board between the doors and the right window, facing the hall (owner playtest; coat hooks on the left)
-	level.add_child(PriceBoard.make(Vector3(2.15, 1.9, -0.19), 0.0, _title_font))
+	# the price board between the open/closed sign and the right window, facing the hall (owner playtest)
+	level.add_child(PriceBoard.make(Vector3(2.75, 1.85, -0.19), 0.0, _title_font))
 	# red and cream bunting over the back bar and the windows (owner's concept)
 	for swag: Array in [[Vector3(-5.84, 3.82, -4.5), -PI / 2], [Vector3(-5.84, 3.82, -7.5), -PI / 2],
 			[Vector3(5.84, 3.82, -2.2), PI / 2], [Vector3(5.84, 3.82, -6.6), PI / 2], [Vector3(5.84, 3.82, -13.6), PI / 2],
@@ -672,11 +672,12 @@ func _build_bar() -> void:
 			return tr("PROMPT_TAKE") % tr(Game.DRINKS[id].name)
 		tap.interacted.connect(func(p: Player) -> void:
 			if p.held != "dirty_mugs" and Game.take_serving(id):
-				p.set_held(id)
+				p.take_drink(id) # onto the tray when carrying it
 				Game.sfx("pour", tap.global_position, -4.0)
 				FX.burst(get_tree(), "foam", tap.global_position + Vector3(0, 0.2, 0))
 				keg.scale = Vector3(1.03, 0.94, 1.03) # the tap gives a little as it is pulled
 				keg.create_tween().tween_property(keg, "scale", Vector3.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
+	_tray_stand(Vector3(-4.0, 1.1, -4.6))
 	var menu := Interactable.make(Vector3(0.5, 0.5, 0.7), Vector3(0, 0.25, 0))
 	menu.position = Vector3(-3.85, 1.1, -2.2)
 	menu.collision_layer = 8
@@ -801,8 +802,8 @@ func _build_decor() -> void:
 	# the old standing tap menu by the door gave way to the live PriceBoard on the front wall (owner playtest)
 	_wall_picture("ui/decor/landscape.png", Vector3(4.0, 2.6, -15.84), PI, Vector2(1.2, 0.84))
 	_wall_picture("ui/decor/poker.png", Vector3(-4.8, 2.4, -15.84), PI, Vector2(0.8, 0.8))
-	_prop("nightstand", Vector3(5.4, 0, -3.4), PI / 2, Vector3(0.7, 0.8, 0.55)) # domino table
-	for g: Array in [["memory", Vector3(-4.8, 2.4, -15.35), "PROMPT_MEMORY"], ["darts", Vector3(5.45, 1.75, -12.3), "PROMPT_DARTS"], ["dominoes", Vector3(5.4, 0.9, -3.4), "PROMPT_DOMINOES"]]: # the 3D dartboard is on the right wall
+	_domino_table(DOMINO_TABLE)
+	for g: Array in [["memory", Vector3(-4.8, 2.4, -15.35), "PROMPT_MEMORY"], ["darts", Vector3(5.45, 1.75, -12.3), "PROMPT_DARTS"], ["dominoes", DOMINO_TABLE + Vector3(-0.85, 0.45, 0), "PROMPT_DOMINOES"]]: # the 3D dartboard is on the right wall
 		var it := Interactable.make(Vector3(0.9, 0.9, 1.0) if g[0] == "darts" else Vector3(1.0, 0.9, 0.5), Vector3.ZERO)
 		it.position = g[1]
 		it.collision_layer = 8
@@ -814,6 +815,95 @@ func _build_decor() -> void:
 				Minigames.open(ui, kind))
 	for i in 2:
 		_wall_picture("ui/posters/wanted_%d.png" % (i + 2), Vector3(5.84, 1.85, -7.7 - i * 0.9), PI / 2, Vector2(0.6, 0.82), false)
+
+
+## The serving trays on the counter (owner playtest 2026-12-13): E takes one (the taps and the bar menu then fill
+## it, without limit), E with it puts it back: what is left on it returns to the shelf (house taps just pour away).
+func _tray_stand(at: Vector3) -> void:
+	var stand := Interactable.make(Vector3(0.4, 0.2, 0.4), Vector3(0, 0.1, 0))
+	stand.name = "TrayStand"
+	stand.position = at
+	stand.collision_layer = 8
+	level.add_child(stand)
+	var m := Visuals.material(Color("b9b4a8"))
+	m.metallic = 0.7
+	m.roughness = 0.35
+	for i in 3:
+		var t := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.17
+		cm.bottom_radius = 0.16
+		cm.height = 0.012
+		cm.radial_segments = 16
+		t.mesh = cm
+		t.material_override = m
+		t.position = Vector3(0.01 * i, 0.008 + i * 0.014, 0)
+		stand.add_child(t)
+	stand.prompt_fn = func(p: Player) -> String:
+		if p.held == "tray":
+			return tr("PROMPT_TRAY_PUT")
+		return tr("PROMPT_TRAY_TAKE") if p.held == "" else ""
+	stand.interacted.connect(func(p: Player) -> void:
+		if p.held == "tray":
+			for id: String in p.tray.drinks:
+				if not Game.DRINKS[id].infinite:
+					Game.inventory[id] = Game.stock(id) + 1
+			p.set_held("")
+		elif p.held == "":
+			p.set_held("tray")
+		Game.sfx("serve", stand.global_position, -8.0))
+
+
+## Owner playtest 2026-12-13: dominoes were played "against a box standing nowhere". Now a real table in the
+## front-right corner: an old-timer sits on the far chair with his tiles up, the game laid out between them, the
+## empty near chair is the owner's (E there opens the game).
+const DOMINO_TABLE := Vector3(4.4, 0, -2.2)
+
+
+func _domino_table(at: Vector3) -> void:
+	var t := StaticBody3D.new()
+	t.name = "DominoTable"
+	t.position = at
+	level.add_child(t)
+	_shape(t, Vector3(1.0, 0.78, 1.0), Vector3(0, 0.39, 0))
+	_inst("table_round", Vector3.ZERO, 0.0, t)
+	for side: float in [-1.0, 1.0]:
+		_prop("chair_saloon", Vector3(side * 0.85, 0, 0), side * PI / 2, Vector3(0.46, 0.5, 0.46), t)
+	var bone := Visuals.material(Color("efe3c8"))
+	var pip := Visuals.material(Color("2b2724"))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1881
+	for i in 7: # the line of play across the table, and the old-timer's tiles standing on edge
+		var tile := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.05, 0.012, 0.1)
+		tile.mesh = bm
+		tile.material_override = bone
+		tile.position = Vector3(-0.06, 0.785, -0.24 + i * 0.075)
+		tile.rotation.y = PI / 2 if i == 3 else 0.0 # a double laid across the line
+		t.add_child(tile)
+		var line := MeshInstance3D.new()
+		var lm := BoxMesh.new()
+		lm.size = Vector3(0.04, 0.002, 0.006)
+		line.mesh = lm
+		line.material_override = pip
+		line.position = Vector3(0, 0.007, 0)
+		tile.add_child(line)
+	for i in 5:
+		var up := MeshInstance3D.new()
+		var um := BoxMesh.new()
+		um.size = Vector3(0.012, 0.1, 0.05)
+		up.mesh = um
+		up.material_override = bone
+		up.position = Vector3(0.3, 0.83, -0.12 + i * 0.06)
+		up.rotation.z = 0.25
+		t.add_child(up)
+	var gus := CharacterVisual.make("miner", 4242)
+	gus.name = "DominoPlayer"
+	t.add_child(gus)
+	gus.position = Vector3(0.85, 0, 0)
+	gus.rotation.y = PI / 2 # facing the table (-X)
+	gus.pose = CharacterVisual.Pose.SIT
 
 
 ## GPT painting in a gilt frame (or a bare poster) on a wall; `rot` turns the picture's front (-Z).

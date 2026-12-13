@@ -125,6 +125,27 @@ func _ready() -> void:
 		await _shot("room1_let", Vector3(1.4, 4.25, -12.5), Vector3(-0.8, 4.5, -14.6))
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "playtest1": # owner playtest 1: saloon hall, dominoes, price board, sign, rope, tray
+		OUT = "res://docs/look/playtest1/"
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+		Game.forced_hour = 17.0
+		Game.set_saloon_name("The Thirsty Cactus")
+		await _wait(1.5)
+		await _shot("hall_from_door", Vector3(0.0, 0, -0.8), Vector3(0.5, 1.0, -10.0))
+		await _shot("hall_from_back", Vector3(-1.0, 0, -14.6), Vector3(1.0, 1.0, -2.0))
+		await _shot("domino_table", Vector3(2.4, 0, -3.6), SaloonWorld.DOMINO_TABLE + Vector3(0, 0.7, 0))
+		await _shot("price_board", Vector3(2.6, 0, -3.2), Vector3(2.75, 1.85, -0.2))
+		await _shot("bar_end_tub", Vector3(-2.2, 0, -11.6), Vector3(-5.4, 0.6, -10.7))
+		await _cam_shot("facade_sign", Vector3(0.0, 4.0, 14.0), Vector3(0, 6.5, 0))
+		var h := world.horse
+		h.park("saloon")
+		await _cam_shot("horse_rope", h.global_position + Vector3(3.0, 1.5, 2.5), h.global_position + Vector3(0, 1.0, -1.2))
+		world.player.set_held("tray")
+		for i in 24:
+			world.player.take_drink("cactus_fizz" if i % 3 else "golden_dust")
+		await _shot("tray_view", Vector3(0.0, 0, -5.0), Vector3(0.0, 0.6, -9.0))
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "horse": # the rideable horse
 		OUT = "res://docs/look/horse/"
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))

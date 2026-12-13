@@ -16,6 +16,7 @@ const DEFAULT_KEYS := {
 	"crouch": [KEY_CTRL, KEY_C],
 	"interact": [KEY_E],
 	"drop": [KEY_G],
+	"drink": [KEY_H],
 	"map": [KEY_M],
 	"inventory": [KEY_I],
 	"progress": [KEY_P],
@@ -30,7 +31,7 @@ const REBINDABLE := ["move_forward", "move_back", "move_left", "move_right", "ju
 const ACTION_LABELS := {
 	"move_forward": "ACT_MOVE_FORWARD", "move_back": "ACT_MOVE_BACK", "move_left": "ACT_MOVE_LEFT",
 	"move_right": "ACT_MOVE_RIGHT", "jump": "ACT_JUMP", "sprint": "ACT_SPRINT", "crouch": "ACT_CROUCH",
-	"interact": "ACT_INTERACT", "drop": "ACT_DROP", "map": "ACT_MAP", "inventory": "ACT_INVENTORY", "progress": "ACT_PROGRESS", "layout": "ACT_LAYOUT", "journal": "ACT_JOURNAL",
+	"interact": "ACT_INTERACT", "drop": "ACT_DROP", "drink": "ACT_DRINK", "map": "ACT_MAP", "inventory": "ACT_INVENTORY", "progress": "ACT_PROGRESS", "layout": "ACT_LAYOUT", "journal": "ACT_JOURNAL",
 	"build_rotate": "ACT_BUILD_ROTATE", "build_snap": "ACT_BUILD_SNAP", "build_variant": "ACT_BUILD_VARIANT", "build_next": "ACT_BUILD_NEXT",
 	"build_grab": "ACT_BUILD_GRAB", "build_store": "ACT_BUILD_STORE", "build_undo": "ACT_BUILD_UNDO", "build_redo": "ACT_BUILD_REDO",
 }
@@ -108,6 +109,9 @@ func setup_inputs() -> void:
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	InputMap.action_add_event("interact", click)
+	var right := InputEventMouseButton.new()
+	right.button_index = MOUSE_BUTTON_RIGHT
+	InputMap.action_add_event("drink", right) # right click drinks too
 
 
 func primary_key(action: String) -> int:

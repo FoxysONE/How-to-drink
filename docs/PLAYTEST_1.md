@@ -35,18 +35,18 @@ Status: **FIXED** (code done, tests pass), **TODO** (understood, not started), *
 | B5 | Name your saloon | text field at New game + in the ledger, shown on the facade sign and the HUD | TODO |
 | B6 | More tables and chairs, new arrangement | new default layout with more seats (check `Game.seats`, economy) | TODO |
 | B7 | Price board inside the saloon | chalk board by the bar listing today's drinks and prices (live from Catalog) | TODO |
-| B8 | Can't drink + no hotbar + a tray system | drink action on the held glass (raise to the mouth, tipsy sway), a hotbar for carried items, a tray carrying up to 4 drinks | ASK (scope) |
+| B8 | Can't drink + no hotbar + a tray system | drink (H / right click) with drunkenness; endless swaying tray (`Tray`). Hotbar still to do | FIXED (hotbar TODO) |
 | B9 | No physics when throwing an object | drop/throw spawns a rigid glass/bottle that bounces and breaks | TODO |
 | B10 | Glasses and drinking animations not right | redo customer sip animation and glass attachment | TODO |
 | B11 | Stains on the floor; clean them or hit thieves with the broom | broom item: wipe stains (cleanliness), swing at a thief/troublemaker | TODO |
-| B12 | Dominoes design is not logical | need the owner's detail: what feels wrong | ASK |
+| B12 | Dominoes design is not logical | owner: "I play against a box standing nowhere" -> a table with a seated opponent | FIXED |
 | B13 | Darts: a real 3D game where you throw darts | 3D board on the saloon wall, aim with the mouse, physical darts | TODO |
 
 ## Lot C: world
 
 | # | Owner note | Plan | Status |
 |---|---|---|---|
-| C1 | Tie my horse so it doesn't leave | rails exist at the saloon and the stable (E with the horse near: "Hitch"). The horse never moves by itself in code: what made it leave? | ASK |
+| C1 | Tie my horse so it doesn't leave | owner: a rail but no rope -> lead rope drawn from bit to rail | FIXED |
 | C2 | Redo the arch behind the church | `canyon_arch` generator | TODO |
 | C3 | Redo the map, it is ugly | refit from mockup docs/ui_figma/13_map | TODO |
 | C4 | Morning air particles are static textures, looks odd | rework the morning dust/haze particles (motion, fade, billboard) | TODO |
@@ -57,8 +57,8 @@ Status: **FIXED** (code done, tests pass), **TODO** (understood, not started), *
 
 | # | Owner note | Status |
 |---|---|---|
-| D1 | A gunsmith (ABSOLUTELY) | ASK: concept sheet? what it sells (guns for duels/raids, ammo, repairs) |
+| D1 | A gunsmith (ABSOLUTELY) | sheet assets/concepts/ville/armurerie.png; lots of guns, needs room | TODO |
 | D2 | A modelled lasso with physics, usable | TODO after B9 (shared physics work) |
 | D3 | Snakes of several colours | TODO (animal, desert edges, harmless or bites?) |
-| D4 | Liquor stock and a cellar next to the game room | ASK: placement (under the saloon or an annex?) and what it does (stock limit, ageing) |
-| D5 | A mine | ASK: what the player does there (gold rush link, minigame, story) |
+| D4 | Liquor stock and a cellar next to the game room | sheet assets/concepts/ville/cave.png: trapdoor + stair under the saloon, cellar + secret game room | TODO |
+| D5 | A mine | sheet assets/concepts/ville/mine.png ("La mine de Dusty Spur": headframe, shed, rails, carts, gallery) | TODO |

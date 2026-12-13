@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_fair_world, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause, test_free_play, test_playtest_tools, test_upstairs, test_town_growth, test_horse, test_money_sinks, test_game_feel, test_step_up, test_playtest_fixes]
+		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_fair_world, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause, test_free_play, test_playtest_tools, test_upstairs, test_town_growth, test_horse, test_money_sinks, test_game_feel, test_step_up, test_playtest_fixes, test_tray_drink_dominoes]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -2984,6 +2984,69 @@ func test_playtest_fixes() -> void:
 	if is_instance_valid(thrown):
 		thrown.queue_free()
 	Game.reset_new_game() # while the world still listens (its lambdas must not outlive it)
+	w.queue_free()
+	await _frames(2)
+
+
+## Owner playtest answers 2026-12-13: drinking and drunkenness, the endless tray that sways and drops its top
+## glass, the domino table with a seated opponent, the horse's lead rope.
+func test_tray_drink_dominoes() -> void:
+	Game.reset_new_game()
+	var w: SaloonWorld = load("res://scenes/game.tscn").instantiate()
+	add_child(w)
+	w.story.enabled = false
+	w._spawn_timer = 99999.0
+	await _frames(2)
+	var p := w.player
+	p.set_held("cactus_fizz")
+	check(p.drink() and p.held == "" and p.drunk > 0.2, "the owner drinks the glass in hand (drunk %.2f)" % p.drunk)
+	check(not p.drink(), "nothing to drink with empty hands")
+	var stand := w.level.get_node("TrayStand") as Interactable
+	stand.interact(p)
+	check(p.held == "tray" and p.tray != null, "a tray from the counter")
+	for i in 30:
+		p.take_drink("cactus_fizz")
+	p.take_drink("sarsaparilla")
+	check(p.tray.count() == 31 and p.tray.layers() == 5, "the tray takes any number of glasses, stacked in layers")
+	check(p.carries("sarsaparilla") and p.has_drink() and p.held_name() == tr("ITEM_TRAY") % 31, "carried drinks are known")
+	var c := w.spawn_customer("traveler")
+	c.order = "sarsaparilla"
+	c.state = Customer.State.ORDERING
+	c.patience = c.patience_max
+	var cash := Game.money
+	c.serve(p)
+	check(Game.money > cash and p.tray.count() == 30 and p.held == "tray", "a customer is served from the tray")
+	c.queue_free()
+	var top_y := Tray.rest(29).y
+	check(top_y > Tray.rest(0).y + 3.5 * Tray.LAYER_H, "upper layers sit higher")
+	var fell := []
+	p.tray.glass_fell.connect(func(d: String) -> void: fell.append(d))
+	for i in 90: # stop-and-go shoves: the tall stack swings and loses its top glass
+		p.tray.step(1.0 / 60.0, Vector3(6.0 if (i / 8) % 2 == 0 else -6.0, 0, 0), 0.0, 2.0)
+	check(not fell.is_empty() and p.tray.count() < 30, "a tall swaying stack drops its top glass (%d fell)" % fell.size())
+	var calm := Tray.new()
+	for i in 3:
+		calm.add("cactus_fizz")
+	for i in 90:
+		calm.step(1.0 / 60.0, Vector3(6.0 if (i / 8) % 2 == 0 else -6.0, 0, 0), 0.0, 0.0)
+	check(calm.count() == 3, "a single layer never topples")
+	calm.free()
+	var n := p.tray.count()
+	stand.interact(p)
+	check(p.held == "" and p.tray == null, "the tray goes back on the counter (%d house drinks pour away)" % n)
+	# dominoes: a real table with a seated opponent, the game opens from the near chair
+	var dt := w.level.get_node_or_null("DominoTable")
+	check(dt != null and dt.get_node_or_null("DominoPlayer") is CharacterVisual, "the domino table has an opponent")
+	# the horse's lead rope shows while hitched, not while ridden
+	var h := w.horse
+	h.park("saloon")
+	h.sync_rope()
+	check(h._rope.size() == Horse.ROPE_SEGS and h._rope.all(func(m: MeshInstance3D) -> bool: return m.visible), "a hitched horse is tied by a rope")
+	check(h._rope[0].global_position.distance_to(h.rail_point("saloon")) < 2.5, "the rope reaches the rail")
+	Game.horse = {}
+	h.sync_rope()
+	check(h._rope.all(func(m: MeshInstance3D) -> bool: return not m.visible), "no rope when the horse is not hitched")
+	Game.reset_new_game()
 	w.queue_free()
 	await _frames(2)
 

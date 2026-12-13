@@ -28,6 +28,12 @@ var _idle := 0.0
 var _clop := 0.0
 var _save_t := 0.0
 var _startle_t := 0.0
+## Owner playtest 2026-12-13: a hitched horse shows the lead rope from its bit to the rail.
+const ROPE_SEGS := 10
+const ROPE_SAG := 0.22
+const RAIL_Y := 0.85 ## height of the hitching rails
+const BIT := Vector3(0.14, 0.05, -0.15) ## bridle ring, in the Head joint's space (riding_horse, nature.py)
+var _rope: Array[MeshInstance3D] = []
 
 
 ## Camera bob for the rider: the gait's own rhythm (Player adds it to the eye height).
@@ -151,6 +157,53 @@ func _process(delta: float) -> void:
 	else:
 		gait_speed = move_toward(gait_speed, 0.0, delta * 8.0)
 	_animate(delta)
+	sync_rope()
+
+
+## Where the lead rope is tied: on the rail in front of the hitched horse.
+func rail_point(id: String) -> Vector3:
+	var t := hitch(id)
+	return t[0] + Vector3(-sin(t[1]), 0.0, -cos(t[1])) * 1.4 + Vector3(0, RAIL_Y, 0)
+
+
+## Draws the sagging rope bit -> rail while the horse is hitched; hidden when ridden or left loose.
+func sync_rope() -> void:
+	var at := parked_at()
+	var on := at != "" and _head != null and is_inside_tree()
+	if _rope.is_empty():
+		if not on:
+			return
+		var mat := Visuals.material(Color("d8b878")) # pale hemp: reads against the coat
+		for i in ROPE_SEGS:
+			var m := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = 0.024
+			cm.bottom_radius = 0.024
+			cm.height = 1.0
+			cm.radial_segments = 5
+			cm.rings = 1
+			m.mesh = cm
+			m.material_override = mat
+			m.top_level = true
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(m)
+			_rope.append(m)
+	for m in _rope:
+		m.visible = on
+	if not on:
+		return
+	var a := _head.global_transform * BIT
+	var b := rail_point(at)
+	var prev := a
+	for i in ROPE_SEGS:
+		var u := float(i + 1) / ROPE_SEGS
+		var p := a.lerp(b, u) + Vector3.DOWN * ROPE_SAG * 4.0 * u * (1.0 - u)
+		var d := p - prev
+		var seg_len := d.length()
+		if seg_len > 0.0001:
+			var b2 := Basis(Quaternion(Vector3.UP, d / seg_len)) * Basis.from_scale(Vector3(1.0, seg_len, 1.0))
+			_rope[i].global_transform = Transform3D(b2, (prev + p) * 0.5)
+		prev = p
 
 
 ## Gait from the speed: legs swing in diagonal pairs (walk/trot), front and back pairs at a gallop;

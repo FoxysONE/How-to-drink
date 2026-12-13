@@ -394,6 +394,8 @@ func get_prompt(player: Player) -> String:
 	var who := display_name if display_name != "" else tr(data.name)
 	match state:
 		State.ORDERING:
+			if player.carries(order):
+				return "%s — %s" % [who, tr("PROMPT_SERVE") % tr(Game.DRINKS[order].name)]
 			if player.held in Game.DRINKS:
 				return "%s — %s" % [who, tr("PROMPT_SERVE") % player.held_name()]
 			return "%s — %s" % [who, tr("PROMPT_WANTS") % tr(Game.DRINKS[order].name)]
@@ -407,21 +409,21 @@ func get_prompt(player: Player) -> String:
 
 
 func interact(player: Player) -> void:
-	if state == State.ORDERING and player.held in Game.DRINKS:
+	if state == State.ORDERING and player.has_drink():
 		serve(player)
 	elif state == State.ROWDY:
 		world.open_incident(self)
 
 
 func serve(player: Player) -> void:
-	if player.held != order:
+	if not player.carries(order):
 		patience -= 8.0
 		Game.record_wrong_drink()
 		Game.notify_minor(tr("NOTE_WRONG_DRINK"))
 		Game.sfx("grumble", global_position, -6.0)
 		react("emote_wrong", 1.4)
 		return
-	player.set_held("")
+	player.give(order)
 	deliver(order, 1.0)
 
 

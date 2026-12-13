@@ -1649,3 +1649,9 @@ SALOON_NAME_HINT,It goes on the sign over your doors. Leave it empty to keep HOW
 SALOON_NAME_START,Open the doors,Ouvrir les portes
 SALOON_NAME_SAVE,Paint the sign,Repeindre l'enseigne
 SALOON_NAME_RENAME,Rename the saloon,Renommer le saloon
+ACT_DRINK,Drink,Boire
+PROMPT_TRAY_TAKE,Take a tray,Prendre un plateau
+PROMPT_TRAY_PUT,Put the tray back,Reposer le plateau
+ITEM_TRAY,Tray (%d),Plateau (%d)
+NOTE_DRANK,You drink a %s. Your health!,Vous buvez un %s. À votre santé !
+NOTE_TRAY_FELL,A glass fell off the tray!,Un verre est tombé du plateau !

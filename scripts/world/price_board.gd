@@ -5,7 +5,7 @@ extends Node3D
 ## right now (house taps + drinks in stock) at the price a customer pays (Customer.deliver). Rewritten only
 ## when the text changes (checked twice a second).
 
-const SIZE := Vector2(1.15, 1.45)
+const SIZE := Vector2(0.86, 1.35) ## fits between the open/closed sign (x 1.3..2.2) and the right window (x 3.2..)
 const MAX_LINES := 11
 
 var _lines: Label3D
@@ -25,16 +25,15 @@ static func make(pos: Vector3, yaw: float, title_font: Font) -> PriceBoard:
 	slate.roughness = 1.0
 	b._box(Vector3(SIZE.x, SIZE.y, 0.03), Vector3.ZERO, slate)
 	for y: float in [SIZE.y / 2, -SIZE.y / 2]:
-		b._box(Vector3(SIZE.x + 0.1, 0.06, 0.05), Vector3(0, y, -0.01), frame)
+		b._box(Vector3(SIZE.x + 0.1, 0.06, 0.04), Vector3(0, y, 0.0), frame)
 	for x: float in [SIZE.x / 2, -SIZE.x / 2]:
-		b._box(Vector3(0.06, SIZE.y + 0.1, 0.05), Vector3(x, 0, -0.01), frame)
-	var title := b._text(TranslationServer.translate("BAR_TITLE").to_upper(), 64, Vector3(0, SIZE.y / 2 - 0.16, -0.02), title_font)
+		b._box(Vector3(0.06, SIZE.y + 0.1, 0.04), Vector3(x, 0, 0.0), frame)
+	var title := b._text(TranslationServer.translate("BAR_TITLE").to_upper(), 42, Vector3(0, SIZE.y / 2 - 0.16, -0.03), title_font)
 	title.modulate = Color("f2c94c")
-	b._lines = b._text("", 40, Vector3(0, SIZE.y / 2 - 0.3, -0.02), null)
+	b._lines = b._text("", 28, Vector3(0, SIZE.y / 2 - 0.3, -0.03), null)
 	b._lines.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	b._lines.width = (SIZE.x - 0.16) / b._lines.pixel_size
 	b._lines.autowrap_mode = TextServer.AUTOWRAP_OFF
-	b._lines.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b._lines.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return b
 
 
@@ -87,7 +86,7 @@ static func board_text() -> String:
 			continue
 		var price := roundi(d.price * Game.skill_mult("earnings"))
 		var label := TranslationServer.translate(d.name)
-		var dots := maxi(2, 26 - label.length() - str(price).length())
+		var dots := maxi(2, 20 - label.length() - str(price).length())
 		rows.append("%s %s %d $" % [label, ".".repeat(dots), price])
 		if rows.size() >= MAX_LINES:
 			break
