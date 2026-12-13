@@ -1910,7 +1910,7 @@ func request_quit(exit_code := 0) -> void:
 	scene_tree.quit(exit_code)
 
 
-func sfx(sound: String, at: Variant = null, volume_db := 0.0) -> void:
+func sfx(sound: String, at: Variant = null, volume_db := 0.0, pitch := 0.0) -> void:
 	if _quit_requested:
 		return
 	var s: AudioStream = _sfx_cache.get(sound)
@@ -1932,7 +1932,7 @@ func sfx(sound: String, at: Variant = null, volume_db := 0.0) -> void:
 		p3.stream = s
 		p3.volume_db = gain
 		p3.bus = bus
-		p3.pitch_scale = randf_range(0.92, 1.08)
+		p3.pitch_scale = pitch if pitch > 0.0 else randf_range(0.92, 1.08)
 		host.add_child(p3)
 		p3.global_position = at
 		player = p3
@@ -1942,12 +1942,32 @@ func sfx(sound: String, at: Variant = null, volume_db := 0.0) -> void:
 		p2.stream = s
 		p2.volume_db = gain
 		p2.bus = bus
+		if pitch > 0.0:
+			p2.pitch_scale = pitch
 		host.add_child(p2)
 		player = p2
 		p2.play()
 	_sfx_playing += 1
 	player.tree_exiting.connect(_sfx_done, CONNECT_ONE_SHOT) # also fires when a scene change frees it (a method, not a lambda: safe at shutdown)
 	player.finished.connect(player.queue_free)
+
+
+## Game feel: drinks served close together make a streak (feedback only, no money): the coin rings higher.
+const STREAK_WINDOW := 10.0 ## seconds between two serves to keep the streak
+var _streak := 0
+var _streak_at := -100.0
+
+
+## Counts this serve in the streak and returns its length (1 = a lone serve).
+func serve_streak() -> int:
+	var now := Time.get_ticks_msec() / 1000.0
+	_streak = _streak + 1 if now - _streak_at <= STREAK_WINDOW else 1
+	_streak_at = now
+	return _streak
+
+
+static func streak_pitch(n: int) -> float:
+	return minf(1.0 + 0.07 * (n - 1), 1.5)
 
 
 func _sfx_done() -> void:

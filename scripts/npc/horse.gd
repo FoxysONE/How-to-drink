@@ -27,6 +27,32 @@ var _phase := 0.0
 var _idle := 0.0
 var _clop := 0.0
 var _save_t := 0.0
+var _startle_t := 0.0
+
+
+## Camera bob for the rider: the gait's own rhythm (Player adds it to the eye height).
+func ride_bob() -> float:
+	var k := clampf(gait_speed / GALLOP, 0.0, 1.0)
+	return (absf(sin(_phase)) - 0.5) * (0.03 + 0.07 * k * k)
+
+
+## Galloping past residents: they jump aside with a shout (one shout each per few seconds).
+func _startle() -> void:
+	if world == null or world.sim == null:
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	for r: Resident in world.sim.residents:
+		if not r.is_inside_tree() or not r.visible or r.bubble == null or r.global_position.distance_to(global_position) > 2.6:
+			continue
+		if now - float(r.get_meta("startled", -100.0)) < 6.0:
+			continue
+		r.set_meta("startled", now)
+		r.face_toward(global_position)
+		r.say(tr("BARK_HORSE_%d" % randi_range(1, 4)), 2.2)
+		if r.visual: # a comic hop
+			var tw := r.create_tween()
+			tw.tween_property(r.visual, "position:y", 0.4, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tw.tween_property(r.visual, "position:y", 0.0, 0.22).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 
 
 ## Where the horse stands when hitched: [position, yaw]. "saloon" rail or "stable" (beside its door, facing it).
@@ -160,3 +186,9 @@ func _animate(delta: float) -> void:
 			_clop = 0.0
 			var hard := rider.on_wood() or global_position.z < 3.0
 			Game.sfx(("hoof_%d" if hard else "hoof_sand_%d") % randi_range(1, 3), global_position, -10.0 if hard else -12.0)
+			if gallop and not hard:
+				FX.burst(get_tree(), "dust", global_position - global_basis.z * -0.9 + Vector3(0, 0.15, 0))
+		_startle_t -= delta
+		if gallop and _startle_t <= 0.0:
+			_startle_t = 0.25
+			_startle()

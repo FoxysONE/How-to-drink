@@ -160,7 +160,8 @@ func _physics_process(delta: float) -> void:
 	_dip = lerpf(_dip, 0.0, 1.0 - exp(-7.0 * delta))
 	_roll = lerpf(_roll, -input.x * 0.022 * m, 1.0 - exp(-6.0 * delta))
 	camera.rotation.z = _roll + tilt
-	camera.position.y = lerpf(camera.position.y, eye + (sin(_bob) * 0.035 * m if moving else 0.0) - _dip * m, clampf(delta * 12, 0, 1))
+	var bob_y := (mount.ride_bob() if mount else (sin(_bob) * 0.035 if moving else 0.0)) * m
+	camera.position.y = lerpf(camera.position.y, eye + bob_y - _dip * m, clampf(delta * 12, 0, 1))
 	var running := active and Input.is_action_pressed("sprint") and flat_speed > 4.0
 	if mount: # the horse's own rhythm replaces the walking bob and the boots
 		running = flat_speed > Horse.TROT + 1.0

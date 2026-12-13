@@ -61,7 +61,7 @@ Owner validated (2026-12-12): the postponable Fair and the endings, with an 8th 
 - [x] 4 Rideable horse (v1: mount, 3 gaits, doorway blocks, rails at saloon and stable, saved)
 - [x] 5 Money sinks with visible benefits, sim before/after (docs/ECONOMY.md)
 - [x] 6 HUD/GUI mockups: map, journal, ending, confrontation (docs/ui_figma/13..16; refit itself still to do)
-- [ ] 7 Game feel and audio pass
+- [x] 7 Game feel and audio pass (serve streak, riding bob, dust, resident shouts, hoof and snort sounds)
 - [ ] 8 Final playtest prep (F10, commands, report button, telemetry toggle, saves, 8 endings, free play), launchable build
 
 ## P1 - quality

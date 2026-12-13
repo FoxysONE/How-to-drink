@@ -1,3 +1,8 @@
+## 2026-12-13 - Game feel
+
+- `tools/run_tests.ps1`: **1350 passed, 0 failed**. New `test_game_feel`: streak counts and resets, pitch climbs to its cap, gallop bob vs standstill, a resident shouts once at a galloping horse.
+- Not judged by a human: whether the streak sound and the riding bob feel good (motion setting scales the bob).
+
 ## 2026-12-13 - UI mockups
 
 - `tools/run_tests.ps1`: **1343 passed, 0 failed** after the focus style change.

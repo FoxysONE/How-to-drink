@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_fair_world, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause, test_free_play, test_playtest_tools, test_upstairs, test_town_growth, test_horse, test_money_sinks]
+		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_fair_world, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause, test_free_play, test_playtest_tools, test_upstairs, test_town_growth, test_horse, test_money_sinks, test_game_feel]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -2817,6 +2817,52 @@ func test_money_sinks() -> void:
 	Game.buy_upgrade("rooms")
 	await _frames(2)
 	check(guests.get_child_count() == 8, "a second room let: its guest appears")
+	Game.reset_new_game()
+	w.queue_free()
+	await _frames(2)
+
+
+## Game feel pass: serve streak (pitch climbs, capped, resets after the window), the rider's bob follows
+## the gait, residents shout when a horse gallops past.
+func test_game_feel() -> void:
+	Game._streak_at = -100.0
+	check(Game.serve_streak() == 1 and Game.serve_streak() == 2 and Game.serve_streak() == 3, "serves close together make a streak")
+	check(Game.streak_pitch(1) == 1.0 and Game.streak_pitch(3) > Game.streak_pitch(2) and Game.streak_pitch(40) == 1.5, "the coin rings higher, up to a cap")
+	Game._streak_at -= Game.STREAK_WINDOW + 1.0
+	check(Game.serve_streak() == 1, "a pause ends the streak")
+	Game.reset_new_game()
+	var w: SaloonWorld = load("res://scenes/game.tscn").instantiate()
+	add_child(w)
+	w.story.enabled = false
+	w._spawn_timer = 99999.0
+	await _frames(3)
+	var h := w.horse
+	h.gait_speed = 0.0
+	var still := 0.0
+	var gal := 0.0
+	for i in 40:
+		h._phase = i * 0.2
+		h.gait_speed = 0.0
+		still = maxf(still, absf(h.ride_bob()))
+		h.gait_speed = Horse.GALLOP
+		gal = maxf(gal, absf(h.ride_bob()))
+	check(gal > still * 2.5 and gal < 0.12, "the gallop rocks the rider more than a standstill (%.3f vs %.3f)" % [gal, still])
+	if not w.sim.residents.any(func(x: Resident) -> bool: return x.is_inside_tree()):
+		w.sim._appear(w.sim.residents[0]) # early morning: bring one resident out
+		await _frames(2)
+	var out: Array = w.sim.residents.filter(func(x: Resident) -> bool: return x.is_inside_tree() and x.bubble != null)
+	check(not out.is_empty(), "a resident is in town")
+	if out.is_empty():
+		w.queue_free()
+		return
+	var r: Resident = out[0]
+	r.visible = true
+	h.global_position = r.global_position + Vector3(1.2, 0, 0)
+	h._startle()
+	check(r.bubble.visible and r.bubble.text.begins_with("") and r.has_meta("startled"), "a resident shouts at the galloping horse")
+	r.bubble.visible = false
+	h._startle()
+	check(not r.bubble.visible, "one shout, not one per frame")
 	Game.reset_new_game()
 	w.queue_free()
 	await _frames(2)

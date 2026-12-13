@@ -418,10 +418,13 @@ func deliver(drink: String, tip_share := 1.0) -> void:
 	Game.record_customer_served(satisfaction)
 	Game.record_drink(order, satisfaction > 0.8)
 	Game.notify_minor(tr("NOTE_SERVED") % [price + tip, tr(Game.DRINKS[order].name)])
-	Game.sfx("coin", global_position)
+	var streak := Game.serve_streak() if tip_share >= 1.0 else 1 # the owner's own serves ring up a streak
+	Game.sfx("coin", global_position, 0.0, Game.streak_pitch(streak))
 	Game.sfx("glass_clink", global_position, -6.0)
+	if streak == 5 or streak == 10:
+		Game.sfx("success", null, -10.0)
 	FX.burst(get_tree(), "sparkle", global_position + Vector3(0, 2.0, 0))
-	FX.float_text(get_tree(), "+$%d" % (price + tip), global_position + Vector3(0, 1.55, 0), Color("f2c94c") if satisfaction > 0.75 else Color("efe3c8"))
+	FX.float_text(get_tree(), "+$%d" % (price + tip) + ("  x%d" % streak if streak >= 3 else ""), global_position + Vector3(0, 1.55, 0), Color("f2c94c") if satisfaction > 0.75 else Color("efe3c8"))
 	if satisfaction > 0.75:
 		react("emote_heart", 1.6)
 	if type_id == "mysterious":

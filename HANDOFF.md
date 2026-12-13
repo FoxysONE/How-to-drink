@@ -1,3 +1,5 @@
+**Game feel (2026-12-13):** `Game.serve_streak/streak_pitch` (customer.deliver), `Horse.ride_bob/_startle`, BARK_HORSE_1..4.
+
 **UI mockups (2026-12-13):** `tests/ui_mockups.tscn` renders docs/ui_figma/13_map, 14_journal, 15_ending, 16_confrontation (+ _en). Refit plan and consistency notes at the end of docs/UI_DESIGN_SYSTEM.md. MOCK_* strings are mockup-only (keep them until the refit reuses or renames them).
 
 **Money sinks (2026-12-13):** `Game.UPGRADES` rooms / brass_taps / icebox / homestead (`upgrade_lock`), `Game.BOOKINGS` + `book_event` (story.booked), `rooms_let/room_rent/prep_mult`, `SaloonUpstairs.sync_guests`. Sim: `SIM_BASELINE=1` for the old set; table in docs/ECONOMY.md.

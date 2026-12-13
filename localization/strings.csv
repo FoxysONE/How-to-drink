@@ -1637,3 +1637,7 @@ MOCK_CROWD,The crowd,La foule
 MOCK_YOU,You,Vous
 MOCK_LOCK_MONEY,Needs $1500,Il faut 1500 $
 MOCK_LOCK_NATION,Needs the Tseheyo's trust,Il faut la confiance des Tseheyo
+BARK_HORSE_1,Whoa! Easy there!,Holà ! Doucement !
+BARK_HORSE_2,This ain't a racetrack!,C'est pas un champ de course ici !
+BARK_HORSE_3,My hat! You nearly had my hat!,Mon chapeau ! Vous avez failli l'emporter !
+BARK_HORSE_4,"Slow down, cowboy!","Ralentissez, cow-boy !"

@@ -1,3 +1,9 @@
+## 2026-12-13 - Game feel pass (core loop and riding)
+
+- Serve streak: drinks served by the owner within 10 s of each other ring the coin higher (+7 % a step, capped), show "x3" on the floating takings, and a small jingle at 5 and 10. Feedback only, no money.
+- Riding: the camera rocks with the gait (bigger at a gallop), dust puffs behind the hooves on sand, residents in the way shout and hop aside (one shout each per 6 s; 4 lines).
+- `Game.sfx` takes an optional pitch.
+
 ## 2026-12-13 - UI mockups and consistency pass
 
 - In-engine mockups (real RAW WESTERN skin, fonts and strings, FR + EN) for the four screens the kit lacked: town map, journal, ending, final confrontation (`tests/ui_mockups.tscn` -> docs/ui_figma/13..16).
