@@ -170,6 +170,42 @@ func _outer_walls() -> void:
 	# chair rail upstairs, like the hall
 	for z: float in [-0.1, -15.82]:
 		_mesh(Vector3(IN * 2.0, 0.08, 0.05), Vector3(0, y0 + 1.0, z), _dark)
+	# real windows (owner playtest: they read as boarded up): pane, lined reveal and a sash frame inside.
+	# [centre along the wall, along x, inner wall centre, outward sign]; same openings as saloon_exterior's
+	var bays: Array = [[-4.3, true, -0.14, 1.0], [4.3, true, -0.14, 1.0], [-3.4, true, -15.86, -1.0], [3.4, true, -15.86, -1.0]]
+	for x: float in [-IN, IN]:
+		for c: float in [-2.5, -7.0, -11.5]:
+			bays.append([c, false, x, signf(x)])
+	for bay: Array in bays:
+		_window_bay(bay[0], bay[1], bay[2], bay[3], uw)
+
+
+## One upper-floor window: the gap between this 10 cm lining and the exterior cladding (6.12) is lined
+## all round, the pane sits in the cladding plane (the model's sash bars and curtains are just inside it),
+## and a scaled saloon_window frame finishes it on the room side.
+func _window_bay(c: float, along_x: bool, fixed: float, out: float, size: Vector2) -> void:
+	var outer := fixed + out * 0.26
+	var inner := fixed - out * 0.05
+	var depth := absf(outer - inner)
+	var mid := (outer + inner) / 2.0
+	var yc := 5.75
+	var at := func(u: float, y: float, w: float) -> Vector3: return Vector3(u, y, w) if along_x else Vector3(w, y, u)
+	var sz := func(su: float, sy: float) -> Vector3: return Vector3(su, sy, depth) if along_x else Vector3(depth, sy, su)
+	for sg: float in [-1.0, 1.0]:
+		_mesh(sz.call(size.x + 0.1, 0.05), at.call(c, yc + sg * (size.y / 2.0 + 0.025), mid), _wood)
+		_mesh(sz.call(0.05, size.y), at.call(c + sg * (size.x / 2.0 + 0.025), yc, mid), _wood)
+	var pane := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = size
+	pane.mesh = q
+	pane.material_override = Visuals.glass()
+	pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pane.position = at.call(c, yc, outer - out * 0.04)
+	pane.rotation.y = 0.0 if along_x else PI / 2.0
+	body.add_child(pane)
+	var yaw := (0.0 if out > 0.0 else PI) if along_x else out * PI / 2.0
+	var frame := world._inst("saloon_window", at.call(c, yc, fixed - out * 0.04), yaw, body)
+	frame.scale = Vector3(size.x / 1.4, size.y / 1.6, 1.0)
 
 
 func _rooms() -> void:

@@ -81,17 +81,19 @@ def _frame(p, along_x, fixed, out, a, zc, w, h, glass=False, curtain=False):
     put(0, zc - h / 2 - 0.06, w + 0.4, 0.12, 0.14, "sl_trim_d")
     for u in (-w / 2 - 0.07, w / 2 + 0.07):
         put(u, zc, 0.14, h + 0.26)
-    if glass:  # upper floor: dark pane, cross bars, red curtains drawn to the sides
-        c = fixed + out * 0.04
-        if along_x:
-            p.add("box", "sl_glass", (a, c, zc), (w, 0.04, h), bevel=-1)
-        else:
-            p.add("box", "sl_glass", (c, a, zc), (0.04, w, h), bevel=-1)
-        put(0, zc, 0.06, h, 0.03, "sl_trim_d")
-        put(0, zc + h * 0.1, w, 0.06, 0.03, "sl_trim_d")
-        if curtain:
+    if glass:  # upper floor: real opening (Godot adds the pane and the inside frame), sash bars, curtains
+        def bar(u, z, su, sz, at, d, m):
+            c = fixed + out * at
+            if along_x:
+                p.add("box", m, (a + u, c, z), (su, d, sz), bevel=-1)
+            else:
+                p.add("box", m, (c, a + u, z), (d, su, sz), bevel=-1)
+        # sash bars in the glass plane (SaloonUpstairs puts the pane 4 cm inside the cladding face)
+        bar(0, zc, 0.05, h, -0.04, 0.03, "sl_trim_d")
+        bar(0, zc + h * 0.1, w, 0.05, -0.04, 0.03, "sl_trim_d")
+        if curtain:  # drawn to the sides behind the glass: the same from the street and from the room
             for s in (-1, 1):
-                put(s * (w / 2 - 0.14), zc + 0.05, 0.22, h - 0.15, 0.02, "sl_curtain")
+                bar(s * (w / 2 - 0.12), zc + 0.03, 0.2, h - 0.1, -0.1, 0.02, "sl_curtain")
 
 
 def _lantern(p, x, y, z):
@@ -107,19 +109,28 @@ def _barrel(p, x, y, z=0.0):
         p.add("cyl", "iron", (x, y, z + dz), (0.62, 0.62, 0.05), seg=10)
 
 
-def _bunting(p, x0, x1, y, z, sag=0.35):
-    """Half-fan swag (red and cream bands) hung between two posts, front facing +Y."""
-    n = 9
-    for band, (r, m) in enumerate(((sag, "sl_red"), (sag * 0.66, "sl_cream"), (sag * 0.33, "sl_red"))):
-        for k in range(n):
-            t0, t1 = k / n, (k + 1) / n
-            xa, xb = x0 + (x1 - x0) * t0, x0 + (x1 - x0) * t1
-            da = math.sin(math.pi * t0) * r * 1.0
-            db = math.sin(math.pi * t1) * r * 1.0
-            xm, dm = (xa + xb) / 2, (da + db) / 2
-            p.add("box", m, (xm, y + band * 0.01, z - dm / 2 - 0.02), (xb - xa + 0.01, 0.03, dm + 0.06), bevel=-1)
-    p.add("box", "sl_cream", (x0, y + 0.03, z - 0.04), (0.12, 0.03, 0.12), bevel=-1)
-    p.add("box", "sl_cream", (x1, y + 0.03, z - 0.04), (0.12, 0.03, 0.12), bevel=-1)
+def _bunting(p, x0, x1, y, z, sag=0.35, n=10):
+    """Draped swag hung from two rosettes (x0 and x1 at height z), front facing +Y: a fabric band of
+    red / cream / red stripes whose top edge sags a little and whose bottom edge sags deep, so the wall
+    stays visible above it (the old half-fan was a solid stepped block that hid the wallpaper).
+    Each stripe is a run of thin curved panels with alternating pleat depth; back face at y."""
+    edges = [0.12, 0.42, 0.66, 1.0]          # stripe edges, share of the full sag (top edge sags 12 %)
+    drop = 0.07 + sag * 0.18                 # depth of the band below the attach line at the ends
+    mats = ("sl_red", "sl_cream", "sl_red")
+    for k in range(n):
+        t0, t1 = k / n, (k + 1) / n
+        xa, xb = x0 + (x1 - x0) * t0, x0 + (x1 - x0) * t1
+        pleat = 0.012 if k % 2 else 0.0
+        for s, m in enumerate(mats):
+            def zc(t, e):  # height of stripe edge e at t (0..1 along the swag): a catenary-like sine sag
+                return z - 0.03 - drop * e - math.sin(math.pi * t) * sag * edges[e]
+            prof = [(xa, zc(t0, s + 1)), (xb, zc(t1, s + 1)), (xb, zc(t1, s)), (xa, zc(t0, s))]
+            p.add("prism", m, (0, y + 0.012 + pleat + s * 0.003, 0), (1, 0.016, 1), profile=prof)
+    for xr in (x0, x1):  # rosettes over the attach points
+        p.add("cyl", "sl_cream", (xr, y + 0.035, z - 0.06), (0.16, 0.16, 0.03), rot=(math.pi / 2, 0, 0), seg=8)
+        p.add("cyl", "sl_red", (xr, y + 0.05, z - 0.06), (0.08, 0.08, 0.02), rot=(math.pi / 2, 0, 0), seg=6)
+        for side in (-1, 1):  # two short tails
+            p.add("box", "sl_red", (xr + side * 0.03, y + 0.03, z - 0.2), (0.05, 0.012, 0.2), rot=(0, side * 0.18, 0), bevel=-1)
 
 
 def _skull(p, x, y, z, s=1.0):
@@ -193,11 +204,17 @@ def saloon_exterior():
             y += bw
         p.add("box", "sl_trim_d", (sg * (HW + ov) / 2, YB - 0.47, RIDGE - (RIDGE - EAVE) * (HW + ov) / 2 / HW + 0.1),
               (slope, 0.07, 0.24), rot=(0, sg * ang, 0), bevel=-1)
+        # boarded underlay: the planks above keep their seams, but no daylight leaks into the attic between them
+        p.add("box", "sl_wood_d", (sg * (HW + ov) / 2, (YB - 0.45 + YF) / 2, RIDGE - (RIDGE - EAVE) * (HW + ov) / 2 / HW + 0.11),
+              (slope, YF - YB + 0.45, 0.04), rot=(0, sg * ang, 0), bevel=-1)
     p.add("box", "sl_trim_d", (0, (YF + YB) / 2 - 0.2, RIDGE + 0.25), (0.3, YF - YB + 0.5, 0.12), bevel=-1)
     # chimney: brick stack on the left (bar) side, toward the back
     cx, cy = 3.6, -11.5
     zr = RIDGE - (RIDGE - EAVE) * cx / HW
-    p.add("box", "brick", (cx, cy, zr + 0.9), (0.8, 0.8, 2.2))
+    under = lambda x: RIDGE - (RIDGE - EAVE) * x / HW + 0.09  # underside of the roof boards
+    # the stack starts at the roof boards, cut along the slope (it used to hang 1.2 m into the attic)
+    p.add("prism", "brick", (0, cy, 0), (1, 0.8, 1),
+          profile=[(cx - 0.4, under(cx - 0.4)), (cx + 0.4, under(cx + 0.4)), (cx + 0.4, zr + 2.0), (cx - 0.4, zr + 2.0)])
     p.add("box", "brick", (cx, cy, zr + 2.05), (1.0, 1.0, 0.18), bevel=-1)
     p.add("box", "charcoal", (cx, cy, zr + 2.15), (0.5, 0.5, 0.06), bevel=-1)
     # false front: parapet across the front, raised arched centre with the boards and a skull
@@ -283,7 +300,7 @@ def saloon_exterior():
         p.add("box", "wood_dark", (x, 3.9, 0.45), (0.12, 0.12, 0.9))
     for x in (-3.15, 3.15):
         p.add("cyl", "wood", (x, 3.9, 0.82), (0.09, 0.09, 2.8), rot=(0, math.pi / 2, 0), seg=6)
-    # dressing: barrels, a bench, crates on the porch; firewood stack against the left side
+    # dressing: barrels, a bench, crates on the porch; firewood stack against the left side, between its windows
     _barrel(p, 4.9, 1.0, 0.08)
     _barrel(p, -5.3, 0.75, 0.08)
     p.add("box", "wood_light", (3.0, 0.62, 0.52), (1.6, 0.4, 0.06))
@@ -295,11 +312,11 @@ def saloon_exterior():
     fx = HW + 0.5
     for row in range(5):
         for i in range(7 - (row % 2)):
-            y = -1.2 - i * 0.34 - (0.17 if row % 2 else 0)
+            y = -6.2 - i * 0.34 - (0.17 if row % 2 else 0)  # between the side windows (it hid one)
             p.add("cyl", rnd.choice(["wood", "wood_light", "wood_dark"]), (fx, y, 0.18 + row * 0.3), (0.3, 0.3, 0.9), seg=6,
                   rot=(0, math.pi / 2, 0))
-    p.add("box", "sl_roof", (fx + 0.1, -2.25, 1.75), (1.3, 2.8, 0.06), rot=(0, -0.35, 0), bevel=-1)
-    for y in (-1.0, -3.5):
+    p.add("box", "sl_roof", (fx + 0.1, -7.25, 1.75), (1.3, 2.8, 0.06), rot=(0, -0.35, 0), bevel=-1)
+    for y in (-6.0, -8.5):
         p.add("box", "sl_trim_d", (fx + 0.4, y, 0.85), (0.12, 0.12, 1.7))
     ob = p.build()
     convert_refs.STYLE["saloon_exterior"] = {}
@@ -316,7 +333,7 @@ def bunting_swag():
     """Red and cream bunting swag for an inside wall: 1.8 m wide, hung from its top edge at z = 0,
     back at y = 0, front +Y. Godot: SaloonWorld hangs it over the bar and the windows."""
     p = Part("bunting_swag")
-    _bunting(p, -0.9, 0.9, 0.03, 0.0, 0.5)
+    _bunting(p, -0.9, 0.9, 0.0, 0.0, 0.42)
     ob = p.build()
     convert_refs.STYLE["bunting_swag"] = {}
     convert_refs.stylize(ob, "bunting_swag")

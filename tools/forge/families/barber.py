@@ -571,24 +571,7 @@ def barber_rug():
     p.build()
 
 
-@_kit
-def barber_stove():
-    """Black pot-belly stove with a glowing door and a pipe up to 2.6 m; front +Y. Origin: floor centre."""
-    p = Part("barber_stove")
-    for a in range(4):
-        aa = a * math.tau / 4 + math.pi / 4
-        p.add("box", "charcoal", (math.cos(aa) * 0.2, math.sin(aa) * 0.2, 0.08), (0.06, 0.06, 0.16), bevel=-1)
-    p.add("cyl", "charcoal", (0, 0, 0.2), (0.56, 0.56, 0.08), seg=10)
-    p.add("lathe", "charcoal", (0, 0, 0), profile=[(0.24, 0.24), (0.32, 0.45), (0.3, 0.75), (0.22, 0.95), (0.0, 0.98)], seg=10)
-    p.add("box", "iron", (0, 0.28, 0.52), (0.26, 0.06, 0.24))
-    p.add("box", "lamp_glow", (0, 0.31, 0.52), (0.18, 0.02, 0.14), bevel=-1)
-    for x in (-0.05, 0.05):
-        p.add("box", "iron", (x, 0.325, 0.52), (0.02, 0.01, 0.16), bevel=-1)
-    p.add("cyl", "charcoal", (0, 0, 1.0), (0.4, 0.4, 0.06), seg=10)
-    p.add("cyl", "charcoal", (0, 0, 1.85), (0.16, 0.16, 1.7), seg=8)
-    p.add("cyl", "charcoal", (0, 0, 1.25), (0.2, 0.2, 0.04), seg=8)
-    p.add("cyl", "metal", (0.0, 0.3, 0.12), (0.18, 0.18, 0.2), seg=6)  # coal scuttle
-    p.build()
+# barber_stove: moved to tools/forge/families/stove.py (pot-belly stove redone, owner playtest 1)
 
 
 @_kit

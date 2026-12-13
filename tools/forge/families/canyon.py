@@ -131,44 +131,91 @@ def canyon_spire():
     _object("canyon_spire", bm, mats)
 
 
-@asset(family="scenery", budget=1200)
+@asset(family="scenery", budget=2600)
 def canyon_arch():
-    """Natural arch: two banded legs joined by a thick span, 34 m wide, 22 m high (opening 20 x 13 m)."""
+    """Natural sandstone arch (owner playtest 1, C2: "redo the arch behind the church"), about 40 m wide,
+    27 m high, a fin 7-10 m thick with an opening about 17 x 15 m.
+
+    Built like the mesas: horizontal strata. Each level is one irregular ring per leg below the crown of
+    the opening and a single ring through the span above it, so the red / ochre / wine bands run level
+    across both legs and the bridge, as in real slickrock arches. Harder bands stand proud as ledges,
+    the opening is a pointed-round eroded window, the left leg is the heavier one, the span thins and
+    rounds over the top, and both feet sit on talus skirts with a few fallen blocks."""
     rng = random.Random(71)
     mats = BANDS + ["rock_cap", "rock_talus"]
     bm = bmesh.new()
-    span, rise, thick, depth = 13.5, 14.0, 5.5, 6.0
-    steps = 14
-    rings = []
-    for k in range(steps + 1):
-        t = math.pi * k / steps
-        cx, cz = -math.cos(t) * span, math.sin(t) * rise  # centreline: half ellipse
-        nx, nz = -math.cos(t) * thick / 2, math.sin(t) * thick / 2  # outward normal, approx
-        w = depth / 2 * (1.0 + 0.4 * abs(math.cos(t))) * rng.uniform(0.92, 1.08)
-        inner = (cx - nx * 0.9, cz - nz * 0.9)
-        outer = (cx + nx * 1.1, cz + nz * 1.1)
-        rings.append([bm.verts.new((inner[0], -w, inner[1])), bm.verts.new((outer[0], -w, outer[1])),
-                      bm.verts.new((outer[0], w, outer[1])), bm.verts.new((inner[0], w, inner[1]))])
-    for k in range(steps):
-        a, b = rings[k], rings[k + 1]
-        band = int(abs(math.sin(math.pi * (k + 0.5) / steps)) * 5)
-        for i in range(4):
-            j = (i + 1) % 4
-            f = bm.faces.new((a[i], a[j], b[j], b[i]))
-            f.material_index = len(BANDS) if i == 1 and 4 <= k < steps - 4 else band % len(BANDS)
-    for r in (rings[0], rings[-1]):
-        f = bm.faces.new(r)
-        f.material_index = len(BANDS) + 1
-    o = _object("canyon_arch", bm, mats)
-    for v in o.data.vertices:  # sink the feet below the ground line
-        if v.co.z < 0.5:
-            v.co.z -= 0.6
-    o.location.z = 0.0
-    # rubble buttresses at both feet
-    for s in (-1, 1):
-        _formation("canyon_arch_foot_%s" % ("l" if s < 0 else "r"), 80 + s, 9, 6.5, 5.5, 7.5, 2, rough=0.2, talus=1.5)
-        foot = bpy.data.objects["canyon_arch_foot_%s" % ("l" if s < 0 else "r")]
-        foot.location.x = s * span
+    n = 12
+    H, CROWN = 27.0, 15.5         # top of the span, top of the opening
+    OPEN = 8.6                    # half width of the opening at the ground
+    levels = [0.0, 1.8, 3.6, 5.2, 6.9, 8.4, 9.9, 11.3, 12.6, 13.8, CROWN]
+    span_levels = [13.8, CROWN, 17.6, 19.6, 21.6, 23.4, 25.2, H]
+    jit = [rng.uniform(-0.12, 0.12) for _ in range(n)]  # per-vertex erosion, the same up the column (no twist)
+
+    def ledge(z):  # harder strata stand out a little (every third band), the softer ones are undercut
+        k = int(z / 1.75)
+        return 1.07 if k % 3 == 0 else 0.97
+
+    def opening(z):  # half width of the window at height z: steep sides, round pointed head
+        if z >= CROWN:
+            return 0.0
+        q = z / CROWN
+        return OPEN * (1.0 - q ** 2.6) ** 0.55
+
+    def leg_ring(sg, z):
+        o = opening(z)
+        outer = (OPEN + (11.5 if sg < 0 else 9.0)) * (1.0 - 0.18 * z / CROWN)  # the left leg is the heavier one
+        if z > CROWN - 4.5:  # the legs swell into the span
+            outer += (z - (CROWN - 4.5)) * 0.7
+        cx, rx = sg * (o + outer) / 2, (outer - o) / 2
+        ry = (4.6 if sg < 0 else 4.0) * (1.0 - 0.25 * z / CROWN) * ledge(z)
+        cy = 0.6 * math.sin(z * 0.35 + sg)
+        pts = []
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            r = 1.0 + jit[i] + rng.uniform(-0.03, 0.03)
+            pts.append((cx + math.cos(a) * rx * r * ledge(z), cy + math.sin(a) * ry * r))
+        return pts
+
+    def span_ring(z):
+        q = (z - 13.8) / (H - 13.8)
+        rx = (OPEN + 10.0) * (1.0 - 0.62 * q ** 1.3)
+        ry = 4.4 * (1.0 - 0.45 * q ** 2) * ledge(z)
+        pts = []
+        for i in range(n + 4):
+            a = 2 * math.pi * i / (n + 4)
+            r = 1.0 + 0.6 * jit[i % n] + rng.uniform(-0.03, 0.03)
+            pts.append((math.cos(a) * rx * r * ledge(z) - 0.8, 0.3 + math.sin(a) * ry * r))
+        return pts
+
+    def band_of(z):
+        return int(z / 1.75 + 0.5) % len(BANDS)
+
+    for sg in (-1, 1):
+        prev = leg_ring(sg, 2.2)
+        cxf = sum(x for x, _ in prev) / n
+        talus = [(cxf + (x - cxf) * 1.45, y * 1.7) for x, y in prev]  # sloping scree skirt grounds the foot
+        _band(bm, talus, -0.6, prev, 2.2, len(BANDS) + 1)
+        for z0, z1 in zip([2.2] + levels[2:-1], levels[2:]):
+            nxt = leg_ring(sg, z1)
+            _band(bm, prev, z0, nxt, z1, band_of(z1))
+            prev = nxt
+    prev = span_ring(span_levels[0])
+    for z0, z1 in zip(span_levels, span_levels[1:]):
+        nxt = span_ring(z1)
+        _band(bm, prev, z0, nxt, z1, len(BANDS) if z1 >= H - 0.1 else band_of(z1))
+        prev = nxt
+    top = [(x * 0.9 - 0.08, y * 0.85) for x, y in prev]
+    lo, hi = _band(bm, prev, H, top, H + 0.6, len(BANDS))
+    _cap(bm, hi, len(BANDS))
+    lo = [bm.verts.new((x, y, span_levels[0])) for x, y in span_ring(span_levels[0])]
+    _cap(bm, lo, len(BANDS) + 1, up=False)  # the ceiling of the window
+    _object("canyon_arch", bm, mats)
+    # fallen blocks around the feet
+    for k, (x, y, s) in enumerate([(-21.5, 5.5, 2.2), (-17.0, -6.5, 1.6), (18.5, 5.8, 1.8), (14.0, 7.5, 1.1), (-3.0, 4.0, 1.3)]):
+        _formation("canyon_arch_block_%d" % k, 90 + k, 7, s, s * 0.8, s * 1.1, 1, rough=0.3, talus=1.15, taper=0.5, cap_over=0.85)
+        b = bpy.data.objects["canyon_arch_block_%d" % k]
+        b.location = (x, y, -0.2)
+        b.rotation_euler.z = rng.uniform(0, math.pi)
 
 
 @asset(family="scenery", budget=800)

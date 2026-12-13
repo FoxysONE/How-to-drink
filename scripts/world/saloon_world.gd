@@ -132,9 +132,12 @@ func _ready() -> void:
 		player.name = "Player"
 		add_child(player)
 		player.global_position = Vector3(0, 0.05, -2.8)
+		add_child(Stains.new()) # floor stains (Game.stains), the broom cleans them
 		_add_horse()
 		for an: Animal in $Animals.get_children():
 			an.player = player
+		for sn: Snake in ($Snakes.get_children() if has_node("Snakes") else []):
+			sn.player = player
 		ui = GameUI.new()
 		ui.world = self
 		add_child(ui)
@@ -547,7 +550,7 @@ func _build_saloon() -> void:
 	level.add_child(porch_props)
 	for box: Array in [[Vector3(0.65, 0.95, 0.65), Vector3(-4.9, 0.5, 1.0)], [Vector3(0.65, 0.95, 0.65), Vector3(5.3, 0.5, 0.75)],
 			[Vector3(1.7, 0.9, 0.5), Vector3(-3.0, 0.45, 0.6)], [Vector3(0.8, 1.2, 0.8), Vector3(4.2, 0.6, 0.8)],
-			[Vector3(0.7, 1.7, 2.8), Vector3(-6.7, 0.85, -2.3)]]:
+			[Vector3(0.7, 1.7, 2.8), Vector3(-6.7, 0.85, -7.3)]]: # firewood between the left side windows
 		_shape(porch_props, box[0], box[1])
 	var rails := StaticBody3D.new() # hitching rails in front of the porch (facade model)
 	level.add_child(rails)
@@ -798,13 +801,13 @@ func _build_decor() -> void:
 	_prop("ice_box", Vector3(-5.5, 0, -11.6), -PI / 2, Vector3(0.8, 0.95, 0.6))
 	_inst("longhorn_mount", Vector3(1.2, 3.05, -15.84), PI)
 	_inst("wall_clock", Vector3(5.84, 2.0, -10.0), PI / 2)
-	_inst("dartboard", Vector3(5.84, 1.75, -12.3), PI / 2)
+	level.add_child(Darts.make(Vector3(5.84, Darts.BULL_HEIGHT, -12.3), PI / 2)) # real darts from the oche (owner playtest B13)
 	_inst("coat_hooks", Vector3(-2.0, 1.85, -0.16), 0.0)
 	# the old standing tap menu by the door gave way to the live PriceBoard on the front wall (owner playtest)
 	_wall_picture("ui/decor/landscape.png", Vector3(4.0, 2.6, -15.84), PI, Vector2(1.2, 0.84))
 	_wall_picture("ui/decor/poker.png", Vector3(-4.8, 2.4, -15.84), PI, Vector2(0.8, 0.8))
 	_domino_table(DOMINO_TABLE)
-	for g: Array in [["memory", Vector3(-4.8, 2.4, -15.35), "PROMPT_MEMORY"], ["darts", Vector3(5.45, 1.75, -12.3), "PROMPT_DARTS"], ["dominoes", DOMINO_TABLE + Vector3(-0.85, 0.45, 0), "PROMPT_DOMINOES"]]: # the 3D dartboard is on the right wall
+	for g: Array in [["memory", Vector3(-4.8, 2.4, -15.35), "PROMPT_MEMORY"], ["dominoes", DOMINO_TABLE + Vector3(-0.85, 0.45, 0), "PROMPT_DOMINOES"]]: # the 3D dartboard is on the right wall
 		var it := Interactable.make(Vector3(0.9, 0.9, 1.0) if g[0] == "darts" else Vector3(1.0, 0.9, 0.5), Vector3.ZERO)
 		it.position = g[1]
 		it.collision_layer = 8
@@ -1018,6 +1021,8 @@ func _build_animals() -> void:
 		var a := Animal.make(spec[i][0], Town.at(spec[i][1]), spec[i][2], 77 + i)
 		a.player = player
 		fauna.add_child(a)
+	if not menu_mode:
+		Snake.populate(self, player) # desert snakes at the edges of town (scripts/world/snake.gd)
 
 
 func _build_landscape() -> void:

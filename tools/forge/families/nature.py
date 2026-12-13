@@ -208,14 +208,47 @@ def sagebrush():
     p.build()
 
 
-@asset(family="vegetation", budget=500)
+@asset(family="vegetation", budget=1600)
 def tumbleweed():
-    """Rolling tumbleweed 0.7 m: a hollow cage of crossed twigs (origin at its centre)."""
+    """Rolling tumbleweed, a 0.68 m airy ball of dry twigs (origin at its centre, TumbleRoll.RADIUS 0.34):
+    curved branches wound around the ball on random great circles, a few kinked inner stems and short
+    spiky tips. No solid core: daylight shows through, and its shadow is a lace of twigs."""
+    from mathutils import Vector
     p = Part("tumbleweed")
     r = random.Random(4)
-    for i in range(14):
-        p.add("cyl", "dry", (0, 0, 0), (0.025, 0.025, 0.7), rot=(r.uniform(0, math.pi), r.uniform(0, math.pi), 0), seg=3)
-    p.add("sphere", "dry", (0, 0, 0), (0.45, 0.45, 0.42), sub=1, deform=lambda v: v * (0.85 + 0.15 * math.sin(v.x * 30)))
+
+    def basis(n):
+        n = n.normalized()
+        u = n.cross(Vector((0, 0, 1)) if abs(n.z) < 0.9 else Vector((1, 0, 0))).normalized()
+        return u, n.cross(u)
+
+    for i in range(34):  # outer shell: twigs wound around the ball
+        n = Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1, 1)))
+        if n.length < 0.1:
+            continue
+        u, v = basis(n)
+        a0, span = r.uniform(0, 2 * math.pi), r.uniform(1.4, 3.0)
+        rad = r.uniform(0.24, 0.33)
+        k = 5
+        secs = []
+        for j in range(k):
+            t = j / (k - 1)
+            a = a0 + span * t
+            rr = rad * (1.0 + 0.1 * math.sin(7 * t + i))
+            c = (u * math.cos(a) + v * math.sin(a)) * rr + n.normalized() * r.uniform(-0.03, 0.03)
+            w = 0.011 * (1.0 - 0.6 * abs(2 * t - 1)) + 0.003
+            secs.append((tuple(c), w, w))
+        p.loft(r.choice(["dry", "dry", "hay"]), secs, seg=3, side=tuple(n.normalized()))
+    for i in range(8):  # kinked stems through the middle hold the ball together
+        a = Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1, 1))).normalized() * 0.3
+        m = Vector((r.uniform(-0.08, 0.08), r.uniform(-0.08, 0.08), r.uniform(-0.08, 0.08)))
+        side = a.cross(Vector((0.3, 0.5, 0.8))).normalized()
+        p.loft("dry", [(tuple(a), 0.008, 0.008), (tuple(m), 0.014, 0.014), (tuple(-a * 0.9), 0.006, 0.006)], seg=3, side=tuple(side))
+    for i in range(22):  # short spiky tips poking out of the shell
+        d = Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1, 1))).normalized()
+        base = d * r.uniform(0.27, 0.32)
+        tip = base + (d + Vector((r.uniform(-0.6, 0.6), r.uniform(-0.6, 0.6), r.uniform(-0.6, 0.6)))).normalized() * r.uniform(0.05, 0.1)
+        p.loft("hay", [(tuple(base), 0.006, 0.006), (tuple(tip), 0, 0)], seg=3, side=tuple(d.cross(Vector((0, 0.6, 0.8))).normalized()))
     p.build()
 
 

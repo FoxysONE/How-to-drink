@@ -411,15 +411,16 @@
   "within_budget": true
  },
  "barber_stove": {
-  "family": "building_kit",
-  "tris": 354,
-  "budget": 3000,
+  "family": "decor",
+  "tris": 1240,
+  "budget": 1900,
   "size_m": [
-   0.64,
-   2.7,
-   0.694
+   0.928,
+   1.59,
+   0.675
   ],
   "materials": [
+   "brass",
    "charcoal",
    "iron",
    "lamp_glow",
@@ -757,6 +758,24 @@
   ],
   "within_budget": true
  },
+ "broom": {
+  "family": "legacy",
+  "tris": 98,
+  "budget": 2500,
+  "size_m": [
+   0.34,
+   1.345,
+   0.085
+  ],
+  "materials": [
+   "cloth_red",
+   "dry",
+   "hay",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
  "bucket": {
   "family": "building_kit",
   "tris": 84,
@@ -790,12 +809,12 @@
  },
  "bunting_swag": {
   "family": "decor",
-  "tris": 348,
+  "tris": 504,
   "budget": 600,
   "size_m": [
-   1.92,
-   0.562,
-   0.06
+   1.96,
+   0.907,
+   0.056
   ],
   "materials": [
    "ForgePalette_town"
@@ -837,12 +856,12 @@
  },
  "canyon_arch": {
   "family": "scenery",
-  "tris": 310,
-  "budget": 1200,
+  "tris": 1069,
+  "budget": 2600,
   "size_m": [
-   33.05,
-   17.625,
-   18.517
+   40.155,
+   28.2,
+   14.838
   ],
   "materials": [
    "rock_brick",
@@ -1576,6 +1595,23 @@
   ],
   "within_budget": true
  },
+ "dart": {
+  "family": "props",
+  "tris": 146,
+  "budget": 300,
+  "size_m": [
+   0.04,
+   0.04,
+   0.163
+  ],
+  "materials": [
+   "brass",
+   "charcoal",
+   "cloth_red",
+   "iron"
+  ],
+  "within_budget": true
+ },
  "dartboard": {
   "family": "decor",
   "tris": 292,
@@ -1590,6 +1626,26 @@
    "cloth_red",
    "cream",
    "iron",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "dartboard_20": {
+  "family": "decor",
+  "tris": 936,
+  "budget": 2200,
+  "size_m": [
+   0.62,
+   0.62,
+   0.077
+  ],
+  "materials": [
+   "charcoal",
+   "cloth_green",
+   "cloth_red",
+   "cream",
+   "iron",
+   "metal",
    "wood_dark"
   ],
   "within_budget": true
@@ -3520,6 +3576,21 @@
   ],
   "within_budget": true
  },
+ "oche": {
+  "family": "props",
+  "tris": 88,
+  "budget": 200,
+  "size_m": [
+   0.9,
+   0.016,
+   0.093
+  ],
+  "materials": [
+   "brass",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
  "parcel": {
   "family": "building_kit",
   "tris": 144,
@@ -4005,7 +4076,7 @@
  },
  "saloon_exterior": {
   "family": "town",
-  "tris": 12480,
+  "tris": 12976,
   "budget": 16000,
   "size_m": [
    13.941,
@@ -4111,6 +4182,77 @@
    "wood",
    "wood_dark",
    "wood_light"
+  ],
+  "within_budget": true
+ },
+ "snake_black": {
+  "family": "animals",
+  "tris": 726,
+  "budget": 1500,
+  "size_m": [
+   0.086,
+   0.074,
+   0.232
+  ],
+  "materials": [
+   "snake_black",
+   "snake_eye",
+   "snake_grey",
+   "snake_tongue"
+  ],
+  "within_budget": true
+ },
+ "snake_coral": {
+  "family": "animals",
+  "tris": 558,
+  "budget": 1500,
+  "size_m": [
+   0.086,
+   0.074,
+   0.232
+  ],
+  "materials": [
+   "snake_black",
+   "snake_eye",
+   "snake_red",
+   "snake_tongue",
+   "snake_yellow"
+  ],
+  "within_budget": true
+ },
+ "snake_diamondback": {
+  "family": "animals",
+  "tris": 992,
+  "budget": 1500,
+  "size_m": [
+   0.099,
+   0.079,
+   0.215
+  ],
+  "materials": [
+   "snake_cream",
+   "snake_dark",
+   "snake_eye",
+   "snake_rattle",
+   "snake_tan",
+   "snake_tongue"
+  ],
+  "within_budget": true
+ },
+ "snake_green": {
+  "family": "animals",
+  "tris": 726,
+  "budget": 1500,
+  "size_m": [
+   0.086,
+   0.079,
+   0.232
+  ],
+  "materials": [
+   "snake_eye",
+   "snake_green",
+   "snake_green_d",
+   "snake_tongue"
   ],
   "within_budget": true
  },
@@ -4288,16 +4430,18 @@
   "within_budget": true
  },
  "stove": {
-  "family": "building_kit",
-  "tris": 248,
-  "budget": 3000,
+  "family": "decor",
+  "tris": 1200,
+  "budget": 1800,
   "size_m": [
-   0.555,
-   3.2,
-   0.564
+   0.63,
+   2.09,
+   0.675
   ],
   "materials": [
+   "brass",
    "charcoal",
+   "iron",
    "lamp_glow",
    "metal"
   ],
@@ -4864,15 +5008,16 @@
  },
  "tumbleweed": {
   "family": "vegetation",
-  "tris": 132,
-  "budget": 500,
+  "tris": 1084,
+  "budget": 1600,
   "size_m": [
-   0.659,
-   0.636,
+   0.648,
+   0.663,
    0.698
   ],
   "materials": [
-   "dry"
+   "dry",
+   "hay"
   ],
   "within_budget": true
  },

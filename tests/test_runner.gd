@@ -22,6 +22,13 @@ func _ready() -> void:
 	tests.append(test_mine) # La Mine de Dusty Spur (scripts/world/mine.gd)
 	tests.append(test_cellar) # the saloon cellar and card room (scripts/world/saloon_cellar.gd)
 	tests.append(test_gunsmith) # the armurerie (scripts/world/gunsmith_interior.gd, scripts/ui/gunsmith_shop.gd)
+	tests.append(test_props) # hotbar, broom and floor stains, customers' glasses (tests/test_props.gd)
+	tests.append(test_talk_map) # in-world conversation and the drawn town map (tests/test_talk_map.gd)
+	tests.append(test_throwing) # darts from the oche, the lasso (tests/test_throwing.gd)
+	tests.append(test_art) # snakes, stove flues, tumbleweed roll, wall bands (tests/test_art.gd)
+	if OS.get_environment("TEST_ONLY") != "": # TEST_ONLY=test_props,test_mine runs just those
+		var only := OS.get_environment("TEST_ONLY").split(",")
+		tests = tests.filter(func(t: Callable) -> bool: return String(t.get_method()) in only)
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -3024,8 +3031,8 @@ func test_tray_drink_dominoes() -> void:
 	check(top_y > Tray.rest(0).y + 3.5 * Tray.LAYER_H, "upper layers sit higher")
 	var fell := []
 	p.tray.glass_fell.connect(func(d: String) -> void: fell.append(d))
-	for i in 90: # stop-and-go shoves: the tall stack swings and loses its top glass
-		p.tray.step(1.0 / 60.0, Vector3(6.0 if (i / 8) % 2 == 0 else -6.0, 0, 0), 0.0, 2.0)
+	for i in 240: # sober stop-and-go shoves near the stack rhythm: it swings and loses its top glass
+		p.tray.step(1.0 / 60.0, Vector3(6.0 if (i / 30) % 2 == 0 else -6.0, 0, 0), 0.0, 0.0)
 	check(not fell.is_empty() and p.tray.count() < 30, "a tall swaying stack drops its top glass (%d fell)" % fell.size())
 	var calm := Tray.new()
 	for i in 3:
@@ -3279,3 +3286,23 @@ func test_gunsmith() -> void:
 	Game.reset_new_game()
 	w.queue_free()
 	await _frames(2)
+
+
+## Owner playtest 1 (B8 hotbar, B10 glasses, B11 broom and stains): the checks live in tests/test_props.gd.
+func test_props() -> void:
+	await load("res://tests/test_props.gd").new().run(self)
+
+
+## Owner playtest 1 (C5 talk in the world, C3 the map): the checks live in tests/test_talk_map.gd.
+func test_talk_map() -> void:
+	await load("res://tests/test_talk_map.gd").new().run(self)
+
+
+## Owner playtest 1 (B13 real darts, D2 the lasso): the checks live in tests/test_throwing.gd.
+func test_throwing() -> void:
+	await load("res://tests/test_throwing.gd").new().run(self)
+
+
+## Owner playtest 1, art pass (B2/B4 bunting and walls, C6 stove and tumbleweed, D3 snakes): tests/test_art.gd.
+func test_art() -> void:
+	await load("res://tests/test_art.gd").new().run(self)

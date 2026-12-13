@@ -68,6 +68,7 @@ func shatter() -> void:
 	var at := global_position
 	Game.sfx("crash", at, -6.0, randf_range(1.2, 1.5))
 	FX.burst(get_tree(), "splash", at + Vector3(0, 0.1, 0))
+	Game.add_stain(at, Stains.SPILL, 0.32) # what was in it ends on the planks (Stains, the broom cleans it)
 	var host := get_parent()
 	for i in SHARDS:
 		var s := RigidBody3D.new()

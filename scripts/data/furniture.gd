@@ -82,7 +82,7 @@ const ITEMS := {
 	"lantern": ["floor", "forge3/lantern", 20, 2, "", "FUR_FORGE_LANTERN", Vector3(0.19200, 0.39400, 0.16630), false, "decor", 1],
 	"piano": ["floor", "forge3/piano", 78, 2, "", "FUR_FORGE_PIANO", Vector3(1.56000, 1.44500, 0.69900), true, "decor", 1],
 	"stool_bar": ["floor", "forge3/stool_bar", 43, 2, "", "FUR_FORGE_STOOL_BAR", Vector3(0.39800, 0.84700, 0.37850), true, "seating", 1],
-	"stove": ["floor", "forge3/stove", 88, 2, "", "FUR_FORGE_STOVE", Vector3(0.50420, 3.20000, 0.56700), true, "decor", 1],
+	"stove": ["floor", "stove", 88, 2, "", "FUR_FORGE_STOVE", Vector3(0.62000, 3.20000, 0.62000), true, "decor", 1], # cast-iron pot-belly (tools/forge/families/stove.py)
 	"table_round": ["floor", "forge3/table_round", 63, 2, "", "FUR_FORGE_TABLE_ROUND", Vector3(1.04000, 0.75000, 1.04000), true, "tables", 1],
 	"table_square": ["floor", "forge3/table_square", 66, 2, "", "FUR_FORGE_TABLE_SQUARE", Vector3(1.10000, 0.78400, 1.10000), true, "tables", 1],
 	"wall_lamp": ["wall", "forge3/wall_lamp", 20, 2, "", "FUR_FORGE_WALL_LAMP", Vector3(0.14000, 0.30050, 0.28000), false, "wall", 1],

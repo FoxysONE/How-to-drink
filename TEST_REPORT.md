@@ -1,3 +1,9 @@
+## 2026-12-13 - Round 2 (hotbar, broom, sipping, darts, lasso, talk, map, art, snakes)
+
+- Headless suite (private log, after reimport): **1635 passed, 0 failed**, no SCRIPT ERROR. New: test_props, test_throwing, test_talk_map, test_art. `TEST_ONLY=name1,name2` runs a subset.
+- A run before the tray-test fix had 1 failure (tray topple, noise-dependent): fixed and rerun. A subagent saw `test_raid_world` "the till is robbed" fail once and pass on rerun: watch it.
+- Captures looked at (docs/look/props, throwing, dialogue, art). Not played by a human: feel of darts, lasso, broom, hotbar, talk camera.
+
 ## 2026-12-13 - Gunsmith, cellar, mine
 
 - Headless suite (private log, after reimport): **1480 passed, 0 failed**. New test_gunsmith (lot, door reachable on the navmesh, counter/racks/owner, goods on show, buying, once-only guns, stacking ammo, save/load), test_cellar (hatch toggles and won't close on the player, the stair walked down by a Player to the cellar floor, shelves follow stock), test_mine (lot clear of others/street/railway, gallery walkable, navmesh path from the street to the vein, vein pays via Game with a daily cap).

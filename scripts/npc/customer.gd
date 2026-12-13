@@ -23,7 +23,7 @@ var table: SaloonTable
 var seat := -1
 var timer := 0.0
 var seated_time := 0.0
-var _served_glass: BoneAttachment3D
+var _served_glass: CustomerGlass ## the drink on the table / in the hand while CONSUMING (scripts/npc/customer_glass.gd)
 var _first_sip_left := 0.0
 var _sip_pause_left := 0.0
 const DUEL_REP := 0.25
@@ -404,6 +404,8 @@ func get_prompt(player: Player) -> String:
 		State.CONSUMING:
 			return "%s — %s" % [who, tr("PROMPT_ENJOYING")]
 		State.ROWDY:
+			if player.held == "broom": # the broom settles it the hard way (Broom.use)
+				return "%s — %s" % [who, tr("PROMPT_BROOM_HIT")]
 			return "%s — %s" % [who, tr("PROMPT_CALM")]
 	return ""
 
@@ -432,7 +434,7 @@ func deliver(drink: String, tip_share := 1.0) -> void:
 	if state != State.ORDERING or drink != order:
 		return
 	_release()
-	satisfaction = clampf(0.35 + 0.65 * patience / patience_max + (0.1 if Game.upgrade_level("lanterns") > 0 else 0.0) + (0.08 if Game.upgrade_level("icebox") > 0 else 0.0), 0.0, 1.0)
+	satisfaction = clampf(0.35 + 0.65 * patience / patience_max + (0.1 if Game.upgrade_level("lanterns") > 0 else 0.0) + (0.08 if Game.upgrade_level("icebox") > 0 else 0.0) - (1.0 - Game.cleanliness()) * Stains.SATISFACTION, 0.0, 1.0)
 	var price: int = roundi(Game.DRINKS[order].price * Game.skill_mult("earnings"))
 	var tip := roundi(price * 0.5 * satisfaction * data.tip * rng.randf_range(0.6, 1.2) * Game.tip_mult() * tip_share)
 	Game.earn(price, tip)
@@ -452,33 +454,12 @@ func deliver(drink: String, tip_share := 1.0) -> void:
 		Game.notify(tr("NOTE_MYSTERY"))
 	state = State.CONSUMING
 	timer = rng.randf_range(9.0, 14.0)
-	if drink in HouseDrink.STYLES:
-		var glass := HouseDrink.new(drink)
-		glass.position = Vector3(0, 0.045, 0)
-		_served_glass = visual.hold(glass)
-		visual.pose = CharacterVisual.Pose.SIT_DRINK
-		visual.anim.seek(0.0, true)
-		_first_sip_left = visual.anim.current_animation_length
-		visual.suspend_gaze = true
+	_served_glass = CustomerGlass.serve(self, drink) # on the table, lifted to the mouth on each sip
 
 
 func _update_sip(delta: float) -> void:
-	if _first_sip_left > 0.0:
-		_first_sip_left -= delta
-		if _first_sip_left > 0.0:
-			return
-		_sip_pause_left = 1.4
-		visual.pose = CharacterVisual.Pose.SIT
-		if visual.face:
-			visual.face.expression = "neutral"
-	if _sip_pause_left > 0.0:
-		_sip_pause_left -= delta
-		if _sip_pause_left < 0.95 and visual.suspend_gaze:
-			visual.suspend_gaze = false
-			if visual.face:
-				visual.face.expression = "side"
-		return
-	visual.pose = CharacterVisual.Pose.SIT_DRINK
+	if is_instance_valid(_served_glass): # sip, set it down, look around, sip again (CustomerGlass.step)
+		_served_glass.step(delta)
 
 
 func _clear_sip() -> void:

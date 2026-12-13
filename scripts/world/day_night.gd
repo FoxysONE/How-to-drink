@@ -65,6 +65,7 @@ var _bell: AudioStreamPlayer3D
 var _last_int_hour := -1
 var _tumble: Node3D
 var _tumble_t := 25.0
+var _tumble_roll: TumbleRoll
 var _t := 0.0
 var _psm: ProceduralSkyMaterial
 var _sky: ShaderMaterial
@@ -412,12 +413,11 @@ func _tumbleweed(delta: float) -> void:
 			return
 		_tumble = load("res://assets/models/tumbleweed.glb").instantiate()
 		_tumble.position = Vector3(Town.wx(-40), 0.4, Town.wz(8) + sin(_t) * 2.0)
+		_tumble_roll = TumbleRoll.new(int(_t * 1000.0))
 		world.add_child(_tumble)
 		Game.sfx("wind_gust", _tumble.position, -6.0)
 		return
-	_tumble.position.x += delta * (2.0 + 4.0 * wind)
-	_tumble.rotation.z -= delta * 3.0
-	_tumble.position.y = 0.35 + absf(sin(_t * 4.0)) * 0.25
+	_tumble_roll.step(_tumble, delta, wind, _t) # rolls, hops and drifts with the gusts (scripts/world/tumble_roll.gd)
 	if _tumble.position.x > 40.0:
 		_tumble.queue_free()
 		_tumble = null

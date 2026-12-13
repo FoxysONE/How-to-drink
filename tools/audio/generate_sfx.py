@@ -239,3 +239,79 @@ for k in range(1, 4):
     write("hoof_%d" % k, hoof(400 + k))
     write("hoof_sand_%d" % k, hoof(410 + k, hard=False))
 write("horse_snort", snort(420))
+
+
+def broom_swish(seed):
+    """A broom stroke on planks: a breathy swish whose filter opens then closes, over the dry crackle of straw."""
+    r = random.Random(seed)
+    n = int(SR * 0.42)
+    out, lo, hi_prev = [], 0.0, 0.0
+    for i in range(n):
+        t = i / n
+        x = r.uniform(-1, 1)
+        k = 0.05 + 0.3 * math.sin(math.pi * t) ** 2  # the swish brightens mid-stroke
+        lo += k * (x - lo)
+        hi = x - hi_prev  # crude high-pass: the straw ticks
+        hi_prev = x
+        tick = hi * (0.35 if r.random() < 0.18 else 0.05)
+        out.append((lo * 1.6 + tick) * math.sin(math.pi * t) ** 1.5)
+    return out
+
+
+def broom_thwack(seed):
+    """The broom landing on a troublemaker: a soft papery whack of straw with a short hollow knock of the handle."""
+    r = random.Random(seed)
+    n = int(SR * 0.3)
+    noise = lowpass([r.uniform(-1, 1) for _ in range(n)], 0.3)
+    out = []
+    for i in range(n):
+        t = i / SR
+        knock = math.sin(2 * math.pi * 210 * t) * math.exp(-t / 0.03) * 0.6
+        out.append(noise[i] * math.exp(-t / 0.06) + knock)
+    return out
+
+
+# the broom (scripts/player/broom.gd): three stroke variants and the whack on a troublemaker
+for k in range(1, 4):
+    write("broom_swish_%d" % k, broom_swish(500 + k))
+write("broom_thwack", broom_thwack(510))
+
+
+def snake_rattle(seed):
+    """Rattlesnake warning (scripts/world/snake.gd): a fast dry buzz of hollow keratin clicks, about
+    55 a second, swelling and fading, each click a short bright noise tick with a little hollow ring."""
+    r = random.Random(seed)
+    n = int(SR * 1.4)
+    out = [0.0] * n
+    t = 0.0
+    while t < 1.35:
+        start = int(SR * t)
+        amp = math.sin(math.pi * min(1.0, t / 1.35)) ** 0.6 * r.uniform(0.7, 1.0)
+        for i in range(int(SR * 0.012)):
+            if start + i >= n:
+                break
+            tt = i / SR
+            click = r.uniform(-1, 1) * math.exp(-tt / 0.0025) + 0.4 * math.sin(2 * math.pi * 3100 * tt) * math.exp(-tt / 0.004)
+            out[start + i] += click * amp
+        t += 1.0 / r.uniform(50, 60)
+    return out
+
+
+def snake_hiss(seed):
+    """A snake's hiss: breathy high noise, quick attack, long fade."""
+    r = random.Random(seed)
+    n = int(SR * 0.9)
+    lo, prev, out = 0.0, 0.0, []
+    for i in range(n):
+        x = r.uniform(-1, 1)
+        hi = x - prev
+        prev = x
+        lo += 0.5 * (hi - lo)
+        t = i / SR
+        out.append(lo * min(1.0, t / 0.05) * math.exp(-t / 0.45))
+    return out
+
+
+# desert snakes (scripts/world/snake.gd): the rattle when they coil, the hiss of the others and the strike
+write("snake_rattle", snake_rattle(620))
+write("snake_hiss", snake_hiss(621))

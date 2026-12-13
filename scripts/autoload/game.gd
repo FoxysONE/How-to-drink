@@ -194,6 +194,7 @@ var achievements := {}  # id -> true
 var collection := {}    # drink id -> servings sold (the collection book)
 var horse := {}         # the player's horse: {"x", "z", "yaw", "at": hitch id or ""} (Horse), saved
 var arsenal := {}       # gunsmith goods (GunStock) -> owned count: guns once, ammunition by the box, saved
+var gear := {}          # tools bought once ("lasso": Lasso.stable_hook) -> true, saved
 var reserved := {}   # drink id -> customers waiting for it (runtime only)
 var _rested_day := 0
 var total_stats := {"customers": 0, "earned": 0}
@@ -259,6 +260,8 @@ func reset_new_game() -> void:
 	collection = {}
 	horse = {}
 	arsenal = {}
+	gear = {}
+	stains = []
 	saloon_name = ""
 	buffs = {}
 	inventory = {}
@@ -721,6 +724,18 @@ func courier() -> bool:
 
 ## Barber service: a fresh look once per day costs a little and charms the regulars.
 ## The gunsmith's counter (GunStock): a gun is bought once, ammunition by the box.
+func has_gear(id: String) -> bool:
+	return gear.has(id)
+
+
+## A tool bought once (the lasso at the stable): false when already owned or too expensive.
+func buy_gear(id: String, price: int) -> bool:
+	if gear.has(id) or not _pay(price):
+		return false
+	gear[id] = true
+	return true
+
+
 func buy_gun(id: String) -> bool:
 	if not GunStock.ITEMS.has(id) or (not GunStock.is_ammo(id) and arsenal.has(id)):
 		return false
@@ -1757,12 +1772,52 @@ func set_horse(pos: Vector3, yaw: float, at := "") -> void:
 	horse = {"x": snappedf(pos.x, 0.01), "z": snappedf(pos.z, 0.01), "yaw": snappedf(yaw, 0.001), "at": at}
 
 
+# ------------------------------------------------------------------ floor stains (owner playtest B11)
+signal stains_changed
+var stains: Array = [] ## saloon floor stains (Stains draws them): {"x", "z", "r", "c": html colour, "dirt": 0..1}, saved
+
+
+## A spill or muddy print at `pos` (ignored outside the saloon hall); past Stains.MAX it soaks into the closest one.
+## Returns the stain's index, or -1.
+func add_stain(pos: Vector3, color: Color, radius := 0.3) -> int:
+	if not Stains.inside(pos):
+		return -1
+	var i := Stains.find(stains, pos, 0.0)
+	if i < 0 and stains.size() >= Stains.MAX:
+		i = Stains.find(stains, pos, 50.0)
+	if i >= 0:
+		stains[i].dirt = 1.0
+		stains[i].r = maxf(float(stains[i].r), radius)
+	else:
+		stains.append({"x": pos.x, "z": pos.z, "r": radius, "c": color.to_html(false), "dirt": 1.0})
+		i = stains.size() - 1
+	stains_changed.emit()
+	return i
+
+
+## One broom stroke (or the cleaner) on stain `i`: true when it is gone.
+func scrub_stain(i: int, amount: float) -> bool:
+	if i < 0 or i >= stains.size():
+		return false
+	stains[i].dirt = float(stains[i].dirt) - amount
+	var gone: bool = stains[i].dirt <= 0.05
+	if gone:
+		stains.remove_at(i)
+	stains_changed.emit()
+	return gone
+
+
+## 1 = spotless saloon floor; stains lower it (customers' satisfaction, Customer.deliver).
+func cleanliness() -> float:
+	return Stains.cleanliness_of(stains)
+
+
 func to_dict() -> Dictionary:
 	return {"version": SAVE_VERSION, "money": money, "reputation": reputation, "day": day,
 		"upgrades": upgrades, "total_stats": total_stats, "friendship": friendship,
 		"inventory": inventory, "pantry": pantry, "containers": containers, "licenses": licenses, "bank": bank, "loan": loan,
 		"brewing": brewing, "orders": orders, "parcels": parcels,
-		"furniture": furniture, "staff": staff, "event": event, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "horse": horse, "arsenal": arsenal, "saloon_name": saloon_name, "story": story, "saved_at": Time.get_datetime_string_from_system()}
+		"furniture": furniture, "staff": staff, "event": event, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "horse": horse, "arsenal": arsenal, "gear": gear, "stains": stains.duplicate(true), "saloon_name": saloon_name, "story": story, "saved_at": Time.get_datetime_string_from_system()}
 
 
 func from_dict(d: Dictionary) -> bool:
@@ -1773,6 +1828,12 @@ func from_dict(d: Dictionary) -> bool:
 	reputation = clampf(float(d.get("reputation", 1.0)), 0.0, 5.0)
 	horse = d.get("horse", {}) if d.get("horse") is Dictionary else {}
 	arsenal = _ids(d.get("arsenal"), GunStock.ITEMS)
+	gear = {}
+	for k: Variant in (d.get("gear") if d.get("gear") is Dictionary else {}):
+		if str(k) in ["lasso"]:
+			gear[str(k)] = true
+	stains = Stains.sanitize(d.get("stains"))
+	stains_changed.emit()
 	saloon_name = clean_saloon_name(str(d.get("saloon_name", "")))
 	saloon_renamed.emit(saloon_display_name())
 	day = maxi(1, int(d.get("day", 1)))

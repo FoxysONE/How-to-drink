@@ -7,7 +7,8 @@
 - [x] Owner answers (2026-12-13): dominoes at a real table vs a seated opponent, a visible rope for the hitched horse, drinking with drunkenness, an endless tray that sways; concept sheets for gunsmith (lots of guns: room), cellar + secret game room, mine.
 - [x] Dominoes table, hitch rope, drinking, tray.
 - [x] Gunsmith, saloon cellar + secret card room, mine (from the owner's sheets).
-- [ ] Follow-ups: a use for bought guns (duels/raids), a real poker game for the card room, moving mine carts, save the mine vein count.
+- [x] Round 2: hotbar, broom/stains, sipping, darts, lasso, in-world talk, map, bunting/saloon fixes, arch, stove, tumbleweed, snakes.
+- [ ] Follow-ups: stains in the day-5 hygiene inspection; led animals ignore walls; old 2D DartsGame to delete; furniture icon for the new stove; flaky test_raid_world till check; a use for bought guns (duels/raids), a real poker game for the card room, moving mine carts, save the mine vein count.
 - [ ] New content after the go: gunsmith, lasso with physics, coloured snakes, liquor cellar, mine.
 
 ## Alpha 1.0 finalisation (2026-12-13)

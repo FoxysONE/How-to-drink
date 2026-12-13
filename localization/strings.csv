@@ -1703,3 +1703,56 @@ GUN_AMMO_RIFLE,Rifle cartridges,Cartouches de carabine
 GUN_AMMO_RIFLE_DESC,A box of 50.,Une boîte de 50.
 GUN_AMMO_SHELLS,Shotgun shells,Cartouches de chevrotine
 GUN_AMMO_SHELLS_DESC,A box of 25.,Une boîte de 25.
+TALK_NEXT,Continue,Continuer
+TALK_LEAVE,Leave,Partir
+MAP_TOWN,Dusty Spur,Dusty Spur
+MAP_SUB,Sheriff's plan - scale: one horse,Plan du shérif - échelle : un cheval
+MAP_LEGEND,Legend,Légende
+MAP_LEG_STREET,Main street,Grand-rue
+MAP_LEG_TRAIL,Trail,Sentier
+MAP_LEG_RAIL,Railroad,Voie ferrée
+MAP_LEG_CANYON,Canyon edge,Bord du canyon
+MAP_LEG_BUILDING,Building,Bâtiment
+MAP_LEG_LOT,Lot and yard,Terrain et cour
+MAP_LEG_OPEN,Open / closed,Ouvert / fermé
+MAP_LEG_YOU,You (and where you look),Vous (et où vous regardez)
+MAP_LEG_HORSE,Your horse,Votre cheval
+MAP_HERE,What is here,Ce qu'il y a ici
+MAP_HOVER,Point at a building to read its name and its hours.,Pointez un bâtiment pour lire son nom et ses horaires.
+MAP_CANYON,Canyon edge,Bord du canyon
+MAP_YOU_HERE,you are here,vous êtes ici
+BLD_TOWER_NORTH,Water tower,Château d'eau
+BLD_TOWER_SOUTH,Water tower,Château d'eau
+BLD_PASTURE,Windmill and pens,Moulin et enclos
+BLD_WAGON,Old wagon,Vieux chariot
+BLD_CAMP,Camp,Campement
+BLD_MINE,Mine,Mine
+HOTBAR_HAND,Hand,Main
+HOTBAR_TRAY,Tray,Plateau
+HOTBAR_BROOM,Broom,Balai
+PROMPT_BROOM_HIT,Whack him with the broom,Un coup de balai
+NOTE_BROOM_CHASED,A whack of the broom: he runs for the door.,Un coup de balai : il file vers la porte.
+NOTE_BROOM_RUDE,Ow! That customer did nothing wrong.,Aie ! Ce client n'avait rien fait.
+NOTE_BROOM_GENT,One swing of the broom and the Gentleman goes down on the porch!,Un coup de balai et le Gentleman s'effondre sur le perron !
+NOTE_FLOOR_DIRTY,The floor is getting sticky: grab the broom (key 3).,Le plancher colle : prenez le balai (touche 3).
+DARTS_HANDS,Empty your hands to throw darts,Videz vos mains pour lancer des fléchettes
+DARTS_HINT,"On the line: hold left click to draw back, release to throw. E or Escape to step off.","Sur la ligne : maintenez le clic gauche pour armer, relâchez pour lancer. E ou Échap pour partir."
+DARTS_TURN,Hold left click and release to throw (%d left),Maintenez le clic gauche puis relâchez pour lancer (encore %d)
+DARTS_RIVAL_TURN,Lefty's turn...,Au tour de Lefty...
+DARTS_AGAIN,Click for another leg - E to step off,Cliquez pour une autre manche - E pour partir
+DARTS_YOU,You:,Vous :
+DARTS_RIVAL,Lefty:,Lefty :
+DARTS_BEST,Best:,Record :
+DARTS_MISS,Miss,Raté
+DARTS_WIN,You beat Lefty %d to %d.,Vous battez Lefty %d à %d.
+DARTS_LOSE,Lefty wins %d to %d.,Lefty gagne %d à %d.
+DARTS_DRAW,A draw: %d all against Lefty.,Égalité : %d partout contre Lefty.
+ITEM_LASSO,Lasso,Lasso
+PROMPT_LASSO_BUY,Buy the lasso ($%d),Acheter le lasso (%d $)
+PROMPT_LASSO_TAKE,Take the lasso,Prendre le lasso
+NOTE_LASSO_BOUGHT,"A good lasso, yours now. It has its own hotbar slot.","Un bon lasso, à vous maintenant. Il a sa case dans la barre d'objets."
+LASSO_HINT,"Lasso: hold left click to spin, release to throw, right click to reel in.","Lasso : maintenez le clic gauche pour le faire tourner, relâchez pour lancer, clic droit pour le ramener."
+BARK_LASSOED_1,Hey! I'm no calf!,Hé ! Je suis pas un veau !
+BARK_LASSOED_2,Very funny. Untie me.,Très drôle. Détachez-moi.
+BARK_LASSOED_3,Save it for the cattle!,Gardez ça pour le bétail !
+GENT_ROPED,"(roped, most impolitely)","(attrapé au lasso, fort impoliment)"

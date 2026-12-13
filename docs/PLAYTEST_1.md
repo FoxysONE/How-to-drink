@@ -28,37 +28,37 @@ Status: **FIXED** (code done, tests pass), **TODO** (understood, not started), *
 
 | # | Owner note | Plan | Status |
 |---|---|---|---|
-| B1 | Wallpaper in the saloon | patterned wallpaper texture above the wainscot (generated texture, palette key) | TODO |
-| B2 | Red bunting removes the wall texture | look at `bunting_swag` against the walls (z-fight or material override) | TODO (to reproduce) |
-| B3 | Redo the door textures | `door_wing` / `door_leaf` generators: planks, frame, iron hinges | TODO |
-| B4 | Saloon design bugs, boarded windows, etc. | review the hall from inside, list every defect with captures | TODO |
-| B5 | Name your saloon | text field at New game + in the ledger, shown on the facade sign and the HUD | TODO |
-| B6 | More tables and chairs, new arrangement | new default layout with more seats (check `Game.seats`, economy) | TODO |
-| B7 | Price board inside the saloon | chalk board by the bar listing today's drinks and prices (live from Catalog) | TODO |
-| B8 | Can't drink + no hotbar + a tray system | drink (H / right click) with drunkenness; endless swaying tray (`Tray`). Hotbar still to do | FIXED (hotbar TODO) |
-| B9 | No physics when throwing an object | drop/throw spawns a rigid glass/bottle that bounces and breaks | TODO |
-| B10 | Glasses and drinking animations not right | redo customer sip animation and glass attachment | TODO |
-| B11 | Stains on the floor; clean them or hit thieves with the broom | broom item: wipe stains (cleanliness), swing at a thief/troublemaker | TODO |
+| B1 | Wallpaper in the saloon | patterned wallpaper texture above the wainscot (generated texture, palette key) | DONE |
+| B2 | Red bunting removes the wall texture | look at `bunting_swag` against the walls (z-fight or material override) | DONE |
+| B3 | Redo the door textures | `door_wing` / `door_leaf` generators: planks, frame, iron hinges | DONE |
+| B4 | Saloon design bugs, boarded windows, etc. | review the hall from inside, list every defect with captures | DONE |
+| B5 | Name your saloon | text field at New game + in the ledger, shown on the facade sign and the HUD | DONE |
+| B6 | More tables and chairs, new arrangement | new default layout with more seats (check `Game.seats`, economy) | DONE |
+| B7 | Price board inside the saloon | chalk board by the bar listing today's drinks and prices (live from Catalog) | DONE |
+| B8 | Can't drink + no hotbar + a tray system | drink (H / right click) with drunkenness; endless swaying tray (`Tray`). hotbar (Hotbar, 1-6 / wheel) | FIXED |
+| B9 | No physics when throwing an object | drop/throw spawns a rigid glass/bottle that bounces and breaks | DONE |
+| B10 | Glasses and drinking animations not right | redo customer sip animation and glass attachment | DONE |
+| B11 | Stains on the floor; clean them or hit thieves with the broom | broom item: wipe stains (cleanliness), swing at a thief/troublemaker | DONE |
 | B12 | Dominoes design is not logical | owner: "I play against a box standing nowhere" -> a table with a seated opponent | FIXED |
-| B13 | Darts: a real 3D game where you throw darts | 3D board on the saloon wall, aim with the mouse, physical darts | TODO |
+| B13 | Darts: a real 3D game where you throw darts | 3D board on the saloon wall, aim with the mouse, physical darts | DONE |
 
 ## Lot C: world
 
 | # | Owner note | Plan | Status |
 |---|---|---|---|
 | C1 | Tie my horse so it doesn't leave | owner: a rail but no rope -> lead rope drawn from bit to rail | FIXED |
-| C2 | Redo the arch behind the church | `canyon_arch` generator | TODO |
-| C3 | Redo the map, it is ugly | refit from mockup docs/ui_figma/13_map | TODO |
-| C4 | Morning air particles are static textures, looks odd | rework the morning dust/haze particles (motion, fade, billboard) | TODO |
-| C5 | Talking: no GUI in front of me, I want the real person | dialogue in the world: camera turns to the speaker, lines as subtitles/bubble, choices small at the bottom | TODO |
-| C6 | Redo the stove model and the rolling tumbleweed | generators | TODO |
+| C2 | Redo the arch behind the church | `canyon_arch` generator | DONE |
+| C3 | Redo the map, it is ugly | refit from mockup docs/ui_figma/13_map | DONE |
+| C4 | Morning air particles are static textures, looks odd | rework the morning dust/haze particles (motion, fade, billboard) | DONE |
+| C5 | Talking: no GUI in front of me, I want the real person | dialogue in the world: camera turns to the speaker, lines as subtitles/bubble, choices small at the bottom | DONE |
+| C6 | Redo the stove model and the rolling tumbleweed | generators | DONE |
 
 ## Lot D: new content (needs the owner's go)
 
 | # | Owner note | Status |
 |---|---|---|
 | D1 | A gunsmith (ABSOLUTELY) | sheet assets/concepts/ville/armurerie.png; lots of guns, needs room | DONE |
-| D2 | A modelled lasso with physics, usable | TODO after B9 (shared physics work) |
-| D3 | Snakes of several colours | TODO (animal, desert edges, harmless or bites?) |
+| D2 | A modelled lasso with physics, usable | DONE |
+| D3 | Snakes of several colours | DONE |
 | D4 | Liquor stock and a cellar next to the game room | sheet assets/concepts/ville/cave.png: trapdoor + stair under the saloon, cellar + secret game room | DONE |
 | D5 | A mine | sheet assets/concepts/ville/mine.png ("La mine de Dusty Spur": headframe, shed, rails, carts, gallery) | DONE |

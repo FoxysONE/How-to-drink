@@ -25,6 +25,8 @@ const STEP_MAX := 0.32   ## ledges up to this high (stairs, thresholds, porches)
 
 var held := ""
 var tray: Tray ## while held == "tray": the drinks on it (Tray.drinks)
+var hotbar: Hotbar ## slots 1-6 / mouse wheel: the hand, the tray, the broom, registered tools (scripts/player/hotbar.gd)
+var activity: Node = null ## a first-person activity holding the feet (Darts on the oche): the view still turns
 ## Owner playtest 2026-12-13: the owner can drink. 0 sober .. 3 legless; each drink adds, it wears off with time.
 var drunk := 0.0
 const DRUNK_DECAY := 0.012 ## per second
@@ -87,6 +89,9 @@ func _ready() -> void:
 	_hand.position = Vector3(0.36, -0.36, -0.55)
 	camera.add_child(_hand)
 	camera.make_current()
+	hotbar = Hotbar.new()
+	hotbar.name = "Hotbar"
+	add_child(hotbar)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -126,14 +131,14 @@ func _physics_process(delta: float) -> void:
 			rotate_y(-look.x * delta * 2.6 * Settings.look_speed)
 			_pitch = clampf(_pitch - look.y * delta * 2.0 * Settings.look_speed * (-1.0 if Settings.invert_y else 1.0), -1.45, 1.45)
 			camera.rotation.x = _pitch
-	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if active else Vector2.ZERO
-	var want_crouch := active and Input.is_action_pressed("crouch") and mount == null
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if active and activity == null else Vector2.ZERO
+	var want_crouch := active and Input.is_action_pressed("crouch") and mount == null and activity == null
 	if want_crouch != crouching and (want_crouch or not test_move(global_transform, Vector3.UP * (STAND_HEIGHT - CROUCH_HEIGHT))):
 		crouching = want_crouch
 		_shape.height = CROUCH_HEIGHT if crouching else STAND_HEIGHT
 		_col.position.y = _shape.height / 2
 	_air_t = 0.0 if is_on_floor() else _air_t + delta
-	_jump_buf = JUMP_BUFFER if active and Input.is_action_just_pressed("jump") else maxf(0.0, _jump_buf - delta)
+	_jump_buf = JUMP_BUFFER if active and activity == null and Input.is_action_just_pressed("jump") else maxf(0.0, _jump_buf - delta)
 	if _jump_buf > 0.0 and _air_t < COYOTE and not crouching and velocity.y <= 0.01 and mount == null:
 		velocity.y = JUMP
 		_jump_buf = 0.0
@@ -248,6 +253,8 @@ func set_held(item: String) -> void:
 		tray.glass_fell.connect(func(_d: String) -> void: Game.notify_minor(tr("NOTE_TRAY_FELL")))
 		tray.position = Vector3(-0.3, -0.12, -0.2) # low in the view, a bit to the left of the hand
 		_held_visual = tray
+	elif Hotbar.has_tool(item) and item != "tray": # the broom, registered tools (Hotbar.make_visual)
+		_held_visual = Hotbar.make_visual(item)
 	elif item == "dirty_mugs":
 		_held_visual = Node3D.new()
 		for i in 2:
@@ -341,6 +348,8 @@ func held_name() -> String:
 		return tr("ITEM_DIRTY")
 	if held == "tray":
 		return tr("ITEM_TRAY") % (tray.count() if tray else 0)
+	if Hotbar.has_tool(held):
+		return Hotbar.tool_name(held)
 	return ""
 
 

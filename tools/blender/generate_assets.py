@@ -133,6 +133,22 @@ def mug():
 
 
 @asset
+def broom():
+    """Saloon broom (owner playtest: sweep the spills, chase a troublemaker). Bristle tips at z = 0, handle up Z,
+    the flat fan across X. Held in first person by scripts/player/broom.gd (grip around z = 0.8)."""
+    p = Part("broom")
+    p.add("cyl", "wood_light", (0, 0, 0.82), (0.034, 0.034, 1.0), seg=6)
+    p.add("cyl", "wood_dark", (0, 0, 1.33), (0.04, 0.04, 0.03), seg=6)
+    # the straw fan: a tapered flat sheaf, tips splayed, then the stitched collar
+    p.add("prism", "hay", (0, 0, 0), (1, 0.07, 1), profile=[(-0.17, 0.0), (0.17, 0.0), (0.075, 0.3), (-0.075, 0.3)])
+    p.add("prism", "dry", (0, 0, 0), (1, 0.075, 1), profile=[(-0.155, 0.0), (0.155, 0.0), (0.145, 0.05), (-0.145, 0.05)])
+    for z in (0.2, 0.25):
+        p.add("box", "cloth_red", (0, 0, z), (0.17 - (z - 0.2) * 0.9, 0.085, 0.018))
+    p.add("cone", "hay", (0, 0, 0.36), (0.1, 0.075, 0.12), seg=6)
+    p.build()
+
+
+@asset
 def keg_tap():
     """Small keg on a stand with a spigot: one per fictional drink on the counter."""
     p = Part("keg_tap")
@@ -1194,19 +1210,7 @@ def washbasin():
     p.build()
 
 
-@_kit
-def stove():
-    """Pot-belly stove with a stovepipe up to 3.2 m."""
-    p = Part("stove")
-    p.add("cyl", "charcoal", (0, 0, 0.15), (0.5, 0.5, 0.1), seg=8)
-    for a in range(3):
-        aa = a * math.tau / 3
-        p.add("box", "charcoal", (math.cos(aa) * 0.18, math.sin(aa) * 0.18, 0.06), (0.06, 0.06, 0.12))
-    p.add("sphere", "charcoal", (0, 0, 0.55), (0.62, 0.62, 0.7), sub=1)
-    p.add("box", "lamp_glow", (0, 0.29, 0.45), (0.2, 0.02, 0.14))
-    p.add("cyl", "charcoal", (0, 0, 0.98), (0.4, 0.4, 0.12), seg=8)
-    p.add("cyl", "metal", (0, 0, 2.1), (0.14, 0.14, 2.2), seg=8)
-    p.build()
+# stove: moved to tools/forge/families/stove.py (pot-belly stove redone, owner playtest 1)
 
 
 @_kit

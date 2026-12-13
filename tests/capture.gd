@@ -103,6 +103,10 @@ func _ready() -> void:
 			await _shot("%s_game_in" % kind, b.to_global(b.at(0.0, b.depth() - 0.5)), b.to_global(b.at(0.0, 0.2, 1.1)))
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "throwing": # darts from the oche and the lasso (tests/capture_throwing.gd)
+		await load("res://tests/capture_throwing.gd").new().run(self)
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "mine": # La Mine de Dusty Spur (owner's concept sheet)
 		await _mine()
 		get_tree().quit()
@@ -127,6 +131,18 @@ func _ready() -> void:
 		Services.open(world.ui, "gunsmith")
 		if world.ui is CanvasLayer: (world.ui as CanvasLayer).visible = true
 		await _shot("shop_panel", gs.to_global(gs.at(-1.4, 4.4)), gs.to_global(gs.at(-1.4, 2.4, 1.2)))
+		get_tree().quit()
+		return
+	if OS.get_environment("CAPTURE_ONLY") == "dialogue": # owner playtest 1: in-world talk and the drawn map (tests/capture_dialogue.gd)
+		await load("res://tests/capture_dialogue.gd").new().run(self)
+		get_tree().quit()
+		return
+	if OS.get_environment("CAPTURE_ONLY") == "props": # owner playtest 1: hotbar, broom over a stain, customers sipping (tests/capture_props.gd)
+		await load("res://tests/capture_props.gd").new().run(self)
+		get_tree().quit()
+		return
+	if OS.get_environment("CAPTURE_ONLY") == "art": # owner playtest 1 art pass (tests/capture_art.gd)
+		await load("res://tests/capture_art.gd").new().run(self)
 		get_tree().quit()
 		return
 	if OS.get_environment("CAPTURE_ONLY") == "church": # the chapel rebuilt from the owner's concept sheet

@@ -138,8 +138,10 @@ static func _wall(body: StaticBody3D, mat: Material, along_x: bool, fixed: float
 			continue
 		if h0 > s:
 			pieces.append([s, h0, y0, y1])
-		pieces.append([maxf(h0, s), h1, y0, maxf(y0, r.position.y)]) # sill
-		pieces.append([maxf(h0, s), h1, minf(y1, r.end.y), y1])      # lintel
+		# sill and lintel clamped to the band: a band above (or below) the hole stays one full piece
+		# (the old max/min let a crown moulding band at 3.9-4.0 grow down to a window top: a dark panel)
+		pieces.append([maxf(h0, s), h1, y0, clampf(r.position.y, y0, y1)]) # sill
+		pieces.append([maxf(h0, s), h1, clampf(r.end.y, y0, y1), y1])      # lintel
 		s = h1
 	if s < s1:
 		pieces.append([s, s1, y0, y1])
@@ -225,6 +227,11 @@ static func put(b: Building, model: String, p: Vector3, rot := 0.0, col := Vecto
 	var n: Node3D = load(M + model + ".glb").instantiate()
 	host.add_child(n)
 	Visuals.texture(n)
+	var pipe := n.find_child("Pipe", true, false) as MeshInstance3D
+	if pipe: # stove flue (tools/forge/families/stove.py): stretched up to this room's ceiling
+		pipe.scale.y = maxf(0.3, (b.interior.end.y + 0.02 - p.y - pipe.position.y) / maxf(0.1, pipe.get_aabb().end.y))
+		var to := b.interior.get_center() - p # its fire door turned towards the room (round stove: any yaw fits)
+		n.rotation.y = atan2(-to.x, -to.z) - rot
 	return host
 
 
@@ -751,6 +758,7 @@ static func _stable(b: Building) -> void:
 	for sd: int in [-1, 1]: # lasso and horseshoe on the posts by the aisle
 		put(b, "horseshoe", b.at(sd * aisle, 2.5, 2.0) + Vector3(0, 0, 0.0), -sd * PI / 2)
 	put(b, "lasso", b.at(-aisle, 5.0, 1.4) + Vector3(0.08, 0, 0), -PI / 2)
+	Lasso.stable_hook(b.interior_root, b.at(-aisle, 5.0, 1.15) + Vector3(0.2, 0, 0)) # buy / take / hang the lasso (owner playtest D2)
 	var fork := put(b, "pitchfork", b.at(aisle - 0.25, 0.25), 0.4)
 	fork.rotation.x = -0.25
 	put(b, "bucket", b.at(-aisle + 0.35, 0.5), 0.0)

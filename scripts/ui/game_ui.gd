@@ -243,10 +243,12 @@ func _build_hud() -> void:
 	_held_chip.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_held_chip.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_held_chip.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_held_chip.offset_top = -UITheme.SP_XL
-	_held_chip.offset_bottom = -UITheme.SP_XL
+	_held_chip.offset_top = -UITheme.SP_XL - 84 # above the hotbar
+	_held_chip.offset_bottom = -UITheme.SP_XL - 84
 	_held_chip.visible = false
 	_hud.add_child(_held_chip)
+	if world.player.hotbar: # owner playtest B8: slots 1-6 / mouse wheel (scripts/ui/hotbar_ui.gd)
+		_hud.add_child(HotbarUI.new(world.player.hotbar))
 	_held = UITheme.label("", UITheme.FS_BODY, UITheme.GOLD)
 	_held.add_theme_font_override("font", UITheme.body_font(600))
 	_held_chip.add_child(_held)
@@ -408,6 +410,18 @@ func _focus_first(node: Node, strict := true) -> bool:
 	return false
 
 
+## A modal that builds its own full-screen root (no shade, no centred panel): the in-world conversation
+## (TalkView) and the drawn town map (TownMap). Same life as _open_modal: input blocked, closed by close_modal.
+func adopt_modal(root: Control, kind: String) -> void:
+	close_modal()
+	_modal_kind = kind
+	_modal = root
+	root.theme = UITheme.get_theme()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(root)
+	_capture(false)
+
+
 func close_modal() -> void:
 	if _modal:
 		_modal.queue_free()
@@ -520,142 +534,96 @@ func open_ledger() -> void:
 	box.add_child(UITheme.button(tr("LEDGER_CLOSE"), close_modal, "ghost"))
 
 
-## Conversation with a resident: painted V6 portrait when the archetype has one, else a live 3D bust.
+## Conversation with a resident, in the world (TalkView): the camera frames them, the lines are subtitles.
 func open_dialogue(r: Resident, on_close: Callable) -> void:
-	var box := _open_modal("dialogue")
-	_on_close = on_close
 	var d := r.data
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 20)
-	box.add_child(row)
-	var pic := TextureRect.new()
-	pic.texture = Portrait.texture_for(self, d)
-	pic.custom_minimum_size = Vector2(180, 180)
-	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	row.add_child(pic)
-	var col := VBoxContainer.new()
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(col)
-	col.add_theme_constant_override("separation", UITheme.SP_S)
-	var nm := UITheme.heading(d.name, UITheme.FS_H2, UITheme.GOLD)
-	col.add_child(nm)
+	var visitor: bool = d.get("visitor", false)
 	var job_key: String = "JOB_" + (String(d.job).to_upper() if d.job != "" else "NONE")
-	var who := UITheme.chip(tr(job_key) if not d.get("visitor", false) else tr("VISITOR_NAME"), UITheme.SKY)
-	who.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	col.add_child(who)
-	var line := UITheme.label("", UITheme.FS_LEAD)
-	line.autowrap_mode = TextServer.AUTOWRAP_WORD
-	line.custom_minimum_size = Vector2(300, 90)
-	col.add_child(line)
+	var t := TalkView.open(self, r, d.name, tr(job_key) if not visitor else tr("VISITOR_NAME"), "dialogue", UITheme.SKY)
+	_on_close = on_close
 	var idx := [0]
-	var say := func(text: String) -> void:
-		line.text = "\"" + text + "\""
-		line.visible_ratio = 0.0 # typewriter reveal, short enough not to slow reading
-		line.create_tween().tween_property(line, "visible_ratio", 1.0, clampf(text.length() * 0.012, 0.15, 0.6))
-	if d.get("visitor", false):
-		say.call(tr("CHAT_%d" % (1 + hash(str(d.seed)) % 14)))
+	if visitor:
+		t.say(tr("CHAT_%d" % (1 + hash(str(d.seed)) % 14)))
 	else:
 		if Game.befriend(d.id):
 			Game.notify(tr("DLG_FRIEND") % d.name)
-		say.call(tr(Dialogue.greeting(d)))
-	box.add_child(HSeparator.new())
-	box.add_child(UITheme.button(tr("DLG_CHAT"), func() -> void:
-		if d.get("visitor", false):
-			say.call(tr("CHAT_%d" % (1 + randi() % 14)))
-		else:
-			var keys := Dialogue.chat_keys(d)
-			idx[0] = (idx[0] + 1) % keys.size()
-			say.call(tr(keys[idx[0]]))))
-	box.add_child(UITheme.button(tr("DLG_ASK"), func() -> void:
-		say.call(tr("HINT_" + (String(d.job).to_upper() if d.job != "" else "NONE")))))
-	if Game.event == "love_letter" and not d.get("visitor", false) and not Game.story_flag("letter_%d" % Game.day):
-		var letter_btn := UITheme.button(tr("DLG_LETTER"), func() -> void: pass)
-		letter_btn.pressed.connect(func() -> void:
+		t.say(tr(Dialogue.greeting(d)))
+	var opts := [
+		{"text": tr("DLG_CHAT"), "call": func() -> void:
+			if visitor:
+				t.say(tr("CHAT_%d" % (1 + randi() % 14)))
+			else:
+				var keys := Dialogue.chat_keys(d)
+				idx[0] = (idx[0] + 1) % keys.size()
+				t.say(tr(keys[idx[0]]))},
+		{"text": tr("DLG_ASK"), "call": func() -> void:
+			t.say(tr("HINT_" + (String(d.job).to_upper() if d.job != "" else "NONE")))},
+	]
+	if Game.event == "love_letter" and not visitor and not Game.story_flag("letter_%d" % Game.day):
+		opts.append({"text": tr("DLG_LETTER"), "call": func() -> void:
 			var ok := Game.deliver_letter(d.id)
-			say.call(tr("LETTER_YES") if ok else tr("LETTER_NO"))
+			t.say(tr("LETTER_YES") if ok else tr("LETTER_NO"))
 			if ok:
-				letter_btn.queue_free())
-		box.add_child(letter_btn)
-	box.add_child(UITheme.button(tr("DLG_BYE"), close_modal, "ghost"))
+				t.drop_choice(tr("DLG_LETTER"))})
+	opts.append({"text": tr("DLG_BYE"), "call": close_modal, "tone": "ghost"})
+	t.set_choices(opts)
 
 
 func open_incident(c: Customer) -> void:
-	var box := _open_modal("incident")
-	box.add_child(UITheme.overline(tr("INC_TITLE"), UITheme.BRICK))
-	box.add_child(UITheme.title(tr(c.data.name), UITheme.FS_H2))
-	var line := UITheme.label(tr("INC_LINE_%d" % (c.rng.randi() % 3 + 1)), UITheme.FS_LEAD)
-	line.autowrap_mode = TextServer.AUTOWRAP_WORD
-	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(line)
-	box.add_child(HSeparator.new())
+	var t := TalkView.open(self, c, tr(c.data.name), tr("INC_TITLE"), "incident", UITheme.BRICK)
+	t.say(tr("INC_LINE_%d" % (c.rng.randi() % 3 + 1)))
+	var opts := []
 	for opt: String in ["calm", "escort", "sheriff", "duel"]:
-		var b := UITheme.button(tr("OPT_" + opt.to_upper()), func() -> void:
+		opts.append({"text": tr("OPT_" + opt.to_upper()), "tone": "danger" if opt == "duel" else "", "call": func() -> void:
 			if opt == "duel": # settled outside, in the street (Duel reports the result)
 				close_modal()
 				Duel.start(world, c)
 				return
 			var result := c.resolve_incident(opt)
 			if c.state == Customer.State.ROWDY:
-				line.text = result
+				t.say(result)
 			else:
 				Game.notify(result)
-				close_modal())
-		b.custom_minimum_size.x = 500
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD
-		box.add_child(b)
+				close_modal()})
+	t.set_choices(opts)
 
 
 ## Mad Dog Mortimer during a Monday raid (Raid): face him in a duel or send for the sheriff.
 func open_raid(boss: Node3D) -> void:
 	var raid: Raid = boss.get("raid")
-	var box := _open_modal("incident")
-	box.add_child(UITheme.overline(tr("RAID_TITLE"), UITheme.BRICK))
-	box.add_child(UITheme.title(tr("RAID_BOSS"), UITheme.FS_H2))
-	var line := UITheme.label(tr("RAID_BOSS_LINE"), UITheme.FS_LEAD)
-	line.autowrap_mode = TextServer.AUTOWRAP_WORD
-	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(line)
-	box.add_child(HSeparator.new())
-	box.add_child(UITheme.button(tr("OPT_DUEL"), func() -> void:
-		close_modal()
-		Duel.start(world, boss)))
-	var sheriff := UITheme.button(tr("OPT_RAID_SHERIFF"), func() -> void:
-		raid.call_sheriff()
-		close_modal())
-	sheriff.disabled = raid.sheriff_in >= 0.0
-	box.add_child(sheriff)
-	box.add_child(UITheme.button(tr("DLG_BYE"), close_modal, "ghost"))
+	var t := TalkView.open(self, boss, tr("RAID_BOSS"), tr("RAID_TITLE"), "incident", UITheme.BRICK)
+	t.say(tr("RAID_BOSS_LINE"))
+	t.set_choices([
+		{"text": tr("OPT_DUEL"), "tone": "danger", "call": func() -> void:
+			close_modal()
+			Duel.start(world, boss)},
+		{"text": tr("OPT_RAID_SHERIFF"), "disabled": raid.sheriff_in >= 0.0, "call": func() -> void:
+			raid.call_sheriff()
+			close_modal()},
+		{"text": tr("DLG_BYE"), "call": close_modal, "tone": "ghost"},
+	])
 
 
 ## A passenger on the platform (TrainRobbery): "Good day, madam" (her answer may give a fake away), then accuse.
 func open_passenger(p: TrainRobbery.Passenger) -> void:
-	var box := _open_modal("incident")
-	box.add_child(UITheme.overline(tr("TRAIN_ROB_TITLE"), UITheme.GOLD))
-	box.add_child(UITheme.title(p.display_name(), UITheme.FS_H2))
-	var look := UITheme.label(tr(Story.passenger_caption(p.data)), UITheme.FS_BODY, UITheme.MUTED)
-	look.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(look)
-	var line := UITheme.label("", UITheme.FS_LEAD)
-	line.autowrap_mode = TextServer.AUTOWRAP_WORD
-	line.custom_minimum_size = Vector2(520, 70)
-	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(line)
+	var t := TalkView.open(self, p, p.display_name(), tr("TRAIN_ROB_TITLE"), "incident")
+	var look := tr(Story.passenger_caption(p.data))
 	var answer := func() -> void:
 		p.talked = true
-		line.text = "\"" + tr(Story.passenger_answer(p.data)) + "\""
-	if p.talked:
-		answer.call()
+		t.say(tr(Story.passenger_answer(p.data)), UITheme.CREAM, look)
 	if p.out == "outraged":
-		line.text = "\"" + tr("LADY_OUTRAGED") + "\""
-	box.add_child(HSeparator.new())
-	box.add_child(UITheme.button(tr("OPT_GOOD_DAY"), answer))
-	var acc := UITheme.button(tr("OPT_NO_LADY"), func() -> void:
-		p.rob.accuse(p)
-		close_modal())
-	acc.disabled = p.out != ""
-	box.add_child(acc)
-	box.add_child(UITheme.button(tr("DLG_BYE"), close_modal, "ghost"))
+		t.say(tr("LADY_OUTRAGED"), UITheme.BRICK, look)
+	elif p.talked:
+		answer.call()
+	else:
+		t.say("", UITheme.CREAM, look)
+	t.set_choices([
+		{"text": tr("OPT_GOOD_DAY"), "call": answer},
+		{"text": tr("OPT_NO_LADY"), "disabled": p.out != "", "tone": "danger", "call": func() -> void:
+			p.rob.accuse(p)
+			close_modal()},
+		{"text": tr("DLG_BYE"), "call": close_modal, "tone": "ghost"},
+	])
 
 
 ## The Gentleman's notebook, read while he sleeps on the bar (BankRobbery): the time and the plan.
@@ -674,72 +642,61 @@ func open_notebook() -> void:
 
 ## Dr Quackenbush's offer behind the stable (StoryDirector.inspect_crate): the letter, then three answers.
 func open_tonic(d: StoryDirector) -> void:
-	var box := _open_modal("incident")
-	box.add_child(UITheme.overline(tr("TONIC_TITLE"), UITheme.SAGE))
-	box.add_child(UITheme.title(tr("QUACK_NAME"), UITheme.FS_H2))
-	for key: String in ["TONIC_LETTER", "TONIC_OFFER"]:
-		var line := UITheme.label(tr(key), UITheme.FS_BODY if key == "TONIC_LETTER" else UITheme.FS_LEAD, UITheme.MUTED if key == "TONIC_LETTER" else UITheme.CREAM)
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD
-		line.custom_minimum_size.x = 520
-		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		box.add_child(line)
-	box.add_child(HSeparator.new())
+	var t := TalkView.open(self, d.quack, tr("QUACK_NAME"), tr("TONIC_TITLE"), "incident", UITheme.SAGE)
+	t.say(tr("TONIC_OFFER"), UITheme.CREAM, tr("TONIC_LETTER"))
 	var has_sarsa := world.player.held == "sarsaparilla"
+	var opts := []
 	for path: String in Story.TONIC_PATHS:
 		var text := tr("OPT_TONIC_" + path.to_upper())
 		if path == "accept":
 			text = text % Story.TONIC_CASH
 		elif path == "sabotage" and not has_sarsa:
 			text = tr("OPT_TONIC_SABOTAGE_NEED")
-		var b := UITheme.button(text, func() -> void:
+		opts.append({"text": text, "disabled": path == "sabotage" and not has_sarsa, "call": func() -> void:
 			if d.tonic_choice(path):
-				close_modal())
-		b.custom_minimum_size.x = 520
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD
-		b.disabled = path == "sabotage" and not has_sarsa
-		box.add_child(b)
-	box.add_child(UITheme.button(tr("OPT_TONIC_LATER"), close_modal, "ghost"))
+				close_modal()})
+	opts.append({"text": tr("OPT_TONIC_LATER"), "call": close_modal, "tone": "ghost"})
+	t.set_choices(opts)
 
 
-## Chief Aiyana's negotiation (Delegation, GDD 4.7): the opening choice (talk, or listen to Vandermolen), then one screen
-## per Story.NEGOTIATION exchange (her reply to the last answer on top), then the result. Closing halfway starts over.
+## Chief Aiyana's negotiation (Delegation, GDD 4.7), face to face (TalkView): the opening choice (talk, or listen
+## to Vandermolen), then per Story.NEGOTIATION exchange her reply to the last answer and the next question as
+## subtitles, then the result. Closing halfway starts over.
 func open_negotiation(d: Delegation, answers: Array = [], started := false) -> void:
-	var box := _open_modal("incident", not started)
-	box.add_child(UITheme.overline(tr("NATION_TITLE"), UITheme.SAGE))
-	box.add_child(UITheme.title(tr("AIYANA_NAME"), UITheme.FS_H2))
 	var step := answers.size()
 	var n := Story.NEGOTIATION.size()
-	var lines := []
+	if started and step >= n:
+		var score := Story.negotiation_score(answers)
+		_nation_result(d.finish(score, false), score)
+		return
+	var role := tr("NATION_TITLE") if not started else "%s  -  %s" % [tr("NATION_TITLE"), tr("NEGO_STEP") % [step + 1, n]]
+	var t := TalkView.reuse(self, d.aiyana, tr("AIYANA_NAME"), role, "incident", UITheme.SAGE)
+	var said := []
 	if step > 0:
-		lines.append([tr(Story.NEGOTIATION[step - 1][1][answers.back()][0] + "_R"), UITheme.MUTED])
+		said.append([tr(Story.NEGOTIATION[step - 1][1][answers.back()][0] + "_R"), UITheme.MUTED])
 	if not started:
-		lines.append([tr("DELEG_RETRY_OPEN" if d.market else "DELEG_OPEN"), UITheme.CREAM])
-	elif step < n:
-		lines.append([tr(Story.NEGOTIATION[step][0]), UITheme.CREAM])
-	for l: Array in lines:
-		var lab := UITheme.label(l[0], UITheme.FS_LEAD, l[1])
-		lab.autowrap_mode = TextServer.AUTOWRAP_WORD
-		lab.custom_minimum_size.x = 520
-		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		box.add_child(lab)
-	box.add_child(HSeparator.new())
+		said.append([tr("DELEG_RETRY_OPEN" if d.market else "DELEG_OPEN"), UITheme.CREAM])
+	else:
+		said.append([tr(Story.NEGOTIATION[step][0]), UITheme.CREAM])
+	t.set_note("")
+	t.set_choices([])
+	t.lines(said)
 	if not started:
-		box.add_child(_wide(UITheme.button(tr("OPT_NEGOTIATE"), func() -> void: open_negotiation(d, [], true), "primary")))
-		box.add_child(_wide(UITheme.button(tr("OPT_LISTEN_VANDER"), func() -> void:
-			d.finish(0, true)
-			_nation_result(false), "danger")))
-		box.add_child(UITheme.button(tr("DLG_BYE"), close_modal, "ghost"))
+		t.set_choices([
+			{"text": tr("OPT_NEGOTIATE"), "tone": "primary", "call": func() -> void: open_negotiation(d, [], true)},
+			{"text": tr("OPT_LISTEN_VANDER"), "tone": "danger", "call": func() -> void:
+				d.finish(0, true)
+				_nation_result(false)},
+			{"text": tr("DLG_BYE"), "call": close_modal, "tone": "ghost"},
+		])
 		return
-	if step < n:
-		box.add_child(UITheme.chip(tr("NEGO_STEP") % [step + 1, n], UITheme.SAGE))
-		var opts: Array = Story.NEGOTIATION[step][1]
-		for j in opts.size():
-			box.add_child(_wide(UITheme.button(tr(opts[j][0]), func() -> void:
-				d.on_answer(step, j)
-				open_negotiation(d, answers + [j], true))))
-		return
-	var score := Story.negotiation_score(answers)
-	_nation_result(d.finish(score, false), score)
+	var opts := []
+	var qs: Array = Story.NEGOTIATION[step][1]
+	for j in qs.size():
+		opts.append({"text": tr(qs[j][0]), "call": func() -> void:
+			d.on_answer(step, j)
+			open_negotiation(d, answers + [j], true)})
+	t.set_choices(opts)
 
 
 ## The end of the negotiation: alliance (and the deed) or the town's mistake, said plainly.
@@ -769,26 +726,20 @@ static func _wide(b: Button) -> Button:
 func open_vandermolen(v: Vandermolen, confirm := false) -> void:
 	if Story.vander_met(Game.story):
 		return
-	var box := _open_modal("incident", not confirm)
-	box.add_child(UITheme.overline(tr("VANDER_TITLE"), UITheme.GOLD))
-	box.add_child(UITheme.title(tr("VANDER_NAME"), UITheme.FS_H2))
-	var line := UITheme.label(tr("VANDER_SELL_WARN" if confirm else "VANDER_OFFER_LINE") % Story.VANDER_OFFER, UITheme.FS_LEAD, UITheme.BRICK if confirm else UITheme.CREAM)
-	line.autowrap_mode = TextServer.AUTOWRAP_WORD
-	line.custom_minimum_size.x = 520
-	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(line)
-	box.add_child(HSeparator.new())
+	var t := TalkView.reuse(self, v.baron, tr("VANDER_NAME"), tr("VANDER_TITLE"), "incident")
+	t.say(tr("VANDER_SELL_WARN" if confirm else "VANDER_OFFER_LINE") % Story.VANDER_OFFER, UITheme.BRICK if confirm else UITheme.CREAM)
 	var refuse := func() -> void:
 		Game.vandermolen_choice(false)
 		close_modal()
-	box.add_child(_wide(UITheme.button(tr("OPT_VANDER_REFUSE"), refuse, "primary")))
+	var opts := [{"text": tr("OPT_VANDER_REFUSE"), "call": refuse, "tone": "primary"}]
 	if confirm:
-		box.add_child(_wide(UITheme.button(tr("OPT_VANDER_SELL_SURE") % Story.VANDER_OFFER, func() -> void:
+		opts.append({"text": tr("OPT_VANDER_SELL_SURE") % Story.VANDER_OFFER, "tone": "danger", "call": func() -> void:
 			Game.vandermolen_choice(true)
-			close_modal(), "danger")))
+			close_modal()})
 	else:
-		box.add_child(_wide(UITheme.button(tr("OPT_VANDER_SELL") % Story.VANDER_OFFER, func() -> void: open_vandermolen(v, true))))
-		box.add_child(UITheme.button(tr("OPT_VANDER_LATER"), close_modal, "ghost"))
+		opts.append({"text": tr("OPT_VANDER_SELL") % Story.VANDER_OFFER, "call": func() -> void: open_vandermolen(v, true)})
+		opts.append({"text": tr("OPT_VANDER_LATER"), "call": close_modal, "tone": "ghost"})
+	t.set_choices(opts)
 
 
 ## The confrontation with Vandermolen in front of the Governor: one button per open ending (the first is the
@@ -847,25 +798,20 @@ func open_ending(id: String, on_close := Callable()) -> void:
 
 ## The fake inspector (sabotage): pay his fine, or ask for his card.
 func open_fake_inspector(s: Sabotage, card := false) -> void:
-	var box := _open_modal("incident", not card)
-	box.add_child(UITheme.overline(tr("SABOTAGE_TITLE"), UITheme.BRICK))
-	box.add_child(UITheme.title(tr("FAKE_INSPECTOR_NAME"), UITheme.FS_H2))
-	var line := UITheme.label(tr("FAKE_CARD" if card else "FAKE_INSPECTOR_LINE") % Story.FAKE_FINE, UITheme.FS_LEAD)
-	line.autowrap_mode = TextServer.AUTOWRAP_WORD
-	line.custom_minimum_size.x = 520
-	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(line)
-	box.add_child(HSeparator.new())
+	var t := TalkView.reuse(self, s._fake, tr("FAKE_INSPECTOR_NAME"), tr("SABOTAGE_TITLE"), "incident", UITheme.BRICK)
+	t.say(tr("FAKE_CARD" if card else "FAKE_INSPECTOR_LINE") % Story.FAKE_FINE)
 	if card:
-		box.add_child(UITheme.button(tr("DLG_BYE"), close_modal, "ghost"))
+		t.set_choices([{"text": tr("DLG_BYE"), "call": close_modal, "tone": "ghost"}])
 		return
-	box.add_child(_wide(UITheme.button(tr("OPT_ASK_CARD"), func() -> void:
-		s.ask_card()
-		open_fake_inspector(s, true), "primary")))
-	box.add_child(_wide(UITheme.button(tr("OPT_PAY_FINE") % Story.FAKE_FINE, func() -> void:
-		s.pay_fine()
-		close_modal())))
-	box.add_child(UITheme.button(tr("DLG_BYE"), close_modal, "ghost"))
+	t.set_choices([
+		{"text": tr("OPT_ASK_CARD"), "tone": "primary", "call": func() -> void:
+			s.ask_card()
+			open_fake_inspector(s, true)},
+		{"text": tr("OPT_PAY_FINE") % Story.FAKE_FINE, "call": func() -> void:
+			s.pay_fine()
+			close_modal()},
+		{"text": tr("DLG_BYE"), "call": close_modal, "tone": "ghost"},
+	])
 
 
 ## The brass band (sabotage): pay Rosalie for a piano duel, played as the memory game.

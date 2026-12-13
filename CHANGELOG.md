@@ -1,3 +1,16 @@
+## 2026-12-13 - Owner playtest 1, round 2: hotbar, broom and stains, sipping, real darts, lasso, in-world talk, new map, art fixes, snakes
+
+- Hotbar (`Hotbar`, `HotbarUI`): 6 slots, keys 1-6 / wheel: the hand, the tray, the broom, registered tools (lasso).
+- Stains (`Stains`, `Game.add_stain/scrub_stain/cleanliness`, saved): broken glasses, sloshing guests, tracked mud; dirt cuts satisfaction. Broom (`Broom`): 3 strokes clean a stain; whacking a rowdy customer sends him off (escort), the Gentleman goes down.
+- Customers hold the real glass for every drink (`CustomerGlass`): stands on the table, lifted, tipped to the lips by container type, put back between sips.
+- Darts (`Darts`, `Dart`): a regulation board, an oche, hold-to-charge physical darts that stick, drunk sway, scoring from the hit point, Lefty throws back; pays through Game.finish_minigame.
+- Lasso (`Lasso`, bought at the stable, `Game.gear`): spin, throw, verlet rope; catches the horse (led), animals, raiders, the fleeing bank robber, rowdy customers.
+- Talking happens in the world (`TalkView`): the camera frames the speaker, subtitles and small numbered choices at the bottom; panels kept only for result/reading screens.
+- Town map redrawn to the mockup (parchment, north up, every lot incl. gunsmith and mine, legend, heading arrow).
+- Art: the bunting "eating" the wallpaper was an `Interiors._wall` clamp bug (a 1.45 m dark band above openings); draped garland swags; upper saloon windows are real windows inside and out; roof underlay, chimney, firewood fixes; new rock arch behind the church; cast-iron pot-belly stoves with flues to the ceiling; airy rolling tumbleweed (`TumbleRoll`); 4 snake colours that slither, coil and rattle (`Snake`).
+- Tray topple test made deterministic (it relied on time-based drunk noise).
+- Built by four parallel subagents; captures in docs/look/props, throwing, dialogue, art.
+
 ## 2026-12-13 - Gunsmith, saloon cellar with a secret card room, the Dusty Spur mine (owner concept sheets)
 
 - Gunsmith (assets/concepts/ville/armurerie.png): `town_gunsmith` on a new east lot (forge family gunsmith.py, 11 gunsmith_* props), a 75 m2 room full of rifle/shotgun racks, revolver boards, ammo shelves, glass counter and display case with the 6 revolvers on sale; the owner behind the counter. `GunStock` (12 items) + `GunsmithShop` panel; `Game.buy_gun` / `Game.arsenal` (saved). Guns have no gameplay use yet.
