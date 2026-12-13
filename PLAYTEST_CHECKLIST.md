@@ -4,7 +4,8 @@ Nothing on this list has been played by a human yet (2026-12-13). Tick what you 
 
 ## Before you start
 
-- Debug build (editor run or `tools/export.ps1` debug preset): **F10** opens the debug console (`help` lists commands).
+- Build: `tools/export_playtest.ps1` makes `builds/playtest/HowToDrink_Playtest.exe` (debug export, one file, with this checklist and LISEZMOI_PLAYTEST.txt). Double-click to play.
+- In that build or an editor run, **F10** opens the debug console (`help` lists commands). The release build (`tools/export.ps1`) has no console.
 - Settings > Game > **Playtest statistics** ON (or start with `-- --telemetry`). Stays on this computer.
 - At the end: Settings > Game > **Export playtest report**, or `report` in the console. Files in `%APPDATA%\Godot\app_userdata\How To Drink\telemetry\` (session JSON + report .md). Send the .md with your notes.
 
@@ -37,6 +38,11 @@ Watch for: days that feel identical, waiting with nothing to do (telemetry "idle
 | Build mode | Move tables, buy furniture, every seat still reachable |
 | Saves | Save/load mid-day, after the ending, in free play |
 | Settings | Rebind keys, gamepad, volume, language FR/EN, UI scale, telemetry toggle |
+| Saloon upstairs | Stair, gallery, owner's room (bed skips the morning), balcony door, rooms 1-3; build mode near the stair |
+| Horse | E on the horse at the saloon rail; walk (crouch) / trot / gallop (sprint); no riding through doors; E to get off; hitch at the stable, whistle from the other rail; dust, bob, residents shouting |
+| Money sinks | Rooms to let (rent in the day report, guests visible upstairs), brass taps, icebox, booked evenings, homestead fund in free play |
+| Town growth | Free play: a cabin, fence and settler every 10 days (or at once with the homestead fund) on the edge of town; nothing moves in the town itself |
+| Serve streak | Serve several drinks quickly: the coin climbs, "x3" appears; does it feel good or noisy? |
 | Performance | FPS in the street at noon and at night with the Fair (telemetry FPS samples) |
 
 ## Debug console commands
@@ -45,5 +51,7 @@ Watch for: days that feel identical, waiting with nothing to do (telemetry "idle
 
 ## Known limits
 
-- No rideable horse. Saloon upstairs not built yet (owner choice pending). Bank, barber, hotel use the old models.
+- Bank, barber, hotel and the growth cabins use placeholder or old models (waiting for the concept sheets).
+- Map, journal, ending and confrontation screens still use the old layout (mockups in docs/ui_figma/13-16).
+- Horse v1: no feeding or care, no jumping, the rider is not drawn (first person only).
 - Debug console exists only in debug builds.

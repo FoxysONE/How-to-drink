@@ -10,10 +10,14 @@ var _out: Label
 func _ready() -> void:
 	layer = 90
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	var back := PanelContainer.new() # a dark plate: the console stays readable over the HUD cards
+	back.theme = UITheme.get_theme()
+	back.theme_type_variation = "HudPanel"
+	back.position = Vector2(16, 16)
+	add_child(back)
 	var box := VBoxContainer.new()
-	box.position = Vector2(20, 20)
-	box.custom_minimum_size.x = 640
-	add_child(box)
+	box.custom_minimum_size.x = 660
+	back.add_child(box)
 	_edit = LineEdit.new()
 	_edit.placeholder_text = DebugCommands.HELP
 	box.add_child(_edit)

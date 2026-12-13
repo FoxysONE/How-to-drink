@@ -1,3 +1,10 @@
+## 2026-12-13 - Playtest build and real-window checks
+
+- `tests/playtest_check.tscn`: drives the real game in a window (debug build) - F10 console open/close and commands, telemetry switch and report button in Settings, save/load round trip, the 8 endings through the real finale (train, confrontation, ending screen), the move to free play and town growth. Own save slot; the endings profile and the telemetry setting are put back.
+- `tools/export_playtest.ps1`: debug export `builds/playtest/HowToDrink_Playtest.exe` (one file, F10 console works) + PLAYTEST_CHECKLIST.md + LISEZMOI_PLAYTEST.txt, then smoke-runs the menu and the scripted play-through (`-- --autoplay`) in a throwaway user folder.
+- Version 1.0.0-alpha (menu footer, exe metadata). Debug console on a dark plate (readable over the HUD).
+- PLAYTEST_CHECKLIST.md: new rows (upstairs, horse, money sinks, town growth, serve streak), known limits updated.
+
 ## 2026-12-13 - Game feel pass (core loop and riding)
 
 - Serve streak: drinks served by the owner within 10 s of each other ring the coin higher (+7 % a step, capped), show "x3" on the floating takings, and a small jingle at 5 and 10. Feedback only, no money.

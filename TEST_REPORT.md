@@ -1,3 +1,11 @@
+## 2026-12-13 - Playtest preparation (real window, automated)
+
+- `tools/run_tests.ps1`: **1350 passed, 0 failed**.
+- `tests/playtest_check.tscn` in a real 1600x900 window: **69 ok, 0 failed** - F10 opens/closes the console (input blocked, mouse freed), help/money/rep/day/event/report/unknown commands, Settings telemetry switch on/off, report button writes a file, save/load (money, day, story, upgrades, horse), all 8 endings reach their ending screen through the finale and are recorded, notes held during the ending screen and released after, next morning in free play, growth after 10 days. Screenshots: docs/look/playtest_check/.
+- First run found a side effect: the driver recorded the 8 endings in the real profile (user://profile.cfg did not exist before, so it was deleted again); the driver now backs up and restores the profile.
+- Exported playtest exe (`tools/export_playtest.ps1`): menu smoke exit 0, scripted play-through 10/10 steps, 0 script errors.
+- Still not done by a human: no one has played the build. These checks prove the features run, not that they are fun.
+
 ## 2026-12-13 - Game feel
 
 - `tools/run_tests.ps1`: **1350 passed, 0 failed**. New `test_game_feel`: streak counts and resets, pitch climbs to its cap, gallop bob vs standstill, a resident shouts once at a galloping horse.
