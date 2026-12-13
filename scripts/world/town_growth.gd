@@ -4,28 +4,37 @@ extends Node3D
 ## Each step settles a family on an expansion site on the edge of town: a cabin, its fence and yard, small
 ## outbuildings, signs of business, and a new resident living there. The town's own layout never moves:
 ## sites are outside every Town.LOTS rect and off the main street (test_town_growth checks it).
-## Cabins are code-built placeholders until the owner's house concepts arrive (assets/concepts/ville/):
-## swap `_cabin` for the model then. Under world.level, so the navmesh bakes them (StoryDirector rebakes).
+## Houses come from the owner's houses pack (assets/concepts/ville/habitations.png, tools/forge/families/houses.py):
+## house_* models <= 6 x 5 m, front = model -Z, recoloured per site by material name (Visuals.tint).
+## Under world.level, so the navmesh bakes them (StoryDirector rebakes).
 
-## Expansion sites: id -> [step, design position (Town.at), yaw (front = +Z after yaw), wall colour, roof colour].
+## Expansion sites: id -> [step, design position (Town.at), yaw (front = +Z after yaw), wall colour, roof colour, house model].
 const SITES := {
-	"cabin_a": [1, Vector3(12, 0, -14), 0.0, "9a6a45", "6b3a2a"],
-	"cabin_b": [2, Vector3(-13, 0, -15), 0.0, "b08a5e", "5a4a3a"],
-	"cabin_c": [3, Vector3(-25, 0, 26), PI, "8c5a3c", "7a3b2e"],
-	"cabin_d": [4, Vector3(32, 0, 26), PI, "a47c55", "4e5a5e"],
-	"cabin_e": [5, Vector3(21, 0, -14), 0.0, "c19a6b", "6b3a2a"],
+	"cabin_a": [1, Vector3(12, 0, -14), 0.0, "9c6b3f", "8a4a32", "house_pioneer"],
+	"cabin_b": [2, Vector3(-13, 0, -15), 0.0, "9e3d2b", "7e4a34", "house_family"],
+	"cabin_c": [3, Vector3(-25, 0, 26), PI, "c99245", "8a4a32", "house_baywindow"],
+	"cabin_d": [4, Vector3(32, 0, 26), PI, "8c9363", "7a4a36", "house_duplex"],
+	"cabin_e": [5, Vector3(21, 0, -14), 0.0, "7c4c2e", "6b3a2a", "house_rancher"],
 }
-## Extras by step: [step, model or kind, design position, yaw]. Kinds: "fence:<site>", "line:<site>".
+## Extras by step: [step, model or kind, design position, yaw]. Kinds: "fence:<site>", "line:<site>",
+## "house:<model>" (an extra house nobody lives in yet), "sign:<key>"; anything else is a model prop.
 const EXTRAS := [
 	[1, "fence:cabin_a", Vector3.ZERO, 0.0], [1, "barrel", Vector3(14.6, 0, -12.2), 0.0], [1, "hay_bale", Vector3(9.4, 0, -12.6), 0.3],
+	[1, "house_logpile", Vector3(14.2, 0, -14.7), PI],
 	[2, "fence:cabin_b", Vector3.ZERO, 0.0], [2, "line:cabin_b", Vector3.ZERO, 0.0], [2, "crate", Vector3(-10.6, 0, -13.0), 0.2],
-	[3, "shed:cabin_a", Vector3(15.5, 0, -17.0), 0.0], [3, "town_wagon", Vector3(-18.5, 0, 25.5), 1.2], [3, "crate", Vector3(-17.0, 0, 24.2), 0.0],
+	[3, "house_outhouse", Vector3(15.5, 0, -17.0), PI], [3, "town_wagon", Vector3(-18.5, 0, 25.5), 1.2], [3, "crate", Vector3(-17.0, 0, 24.2), 0.0],
 	[3, "crate", Vector3(-17.4, 0, 24.9), 0.6], [3, "sack", Vector3(-16.4, 0, 24.6), 0.0], [3, "fence:cabin_c", Vector3.ZERO, 0.0],
-	[4, "fence:cabin_d", Vector3.ZERO, 0.0], [4, "shed:cabin_d", Vector3(37.0, 0, 26.5), PI / 2.0], [4, "trough", Vector3(29.0, 0, 23.2), 0.0],
+	[4, "fence:cabin_d", Vector3.ZERO, 0.0], [4, "house_woodshed", Vector3(37.0, 0, 26.5), -PI / 2.0], [4, "trough", Vector3(29.0, 0, 23.2), 0.0],
 	[4, "anvil", Vector3(34.5, 0, 23.3), 0.0],
 	[5, "fence:cabin_e", Vector3.ZERO, 0.0], [5, "line:cabin_e", Vector3.ZERO, 0.0], [5, "barrel", Vector3(23.4, 0, -12.0), 0.0],
 	[5, "barrel_small", Vector3(23.9, 0, -12.5), 0.0], [5, "sign:LOTS", Vector3(-31.0, 0, -2.5), 0.4],
+	[5, "house:house_stilts", Vector3(30.0, 0, -14.0), 0.0],
 ]
+## Box colliders of the house-pack props placed as extras (other props keep the default 0.9 m box).
+const PROP_SIZES := {
+	"house_outhouse": Vector3(1.2, 2.2, 1.2), "house_woodshed": Vector3(2.4, 1.9, 1.3),
+	"house_logpile": Vector3(1.5, 1.0, 1.6), "town_wagon": Vector3(2.0, 1.6, 4.0),
+}
 ## Newcomers (fictional), one per cabin, two at step 4.
 const SETTLERS := [
 	{"id": "settler_abner", "name": "Abner Pike", "arch": "farmer", "home": "cabin_a", "step": 1, "seed": 301, "prefs": ["sarsaparilla"]},
@@ -35,7 +44,8 @@ const SETTLERS := [
 	{"id": "settler_jeb", "name": "Jebediah Marsh", "arch": "cowboy", "home": "cabin_d", "step": 4, "seed": 305, "prefs": ["sarsaparilla"]},
 	{"id": "settler_rosa", "name": "Rosa Bell", "arch": "traveler", "home": "cabin_e", "step": 5, "seed": 306, "prefs": ["golden_dust"]},
 ]
-const CABIN := Vector3(5.0, 2.6, 4.2) ## footprint and wall height (m, world)
+const CABIN := Vector3(5.0, 2.6, 4.2) ## nominal cabin size (m, world): the door point is CABIN.z / 2 + 1.4 in front
+const HOUSE_BOX := Vector3(5.4, 3.0, 4.4) ## one box collider per house (body + porch + steps; models <= 6 x 5 m)
 const YARD := Vector2(9.0, 8.0)       ## fenced yard around a cabin
 
 var world: SaloonWorld
@@ -85,43 +95,21 @@ func grow_to(to_step: int) -> void:
 # ------------------------------------------------------------------ builders
 func _cabin(id: String) -> void:
 	var site: Array = SITES[id]
+	_house(id, site[5], site_pos(id), site[2], Color(site[3]), Color(site[4]))
+
+
+## A house-pack model under a StaticBody3D named `node_name` with one box collider; `yaw` turns its front
+## to +Z after yaw (the models face -Z). Walls and roofs take the given colours (material names, Visuals.tint).
+func _house(node_name: String, model: String, at: Vector3, yaw: float, wall: Color, roof: Color) -> StaticBody3D:
 	var root := StaticBody3D.new()
-	root.name = id
+	root.name = node_name
 	add_child(root)
-	root.global_position = site_pos(id)
-	root.rotation.y = site[2]
-	var wall := Visuals.textured("wood_weathered", Color(site[3]), 0.7)
-	var roof := Visuals.textured("wood_dark", Color(site[4]), 0.8)
-	var trim := Visuals.textured("wood_dark", Color("4a3020"), 0.6)
-	var w := CABIN.x
-	var h := CABIN.y
-	var d := CABIN.z
-	_m(root, Vector3(w, h, d), Vector3(0, h / 2.0, 0), wall)
-	_c(root, Vector3(w, h, d), Vector3(0, h / 2.0, 0))
-	# gable roof (ridge along x), overhangs, ridge cap
-	var pitch := 0.55
-	var half := d / 2.0 + 0.35
-	var slope := half / cos(pitch)
-	for sg: float in [-1.0, 1.0]:
-		var r := _m(root, Vector3(w + 0.6, 0.12, slope), Vector3(0, h + tan(pitch) * half / 2.0, sg * half / 2.0), roof)
-		r.rotation.x = sg * pitch
-	_m(root, Vector3(w + 0.7, 0.14, 0.2), Vector3(0, h + tan(pitch) * half + 0.02, 0), trim)
-	for sx: float in [-1.0, 1.0]: # gable ends
-		for k in 3:
-			var gw := d * (1.0 - (k + 0.5) / 3.0)
-			_m(root, Vector3(0.1, tan(pitch) * half / 3.0, gw), Vector3(sx * (w / 2.0 - 0.04), h + tan(pitch) * half * (k + 0.5) / 3.0, 0), wall)
-	# front: door, two windows, porch step, a lantern; chimney at the back
-	var fz := d / 2.0 + 0.02
-	_m(root, Vector3(0.95, 1.95, 0.06), Vector3(0, 1.0, fz), trim)
-	for x: float in [-1.55, 1.55]:
-		_m(root, Vector3(0.8, 0.7, 0.05), Vector3(x, 1.45, fz), Visuals.textured("wood_dark", Color("2c2a30"), 0.3))
-		_m(root, Vector3(0.95, 0.08, 0.1), Vector3(x, 1.06, fz + 0.03), trim)
-		_m(root, Vector3(0.06, 0.7, 0.07), Vector3(x, 1.45, fz + 0.02), trim)
-	_m(root, Vector3(1.8, 0.18, 0.7), Vector3(0, 0.09, fz + 0.35), trim)
-	_c(root, Vector3(1.8, 0.18, 0.7), Vector3(0, 0.09, fz + 0.35))
-	_m(root, Vector3(0.55, 1.6, 0.55), Vector3(w / 2.0 - 0.8, h + 0.9, -d / 4.0), Visuals.textured("brick", Color("8a4a3a"), 0.8) if ResourceLoader.exists("res://assets/textures/brick.png") else trim)
-	var lamp := world._inst("wall_lamp", Vector3(0.8, 1.9, fz), 0.0, root)
-	lamp.rotation.y = PI
+	root.global_position = at
+	root.rotation.y = yaw
+	var m := world._inst(model, Vector3.ZERO, PI, root)
+	Visuals.tint(m, {"house_wall": wall, "house_wall_d": wall.darkened(0.12), "house_roof": roof, "house_roof_d": roof.darkened(0.15)})
+	_c(root, HOUSE_BOX, Vector3(0, HOUSE_BOX.y / 2.0, 0))
+	return root
 
 
 func _extra(e: Array) -> void:
@@ -130,8 +118,9 @@ func _extra(e: Array) -> void:
 		_fence(kind.trim_prefix("fence:"))
 	elif kind.begins_with("line:"):
 		_laundry(kind.trim_prefix("line:"))
-	elif kind.begins_with("shed:"):
-		_shed(Town.at(e[2]), e[3])
+	elif kind.begins_with("house:"):
+		var model := kind.trim_prefix("house:")
+		_house(model, model, Town.at(e[2]), e[3], Color("c2a27a"), Color("7a3f2a"))
 	elif kind.begins_with("sign:"):
 		var post := StaticBody3D.new()
 		add_child(post)
@@ -144,8 +133,7 @@ func _extra(e: Array) -> void:
 		var l := world._label(tr("GROWTH_SIGN_LOTS"), 60, Color("3b2416"), post, Vector3(0, 1.75, 0.12))
 		l.outline_size = 0
 	else:
-		var size := Vector3(0.9, 1.0, 0.9) if kind != "town_wagon" else Vector3(2.0, 1.6, 4.0)
-		var b := world._prop(kind, Vector3.ZERO, e[3], size, self)
+		var b := world._prop(kind, Vector3.ZERO, e[3], PROP_SIZES.get(kind, Vector3(0.9, 1.0, 0.9)), self)
 		b.global_position = Town.at(e[2])
 
 
@@ -162,10 +150,12 @@ func _fence(id: String) -> void:
 		var b: Vector2 = corners[(i + 1) % 4]
 		var gate_side := (front > 0.0 and i == 2) or (front < 0.0 and i == 0)
 		var segs := [[a, b]]
-		if gate_side: # leave a 2.4 m gate in the middle of the front side
+		if gate_side: # leave a 2.4 m gate in the middle of the front side, its leaf swung open outward
 			var m := (a + b) / 2.0
 			var dir := (b - a).normalized()
 			segs = [[a, m - dir * 1.2], [m + dir * 1.2, b]]
+			var hinge := m + dir * 1.15
+			world._inst("house_gate", Vector3(hinge.x, 0, hinge.y), -front * PI / 2.0, self)
 		for sg: Array in segs:
 			var p0: Vector2 = sg[0]
 			var p1: Vector2 = sg[1]
@@ -183,36 +173,14 @@ func _fence(id: String) -> void:
 			cs.rotation.y = ang
 
 
+## The house_laundry model (a 3 m line along its local x) beside the house, running from the front toward the gate.
 func _laundry(id: String) -> void:
 	var p := site_pos(id)
 	var yaw: float = SITES[id][2]
 	var side := Vector3(cos(yaw), 0, -sin(yaw))
-	var a := p + side * 3.4 + Vector3(sin(yaw), 0, cos(yaw)) * 1.0
-	var b := a + Vector3(sin(yaw), 0, cos(yaw)) * 2.6
-	var wood := Visuals.textured("wood_weathered", Color("8a6a4a"), 0.8)
-	var body := Node3D.new()
-	add_child(body)
-	for q: Vector3 in [a, b]:
-		_m(body, Vector3(0.1, 1.9, 0.1), q + Vector3(0, 0.95, 0), wood)
-	var line := _m(body, Vector3(0.02, 0.02, a.distance_to(b)), (a + b) / 2.0 + Vector3(0, 1.8, 0), wood)
-	line.look_at_from_position(line.position, b + Vector3(0, 1.8, 0))
-	var cloths := ["c0392b", "ede0c2", "4a6fa5", "e0b54a"]
-	for k in 4:
-		var c := _m(body, Vector3(0.45, 0.6, 0.02), a.lerp(b, (k + 1) / 5.0) + Vector3(0, 1.5, 0), Visuals.material(Color(cloths[k])))
-		c.rotation.y = yaw + PI / 2.0
-
-
-func _shed(at: Vector3, yaw: float) -> void:
-	var root := StaticBody3D.new()
-	add_child(root)
-	root.global_position = at
-	root.rotation.y = yaw
-	var wood := Visuals.textured("wood_weathered", Color("7a5a3e"), 0.8)
-	_m(root, Vector3(2.0, 2.0, 1.6), Vector3(0, 1.0, 0), wood)
-	_c(root, Vector3(2.0, 2.0, 1.6), Vector3(0, 1.0, 0))
-	var r := _m(root, Vector3(2.4, 0.1, 2.0), Vector3(0, 2.15, 0), Visuals.textured("wood_dark", Color("5a4a3a"), 0.8))
-	r.rotation.x = 0.25
-	_m(root, Vector3(0.8, 1.6, 0.05), Vector3(0, 0.8, 0.82), Visuals.textured("wood_dark", Color("4a3020"), 0.6))
+	var fwd := Vector3(sin(yaw), 0, cos(yaw))
+	var line := world._inst("house_laundry", Vector3.ZERO, yaw - PI / 2.0, self)
+	line.global_position = p + side * 3.4 + fwd * 2.2
 
 
 # ------------------------------------------------------------------ helpers

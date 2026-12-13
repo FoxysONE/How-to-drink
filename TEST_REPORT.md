@@ -1,3 +1,8 @@
+## 2026-12-13 - Concept buildings
+
+- `tools/run_tests.ps1`: **1377 passed, 0 failed** (after the navigation fixes; first run had 4 failures: bank/hotel interiors unreachable, hotel upper floor, banker route).
+- In-game captures: docs/look/buildings/{bank,barber,hotel}_game_{front,34,in}.png, docs/look/growth/*.png. Not walked by a human.
+
 ## 2026-12-13 - Owner playtest 1 fixes
 
 - Headless suite (private log, a second session was running tests at the same time): **1376 passed, 1 failed**. The failure ("the banker walks to the bank counter") belongs to the bank redesign of the other session, which is fixing it.

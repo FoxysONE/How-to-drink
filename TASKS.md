@@ -16,7 +16,8 @@
 - [x] UI mockups: map, journal, ending, confrontation (docs/ui_figma/13-16) + consistency review.
 - [x] Game feel: serve streak, riding bob and dust, residents shout at galloping horses.
 - [x] Playtest build (`tools/export_playtest.ps1`) and real-window check (69/69).
-- [ ] Owner: concept sheets for bank, barber, hotel, houses in assets/concepts/ville/ (then redesign + swap the growth cabins).
+- [x] Bank, barber, hotel, six houses rebuilt from the concept sheets; growth cabins swapped.
+- [ ] Owner: judge the new buildings in game (proportions of the hotel, sign colours).
 - [ ] UI refit of map, journal, ending, confrontation from the mockups.
 - [ ] Recompose the ending pictures (grey placeholder plaque in the street).
 - [ ] Owner: first human playtest with builds/playtest/ and PLAYTEST_CHECKLIST.md; send the exported report.

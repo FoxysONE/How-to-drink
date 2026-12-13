@@ -1,3 +1,5 @@
+**Concept buildings (2026-12-13):** bank/barber/hotel/houses rebuilt from assets/concepts/ville/ (families bank.py, barber.py, hotel.py, houses.py). Old models town_bank / town_hotel / town_store stay in the repo, unused by those lots. Capture: `CAPTURE_ONLY=concepts2`.
+
 **Owner playtest 1 (2026-12-13):** triage and status of the 35 notes in docs/PLAYTEST_1.md. New: `Game.autosave` / `session_live`, `Game.saloon_name` (+ `SaloonNamePanel`, facade board via `SaloonWorld._name_sign`), `Customer.closing_time`, `Player._step_up` (STEP_MAX), `ThrownItem` (drop key), `PriceBoard`, `FX.motes`, `SaloonWorld.BASE_TABLES` / `table_target()`, `Game.SFX_RANGE`, `Settings.DEFAULTS_REV`. Town counters need `GameUI` in group `"game_ui"`. Cutscenes now start clear: a scene that opens from black sets `_fade.color.a = 1.0` itself.
 
 **Playtest build (2026-12-13):** `tools/export_playtest.ps1` -> builds/playtest/ (debug exe + checklist + LISEZMOI). Real-window check: `tests/playtest_check.tscn` (69 checks). Version 1.0.0-alpha.

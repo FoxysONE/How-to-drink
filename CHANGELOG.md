@@ -1,3 +1,10 @@
+## 2026-12-13 - Bank, barber, hotel and houses from the owner's concept sheets
+
+- New models from assets/concepts/ville/: town_bank2, town_barber, town_hotel2 (with their hall props) and the six-house pack (house_pioneer, house_family, house_baywindow, house_duplex, house_rancher, house_stilts) + yard accessories (outhouse, woodshed, laundry, gate, log pile, pergola).
+- Town growth now raises the concept houses (one per step, the stilt house as a step-5 extra) instead of the code-built cabins.
+- Interiors refurnished after the sheets; the bank, hotel and barber keep their services.
+- Fixes found while wiring: bank threshold lip, a street lamp on the hotel steps (moved to the lot edge), hotel stair foot and banker's route.
+
 ## 2026-12-13 - Owner playtest 1: fixes (lot A) and first saloon items
 
 Triage of all 35 notes in docs/PLAYTEST_1.md.

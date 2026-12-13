@@ -1,3 +1,8 @@
+## Concept buildings (2026-12-13)
+
+- Fixed: 18 cm lip in the new bank doorway; street lamp standing on the new hotel steps; hotel stair foot and the banker's way blocked by props.
+- Known: hotel sign is dark text on a cream panel (the sheet has cream letters on red); hotel upstairs keeps two rooms (sheet: four); bank and hotel doors are the single SwingDoor (sheet: glazed double doors); houses are exterior only.
+
 ## Owner playtest 1 (2026-12-13)
 
 - Fixed: every town counter was dead (`GameUI` never joined the `"game_ui"` group). Tests called `Services.open` directly and missed it; they now press the counters.

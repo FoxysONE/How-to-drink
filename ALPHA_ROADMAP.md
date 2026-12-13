@@ -49,14 +49,14 @@ Owner validated (2026-12-12): the postponable Fair and the endings, with an 8th 
 - [x] LOT 3 endings identity (marks in town, pictures, recap, town talk, discovered count)
 - [x] LOT 4 free play: ending perks + flavour, residents' requests, town growth, long-run achievements, no retries after the ending; NG+ studied, deferred (docs/FREE_PLAY.md)
 - [x] LOT 5 circulation: all routes reachable and wide, Fair/marks baked as obstacles, captures docs/look/circulation/ (horse added 2026-12-13)
-- [~] LOT 6 art: inventory and plan in docs/LOT6_ART_PLAN.md; saloon upstairs done (option A); still blocked on the owner: concept sheets for bank/barber/hotel/houses (assets/concepts/ville/ is empty)
+- [~] LOT 6 art: inventory and plan in docs/LOT6_ART_PLAN.md; saloon upstairs done (option A); bank/barber/hotel/houses rebuilt from the sheets 2026-12-13
 - [x] LOT 7 playtest tools: local opt-in telemetry + report, F10 debug console (8 endings on demand), PLAYTEST_CHECKLIST.md, difficulty study (docs/ECONOMY.md)
 - [x] P0 2026-12-13: daily goals follow the saloon capacity (reachable on day 200); ordinary notes dropped and important notes held during cutscenes and the ending screen.
 
 ## Alpha 1.0 finalisation (owner brief 2026-12-13) - status
 
 - [x] 1 Saloon upstairs, option A (stair, gallery, trusses, chandelier, rooms, owner's room, balcony, layout fitting)
-- [ ] 2 Bank, barber, hotel, houses: waiting for the concept sheets in assets/concepts/ville/
+- [x] 2 Bank, barber, hotel, houses rebuilt from the concept sheets (assets/concepts/ville/), growth uses the houses
 - [x] 3 Visible town growth (cabins, fences, outbuildings, settlers, business signs) on the 5 steps
 - [x] 4 Rideable horse (v1: mount, 3 gaits, doorway blocks, rails at saloon and stable, saved)
 - [x] 5 Money sinks with visible benefits, sim before/after (docs/ECONOMY.md)
