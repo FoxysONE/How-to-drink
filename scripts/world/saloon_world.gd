@@ -80,6 +80,7 @@ func _ready() -> void:
 	_build_bar()
 	_build_decor()
 	_build_exterior()
+	SaloonCellar.make(self) # the cellar and card room under the bar (cuts its hatch out of the floor and the ground)
 	_apply_upgrades(false)
 	if not menu_mode:
 		sim = TownSim.new()
@@ -965,6 +966,7 @@ func _build_exterior() -> void:
 	for b: Array in SOUTH_ROW:
 		_building(b[0], Town.at(Vector3(b[1], 0, -2.2)), PI, b[2])
 	_building("town_church2", Town.at(Vector3(46, 0, 8)), PI / 2, "church") # owner concept sheet (tools/forge/families/church.py)
+	_building("town_gunsmith", Town.at(Vector3(31.7, 0, -2.2)), PI, "gunsmith") # owner concept sheet (tools/forge/families/gunsmith.py)
 	_building("town_depot", Town.at(Vector3(-6, 0, 29.6)), 0.0, "station")
 	_building("town_stable", Town.at(Vector3(14, 0, 30.6)), 0.0, "stable")
 	_building("town_water_tower", Town.at(Vector3(4, 0, 34)), 0.0)
@@ -993,6 +995,8 @@ func _build_exterior() -> void:
 	_shape(bounds, Vector3(size.x, 6, 1), Vector3(mid.x, 3, PLAY_MAX.y + 0.5))
 	_build_landscape()
 	_build_animals()
+	if not menu_mode and not Town.compact():
+		Mine.build(self) # La Mine de Dusty Spur, south-east cliff (scripts/world/mine.gd)
 	_train = Train.new()
 	_train.name = "Train"
 	add_child(_train)

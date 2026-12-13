@@ -984,6 +984,167 @@
   ],
   "within_budget": true
  },
+ "cellar_arch": {
+  "family": "props",
+  "tris": 612,
+  "budget": 1500,
+  "size_m": [
+   2.44,
+   2.474,
+   0.56
+  ],
+  "materials": [
+   "cl_stone",
+   "cl_stone_d",
+   "cl_stone_l"
+  ],
+  "within_budget": true
+ },
+ "cellar_card_table": {
+  "family": "props",
+  "tris": 1336,
+  "budget": 1500,
+  "size_m": [
+   1.32,
+   1.05,
+   1.32
+  ],
+  "materials": [
+   "charcoal",
+   "cl_chip_b",
+   "cl_felt",
+   "cloth_red",
+   "cream",
+   "glass_amber",
+   "glass_clear",
+   "leather",
+   "white",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "cellar_cask": {
+  "family": "props",
+  "tris": 648,
+  "budget": 1500,
+  "size_m": [
+   0.9,
+   1.02,
+   1.22
+  ],
+  "materials": [
+   "brass",
+   "iron",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "cellar_curtain": {
+  "family": "props",
+  "tris": 376,
+  "budget": 1500,
+  "size_m": [
+   1.017,
+   2.239,
+   0.22
+  ],
+  "materials": [
+   "brass",
+   "cl_curtain",
+   "cl_curtain_d",
+   "gold"
+  ],
+  "within_budget": true
+ },
+ "cellar_hatch": {
+  "family": "props",
+  "tris": 288,
+  "budget": 1500,
+  "size_m": [
+   0.813,
+   0.12,
+   1.65
+  ],
+  "materials": [
+   "charcoal",
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "cellar_liquor_shelf": {
+  "family": "props",
+  "tris": 452,
+  "budget": 1500,
+  "size_m": [
+   1.68,
+   2.1,
+   0.48
+  ],
+  "materials": [
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "cellar_pendant_lamp": {
+  "family": "props",
+  "tris": 202,
+  "budget": 1500,
+  "size_m": [
+   0.62,
+   0.97,
+   0.62
+  ],
+  "materials": [
+   "brass",
+   "cl_shade",
+   "iron",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "cellar_stair": {
+  "family": "props",
+  "tris": 912,
+  "budget": 1500,
+  "size_m": [
+   1.04,
+   3.064,
+   3.94
+  ],
+  "materials": [
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "cellar_wine_rack": {
+  "family": "props",
+  "tris": 1016,
+  "budget": 1500,
+  "size_m": [
+   1.2,
+   1.8,
+   0.405
+  ],
+  "materials": [
+   "cap",
+   "glass",
+   "glass_amber",
+   "liquid",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
  "chair": {
   "family": "legacy",
   "tris": 396,
@@ -1913,6 +2074,230 @@
   ],
   "within_budget": true
  },
+ "gunsmith_ammo_crates": {
+  "family": "gunsmith",
+  "tris": 420,
+  "budget": 1600,
+  "size_m": [
+   1.334,
+   1.12,
+   0.754
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "gs_box_g",
+   "gs_box_r",
+   "gs_box_y",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "gunsmith_ammo_shelf": {
+  "family": "gunsmith",
+  "tris": 1564,
+  "budget": 2000,
+  "size_m": [
+   1.36,
+   2.3,
+   0.44
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "gs_box_g",
+   "gs_box_r",
+   "gs_box_y",
+   "gs_steel",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "gunsmith_counter": {
+  "family": "gunsmith",
+  "tris": 904,
+  "budget": 3000,
+  "size_m": [
+   2.44,
+   1.005,
+   0.74
+  ],
+  "materials": [
+   "brass",
+   "cloth_red",
+   "cream",
+   "gs_box_g",
+   "gs_box_r",
+   "gs_box_y",
+   "gs_glass",
+   "gs_steel",
+   "iron",
+   "paper",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "gunsmith_display_case": {
+  "family": "gunsmith",
+  "tris": 304,
+  "budget": 1500,
+  "size_m": [
+   1.7,
+   1.015,
+   0.7
+  ],
+  "materials": [
+   "brass",
+   "cloth_red",
+   "gs_glass",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "gunsmith_gun_barrel": {
+  "family": "gunsmith",
+  "tris": 804,
+  "budget": 1800,
+  "size_m": [
+   0.59,
+   1.506,
+   0.62
+  ],
+  "materials": [
+   "gs_steel",
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "gunsmith_gun_board": {
+  "family": "gunsmith",
+  "tris": 776,
+  "budget": 1500,
+  "size_m": [
+   1.58,
+   1.03,
+   0.106
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "gs_steel",
+   "gs_trim_l",
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "gunsmith_register": {
+  "family": "gunsmith",
+  "tris": 248,
+  "budget": 800,
+  "size_m": [
+   0.472,
+   0.45,
+   0.407
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "iron",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "gunsmith_rifle_rack": {
+  "family": "gunsmith",
+  "tris": 1708,
+  "budget": 3200,
+  "size_m": [
+   2.66,
+   2.13,
+   0.36
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "gs_box_g",
+   "gs_box_r",
+   "gs_box_y",
+   "gs_steel",
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "gunsmith_shotgun_rack": {
+  "family": "gunsmith",
+  "tris": 1296,
+  "budget": 2600,
+  "size_m": [
+   1.96,
+   2.13,
+   0.36
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "gs_box_g",
+   "gs_box_r",
+   "gs_box_y",
+   "gs_steel",
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "gunsmith_target": {
+  "family": "gunsmith",
+  "tris": 336,
+  "budget": 600,
+  "size_m": [
+   0.74,
+   0.74,
+   0.125
+  ],
+  "materials": [
+   "charcoal",
+   "cream",
+   "gs_target_r",
+   "paper",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "gunsmith_workbench": {
+  "family": "gunsmith",
+  "tris": 690,
+  "budget": 1800,
+  "size_m": [
+   1.8,
+   1.45,
+   0.665
+  ],
+  "materials": [
+   "brass",
+   "gs_steel",
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
  "hat_cowboy": {
   "family": "legacy",
   "tris": 120,
@@ -2713,6 +3098,324 @@
    "wood",
    "wood_dark",
    "wood_light"
+  ],
+  "within_budget": true
+ },
+ "mine_cart": {
+  "family": "mine",
+  "tris": 284,
+  "budget": 1500,
+  "size_m": [
+   1.06,
+   0.985,
+   1.64
+  ],
+  "materials": [
+   "iron",
+   "mn_ore",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "mine_cart_coal": {
+  "family": "mine",
+  "tris": 564,
+  "budget": 1900,
+  "size_m": [
+   1.06,
+   1.28,
+   1.64
+  ],
+  "materials": [
+   "iron",
+   "mn_ore",
+   "rock",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "mine_cart_gold": {
+  "family": "mine",
+  "tris": 564,
+  "budget": 1900,
+  "size_m": [
+   1.06,
+   1.281,
+   1.64
+  ],
+  "materials": [
+   "gold",
+   "iron",
+   "mn_ore",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "mine_cliff": {
+  "family": "mine",
+  "tris": 562,
+  "budget": 3000,
+  "size_m": [
+   38.381,
+   13.9,
+   17.971
+  ],
+  "materials": [
+   "rock_brick",
+   "rock_cap",
+   "rock_ochre",
+   "rock_talus",
+   "rock_terracotta",
+   "rock_wine"
+  ],
+  "within_budget": true
+ },
+ "mine_crate": {
+  "family": "mine",
+  "tris": 92,
+  "budget": 600,
+  "size_m": [
+   0.73,
+   0.7,
+   0.73
+  ],
+  "materials": [
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "mine_fence": {
+  "family": "mine",
+  "tris": 176,
+  "budget": 500,
+  "size_m": [
+   3.102,
+   1.1,
+   0.14
+  ],
+  "materials": [
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "mine_gallery": {
+  "family": "mine",
+  "tris": 1357,
+  "budget": 4500,
+  "size_m": [
+   5.543,
+   3.725,
+   12.9
+  ],
+  "materials": [
+   "mn_dirt",
+   "mn_tunnel",
+   "mn_tunnel_d",
+   "rock_wine",
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "mine_headframe": {
+  "family": "mine",
+  "tris": 5308,
+  "budget": 9000,
+  "size_m": [
+   11.0,
+   12.915,
+   4.8
+  ],
+  "materials": [
+   "charcoal",
+   "iron",
+   "mn_roof",
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "mine_lantern": {
+  "family": "mine",
+  "tris": 90,
+  "budget": 300,
+  "size_m": [
+   0.2,
+   0.565,
+   0.2
+  ],
+  "materials": [
+   "iron",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "mine_ore_vein": {
+  "family": "mine",
+  "tris": 240,
+  "budget": 900,
+  "size_m": [
+   1.664,
+   1.3,
+   1.057
+  ],
+  "materials": [
+   "gold",
+   "rock_brick",
+   "rock_terracotta",
+   "rock_wine"
+  ],
+  "within_budget": true
+ },
+ "mine_portal": {
+  "family": "mine",
+  "tris": 1420,
+  "budget": 3500,
+  "size_m": [
+   6.6,
+   6.103,
+   1.5
+  ],
+  "materials": [
+   "iron",
+   "lamp_glow",
+   "mn_paint",
+   "mn_sign",
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "mine_rail": {
+  "family": "mine",
+  "tris": 48,
+  "budget": 200,
+  "size_m": [
+   1.0,
+   0.12,
+   1.02
+  ],
+  "materials": [
+   "iron",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "mine_rope": {
+  "family": "mine",
+  "tris": 100,
+  "budget": 600,
+  "size_m": [
+   0.68,
+   0.12,
+   0.647
+  ],
+  "materials": [
+   "hay"
+  ],
+  "within_budget": true
+ },
+ "mine_shack": {
+  "family": "mine",
+  "tris": 1490,
+  "budget": 4500,
+  "size_m": [
+   7.18,
+   4.91,
+   4.45
+  ],
+  "materials": [
+   "charcoal",
+   "iron",
+   "lamp_glow",
+   "mn_roof",
+   "rock",
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "mine_shelter": {
+  "family": "mine",
+  "tris": 1048,
+  "budget": 2500,
+  "size_m": [
+   5.38,
+   3.063,
+   3.963
+  ],
+  "materials": [
+   "gold",
+   "iron",
+   "mn_ore",
+   "mn_roof",
+   "mn_roof_d",
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "mine_signpost": {
+  "family": "mine",
+  "tris": 148,
+  "budget": 800,
+  "size_m": [
+   1.38,
+   2.2,
+   0.262
+  ],
+  "materials": [
+   "mn_paint",
+   "mn_sign",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "mine_tnt": {
+  "family": "mine",
+  "tris": 312,
+  "budget": 900,
+  "size_m": [
+   0.6,
+   0.66,
+   0.44
+  ],
+  "materials": [
+   "charcoal",
+   "mn_tnt",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "mine_tools": {
+  "family": "mine",
+  "tris": 124,
+  "budget": 600,
+  "size_m": [
+   0.968,
+   1.28,
+   0.484
+  ],
+  "materials": [
+   "iron",
+   "wood_dark",
+   "wood_pale"
   ],
   "within_budget": true
  },
@@ -3832,6 +4535,21 @@
    10.1,
    6.63,
    8.69
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "town_gunsmith": {
+  "family": "town",
+  "tris": 8960,
+  "budget": 16000,
+  "size_m": [
+   10.175,
+   6.72,
+   13.4
   ],
   "materials": [
    "ForgePalette_town",

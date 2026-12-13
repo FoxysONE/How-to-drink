@@ -1,3 +1,11 @@
+## 2026-12-13 - Gunsmith, saloon cellar with a secret card room, the Dusty Spur mine (owner concept sheets)
+
+- Gunsmith (assets/concepts/ville/armurerie.png): `town_gunsmith` on a new east lot (forge family gunsmith.py, 11 gunsmith_* props), a 75 m2 room full of rifle/shotgun racks, revolver boards, ammo shelves, glass counter and display case with the 6 revolvers on sale; the owner behind the counter. `GunStock` (12 items) + `GunsmithShop` panel; `Game.buy_gun` / `Game.arsenal` (saved). Guns have no gameplay use yet.
+- Cellar (cave.png): `SaloonCellar` - a two-leaf trapdoor behind the bar (E, refuses to close on someone), a walkable stair to a stone cellar with casks, wine rack and stock shelves whose bottles follow the bar stock (E opens the bar panel), and through a curtained arch a clandestine card room with three regulars (free chair = the card minigame). The cellar splits the ground/floor colliders around itself; customers never path into it. Forge family cellar.py.
+- Mine (mine.png): `Mine` - cliff with a timber portal and arched sign, headframe with hoist house, shack, sorting shelter, rails and carts, a walkable timbered gallery to a chamber with a gold vein (E: $4, 3 a day, `Game.mine_gold`), Old Jeb at the portal; a path and signpost from the east end of the main street. Forge family mine.py.
+- Tray sway reads the body frame from the yaw (the hand's pop-in scale made the old basis inverse degenerate: a flaky topple test).
+- Built by three parallel subagents; captures in docs/look/gunsmith, docs/look/cellar, docs/look/mine.
+
 ## 2026-12-13 - Owner playtest 1: drinking, the endless tray, dominoes at a table, the hitch rope
 
 - Drinking: H or right click drinks the glass in hand (or the tray's top glass): it rises to the mouth and is gone. Drunkenness (`Player.drunk`, 0..3, shots hit harder, wears off): the view rolls, the legs drift, the FOV widens.

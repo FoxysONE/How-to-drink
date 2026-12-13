@@ -1655,3 +1655,51 @@ PROMPT_TRAY_PUT,Put the tray back,Reposer le plateau
 ITEM_TRAY,Tray (%d),Plateau (%d)
 NOTE_DRANK,You drink a %s. Your health!,Vous buvez un %s. À votre santé !
 NOTE_TRAY_FELL,A glass fell off the tray!,Un verre est tombé du plateau !
+MINE_SIGN,DUSTY SPUR|MINE,LA MINE|DE DUSTY SPUR
+MINE_SIGNPOST,MINE,MINE
+PROMPT_MINE_VEIN,Pick a gold nugget,Extraire une pépite d'or
+PROMPT_MINE_VEIN_DONE,The vein is worked out for today,Le filon est épuisé pour aujourd'hui
+NOTE_MINE_NUGGET,A gold nugget! +$%d (%d left today),Une pépite d'or ! +%d $ (encore %d aujourd'hui)
+NOTE_MINE_DONE,Nothing more to pick today. Come back tomorrow.,Plus rien à extraire aujourd'hui. Revenez demain.
+PROMPT_MINE_MINER,Talk to the miner,Parler au mineur
+MINE_MINER_1,"Old Jeb: ""Forty years I dug this hill. Still finds a nugget or two, if you've the arms for it.""","Le vieux Jeb : « Quarante ans que je creuse cette colline. Elle donne encore une pépite ou deux, si on a des bras. »"
+MINE_MINER_2,"Old Jeb: ""The vein's at the back of the gallery. Mind the carts.""","Le vieux Jeb : « Le filon est au fond de la galerie. Attention aux wagonnets. »"
+MINE_MINER_3,"Old Jeb: ""Gold buys whiskey. Whiskey makes a man forget the gold. Funny old world.""","Le vieux Jeb : « L'or paie le whisky. Le whisky fait oublier l'or. Drôle de monde. »"
+PROMPT_HATCH_OPEN,Open the cellar trapdoor,Ouvrir la trappe de la cave
+PROMPT_HATCH_CLOSE,Close the cellar trapdoor,Fermer la trappe de la cave
+NOTE_HATCH_BLOCKED,Step off the stair first,Descendez d'abord de l'escalier
+PROMPT_CELLAR_STOCK,Liquor stock: take a bottle,Stock d'alcool : prendre une bouteille
+PROMPT_CELLAR_CARDS,Sit in on the card game,S'asseoir à la table de cartes
+SIGN_GUNSMITH,GUNSMITH,ARMURERIE
+BLD_GUNSMITH,Gunsmith,Armurerie
+PROMPT_GUNSMITH,See the guns,Voir les armes
+GUNSMITH_TITLE,Gunsmith,Armurerie
+GUNSMITH_BLURB,"Everything on the racks is for sale. A gun is sold once, ammunition by the box.","Tout ce qui est sur les râteliers est à vendre. Une arme se vend une fois, les munitions à la boîte."
+GUNSMITH_REVOLVER,Revolvers,Revolvers
+GUNSMITH_LONG,Rifles and shotguns,Fusils et carabines
+GUNSMITH_AMMO,Ammunition,Munitions
+GUN_TAG,$%d,%d $
+GUN_SCHOFIELD,Schofield revolver,Revolver Schofield
+GUN_SCHOFIELD_DESC,"Break-top, quick to reload. The cavalry's choice.","Canon basculant, rechargement rapide. Le choix de la cavalerie."
+GUN_DOUBLE_EAGLE,Double-action revolver,Revolver double action
+GUN_DOUBLE_EAGLE_DESC,No need to cock the hammer.,Pas besoin d'armer le chien.
+GUN_MODEL_29,Heavy-frame revolver,Revolver à carcasse lourde
+GUN_MODEL_29_DESC,Big calibre on a solid frame.,Gros calibre sur une carcasse solide.
+GUN_REDHAWK,Long-barrel revolver,Revolver à canon long
+GUN_REDHAWK_DESC,Steady aim at a long distance.,Tir précis à longue distance.
+GUN_JUDGE,Big-bore revolver,Revolver gros calibre
+GUN_JUDGE_DESC,Takes pistol rounds and small shells.,Accepte balles et petites cartouches.
+GUN_DESERT_EAGLE,Engraved pistol,Pistolet gravé
+GUN_DESERT_EAGLE_DESC,A curious foreign piece. The gunsmith's pride.,Une curieuse pièce étrangère. La fierté de l'armurier.
+GUN_LEVER_RIFLE,Lever-action rifle,Carabine à levier
+GUN_LEVER_RIFLE_DESC,The rifle that won the West.,La carabine qui a conquis l'Ouest.
+GUN_CARBINE,Hunting rifle,Fusil de chasse
+GUN_CARBINE_DESC,Long barrel for the prairie game.,Canon long pour le gibier de la prairie.
+GUN_COACH_GUN,Coach gun,Fusil de diligence
+GUN_COACH_GUN_DESC,Two barrels for the stagecoach guards.,Deux canons pour les gardes de diligence.
+GUN_AMMO_PISTOL,Revolver cartridges,Cartouches de revolver
+GUN_AMMO_PISTOL_DESC,A box of 50.,Une boîte de 50.
+GUN_AMMO_RIFLE,Rifle cartridges,Cartouches de carabine
+GUN_AMMO_RIFLE_DESC,A box of 50.,Une boîte de 50.
+GUN_AMMO_SHELLS,Shotgun shells,Cartouches de chevrotine
+GUN_AMMO_SHELLS_DESC,A box of 25.,Une boîte de 25.

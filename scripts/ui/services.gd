@@ -37,6 +37,7 @@ static func open(ui: GameUI, kind: String, tab := "") -> void:
 		"barber": _trade(ui, box, again, "BARBER", [["SHAVE", Game.SHAVE_PRICE, "groom"], ["TONIC", Game.TONIC_PRICE, "tonic"]])
 		"undertaker": _trade(ui, box, again, "UNDERTAKER", [["INSURANCE", Game.INSURANCE_PRICE, "insured"]])
 		"stable": _trade(ui, box, again, "STABLE", [["COURIER", Game.COURIER_PRICE, "courier"]])
+		"gunsmith": GunsmithShop.build(ui, box, again)
 	_footer(box, ui)
 	if refresh:
 		for sc: ScrollContainer in box.find_children("*", "ScrollContainer", true, false):

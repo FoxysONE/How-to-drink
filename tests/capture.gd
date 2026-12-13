@@ -103,6 +103,32 @@ func _ready() -> void:
 			await _shot("%s_game_in" % kind, b.to_global(b.at(0.0, b.depth() - 0.5)), b.to_global(b.at(0.0, 0.2, 1.1)))
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "mine": # La Mine de Dusty Spur (owner's concept sheet)
+		await _mine()
+		get_tree().quit()
+		return
+	if OS.get_environment("CAPTURE_ONLY") == "gunsmith": # the armurerie from the owner's concept sheet
+		OUT = "res://docs/look/gunsmith/"
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+		Game.forced_hour = 11.5
+		if world.ui is CanvasLayer: (world.ui as CanvasLayer).visible = false
+		world.sim.set_doors_locked(false)
+		await _wait(1.0)
+		var gs: Building = world.buildings["gunsmith"]
+		await _shot("street", gs.to_global(Vector3(-3.0, 0, -15.0)), gs.to_global(Vector3(0, 2.6, 0)))
+		await _cam_shot("front", gs.to_global(Vector3(0, 3.0, -14)), gs.to_global(Vector3(0, 3.0, 0)))
+		await _cam_shot("three_quarter", gs.to_global(Vector3(-10.0, 4.5, -11.0)), gs.to_global(Vector3(0, 2.6, -1.0)))
+		await _cam_shot("back", gs.to_global(Vector3(9.0, 6.0, 15.0)), gs.to_global(Vector3(0, 2.5, 0)))
+		await _shot("interior_wide", gs.to_global(gs.at(0.6, gs.depth() - 0.4)), gs.to_global(gs.at(-0.6, 0.5, 1.2)))
+		await _shot("interior_left", gs.to_global(gs.at(1.8, 4.4)), gs.to_global(gs.at(-3.8, 6.0, 1.1)))
+		await _shot("interior_right", gs.to_global(gs.at(-1.8, 4.6)), gs.to_global(gs.at(3.8, 6.0, 1.1)))
+		await _shot("counter", gs.to_global(gs.at(-0.6, 5.2)), gs.to_global(gs.at(-1.4, 2.4, 1.0)))
+		await _shot("goods_case", gs.to_global(gs.at(0.0, 6.0)), gs.to_global(gs.at(1.0, 6.0, 0.7)))
+		Services.open(world.ui, "gunsmith")
+		if world.ui is CanvasLayer: (world.ui as CanvasLayer).visible = true
+		await _shot("shop_panel", gs.to_global(gs.at(-1.4, 4.4)), gs.to_global(gs.at(-1.4, 2.4, 1.2)))
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "church": # the chapel rebuilt from the owner's concept sheet
 		await _church()
 		get_tree().quit()
@@ -123,6 +149,28 @@ func _ready() -> void:
 		Game.upgrades_changed.emit()
 		await _wait(1.5)
 		await _shot("room1_let", Vector3(1.4, 4.25, -12.5), Vector3(-0.8, 4.5, -14.6))
+		get_tree().quit()
+		return
+	if OS.get_environment("CAPTURE_ONLY") == "cellar": # the saloon cellar and card room (scripts/world/saloon_cellar.gd)
+		OUT = "res://docs/look/cellar/"
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+		Game.forced_hour = 17.0
+		for id: String in ["beer_wheat", "beer_classic", "beer_dark", "whiskey_cowboy", "whiskey_barrel", "cocktail_cherry", "craft_moonshine", "legend_royal"]:
+			Game.inventory[id] = 6 + id.length()
+		var cellar := world.get_node("SaloonCellar") as SaloonCellar
+		cellar.refresh_stock(true)
+		if world.ui is CanvasLayer: (world.ui as CanvasLayer).visible = false
+		await _wait(1.0)
+		await _shot("hatch_closed", Vector3(-4.86, 0, -1.4), Vector3(-4.86, 0.0, -4.6))
+		cellar.set_hatch(true, null, false)
+		await _shot("hatch_open", Vector3(-4.86, 0, -1.4), Vector3(-4.86, -0.6, -4.8))
+		await _shot("stair_down", Vector3(-4.86, 0, -3.1), Vector3(-4.6, -2.4, -7.8))
+		await _shot("cellar_wide", Vector3(-1.0, SaloonCellar.FLOOR_Y, -5.0), Vector3(-4.0, -1.8, -10.0))
+		await _shot("cellar_shelves", Vector3(-2.8, SaloonCellar.FLOOR_Y, -7.0), Vector3(-2.8, -1.6, -10.9))
+		await _shot("cellar_stair_foot", Vector3(-1.0, SaloonCellar.FLOOR_Y, -9.6), Vector3(-4.9, -1.6, -5.0))
+		await _shot("game_room", Vector3(-1.6, SaloonCellar.FLOOR_Y, -7.8), Vector3(3.0, -1.9, -8.0))
+		await _shot("game_room_back", Vector3(5.0, SaloonCellar.FLOOR_Y, -5.2), Vector3(1.0, -1.8, -9.5))
+		await _cam_shot("hall_from_bar", Vector3(-1.5, 2.2, -1.0), Vector3(-4.8, 0.0, -5.0))
 		get_tree().quit()
 		return
 	if OS.get_environment("CAPTURE_ONLY") == "playtest1": # owner playtest 1: saloon hall, dominoes, price board, sign, rope, tray
@@ -1025,3 +1073,21 @@ func _act4() -> void:
 	world.story.sync_act4()
 	await _shot("59_election_tally", Vector3(4.5, 0, 9.0), Vector3(1.5, 1.4, 3.0))
 	Game.forced_hour = -1.0
+
+
+## docs/look/mine/: La Mine de Dusty Spur, compared with assets/concepts/ville/mine.png.
+func _mine() -> void:
+	OUT = "res://docs/look/mine/"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	Game.forced_hour = 16.5
+	if world.ui is CanvasLayer: (world.ui as CanvasLayer).visible = false
+	await _wait(1.0)
+	var m := func(p: Vector3) -> Vector3: return Mine.to_world(p)
+	await _cam_shot("overview", m.call(Vector3(-4, 16, -30)), m.call(Vector3(-1, 2, -2)))
+	await _cam_shot("overview_34", m.call(Vector3(14, 9, -22)), m.call(Vector3(-3, 3, -2)))
+	await _cam_shot("headframe", m.call(Vector3(-1, 3.5, -16)), m.call(Vector3(-7, 5.5, -3)))
+	await _shot("entrance", m.call(Vector3(1.5, 0, -11)), m.call(Vector3(0, 2.6, 0)))
+	await _shot("gallery", m.call(Vector3(-0.6, 0, -0.5)), m.call(Vector3(0, 1.2, 10)))
+	await _shot("chamber_vein", m.call(Vector3(-0.9, 0, 8.4)), m.call(Vector3(-1.45, 0.6, 11.75)))
+	await _shot("miner", m.call(Vector3(4.2, 0, -5.6)), m.call(Vector3(2.6, 1.5, -2.6)))
+	await _shot("path_from_street", Town.at(Vector3(28, 0, 6)), m.call(Vector3(0, 3, -6)))

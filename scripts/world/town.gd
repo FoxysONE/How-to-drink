@@ -35,6 +35,9 @@ const LOTS := {
 	"ranch_stable": [Vector2(-30, -16), [-38.0, -21.0, -22.0, -10.2]],
 	"wagon": [Vector2(-20.5, 3), [-24.3, 1.2, -16.7, 4.8]],
 	"camp": [Vector2(28, 15.5), [25.0, 10.0, 33.5, 19.5]], # tent, campfire, chicken yard
+	# before "mine": its design rect reaches this corner (first match wins); in world space the lots stay apart
+	"gunsmith": [Vector2(31.7, -2.2), [27.5, -11.2, 35.9, 2.5]], # east end of the south row (owner concept)
+	"mine": [Vector2(43.75, -15.0), [31.0, -30.5, 61.0, -1.0]], # out of town against the south-east cliff (Mine)
 }
 
 static var _compact := -1

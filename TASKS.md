@@ -6,6 +6,8 @@
 - [ ] World: church arch, map refit, dialogue in the world (no window), stove and tumbleweed models.
 - [x] Owner answers (2026-12-13): dominoes at a real table vs a seated opponent, a visible rope for the hitched horse, drinking with drunkenness, an endless tray that sways; concept sheets for gunsmith (lots of guns: room), cellar + secret game room, mine.
 - [x] Dominoes table, hitch rope, drinking, tray.
+- [x] Gunsmith, saloon cellar + secret card room, mine (from the owner's sheets).
+- [ ] Follow-ups: a use for bought guns (duels/raids), a real poker game for the card room, moving mine carts, save the mine vein count.
 - [ ] New content after the go: gunsmith, lasso with physics, coloured snakes, liquor cellar, mine.
 
 ## Alpha 1.0 finalisation (2026-12-13)

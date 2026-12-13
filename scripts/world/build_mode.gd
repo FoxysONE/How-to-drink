@@ -348,7 +348,7 @@ func _ceiling_free(pos: Vector3, yaw: float, size: Vector3) -> bool:
 
 func _floor_free(pos: Vector3, yaw: float, size: Vector3, solid: bool) -> bool:
 	var fp := _ceiling_footprint(pos, yaw, size)
-	if not Furniture.ROOM.encloses(fp) or fp.intersects(SaloonUpstairs.STAIR_BLOCK):
+	if not Furniture.ROOM.encloses(fp) or fp.intersects(SaloonUpstairs.STAIR_BLOCK) or fp.intersects(SaloonCellar.HATCH.grow(0.1)):
 		return false
 	if not solid:
 		return true

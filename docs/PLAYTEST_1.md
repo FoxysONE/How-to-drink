@@ -57,8 +57,8 @@ Status: **FIXED** (code done, tests pass), **TODO** (understood, not started), *
 
 | # | Owner note | Status |
 |---|---|---|
-| D1 | A gunsmith (ABSOLUTELY) | sheet assets/concepts/ville/armurerie.png; lots of guns, needs room | TODO |
+| D1 | A gunsmith (ABSOLUTELY) | sheet assets/concepts/ville/armurerie.png; lots of guns, needs room | DONE |
 | D2 | A modelled lasso with physics, usable | TODO after B9 (shared physics work) |
 | D3 | Snakes of several colours | TODO (animal, desert edges, harmless or bites?) |
-| D4 | Liquor stock and a cellar next to the game room | sheet assets/concepts/ville/cave.png: trapdoor + stair under the saloon, cellar + secret game room | TODO |
-| D5 | A mine | sheet assets/concepts/ville/mine.png ("La mine de Dusty Spur": headframe, shed, rails, carts, gallery) | TODO |
+| D4 | Liquor stock and a cellar next to the game room | sheet assets/concepts/ville/cave.png: trapdoor + stair under the saloon, cellar + secret game room | DONE |
+| D5 | A mine | sheet assets/concepts/ville/mine.png ("La mine de Dusty Spur": headframe, shed, rails, carts, gallery) | DONE |

@@ -19,6 +19,9 @@ func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
 		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_fair_world, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause, test_free_play, test_playtest_tools, test_upstairs, test_town_growth, test_horse, test_money_sinks, test_game_feel, test_step_up, test_playtest_fixes, test_tray_drink_dominoes]
+	tests.append(test_mine) # La Mine de Dusty Spur (scripts/world/mine.gd)
+	tests.append(test_cellar) # the saloon cellar and card room (scripts/world/saloon_cellar.gd)
+	tests.append(test_gunsmith) # the armurerie (scripts/world/gunsmith_interior.gd, scripts/ui/gunsmith_shop.gd)
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -1451,7 +1454,7 @@ func test_forge_furniture() -> void:
 func test_buildings() -> void:
 	var map := world.get_world_3d().navigation_map
 	var kinds := ["bank", "sheriff", "offices", "post_office", "general_store", "barber", "undertaker",
-		"hotel", "stable", "church", "station", "ranch_stable"]
+		"hotel", "stable", "church", "station", "ranch_stable", "gunsmith"]
 	check(world.buildings.size() == kinds.size(), "%d enterable buildings" % world.buildings.size())
 	world.sim.set_doors_locked(false) # closed shops block their doorway; the layout test needs it clear
 	await _frames(3)
@@ -3050,3 +3053,229 @@ func test_tray_drink_dominoes() -> void:
 	w.queue_free()
 	await _frames(2)
 
+
+
+## La Mine de Dusty Spur: its own lot out of town, a walkable sealed gallery, a vein that pays through Game.
+func test_mine() -> void:
+	check(Town.LOTS.has("mine") and Town.lot_at(Mine.ANCHOR.x, Mine.ANCHOR.z) == "mine", "the mine has its lot")
+	var mine_rect := _lot_rect("mine")
+	var clear := true
+	for lot: String in Town.LOTS:
+		if lot != "mine" and _lot_rect(lot).grow(1.0).intersects(mine_rect):
+			clear = false
+	var street := Rect2(SaloonWorld.PLAY_MIN.x, Town.wz(3.5), SaloonWorld.PLAY_MAX.x - SaloonWorld.PLAY_MIN.x, Town.wz(12.5) - Town.wz(3.5))
+	check(clear and not mine_rect.intersects(street) and mine_rect.end.y < Train.TRACK_Z - 10.0, "the mine lot keeps off the other lots, the street and the railway")
+	var play := Rect2(SaloonWorld.PLAY_MIN, SaloonWorld.PLAY_MAX - SaloonWorld.PLAY_MIN)
+	var end := Mine.to_world(Vector3(0, 0, Mine.GALLERY_END))
+	check(play.has_point(Vector2(end.x, end.z)) and play.has_point(Vector2(Mine.origin().x, Mine.origin().z) + Vector2(0, 14)),
+		"the yard and the whole gallery are inside the play area")
+	Game.reset_new_game()
+	var w: SaloonWorld = load("res://scenes/game.tscn").instantiate()
+	add_child(w)
+	w.story.enabled = false
+	w._spawn_timer = 99999.0
+	await _frames(3)
+	var mine := w.level.get_node_or_null("Mine") as Mine
+	check(mine != null and mine.vein != null and mine.miner is CharacterVisual, "the mine is built with its vein and its miner")
+	if mine == null:
+		w.queue_free()
+		return
+	var space := w.get_world_3d().direct_space_state
+	var floor_ok := true
+	var roof_ok := true
+	for z: float in [0.5, 3.0, 6.0, 8.0, 10.5, 12.0]:
+		var top := Mine.to_world(Vector3(0.9, 1.6, z))
+		var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(top, top + Vector3.DOWN * 3.0, 1))
+		floor_ok = floor_ok and not down.is_empty() and absf(down.position.y) < 0.15
+		var up := space.intersect_ray(PhysicsRayQueryParameters3D.create(top, top + Vector3.UP * 4.0, 1))
+		roof_ok = roof_ok and not up.is_empty() and up.position.y < 4.0
+	check(floor_ok, "the gallery floor is walkable ground all the way in")
+	check(roof_ok, "the gallery is roofed (sealed geometry)")
+	var a := Mine.to_world(Vector3(-0.9, 1.0, -2.0))
+	var b := Mine.to_world(Vector3(-0.9, 1.0, Mine.CHAMBER + 1.0))
+	var q := PhysicsRayQueryParameters3D.create(a, b, 1)
+	q.exclude = [w.player.get_rid()]
+	check(space.intersect_ray(q).is_empty(), "nothing blocks the way from the portal to the chamber")
+	var map := w.get_world_3d().navigation_map
+	var goal := Mine.to_world(Mine.VEIN + Vector3(1.2, 0, -1.2))
+	var from := Town.at(Vector3(0, 0, 6))
+	var reach := func() -> bool:
+		var path := NavigationServer3D.map_get_path(map, from, goal, true)
+		return path.size() > 1 and path[-1].distance_to(goal) < 0.8
+	var reached: bool = await _until(reach, 600)
+	check(reached, "the vein is reachable on foot from the main street")
+	var cash := Game.money
+	mine.vein.interact(w.player)
+	check(Game.money == cash + Game.MINE_NUGGET, "the vein pays a nugget through Game")
+	check(mine.vein.get_prompt(w.player) == tr("PROMPT_MINE_VEIN"), "the vein offers more nuggets today")
+	for i in Game.MINE_DAILY + 2:
+		mine.pick()
+	check(Game.money == cash + Game.MINE_NUGGET * Game.MINE_DAILY and Game.mine_left() == 0, "a few nuggets a day, no more")
+	check(mine.vein.get_prompt(w.player) == tr("PROMPT_MINE_VEIN_DONE"), "the vein says it is worked out")
+	Game.day += 1
+	check(mine.pick() == Game.MINE_NUGGET, "the vein gives again the next day")
+	for k: String in ["MINE_SIGN", "MINE_SIGNPOST", "PROMPT_MINE_VEIN", "PROMPT_MINE_VEIN_DONE", "NOTE_MINE_NUGGET", "NOTE_MINE_DONE", "PROMPT_MINE_MINER", "MINE_MINER_1", "MINE_MINER_3"]:
+		check(tr(k) != k, "%s is written" % k)
+	Game.reset_new_game()
+	w.queue_free()
+	await _frames(2)
+
+
+## Saloon cellar (owner's concept sheet "La Cave"): the trapdoor behind the bar opens and closes, the real player
+## walks down the stair to the cellar floor and back up, the stock shelves show the drinks in stock, the card
+## room has its regulars, build mode keeps the hatch free.
+func _cellar_walk(p: Player, from: Vector3, dir_z: float, frames: int, stop: Callable) -> void:
+	p.global_position = from
+	p.velocity = Vector3.ZERO
+	await get_tree().physics_frame
+	for i in frames:
+		p.velocity = Vector3(0, p.velocity.y - 20.0 / 60.0 if not p.is_on_floor() else 0.0, dir_z * Player.WALK)
+		p._step_up(1.0 / 60.0)
+		p.move_and_slide()
+		await get_tree().physics_frame
+		if stop.call(p.global_position):
+			break
+
+
+func test_cellar() -> void:
+	Game.reset_new_game()
+	var w: SaloonWorld = load("res://scenes/game.tscn").instantiate()
+	add_child(w)
+	w.story.enabled = false
+	w._spawn_timer = 99999.0
+	await _frames(2)
+	var c := w.get_node_or_null("SaloonCellar") as SaloonCellar
+	check(c != null and c.hatch != null and c.leaves.size() == 2, "the saloon has a cellar with a two-leaf trapdoor")
+	if c == null:
+		w.queue_free()
+		return
+	var p := w.player
+	p.set_physics_process(false)
+	check(not c.hatch_open and c.hatch.get_prompt(p) == tr("PROMPT_HATCH_OPEN"), "the trapdoor starts closed")
+	# closed: the owner walks over it
+	await _cellar_walk(p, Vector3(SaloonCellar.STAIR_X, 0.05, -2.6), -1.0, 70, func(g: Vector3) -> bool: return g.z < -5.0)
+	check(p.global_position.y > -0.1 and p.global_position.z < -4.0, "a closed trapdoor is floor (%s)" % p.global_position)
+	p.global_position = Vector3(0, 0.05, -3)
+	c.hatch.interact(p)
+	check(c.hatch_open and c.hatch.get_prompt(p) == tr("PROMPT_HATCH_CLOSE"), "E opens the trapdoor")
+	await _frames(40)
+	check(c.leaves.all(func(l: StaticBody3D) -> bool: return absf(l.rotation.z - PI / 2) < 0.05 and (l.get_child(1) as CollisionShape3D).disabled), "the open leaves stand up, out of the way")
+	# down the stair to the cellar floor
+	await _cellar_walk(p, Vector3(SaloonCellar.STAIR_X, 0.05, -2.6), -1.0, 300, func(g: Vector3) -> bool: return g.z < -7.5)
+	check(absf(p.global_position.y - SaloonCellar.FLOOR_Y) < 0.15 and p.global_position.z < -7.2, "the player walks down the stair to the cellar floor (%s)" % p.global_position)
+	p.global_position = Vector3(SaloonCellar.STAIR_X, -1.2, -5.0)
+	check(c.set_hatch(false, p) and c.hatch_open, "the trapdoor does not close on someone in the opening")
+	# and back up
+	await _cellar_walk(p, Vector3(SaloonCellar.STAIR_X, SaloonCellar.FLOOR_Y + 0.05, -7.5), 1.0, 300, func(g: Vector3) -> bool: return g.z > -2.8)
+	check(p.global_position.y > -0.1 and p.global_position.z > -3.0, "and back up into the bar (%s)" % p.global_position)
+	p.global_position = Vector3(0, 0.05, -3)
+	check(not c.set_hatch(false, p), "the trapdoor closes again")
+	# nothing of the town ground is left inside the cellar
+	var space := w.get_world_3d().direct_space_state
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(1.0, -0.4, -6.0), Vector3(1.0, -4.0, -6.0)))
+	check(not hit.is_empty() and absf(hit.position.y - SaloonCellar.FLOOR_Y) < 0.05, "the cellar is open down to its floor (ground cut)")
+	hit = space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(-2.5, 1.0, -6.0), Vector3(-2.5, -1.0, -6.0)))
+	check(not hit.is_empty() and absf(hit.position.y) < 0.05, "the hall floor still holds above the cellar")
+	# the shelves follow the stock
+	Game.inventory = {}
+	c.refresh_stock(true)
+	check(c.bottles_shown() == 0, "no stock, empty shelves")
+	Game.inventory = {"beer_wheat": 6, "whiskey_cowboy": 1}
+	c.refresh_stock()
+	check(c.shown.get("beer_wheat", 0) == 3 and c.shown.get("whiskey_cowboy", 0) == 1, "one bottle per two servings, at least one (%s)" % c.shown)
+	Game.inventory["beer_wheat"] = 100
+	c.refresh_stock()
+	check(c.shown.beer_wheat == SaloonCellar.MAX_PER_DRINK, "a big stock fills its row, capped")
+	for id: String in Catalog.all_ids():
+		if not Game.DRINKS[id].infinite:
+			Game.inventory[id] = 60
+	c.refresh_stock()
+	check(c.bottles_shown() <= SaloonCellar.capacity() and c.shown.size() == Game.inventory.size(), "a huge stock still fits, every drink shown (%d)" % c.bottles_shown())
+	check(get_tree().get_nodes_in_group("cellar_stock").size() == SaloonCellar.SHELVES.size()
+		and (get_tree().get_nodes_in_group("cellar_stock")[0] as Interactable).get_prompt(p) == tr("PROMPT_CELLAR_STOCK"), "the stock shelves are interactable")
+	# the card room
+	var table := c.get_node_or_null("CardTable")
+	check(table != null and table.find_children("CardPlayer*", "", false, false).size() == 3, "three regulars at the card table")
+	check((c.get_node("CardSeat") as Interactable).get_prompt(p) == tr("PROMPT_CELLAR_CARDS"), "the free chair opens the card game")
+	check(not w.build._floor_free(Vector3(SaloonCellar.STAIR_X, 0, -4.8), 0.0, Vector3(0.4, 0.5, 0.4), false), "build mode: no furniture on the trapdoor")
+	for k: String in ["PROMPT_HATCH_OPEN", "PROMPT_HATCH_CLOSE", "NOTE_HATCH_BLOCKED", "PROMPT_CELLAR_STOCK", "PROMPT_CELLAR_CARDS"]:
+		check(tr(k) != k, "%s is written" % k)
+	p.set_physics_process(true)
+	Game.reset_new_game()
+	w.queue_free()
+	await _frames(2)
+
+
+## The gunsmith (owner's concept "ARMURERIE"): on its own lot, its door reachable from the street, a big
+## room with the counter, the owner and many guns on show, and a counter where buying really works.
+func test_gunsmith() -> void:
+	check(Town.lot_at(31.7, -2.2) == "gunsmith", "the gunsmith has its lot")
+	var rect := _lot_rect("gunsmith")
+	var clear := true
+	for lot: String in Town.LOTS:
+		if lot != "gunsmith" and _lot_rect(lot).intersects(rect):
+			clear = false
+	var street := Rect2(SaloonWorld.PLAY_MIN.x, Town.wz(3.5), SaloonWorld.PLAY_MAX.x - SaloonWorld.PLAY_MIN.x, Town.wz(12.5) - Town.wz(3.5))
+	check(clear and not rect.intersects(street), "the gunsmith lot keeps off the other lots and the street")
+	Game.reset_new_game()
+	var w: SaloonWorld = load("res://scenes/game.tscn").instantiate()
+	add_child(w)
+	w.story.enabled = false
+	w._spawn_timer = 99999.0
+	var b: Building = w.buildings.get("gunsmith")
+	check(b != null, "the gunsmith is an enterable building")
+	if b == null:
+		w.queue_free()
+		return
+	check(b.global_position.distance_to(Town.at(Vector3(31.7, 0, -2.2))) < 0.01, "the gunsmith stands on its lot")
+	check(b.interior.size.x * b.interior.size.z > 60.0, "the gunsmith is large inside (%.0f m2)" % (b.interior.size.x * b.interior.size.z))
+	var labels := b.find_children("*", "Label3D", true, false).map(func(l: Label3D) -> String: return l.text)
+	check(labels.has(tr("SIGN_GUNSMITH")), "the gunsmith shows its sign")
+	w.sim.set_doors_locked(false)
+	var map := w.get_world_3d().navigation_map
+	await _until(func() -> bool: return NavigationServer3D.map_get_iteration_id(map) > 0, 120)
+	var goal := b.to_global(b.spots[0])
+	var path := PackedVector3Array()
+	for i in 300:
+		path = NavigationServer3D.map_get_path(map, w.SPAWNS[1], goal, true)
+		if path.size() > 1 and path[path.size() - 1].distance_to(goal) < 0.8:
+			break
+		await get_tree().physics_frame
+	check(path.size() > 1 and path[path.size() - 1].distance_to(goal) < 0.8, "the gunsmith's door is reachable from the street")
+	var models := b.interior_root.get_children().map(func(n: Node) -> String:
+		return String(n.get_child(n.get_child_count() - 1).scene_file_path).get_file() if n.get_child_count() > 0 else "")
+	check(models.count("gunsmith_counter.glb") == 2, "the long glass counter")
+	var racks := models.filter(func(m: String) -> bool: return m.begins_with("gunsmith_") and (m.contains("rack") or m.contains("board") or m.contains("barrel")))
+	check(racks.size() >= 7, "many weapons on racks, boards and barrels (%d)" % racks.size())
+	var owner := b.interior_root.get_node_or_null("GunsmithOwner")
+	check(owner is CharacterVisual and b.to_local(owner.global_position).z > b.to_local(b.to_global(b.at(0, GunsmithInterior.COUNTER_V))).z,
+		"the owner stands behind the counter")
+	var goods := b.interior_root.get_children().filter(func(n: Node) -> bool: return n.name.begins_with("Goods_"))
+	check(goods.size() == GunStock.of_kind("revolver").size(), "the revolvers for sale are on show (%d)" % goods.size())
+	var counter: Interactable = null
+	for it: Interactable in b.interior_root.find_children("*", "Interactable", true, false):
+		if it.prompt_key == "PROMPT_GUNSMITH":
+			counter = it
+	check(counter != null, "the counter can be used")
+	if counter:
+		counter.interact(w.player)
+		check(w.ui.is_modal_open(), "the counter opens the gunsmith's panel")
+		w.ui.close_modal()
+	Game.money = 100
+	check(Game.buy_gun("schofield") and Game.money == 100 - GunStock.price("schofield") and Game.arsenal.get("schofield", 0) == 1,
+		"buying a revolver takes the money and the gun is owned")
+	var m := Game.money
+	check(not Game.buy_gun("schofield") and Game.money == m, "a gun is sold once")
+	check(Game.buy_gun("ammo_pistol") and Game.buy_gun("ammo_pistol") and Game.arsenal.ammo_pistol == 2, "ammunition by the box")
+	Game.money = 10
+	check(not Game.buy_gun("carbine") and Game.money == 10 and not Game.arsenal.has("carbine"), "no money, no gun")
+	check(not Game.buy_gun("bazooka"), "only the catalogue is sold")
+	var saved := Game.to_dict()
+	Game.reset_new_game()
+	check(Game.arsenal.is_empty() and Game.from_dict(saved) and Game.arsenal.get("schofield", 0) == 1 and Game.arsenal.get("ammo_pistol", 0) == 2,
+		"the arsenal is saved")
+	for k: String in ["SIGN_GUNSMITH", "BLD_GUNSMITH", "PROMPT_GUNSMITH", "GUNSMITH_TITLE", "GUN_TAG"] + GunStock.ITEMS.keys().map(func(id: String) -> String: return "GUN_" + id.to_upper()):
+		check(tr(k) != k, "%s is written" % k)
+	Game.reset_new_game()
+	w.queue_free()
+	await _frames(2)

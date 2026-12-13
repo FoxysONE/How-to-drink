@@ -25,6 +25,7 @@ const STYLE := {
 	"ranch_stable": {"wall": ["wood_weathered", "936440"], "floor": "wood_weathered", "fc": "a87c50", "wain": "6b4226", "hours": Vector2i(6, 21)},
 	"church": {"wall": ["wood_medium", "9a6440"], "floor": "wood_medium", "fc": "a87448", "wain": "5c3a21", "hours": Vector2i(7, 21)},
 	"station": {"wall": ["wood_weathered", "9a6a44"], "floor": "wood_weathered", "fc": "a87c52", "wain": "6b3a26", "hours": Vector2i(6, 23)},
+	"gunsmith": {"wall": ["wood_medium", "9a5a3a"], "floor": "wood_medium", "fc": "a8703f", "wain": "5c3522", "hours": Vector2i(8, 19)}, # GunsmithInterior
 }
 
 static var _font: Font
@@ -48,6 +49,7 @@ static func furnish(b: Building) -> void:
 		"ranch_stable": _ranch_stable(b)
 		"church": _church(b)
 		"station": _station(b)
+		"gunsmith": GunsmithInterior.furnish(b)
 	# The room lining stays behind the windows while furnishings fade individually.
 	for gi: GeometryInstance3D in b.interior_root.find_children("*", "GeometryInstance3D", true, false):
 		gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

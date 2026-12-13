@@ -327,7 +327,7 @@ func _go_stroll(r: Resident) -> void:
 
 
 func _go_visit(r: Resident, h: float) -> void:
-	var kinds: Array = ["general_store", "post_office", "church", "barber", "bank", "hotel"]
+	var kinds: Array = ["general_store", "post_office", "church", "barber", "bank", "hotel", "gunsmith"]
 	var kind: String = kinds[rng.randi() % kinds.size()]
 	var b: Building = world.buildings.get(kind)
 	if b == null or not b.is_open(h) or b.spots.is_empty():

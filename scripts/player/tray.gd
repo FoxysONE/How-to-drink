@@ -115,7 +115,7 @@ func step(delta: float, body_vel: Vector3, yaw: float, drunk: float) -> void:
 	_prev_vel = body_vel
 	var turn := wrapf(yaw - _prev_yaw, -PI, PI) / delta
 	_prev_yaw = yaw
-	var local := global_basis.inverse() * acc if is_inside_tree() else acc
+	var local := acc.rotated(Vector3.UP, -yaw) # body frame from the yaw alone: the hand's basis may be scaled (pop-in tween) or pitched
 	var h := maxf(layers(), 1)
 	var k := STIFF / (1.0 + 0.35 * (h - 1)) # a tall stack is a soft spring
 	var force := -Vector2(local.x, local.z) * PUSH * h - Vector2(turn * 0.02 * h, 0.0)
@@ -123,6 +123,9 @@ func step(delta: float, body_vel: Vector3, yaw: float, drunk: float) -> void:
 	_sway_v += (force - sway * k - _sway_v * DAMP) * delta
 	sway += _sway_v * delta
 	sway = sway.limit_length(0.5)
+	if not sway.is_finite() or not _sway_v.is_finite():
+		sway = Vector2.ZERO
+		_sway_v = Vector2.ZERO
 	_topple_cd -= delta
 	var top_layer := layers() - 1
 	for i in _glasses.size():

@@ -1,3 +1,8 @@
+## 2026-12-13 - Gunsmith, cellar, mine
+
+- Headless suite (private log, after reimport): **1480 passed, 0 failed**. New test_gunsmith (lot, door reachable on the navmesh, counter/racks/owner, goods on show, buying, once-only guns, stacking ammo, save/load), test_cellar (hatch toggles and won't close on the player, the stair walked down by a Player to the cellar floor, shelves follow stock), test_mine (lot clear of others/street/railway, gallery walkable, navmesh path from the street to the vein, vein pays via Game with a daily cap).
+- Captures looked at: docs/look/gunsmith/, docs/look/cellar/, docs/look/mine/. Not played by a human.
+
 ## 2026-12-13 - Drinking, tray, dominoes, rope
 
 - Headless suite (private log): **1391 passed, 0 failed**. New `test_tray_drink_dominoes`: drinking raises drunkenness, 31 glasses in 5 layers, a customer served from the tray, a tall stack shoved back and forth drops its top glass while a single layer never does, the tray goes back, the domino table has its opponent, the rope shows only while hitched and reaches the rail.

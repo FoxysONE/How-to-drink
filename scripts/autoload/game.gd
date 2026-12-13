@@ -193,6 +193,7 @@ var spent_points := 0
 var achievements := {}  # id -> true
 var collection := {}    # drink id -> servings sold (the collection book)
 var horse := {}         # the player's horse: {"x", "z", "yaw", "at": hitch id or ""} (Horse), saved
+var arsenal := {}       # gunsmith goods (GunStock) -> owned count: guns once, ammunition by the box, saved
 var reserved := {}   # drink id -> customers waiting for it (runtime only)
 var _rested_day := 0
 var total_stats := {"customers": 0, "earned": 0}
@@ -257,6 +258,7 @@ func reset_new_game() -> void:
 	achievements = {}
 	collection = {}
 	horse = {}
+	arsenal = {}
 	saloon_name = ""
 	buffs = {}
 	inventory = {}
@@ -265,6 +267,7 @@ func reset_new_game() -> void:
 	licenses = []
 	bank = 0
 	loan = 0
+	mine_day = 0
 	story = Story.fresh()
 	brewing = {}
 	orders = []
@@ -506,6 +509,31 @@ func pay(amount: int) -> void:
 	money_changed.emit(money)
 
 
+## The mine (scripts/world/mine.gd): a few gold nuggets a day picked at the vein, pocket money
+## (not saloon takings: today's report stays honest). Not saved: the vein refills every morning.
+const MINE_NUGGET := 4
+const MINE_DAILY := 3
+var mine_day := 0
+var mine_taken := 0
+
+
+func mine_left() -> int:
+	return MINE_DAILY - (mine_taken if mine_day == day else 0)
+
+
+## Picks one nugget: returns the dollars earned (0 when the vein is worked out for today).
+func mine_gold() -> int:
+	if mine_left() <= 0:
+		return 0
+	if mine_day != day:
+		mine_day = day
+		mine_taken = 0
+	mine_taken += 1
+	money += MINE_NUGGET
+	money_changed.emit(money)
+	return MINE_NUGGET
+
+
 const SHAVE_PRICE := 3
 const TONIC_PRICE := 10
 const INSURANCE_PRICE := 20
@@ -692,6 +720,16 @@ func courier() -> bool:
 
 
 ## Barber service: a fresh look once per day costs a little and charms the regulars.
+## The gunsmith's counter (GunStock): a gun is bought once, ammunition by the box.
+func buy_gun(id: String) -> bool:
+	if not GunStock.ITEMS.has(id) or (not GunStock.is_ammo(id) and arsenal.has(id)):
+		return false
+	if not _pay(GunStock.price(id)):
+		return false
+	arsenal[id] = int(arsenal.get(id, 0)) + 1
+	return true
+
+
 func groom() -> bool:
 	if stats.get("groomed", false) or not spend(SHAVE_PRICE):
 		return false
@@ -1724,7 +1762,7 @@ func to_dict() -> Dictionary:
 		"upgrades": upgrades, "total_stats": total_stats, "friendship": friendship,
 		"inventory": inventory, "pantry": pantry, "containers": containers, "licenses": licenses, "bank": bank, "loan": loan,
 		"brewing": brewing, "orders": orders, "parcels": parcels,
-		"furniture": furniture, "staff": staff, "event": event, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "horse": horse, "saloon_name": saloon_name, "story": story, "saved_at": Time.get_datetime_string_from_system()}
+		"furniture": furniture, "staff": staff, "event": event, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "horse": horse, "arsenal": arsenal, "saloon_name": saloon_name, "story": story, "saved_at": Time.get_datetime_string_from_system()}
 
 
 func from_dict(d: Dictionary) -> bool:
@@ -1734,6 +1772,7 @@ func from_dict(d: Dictionary) -> bool:
 	money = int(d.get("money", START_MONEY))
 	reputation = clampf(float(d.get("reputation", 1.0)), 0.0, 5.0)
 	horse = d.get("horse", {}) if d.get("horse") is Dictionary else {}
+	arsenal = _ids(d.get("arsenal"), GunStock.ITEMS)
 	saloon_name = clean_saloon_name(str(d.get("saloon_name", "")))
 	saloon_renamed.emit(saloon_display_name())
 	day = maxi(1, int(d.get("day", 1)))
