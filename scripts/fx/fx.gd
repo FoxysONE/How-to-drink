@@ -68,6 +68,64 @@ static func emitter(kind: String, continuous := false) -> CPUParticles3D:
 	return p
 
 
+## Dust motes drifting in the air over `extents` (box half-size): hundreds of tiny soft specks on turbulent
+## paths that fade in and out. Owner playtest 2026-12-13: the old street "wind" sprites read as static textures
+## sliding by; motes catch the light instead of painting a shape.
+static func motes(extents: Vector3, amount := 260) -> GPUParticles3D:
+	var p := GPUParticles3D.new()
+	p.amount = maxi(8, roundi(amount * _scale()))
+	p.lifetime = 9.0
+	p.preprocess = 9.0
+	p.visibility_aabb = AABB(-extents - Vector3.ONE * 2.0, (extents + Vector3.ONE * 2.0) * 2.0)
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = extents
+	pm.direction = Vector3(1, 0.15, 0.2)
+	pm.spread = 60.0
+	pm.initial_velocity_min = 0.05
+	pm.initial_velocity_max = 0.35
+	pm.gravity = Vector3(0.12, -0.01, 0.0) # a light breeze along the street
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 0.6
+	pm.turbulence_noise_scale = 3.0
+	pm.turbulence_noise_speed = Vector3(0.1, 0.05, 0.1)
+	pm.turbulence_influence_min = 0.05
+	pm.turbulence_influence_max = 0.15
+	pm.scale_min = 0.6
+	pm.scale_max = 1.4
+	var g := Gradient.new()
+	g.set_color(0, Color(1.0, 0.92, 0.75, 0.0))
+	g.set_color(1, Color(1.0, 0.92, 0.75, 0.0))
+	g.add_point(0.25, Color(1.0, 0.92, 0.75, 0.55))
+	g.add_point(0.75, Color(1.0, 0.92, 0.75, 0.55))
+	var gt := GradientTexture1D.new()
+	gt.gradient = g
+	pm.color_ramp = gt
+	p.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(0.04, 0.04)
+	var m := StandardMaterial3D.new()
+	var dot := GradientTexture2D.new() # soft round speck, no asset needed
+	dot.fill = GradientTexture2D.FILL_RADIAL
+	dot.fill_from = Vector2(0.5, 0.5)
+	dot.fill_to = Vector2(0.5, 0.0)
+	var dg := Gradient.new()
+	dg.set_color(0, Color(1, 1, 1, 1))
+	dg.set_color(1, Color(1, 1, 1, 0))
+	dot.gradient = dg
+	dot.width = 32
+	dot.height = 32
+	m.albedo_texture = dot
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	q.material = m
+	p.draw_pass_1 = q
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return p
+
+
 ## Fire-and-forget burst at a world position (no-op in headless runs and on Low for ambient kinds).
 static func burst(tree: SceneTree, kind: String, pos: Vector3) -> void:
 	if DisplayServer.get_name() == "headless" or tree == null or tree.current_scene == null:

@@ -6,8 +6,12 @@ extends Node3D
 
 const M := "res://assets/models/"
 const FORGE_PILOT := ["bar_counter", "bar_counter_end", "table_round", "chair_saloon"]
-const TABLE_SLOTS := [Vector3(1.6, 0, -4.2), Vector3(2.2, 0, -7.6), Vector3(0.8, 0, -9.8),
-	Vector3(3.0, 0, -11.4), Vector3(-1.8, 0, -12.8)] ## the 2nd and 4th moved off the stair (SaloonUpstairs, 2026-12-13)
+## Owner playtest 2026-12-13 ("not enough tables, change the arrangement"): two columns of tables down the hall
+## (x -0.9 by the bar side, x 2.4 by the stair, 1.1 m aisle between their chairs), one across the back under the
+## dart lane, one in the back-left corner. The door aisle (z > -3) and the dart lane (x > 3, z -12.3) stay clear.
+const TABLE_SLOTS := [Vector3(-0.9, 0, -4.0), Vector3(2.4, 0, -4.0), Vector3(-0.9, 0, -6.6), Vector3(2.4, 0, -6.6),
+	Vector3(-0.9, 0, -9.2), Vector3(2.4, 0, -9.2), Vector3(0.9, 0, -11.8), Vector3(-1.6, 0, -13.6)]
+const BASE_TABLES := 5 ## tables before any "extra_table" upgrade
 static var SPAWNS: Array = Town.all([Vector3(-26, 0, 7), Vector3(26, 0, 7)])
 const TAPS := {"cactus_fizz": -3.6, "sarsaparilla": -5.6, "golden_dust": -7.6}
 const WARM := Color("ffcf94")
@@ -85,16 +89,11 @@ func _ready() -> void:
 		for b: Array in [[Vector3(-15, 0, 4.4), PI], [Vector3(15, 0, 4.4), PI], [Vector3(-12, 0, 12.0), 0.0], [Vector3(12, 0, 12.0), 0.0]]:
 			sim.add_bench(Town.at(b[0]), b[1])
 	Game.leveled_up.connect(func(_l: int) -> void: FX.burst(get_tree(), "sparkle", player.global_position + Vector3(0, 1.2, 0)))
-	if not menu_mode and Settings.quality >= 2: # drifting dust gusts over the street (V7 wind_gust), High and Ultra
-		var wind_fx := FX.emitter("wind", true)
-		wind_fx.position = Town.at(Vector3(-4, 1.4, 8.0))
-		wind_fx.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-		wind_fx.emission_box_extents = Vector3(Town.wx(20), 1.0, 6.0)
-		wind_fx.amount = 8
-		wind_fx.lifetime = 5.0
-		wind_fx.direction = Vector3(1, 0.05, 0)
-		add_child(wind_fx)
-		wind_fx.emitting = true
+	if not menu_mode and Settings.quality >= 2: # dust motes drifting over the street, High and Ultra (owner playtest: no more sliding sprites)
+		var dust := FX.motes(Vector3(Town.wx(20), 1.4, 7.0))
+		dust.name = "StreetMotes"
+		dust.position = Town.at(Vector3(-4, 1.6, 8.0))
+		add_child(dust)
 	if not menu_mode:
 		audio_director = AudioDirector.new()
 		audio_director.world = self
@@ -252,6 +251,11 @@ func admit_resident(r: Resident) -> void:
 		if is_instance_valid(r):
 			r.set_meta("in_saloon", false)
 			r.activity = "home")
+
+
+## Tables the saloon shows: BASE_TABLES plus one per "extra_table" level, within TABLE_SLOTS.
+static func table_target() -> int:
+	return mini(BASE_TABLES + Game.upgrade_level("extra_table"), TABLE_SLOTS.size())
 
 
 func seat_count() -> int:
@@ -463,7 +467,7 @@ func _build_saloon() -> void:
 	add_child(planks)
 	var outside := Visuals.textured("wood_weathered", Color("a98a68"), 0.45)
 	var wains := Visuals.textured("vertical_wood", Color("5a3c28"), 0.8)
-	var paper := Visuals.textured("wood_weathered", Color("a46a43"), 0.6) # warm plank walls (owner's concept)
+	var paper := Visuals.textured("wallpaper", Color("dcd2c8"), 0.9) # owner playtest: wallpaper above the wainscot (tools/textures/generate_wallpaper.py)
 	var body := StaticBody3D.new()
 	body.name = "SaloonWalls"
 	level.add_child(body)
@@ -531,9 +535,13 @@ func _build_saloon() -> void:
 	_saloon_label.outline_modulate = Color("e8d8b4")
 	# HOW TO DRINK: a wider dark board over the model's small one, cream letters, readable across the street
 	_box(Vector3(3.7, 0.6, 0.06), Vector3(0, 7.53, 0.55), Visuals.textured("wood_dark", Color("4a2c1a"), 0.6)) # world = facade-local z flipped (rot PI)
-	var tagline := _label(tr("SIGN_SALOON_SMALL"), 88, Color("f3e3bd"), facade, Vector3(0, 7.53, -0.6), PI)
+	var tagline := _label("", 88, Color("f3e3bd"), facade, Vector3(0, 7.53, -0.6), PI)
 	tagline.outline_size = 14
 	tagline.outline_modulate = Color("2b2724")
+	_name_sign(tagline, Game.saloon_display_name()) # the owner's name for the saloon (Game.saloon_name)
+	var rename := func(n: String) -> void: _name_sign(tagline, n)
+	Game.saloon_renamed.connect(rename)
+	tagline.tree_exiting.connect(func() -> void: Game.saloon_renamed.disconnect(rename)) # no lambda outlives the world
 	var porch_props := StaticBody3D.new() # porch dressing and the firewood stack of the exterior model
 	level.add_child(porch_props)
 	for box: Array in [[Vector3(0.65, 0.95, 0.65), Vector3(-4.9, 0.5, 1.0)], [Vector3(0.65, 0.95, 0.65), Vector3(5.3, 0.5, 0.75)],
@@ -583,11 +591,19 @@ func _build_saloon() -> void:
 		_light(p - Vector3(0.3, -0.1, 0), 1.2, 6.0)
 	for p: Vector3 in FIXED_CHANDELIERS:
 		_chandelier(p)
+	# the price board between the doors and the right window, facing the hall (owner playtest; coat hooks on the left)
+	level.add_child(PriceBoard.make(Vector3(2.15, 1.9, -0.19), 0.0, _title_font))
 	# red and cream bunting over the back bar and the windows (owner's concept)
 	for swag: Array in [[Vector3(-5.84, 3.82, -4.5), -PI / 2], [Vector3(-5.84, 3.82, -7.5), -PI / 2],
 			[Vector3(5.84, 3.82, -2.2), PI / 2], [Vector3(5.84, 3.82, -6.6), PI / 2], [Vector3(5.84, 3.82, -13.6), PI / 2],
 			[Vector3(-4.0, 3.82, -0.16), 0.0], [Vector3(4.0, 3.82, -0.16), 0.0], [Vector3(-3.4, 3.82, -15.84), PI]]:
 		_inst("bunting_swag", swag[0], swag[1])
+
+
+## The name board over the doors: long names get a smaller font so they stay on the 3.7 m board.
+static func _name_sign(l: Label3D, text: String) -> void:
+	l.text = text
+	l.font_size = clampi(roundi(88.0 * 12.0 / maxf(text.length(), 12.0)), 40, 88)
 
 
 func _box(size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
@@ -670,7 +686,7 @@ func _build_bar() -> void:
 		if ui and p.held != "dirty_mugs":
 			Services.open(ui, "bar"))
 	var tub := Interactable.make(Vector3(0.62, 0.95, 0.92), Vector3(0, 0.47, 0))
-	tub.position = Vector3(-3.3, 0, -9.9)
+	tub.position = Vector3(-5.4, 0, -10.7) # owner playtest: it stood in the room before the counter; now behind the bar end, against the wall
 	tub.rotation.y = -PI / 2
 	level.add_child(tub)
 	_inst("bar_sink", Vector3.ZERO, 0.0, tub)
@@ -782,13 +798,7 @@ func _build_decor() -> void:
 	_inst("wall_clock", Vector3(5.84, 2.0, -10.0), PI / 2)
 	_inst("dartboard", Vector3(5.84, 1.75, -12.3), PI / 2)
 	_inst("coat_hooks", Vector3(-2.0, 1.85, -0.16), 0.0)
-	var menu := _inst("menu_board", Vector3(2.6, 0, -1.3), PI + 0.35)
-	var text := "MENU\n"
-	for id: String in TAPS: # the house taps; the rest is on the bar menu (key at the bar)
-		text += "%s  $%d\n" % [tr(Game.DRINKS[id].name), Game.DRINKS[id].price]
-	var l := _label(text, 40, Color("efe3c8"), menu, Vector3(0, 1.0, -0.03), PI)
-	l.pixel_size = 0.0028
-	l.outline_size = 0
+	# the old standing tap menu by the door gave way to the live PriceBoard on the front wall (owner playtest)
 	_wall_picture("ui/decor/landscape.png", Vector3(4.0, 2.6, -15.84), PI, Vector2(1.2, 0.84))
 	_wall_picture("ui/decor/poker.png", Vector3(-4.8, 2.4, -15.84), PI, Vector2(0.8, 0.8))
 	_prop("nightstand", Vector3(5.4, 0, -3.4), PI / 2, Vector3(0.7, 0.8, 0.55)) # domino table
@@ -1176,7 +1186,7 @@ func _apply_upgrades(rebake: bool) -> void:
 		add_child(build)
 	_refresh_layout()
 	var changed := false
-	var want := mini(3 + Game.upgrade_level("extra_table"), TABLE_SLOTS.size())
+	var want := table_target()
 	while tables.size() < want:
 		_add_table(TABLE_SLOTS[tables.size()])
 		changed = true

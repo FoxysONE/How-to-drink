@@ -21,6 +21,7 @@ const DECEL := 17.0      ## ground response when letting go: stops fast, no ice 
 const AIR := 3.0
 const COYOTE := 0.12     ## a jump still works this long after walking off an edge
 const JUMP_BUFFER := 0.12 ## a jump pressed this long before landing still fires
+const STEP_MAX := 0.32   ## ledges up to this high (stairs, thresholds, porches) are walked up without a jump
 
 var held := ""
 var target: Node = null
@@ -104,8 +105,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("drop") and held != "":
 		if held in Game.DRINKS:
 			Game.notify_minor(tr("NOTE_POURED"))
-		Game.sfx("pour" if held in Game.DRINKS else "thud", global_position, -12.0)
-		set_held("")
+		Game.sfx("whoosh", global_position, -14.0)
+		throw_held()
 
 
 func _physics_process(delta: float) -> void:
@@ -141,6 +142,7 @@ func _physics_process(delta: float) -> void:
 	velocity.z = lerpf(velocity.z, dir.z * speed, w)
 	if not is_on_floor():
 		_fall_v = maxf(_fall_v, -velocity.y)
+	_step_up(delta)
 	move_and_slide()
 
 	# camera height, bob and footsteps
@@ -238,6 +240,18 @@ func set_held(item: String) -> void:
 	_refresh_prompt(true)
 
 
+## Drop key: the held item flies from the hand along the view as a ThrownItem (bounces, glass breaks).
+func throw_held() -> ThrownItem:
+	var t: ThrownItem = null
+	if _held_visual and is_inside_tree():
+		var vis := _held_visual
+		_held_visual = null # set_held must not tween it away: it is the thrown body's mesh now
+		var vel := -camera.global_basis.z * ThrownItem.THROW_SPEED + Vector3.UP * ThrownItem.LOFT + Vector3(velocity.x, 0, velocity.z)
+		t = ThrownItem.launch(vis, get_parent(), vel)
+	set_held("")
+	return t
+
+
 func held_name() -> String:
 	if held in Game.DRINKS:
 		return tr(Game.DRINKS[held].name)
@@ -269,6 +283,42 @@ func mount_horse(h: Horse) -> void:
 	collision_mask = 1 | MOUNT_BLOCK
 	h.set_rider(self)
 	_refresh_prompt(true)
+
+
+## Owner playtest: "as soon as the ground rises by 1 cm you have to jump". A blocked move on the floor is tried
+## again STEP_MAX higher: when the body then clears the obstacle and finds walkable ground under it, it is lifted
+## onto it (the camera keeps its height and eases up). Walls and tall props still stop it.
+func _step_up(delta: float) -> float:
+	if not is_on_floor() or velocity.y > 0.01:
+		return 0.0
+	var motion := Vector3(velocity.x, 0.0, velocity.z) * delta
+	if motion.length() < 0.0005:
+		return 0.0
+	var hit := KinematicCollision3D.new()
+	if not test_move(global_transform, motion, hit):
+		return 0.0 # free (a tiny lip still blocks: trimesh edges stop move_and_slide, so it is stepped too)
+	var up := Vector3.UP * STEP_MAX
+	if test_move(global_transform, up):
+		return 0.0 # no headroom
+	var raised := global_transform.translated(up)
+	# probe one capsule radius ahead: the round bottom must be over the step, not on its edge
+	var fwd := motion.normalized() * maxf(motion.length(), _shape.radius + 0.04)
+	if test_move(raised, fwd):
+		return 0.0 # still blocked up there: a wall, not a step
+	var down := KinematicCollision3D.new()
+	if not test_move(raised.translated(fwd), Vector3.DOWN * (STEP_MAX + 0.02), down):
+		return 0.0 # nothing to stand on (a gap)
+	var top := raised.origin + fwd + Vector3.UP * 0.05
+	var ray := PhysicsRayQueryParameters3D.create(top, top + Vector3.DOWN * (STEP_MAX + 0.2), collision_mask, [get_rid()])
+	var hit_floor := get_world_3d().direct_space_state.intersect_ray(ray)
+	if hit_floor.is_empty() or (hit_floor.normal as Vector3).y < 0.7:
+		return 0.0 # too steep to stand on
+	var rise := STEP_MAX - down.get_travel().length()
+	if rise <= 0.001:
+		return 0.0
+	global_position.y += rise + 0.005
+	camera.position.y -= rise # the view eases up instead of popping
+	return rise
 
 
 ## Gets off: the horse stays where it is (or hitched at `hitch_id`), the player steps down beside it.

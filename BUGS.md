@@ -1,3 +1,12 @@
+## Owner playtest 1 (2026-12-13)
+
+- Fixed: every town counter was dead (`GameUI` never joined the `"game_ui"` group). Tests called `Services.open` directly and missed it; they now press the counters.
+- Fixed: cutscenes opened on an opaque black veil (sheriff day 1 at closing, delegation, Vandermolen).
+- Fixed: customers lingered after last call; progress lost when quitting mid-day; floor lips needed a jump; the wash tub stood on the customer side; the balcony bench was inside.
+- Known: the shared `%TEMP%/htd_tests_*.txt` log of `tools/run_tests.ps1` is overwritten when two sessions run tests at once.
+- Known: the horse never moves by itself in code; the owner's "it goes away" needs a repro (docs/PLAYTEST_1.md C1).
+- To reproduce: "red bunting removes the texture" (B2), "boarded windows" in the saloon (B4).
+
 ## Alpha finalisation (2026-12-13)
 
 - Fixed: the pre-playtest driver wrote the 8 endings into the real user profile (user://profile.cfg); the file did not exist before and was removed; the driver now backs up and restores it.

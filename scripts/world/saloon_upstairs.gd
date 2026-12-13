@@ -291,8 +291,9 @@ func _furnish() -> void:
 		# room 3 (front right)
 		["bed", 5.25, -1.6, PI, Vector3(1.05, 0.6, 2.08)], ["nightstand", 4.4, -2.65, 0.0, Vector3.ZERO],
 		["washbasin", 2.2, -2.7, PI, Vector3(0.7, 1.0, 0.45)],
-		# landing: a bench to watch the street from the balcony door
-		["bench", -3.2, -0.5, PI, Vector3(1.8, 0.5, 0.42)],
+		# the balcony (outside the front wall, deck z 0.13..2.75): two benches facing the street (owner playtest:
+		# the bench used to stand on the landing, inside)
+		["bench", -3.2, 1.95, PI, Vector3(1.8, 0.5, 0.42)], ["bench", 3.2, 1.95, PI, Vector3(1.8, 0.5, 0.42)],
 	]
 	for it: Array in items:
 		var p := Vector3(it[1], y, it[2])

@@ -1,3 +1,12 @@
+## Owner playtest 1 (2026-12-13), full list in docs/PLAYTEST_1.md
+
+- [x] Lot A: counters, black screen and closing, saves, step-up, Ultra default, doors (sound and models), wash tub, balcony bench.
+- [x] First saloon items: wallpaper, price board, saloon name, more tables, throw physics, street dust motes.
+- [ ] Saloon: bunting bug, design defects and boarded windows (needs captures), drinking, hotbar and tray, glasses and sip animation, stains and broom, 3D darts.
+- [ ] World: church arch, map refit, dialogue in the world (no window), stove and tumbleweed models.
+- [ ] Owner answers: dominoes (what is illogical), horse (what made it leave), gunsmith, cellar, mine, scope of drinking / tray.
+- [ ] New content after the go: gunsmith, lasso with physics, coloured snakes, liquor cellar, mine.
+
 ## Alpha 1.0 finalisation (2026-12-13)
 
 - [x] Saloon upstairs, option A (stair, gallery, rooms, owner's room, balcony, layout fitting).

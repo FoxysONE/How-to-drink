@@ -30,6 +30,8 @@ var _hud_tw: Tween
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Game.session_live = true # a real game is on screen: Game.autosave may write it
+	add_to_group("game_ui") # the town counters (Interiors.service) look the UI up by this group
 	_hud = Control.new()
 	_hud.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -57,6 +59,10 @@ func _ready() -> void:
 	_refresh()
 	_capture(true)
 	_fade_in()
+
+
+func _exit_tree() -> void:
+	Game.session_live = false
 
 
 ## The town appears from the loading card's ink instead of popping in.
@@ -975,6 +981,14 @@ func open_pause() -> void:
 	box.add_child(UITheme.button(tr("MENU_RESUME"), close_modal, "primary"))
 	box.add_child(UITheme.button(tr("MENU_SAVE"), func() -> void:
 		Game.notify(tr("NOTE_SAVED") if Game.save_game() else tr("NOTE_SAVE_FAILED"))))
+	box.add_child(UITheme.button(tr("SALOON_NAME_RENAME"), func() -> void:
+		var np := SaloonNamePanel.make("SALOON_NAME_SAVE")
+		_modal.add_child(np)
+		box.get_parent().visible = false
+		np.cancelled.connect(func() -> void: box.get_parent().visible = true)
+		np.confirmed.connect(func(n: String) -> void:
+			Game.set_saloon_name(n)
+			box.get_parent().visible = true)))
 	box.add_child(UITheme.button(tr("MENU_SETTINGS"), func() -> void:
 		var s := SettingsPanel.new()
 		_modal.add_child(s)
@@ -984,5 +998,6 @@ func open_pause() -> void:
 		get_tree().paused = false
 		Game.ui_blocking = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		Game.autosave()
 		get_tree().change_scene_to_file("res://scenes/main_menu.tscn"), "secondary"))
 	box.add_child(UITheme.confirm_button(tr("MENU_QUIT"), Game.request_quit))

@@ -45,7 +45,9 @@ var ambience_volume := 0.8
 var ui_scale := 1.0   ## 0.8..1.5, scales every control
 var look_speed := 1.0 ## gamepad right-stick sensitivity
 var deadzone := 0.2   ## gamepad stick dead zone, 0.05..0.5
-var quality := 1 # 0 low, 1 medium, 2 high, 3 ultra
+var quality := 3 # 0 low, 1 medium, 2 high, 3 ultra (owner: Ultra by default)
+## Bumped when a default changes for players who already have a settings file (rev 2: quality -> Ultra once).
+const DEFAULTS_REV := 2
 var pad_active := false ## last input came from a gamepad: key hints show pad buttons
 const BUSES := ["Music", "SFX", "Ambience"]
 ## Gamepad layout: action -> list of JOY_BUTTON_* (axes are handled in setup_inputs and Player).
@@ -200,6 +202,7 @@ func save() -> void:
 	c.set_value("video", "fullscreen", fullscreen)
 	c.set_value("general", "locale", locale)
 	c.set_value("general", "telemetry", telemetry)
+	c.set_value("general", "defaults_rev", DEFAULTS_REV)
 	c.save(PATH)
 
 
@@ -220,6 +223,8 @@ func _load() -> void:
 	look_speed = clampf(float(c.get_value("controls", "look_speed", look_speed)), 0.3, 2.0)
 	deadzone = clampf(float(c.get_value("controls", "deadzone", deadzone)), 0.05, 0.5)
 	quality = clampi(int(c.get_value("video", "quality", quality)), 0, 3)
+	if int(c.get_value("general", "defaults_rev", 1)) < 2:
+		quality = 3 # files written before Ultra became the default
 	fullscreen = bool(c.get_value("video", "fullscreen", fullscreen))
 	locale = str(c.get_value("general", "locale", locale))
 	telemetry = bool(c.get_value("general", "telemetry", telemetry))

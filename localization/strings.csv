@@ -1641,3 +1641,8 @@ BARK_HORSE_1,Whoa! Easy there!,Holà ! Doucement !
 BARK_HORSE_2,This ain't a racetrack!,C'est pas un champ de course ici !
 BARK_HORSE_3,My hat! You nearly had my hat!,Mon chapeau ! Vous avez failli l'emporter !
 BARK_HORSE_4,"Slow down, cowboy!","Ralentissez, cow-boy !"
+SALOON_NAME_TITLE,Name your saloon,Nommez votre saloon
+SALOON_NAME_HINT,It goes on the sign over your doors. Leave it empty to keep HOW TO DRINK.,Il s'affiche sur l'enseigne au-dessus de vos portes. Laissez vide pour garder HOW TO DRINK.
+SALOON_NAME_START,Open the doors,Ouvrir les portes
+SALOON_NAME_SAVE,Paint the sign,Repeindre l'enseigne
+SALOON_NAME_RENAME,Rename the saloon,Renommer le saloon

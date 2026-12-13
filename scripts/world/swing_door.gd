@@ -81,9 +81,15 @@ func _on_enter(b: Node3D) -> void:
 	if _bodies.is_empty():
 		# coming from outside (+Z) pushes the leaves inward (positive angle)
 		_push = 1.0 if to_local(b.global_position).z > 0.0 else -1.0
-		if absf(_angle) < 0.3:
-			Game.sfx("door_creak", global_position, -8.0)
+		if absf(_angle) < 0.3 and (b is Player or _near_player()):
+			Game.sfx("door_creak", global_position, -12.0)
 	_bodies.append(b)
+
+
+## NPCs open doors all over town all day: only the ones near the player make a sound.
+func _near_player() -> bool:
+	var p := get_tree().get_first_node_in_group("player") as Node3D
+	return p != null and p.global_position.distance_to(global_position) < 12.0
 
 
 func _process(delta: float) -> void:

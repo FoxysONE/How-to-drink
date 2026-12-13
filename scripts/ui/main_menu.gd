@@ -96,10 +96,7 @@ func _build() -> void:
 			_start_game(), "primary")
 	cont.visible = has_save # no dead button: Continue only exists when there is a save
 	box.add_child(cont)
-	box.add_child(UITheme.button(tr("MENU_NEW_GAME"), func() -> void:
-		Game.reset_new_game()
-		Game.intro_pending = true # SaloonWorld plays the arrival cinematic
-		_start_game(), "secondary" if has_save else "primary"))
+	box.add_child(UITheme.button(tr("MENU_NEW_GAME"), _ask_saloon_name, "secondary" if has_save else "primary"))
 	box.add_child(UITheme.button(tr("MENU_SETTINGS"), _open_settings))
 	box.add_child(UITheme.button(tr("MENU_QUIT"), Game.request_quit, "ghost"))
 	var foot := HBoxContainer.new()
@@ -124,6 +121,21 @@ func _intro(box: Control) -> void:
 
 
 ## Shows the loading card for two drawn frames, then builds the town (synchronous).
+## New game: the owner names the saloon first (owner playtest 2026-12-13), then the arrival cinematic.
+func _ask_saloon_name() -> void:
+	if not _menu.visible:
+		return
+	_menu.hide()
+	var panel := SaloonNamePanel.make("SALOON_NAME_START")
+	_ui.add_child(panel)
+	panel.cancelled.connect(_menu.show)
+	panel.confirmed.connect(func(n: String) -> void:
+		Game.reset_new_game()
+		Game.set_saloon_name(n)
+		Game.intro_pending = true # SaloonWorld plays the arrival cinematic
+		_start_game())
+
+
 func _start_game() -> void:
 	_menu.hide()
 	UITheme.loading_screen(self)

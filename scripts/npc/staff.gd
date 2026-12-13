@@ -9,7 +9,7 @@ extends CharacterBody3D
 
 const REST := {"waiter": Vector3(-2.2, 0, -3.0), "cleaner": Vector3(-2.2, 0, -11.0), "musician": Vector3(4.0, 0.3, -14.2),
 	"dishwasher": Vector3(-2.2, 0, -9.0)}
-const SINK := Vector3(-2.4, 0, -9.9)
+const SINK := Vector3(-4.55, 0, -10.7) ## before the wash tub (SaloonWorld._build_bar), behind the bar end
 
 var role := "waiter"
 var world: SaloonWorld

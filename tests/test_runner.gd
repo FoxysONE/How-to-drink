@@ -18,7 +18,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
-		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_fair_world, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause, test_free_play, test_playtest_tools, test_upstairs, test_town_growth, test_horse, test_money_sinks, test_game_feel]
+		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_fair_world, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause, test_free_play, test_playtest_tools, test_upstairs, test_town_growth, test_horse, test_money_sinks, test_game_feel, test_step_up, test_playtest_fixes]
 	for t: Callable in tests:
 		_current = t.get_method()
 		print("RUN ", _current)
@@ -1351,7 +1351,7 @@ func test_story_world() -> void:
 			picks[seat.table] = true
 		world.release_seat(dummy)
 	dummy.free()
-	check(picks.size() == 1 and picks.has(world.tables[2]), "customers only sit at unseized tables")
+	check(not picks.is_empty() and not picks.has(world.tables[0]) and not picks.has(world.tables[1]), "customers only sit at unseized tables")
 	Game.story.payments = [Story.Pay.PAID, 0, 0]
 	d.sync_seized()
 	check(not world.tables.any(func(t: SaloonTable) -> bool: return t.seized), "paid at the bank: labels removed")
@@ -1404,7 +1404,7 @@ func test_world_and_nav() -> void:
 	await _until(func() -> bool: return NavigationServer3D.map_get_iteration_id(map) > 0, 120)
 	await _frames(2)
 	check(world.player != null, "player spawned")
-	check(world.tables.size() == 3, "3 base tables")
+	check(world.tables.size() == SaloonWorld.BASE_TABLES, "%d base tables" % SaloonWorld.BASE_TABLES)
 	test_forge_furniture()
 	var target: Vector3 = world.tables[0].seats[0].approach
 	# region sync is asynchronous: poll until the baked mesh is queryable
@@ -1916,6 +1916,18 @@ func test_ui_panels() -> void:
 		Services.open(ui, kind)
 		check(ui.is_modal_open(), "services panel opens: " + kind)
 		ui.close_modal()
+	# owner playtest: the town counters opened nothing (GameUI was never in the "game_ui" group)
+	var counters := 0
+	for b: Building in world.buildings.values():
+		if b.interior_root == null:
+			continue
+		for it: Interactable in b.interior_root.find_children("*", "Interactable", true, false):
+			if it.prompt_key in ["PROMPT_BANK", "PROMPT_POST", "PROMPT_SHOP", "PROMPT_COFFIN", "PROMPT_TICKET"]:
+				it.interact(world.player)
+				check(ui.is_modal_open(), "the town counter opens its panel: " + it.prompt_key)
+				ui.close_modal()
+				counters += 1
+	check(counters >= 5, "the five town counters exist (%d)" % counters)
 	for mg in ["darts", "memory", "dominoes"]:
 		Minigames.open(ui, mg)
 		check(ui.is_modal_open(), "mini-game opens: " + mg)
@@ -2866,3 +2878,112 @@ func test_game_feel() -> void:
 	Game.reset_new_game()
 	w.queue_free()
 	await _frames(2)
+
+
+func _test_box(body: StaticBody3D, size: Vector3, pos: Vector3) -> void:
+	var cs := CollisionShape3D.new()
+	var b := BoxShape3D.new()
+	b.size = size
+	cs.shape = b
+	cs.position = pos
+	body.add_child(cs)
+
+
+## Walks the player (driven by hand: velocity + _step_up + move_and_slide) for `frames` physics frames.
+func _walk(p: Player, from: Vector3, vel: Vector3, frames: int) -> void:
+	p.global_position = from
+	p.velocity = Vector3.ZERO
+	await get_tree().physics_frame
+	for i in frames:
+		p.velocity = Vector3(vel.x, -0.5, vel.z)
+		p._step_up(1.0 / 60.0)
+		p.move_and_slide()
+		await get_tree().physics_frame
+
+
+## Owner playtest: any rise in the floor needed a jump. Steps up to Player.STEP_MAX are walked up, walls are not.
+func test_step_up() -> void:
+	var root := Node3D.new()
+	root.position = Vector3(500, 0, 500) # away from anything else in the test scene
+	add_child(root)
+	var body := StaticBody3D.new()
+	root.add_child(body)
+	_test_box(body, Vector3(20, 1, 20), Vector3(0, -0.5, 0))
+	_test_box(body, Vector3(3, 0.2, 4), Vector3(0, 0.1, -3.0))   # a 20 cm step, its edge at z -1
+	_test_box(body, Vector3(3, 0.02, 4), Vector3(4, 0.01, -3.0)) # a 2 cm threshold
+	_test_box(body, Vector3(3, 1.2, 0.5), Vector3(-4, 0.6, -1.25)) # a 1.2 m wall
+	var p := Player.new()
+	root.add_child(p)
+	p.set_physics_process(false) # driven by hand below (a disabled node would leave the physics space)
+	p.set_process(false)
+	await get_tree().physics_frame
+	await _walk(p, root.position + Vector3(0, 0.05, 0), Vector3(0, 0, -3.0), 60)
+	check(p.global_position.y > 0.17 and p.global_position.z < root.position.z - 1.5, "walks up a 20 cm step without jumping (y %.2f)" % p.global_position.y)
+	await _walk(p, root.position + Vector3(4, 0.05, 0), Vector3(0, 0, -3.0), 60)
+	check(p.global_position.y > 0.01 and p.global_position.z < root.position.z - 1.5, "walks over a 2 cm threshold")
+	await _walk(p, root.position + Vector3(-4, 0.05, 0), Vector3(0, 0, -3.0), 60)
+	check(p.global_position.y < 0.1 and p.global_position.z > root.position.z - 1.1, "a 1.2 m wall still stops the player")
+	root.queue_free()
+	await get_tree().process_frame
+
+
+## Owner playtest fixes 2026-12-13: cutscenes open on the picture (not black), last call empties the saloon,
+## autosave only writes a live game, door sounds stay near.
+func test_playtest_fixes() -> void:
+	Game.reset_new_game()
+	var w: SaloonWorld = load("res://scenes/game.tscn").instantiate()
+	add_child(w)
+	w.story.enabled = false
+	w._spawn_timer = 99999.0
+	await _frames(2)
+	var cs := Cutscene.new(w)
+	w.add_child(cs)
+	check(cs._fade.color.a == 0.0, "a cutscene does not open on a black screen")
+	cs.finish()
+	await get_tree().process_frame
+	var live := Game.session_live
+	Game.session_live = false
+	check(not Game.autosave(), "no autosave without a live game")
+	Game.session_live = live
+	check(Game.SFX_RANGE.door_creak < 20.0, "doors are a near sound")
+	var fresh: Node = load("res://scripts/autoload/settings.gd").new()
+	check(fresh.quality == 3, "graphics default to Ultra")
+	fresh.free()
+	var c := w.spawn_customer("traveler")
+	c.state = Customer.State.WAITING_SEAT
+	c.closing_time()
+	check(c.state == Customer.State.LEAVING, "last call sends waiting customers home")
+	c.queue_free()
+	check(Game.clean_saloon_name("  The   [Golden] Spur  ") == "The Golden Spur", "saloon names are cleaned")
+	check(Game.clean_saloon_name("x".repeat(60)).length() == Game.SALOON_NAME_MAX, "saloon names are capped")
+	Game.set_saloon_name("The Thirsty Cactus")
+	check(Game.saloon_display_name() == "THE THIRSTY CACTUS", "the sign shows the owner's name")
+	var sd := Game.to_dict()
+	Game.set_saloon_name("")
+	check(Game.saloon_display_name() == tr("SIGN_SALOON_SMALL"), "an empty name keeps the default sign")
+	Game.from_dict(sd)
+	check(Game.saloon_name == "The Thirsty Cactus", "the saloon's name is saved")
+	var np := SaloonNamePanel.make("SALOON_NAME_SAVE")
+	w.ui.add_child(np)
+	var got := []
+	np.confirmed.connect(func(n: String) -> void: got.append(n))
+	np.edit.text = "Le Saloon Rouge"
+	np._confirm()
+	check(got == ["Le Saloon Rouge"], "the name panel gives back the typed name")
+	Game.set_saloon_name("")
+	var board := w.level.get_node_or_null("PriceBoard") as PriceBoard
+	check(board != null and PriceBoard.board_text().contains(tr(Game.DRINKS.cactus_fizz.name)), "the saloon's price board lists the house taps")
+	var pl := w.player
+	pl.set_held(String(Game.DRINKS.keys()[0]))
+	var thrown := pl.throw_held()
+	check(thrown is ThrownItem and pl.held == "" and thrown.linear_velocity.length() > 3.0, "a dropped drink flies as a physics body")
+	var y0 := thrown.global_position.y
+	for i in 20:
+		await get_tree().physics_frame
+	check(not is_instance_valid(thrown) or thrown.global_position.y != y0, "the thrown glass moves under physics")
+	if is_instance_valid(thrown):
+		thrown.queue_free()
+	Game.reset_new_game() # while the world still listens (its lambdas must not outlive it)
+	w.queue_free()
+	await _frames(2)
+

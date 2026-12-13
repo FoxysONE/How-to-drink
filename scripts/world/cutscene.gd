@@ -52,7 +52,7 @@ func _ready() -> void:
 	caption = _label(UITheme.FS_H3, Control.PRESET_CENTER_BOTTOM, -150.0)
 	big = _label(UITheme.FS_DISPLAY, Control.PRESET_CENTER, 0.0)
 	_fade = ColorRect.new()
-	_fade.color = Color.BLACK
+	_fade.color = Color(0, 0, 0, 0) # clear: a scene that opens from black sets alpha 1 itself (intro, duel)
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(_fade)
@@ -193,6 +193,7 @@ func play_intro() -> void:
 	if hero.face:
 		hero.face.blink = true
 	bars(true, 0.01)
+	_fade.color.a = 1.0 # the intro opens from black
 	# A: the town at dawn, from the west end of the street
 	shot(Town.at(Vector3(-40, 9, 9)), Town.at(Vector3(20, 3, 5)), 9.0, Town.at(Vector3(-31, 5.5, 10)), Town.at(Vector3(20, 3, 6)))
 	fade(false, 2.5)

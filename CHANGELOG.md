@@ -1,3 +1,20 @@
+## 2026-12-13 - Owner playtest 1: fixes (lot A) and first saloon items
+
+Triage of all 35 notes in docs/PLAYTEST_1.md.
+- Town counters work again: `GameUI` joins the `"game_ui"` group that `Interiors.service` looks up. Before this, the store, bank, post office, station timetable, undertaker, barber, hotel, sheriff, chapel and the Gazette map opened nothing.
+- No more black screen at closing: `Cutscene` starts with a clear veil (the sheriff's day-1 visit, the delegation and Vandermolen played on black). At last call, waiting customers go home, orders wait 25 s at most and drinks are finished within 12 s (`Customer.closing_time`).
+- Autosave when the doors open, on "main menu" and on quit (`Game.autosave`, only while a game is live).
+- Step-up in the player controller (`Player._step_up`): ledges up to 32 cm need no jump.
+- Graphics default to Ultra (existing settings files move to Ultra once, `Settings.DEFAULTS_REV`).
+- Doors: a new wooden knock with a soft hinge (generator), 14 m range (`Game.SFX_RANGE`), only doors near the player make a sound. Door models redone: planks with dark joints, a frame on both faces, iron strap hinges, a ring pull, louvred bat-wings.
+- The wash tub moved behind the bar end; the balcony gets two benches outside (the landing bench is gone).
+- Throwing: the drop key throws the held item as a physics body that bounces, and glass breaks with shards (`ThrownItem`).
+- A chalk price board on the front wall lists what can be served now, at the customer's price (`PriceBoard`). It replaces the standing tap menu.
+- Wallpaper above the wainscot (`tools/textures/generate_wallpaper.py`).
+- Name your saloon: asked at New game, "Rename the saloon" in the pause menu, shown on the facade board, saved (`Game.saloon_name`, `SaloonNamePanel`).
+- Tables: 8 slots in two columns plus the back, 5 tables from the start (was 3; `SaloonWorld.BASE_TABLES`).
+- Street dust: drifting motes on turbulent paths instead of sliding "wind" sprites (`FX.motes`).
+
 ## 2026-12-13 - Playtest build and real-window checks
 
 - `tests/playtest_check.tscn`: drives the real game in a window (debug build) - F10 console open/close and commands, telemetry switch and report button in Settings, save/load round trip, the 8 endings through the real finale (train, confrontation, ending screen), the move to free play and town growth. Own save slot; the endings profile and the telemetry setting are put back.

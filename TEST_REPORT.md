@@ -1,3 +1,10 @@
+## 2026-12-13 - Owner playtest 1 fixes
+
+- Headless suite (private log, a second session was running tests at the same time): **1376 passed, 1 failed**. The failure ("the banker walks to the bank counter") belongs to the bank redesign of the other session, which is fixing it.
+- New: `test_step_up` (20 cm step and 2 cm lip are walked up, a 1.2 m wall still stops), `test_playtest_fixes` (cutscene opens clear, autosave refused without a live game, door range, Ultra default, last call sends waiting customers home, saloon name cleaned / capped / saved / panel, the price board lists the house taps, a thrown glass moves under physics), and in `test_ui_panels` each of the five town counters opens its panel when pressed.
+- Updated: base table count (5), SEIZED-table seating with more tables.
+- Not seen on screen yet: wallpaper, door models, price board, name board, dust motes, new table layout. Not judged by a human: none of the fixes has been played.
+
 ## 2026-12-13 - Playtest preparation (real window, automated)
 
 - `tools/run_tests.ps1`: **1350 passed, 0 failed**.

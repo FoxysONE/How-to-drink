@@ -13,6 +13,7 @@ signal train_arrived(slot: int)
 signal leveled_up(level: int)
 signal layout_changed
 signal staff_changed
+signal saloon_renamed(display: String) ## the owner named the saloon (shown on the facade sign)
 signal campaign_ended(ending: String) ## the Fair is over: the ending screen, then free play
 
 const SAVE_VERSION := 3 ## v3: story state (Story)
@@ -256,6 +257,7 @@ func reset_new_game() -> void:
 	achievements = {}
 	collection = {}
 	horse = {}
+	saloon_name = ""
 	buffs = {}
 	inventory = {}
 	pantry = {"wheat": 6, "hops": 6}
@@ -290,6 +292,7 @@ func open_saloon() -> void:
 	if phase == Phase.PREP:
 		phase = Phase.OPEN
 		tutorial_event("open")
+		autosave() # the morning's purchases and layout are kept even if the evening is never finished
 		phase_changed.emit(phase)
 		notify(tr("NOTE_OPEN"))
 		if saloon_closed(): # the tonic deal: a lost day
@@ -1564,7 +1567,7 @@ func fit_layout_to_upstairs() -> Array:
 	var bar := Rect2(-5.9, -10.0, 2.7, 7.4)
 	var door := Rect2(-1.4, -2.8, 2.8, 2.8)
 	var keep_out: Array[Rect2] = [SaloonUpstairs.STAIR_BLOCK, bar, door]
-	for i in mini(3 + upgrade_level("extra_table"), SaloonWorld.TABLE_SLOTS.size()):
+	for i in SaloonWorld.table_target():
 		var t: Vector3 = SaloonWorld.TABLE_SLOTS[i]
 		keep_out.append(Rect2(t.x - 2.1, t.z - 0.9, 4.2, 1.8)) # table, chairs and the seats' approach
 	for e: Dictionary in placed.duplicate():
@@ -1721,7 +1724,7 @@ func to_dict() -> Dictionary:
 		"upgrades": upgrades, "total_stats": total_stats, "friendship": friendship,
 		"inventory": inventory, "pantry": pantry, "containers": containers, "licenses": licenses, "bank": bank, "loan": loan,
 		"brewing": brewing, "orders": orders, "parcels": parcels,
-		"furniture": furniture, "staff": staff, "event": event, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "horse": horse, "story": story, "saved_at": Time.get_datetime_string_from_system()}
+		"furniture": furniture, "staff": staff, "event": event, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "horse": horse, "saloon_name": saloon_name, "story": story, "saved_at": Time.get_datetime_string_from_system()}
 
 
 func from_dict(d: Dictionary) -> bool:
@@ -1731,6 +1734,8 @@ func from_dict(d: Dictionary) -> bool:
 	money = int(d.get("money", START_MONEY))
 	reputation = clampf(float(d.get("reputation", 1.0)), 0.0, 5.0)
 	horse = d.get("horse", {}) if d.get("horse") is Dictionary else {}
+	saloon_name = clean_saloon_name(str(d.get("saloon_name", "")))
+	saloon_renamed.emit(saloon_display_name())
 	day = maxi(1, int(d.get("day", 1)))
 	upgrades = {}
 	var u = d.get("upgrades", {})
@@ -1880,6 +1885,44 @@ func load_game(slot := "slot1") -> bool:
 	return false
 
 
+## The owner's name for the saloon (owner playtest 2026-12-13), "" = the default sign (SIGN_SALOON_SMALL). Saved.
+var saloon_name := ""
+const SALOON_NAME_MAX := 24
+
+
+## Trimmed, single spaces, at most SALOON_NAME_MAX characters, no control or bracket characters.
+static func clean_saloon_name(raw: String) -> String:
+	var out := ""
+	for ch in raw.strip_edges():
+		if ch.unicode_at(0) < 32 or ch in "[]{}<>\\":
+			continue
+		if ch == " " and out.ends_with(" "):
+			continue
+		out += ch
+	return out.substr(0, SALOON_NAME_MAX).strip_edges()
+
+
+func set_saloon_name(raw: String) -> void:
+	saloon_name = clean_saloon_name(raw)
+	saloon_renamed.emit(saloon_display_name())
+
+
+func saloon_display_name() -> String:
+	return saloon_name.to_upper() if saloon_name != "" else tr("SIGN_SALOON_SMALL")
+
+
+## True while a SaloonWorld is running (set by the world): only then does autosave have a real game to write.
+var session_live := false
+
+
+## Saves the running game on the way out (quit, main menu) and when the doors open. Owner playtest: a game left
+## mid-day used to lose everything since the morning save. Tests, captures and the menu's empty state never write.
+func autosave() -> bool:
+	if not session_live or DisplayServer.get_name() == "headless" or OS.get_environment("CAPTURE_ONLY") != "":
+		return false
+	return save_game()
+
+
 func has_save(slot := "slot1") -> bool:
 	return FileAccess.file_exists(save_path(slot)) or FileAccess.file_exists(save_path(slot) + ".bak")
 
@@ -1891,6 +1934,9 @@ const SFX_TRIM_DB := {
 	"success": -5.0, "door_creak": -4.0, "cow_moo": -3.0, "glass_clink": 2.0,
 }
 
+## Farthest a positional one-shot carries (m); default 45. Doors stay a near, indoor sound.
+const SFX_RANGE := {"door_creak": 14.0, "shop_bell": 20.0, "glass_clink": 20.0, "coin": 18.0}
+
 var _quit_requested := false
 
 
@@ -1899,6 +1945,7 @@ func request_quit(exit_code := 0) -> void:
 	if _quit_requested:
 		return
 	_quit_requested = true
+	autosave()
 	var scene_tree := get_tree()
 	scene_tree.paused = true
 	for node: Node in scene_tree.root.find_children("*", "", true, false):
@@ -1929,6 +1976,7 @@ func sfx(sound: String, at: Variant = null, volume_db := 0.0, pitch := 0.0) -> v
 	if at is Vector3:
 		var p3 := AudioStreamPlayer3D.new()
 		p3.unit_size = 5.0
+		p3.max_distance = SFX_RANGE.get(sound, 45.0) # owner playtest: doors were heard across the whole town
 		p3.stream = s
 		p3.volume_db = gain
 		p3.bus = bus

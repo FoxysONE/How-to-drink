@@ -182,16 +182,24 @@ def wall_lantern():
 
 @asset
 def door_wing():
-    """Saloon bat-wing door. Origin = hinge; the wing extends along +X (0.95 m)."""
+    """Saloon bat-wing door. Origin = hinge; the wing extends along +X (0.95 m).
+    Owner playtest 2026-12-13 (redo the door textures): framed on both faces, slatted louvres, iron hinges."""
     p = Part("door_wing")
-    p.add("box", "wood_dark", (0.03, 0, 0.6), (0.06, 0.05, 1.2))
-    p.add("box", "wood_dark", (0.92, 0, 0.55), (0.06, 0.05, 1.1))
-    p.add("box", "wood", (0.475, 0, 0.05), (0.88, 0.046, 0.1))
-    p.add("box", "wood", (0.475, 0, 0.55), (0.88, 0.046, 0.08))
-    for i in range(6):
-        x = 0.12 + i * 0.14
-        h = 1.0 + 0.18 * math.cos((x - 0.1) / 0.9 * math.pi / 2)  # scalloped top
-        p.add("box", "wood_light", (x, 0, h / 2 + 0.05), (0.1, 0.03, h))
+    for x in (0.035, 0.915):  # stiles, through
+        p.add("box", "wood_dark", (x, 0, 0.6), (0.07, 0.06, 1.2), bevel=-1)
+    for z, h in ((0.07, 0.14), (0.6, 0.1)):  # bottom and mid rails, through
+        p.add("box", "wood_dark", (0.475, 0, z), (0.84, 0.056, h), bevel=-1)
+    for i in range(9):  # louvres between the bottom and mid rails, tilted
+        z = 0.18 + i * 0.042
+        p.add("box", "wood", (0.475, 0, z), (0.82, 0.045, 0.012), rot=(0.6, 0, 0))
+    for i in range(6):  # scalloped upper slats
+        x = 0.12 + i * 0.142
+        h = 0.5 + 0.16 * math.cos((x - 0.1) / 0.9 * math.pi / 2)
+        p.add("box", "wood_light" if i % 2 else "wood", (x, 0, 0.65 + h / 2), (0.11, 0.032, h), bevel=-1)
+    p.add("box", "wood_dark", (0.475, 0, 0.66), (0.84, 0.05, 0.04))
+    for z in (0.25, 0.95):  # strap hinges, both faces
+        for y in (-0.032, 0.032):
+            p.add("box", "charcoal", (0.09, y, z), (0.18, 0.006, 0.035))
     p.add("cyl", "gold", (0.86, 0.04, 0.6), (0.05, 0.05, 0.03), rot=(math.pi / 2, 0, 0), seg=6)
     p.build()
 
@@ -626,15 +634,24 @@ _kit = lambda f: asset(f, family="building_kit")
 # Standard: origin on the floor, front = +Y (Godot -Z). Wall-mounted items: back face at y = 0.
 @_kit
 def door_leaf():
-    """Panel door 1 x 2.4 m. Origin = hinge; the leaf extends along +X. Godot scales X to the opening."""
+    """Panel door 1 x 2.4 m. Origin = hinge; the leaf extends along +X. Godot scales X to the opening.
+    Owner playtest 2026-12-13 (redo the door textures): five planks with dark joints, a frame and two cross
+    rails on both faces, iron strap hinges, a ring pull and a keyhole plate on both faces."""
     p = Part("door_leaf")
-    p.add("box", "wood", (0.5, 0, 1.2), (1.0, 0.05, 2.4))
-    for z in (0.65, 1.65):
-        for x in (0.27, 0.73):
-            p.add("box", "wood_dark", (x, 0.03, z), (0.36, 0.02, 0.8))
-    p.add("box", "wood_light", (0.5, 0.035, 1.18), (0.9, 0.02, 0.08))
-    for y in (-0.05, 0.05):
-        p.add("sphere", "gold", (0.88, y, 1.05), (0.06, 0.05, 0.06), sub=1)
+    p.add("box", "wood_dark", (0.5, 0, 1.2), (0.99, 0.03, 2.39))  # dark core: shows in the plank joints
+    for i in range(5):
+        x = 0.1 + i * 0.2
+        p.add("box", ("wood", "wood_light", "wood", "wood_pale", "wood_light")[i], (x, 0, 1.2), (0.192, 0.05, 2.38), bevel=-1)
+    for y in (-0.03, 0.03):
+        for x in (0.045, 0.955):  # stiles
+            p.add("box", "wood_dark", (x, y, 1.2), (0.09, 0.016, 2.4), bevel=-1)
+        for z in (0.08, 1.15, 2.33):  # rails
+            p.add("box", "wood_dark", (0.5, y, z), (0.82, 0.016, 0.12), bevel=-1)
+        for z in (0.35, 2.05):  # strap hinges from the hinge side
+            p.add("box", "charcoal", (0.17, y * 1.25, z), (0.34, 0.008, 0.05))
+            p.add("cyl", "charcoal", (0.33, y * 1.3, z), (0.03, 0.03, 0.01), rot=(math.pi / 2, 0, 0), seg=6)
+        p.add("box", "gold", (0.86, y * 1.25, 1.0), (0.07, 0.008, 0.14))  # keyhole plate
+        p.add("cyl", "charcoal", (0.86, y * 1.6, 1.12), (0.07, 0.07, 0.012), rot=(math.pi / 2, 0, 0), seg=8)  # ring pull
     p.build()
 
 

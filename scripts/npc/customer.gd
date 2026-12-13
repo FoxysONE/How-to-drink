@@ -54,6 +54,10 @@ var arch_override := ""        # residents keep their own look
 var resident: Resident
 var display_name := ""
 var _tipsy := false # happy customers sometimes stagger out
+var _closing := false ## last call seen: the evening is cut short (closing_time)
+## Last call: whoever still waits for a seat goes home, an unserved order waits at most this long, a drink in hand is finished this fast.
+const CLOSING_ORDER_WAIT := 25.0
+const CLOSING_FINISH := 12.0
 var green := false ## on Dr Quackenbush's tonic (Story.green_chance): green face, odd captions, patience x2 drain
 var _caption: Label3D
 var _caption_t := 0.0
@@ -195,6 +199,9 @@ func _face(yaw: float) -> void:
 func _physics_process(delta: float) -> void:
 	if _moving:
 		_move(delta)
+	if not _closing and Game.phase == Game.Phase.LAST_CALL:
+		_closing = true
+		closing_time()
 	match state:
 		State.WAITING_SEAT:
 			patience -= delta * 0.6 * drain()
@@ -228,6 +235,18 @@ func _physics_process(delta: float) -> void:
 				Game.sfx("grumble", global_position)
 				leave(false, false)
 	_update_bubble()
+
+
+## Last call: the saloon empties in about half a minute instead of whenever patience runs out (owner playtest:
+## "I closed and people were still there"). Nobody is penalized for it.
+func closing_time() -> void:
+	match state:
+		State.ENTERING, State.WAITING_SEAT, State.TO_SEAT:
+			leave(false, false)
+		State.ORDERING:
+			patience = minf(patience, CLOSING_ORDER_WAIT)
+		State.CONSUMING:
+			timer = minf(timer, CLOSING_FINISH)
 
 
 ## Patience drain factor: tonic drinkers want more tonic, now.

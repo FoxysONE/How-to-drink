@@ -45,16 +45,31 @@ def step(seed):
 
 
 def creak():
-    n = int(SR * 0.7)
-    out, ph = [], 0.0
-    for i in range(n):
+    """A wooden door swinging: soft hinge squeak over a dull knock, then a lighter knock as it swings back.
+    Owner playtest 2026-12-13: the old saw-wave creak was harsh, so this one is mostly wood, little squeak."""
+    r = random.Random(7)
+    n = int(SR * 0.6)
+    out = [0.0] * n
+
+    def knock(at, amp):
+        start = int(SR * at)
+        for i in range(int(SR * 0.12)):
+            if start + i >= n:
+                break
+            t = i / SR
+            body = math.sin(2 * math.pi * 105 * t) + 0.45 * math.sin(2 * math.pi * 230 * t)
+            out[start + i] += amp * body * math.exp(-t / 0.035) + amp * 0.5 * r.uniform(-1, 1) * math.exp(-t / 0.006)
+
+    knock(0.0, 1.0)
+    knock(0.38, 0.45)
+    ph = 0.0
+    for i in range(int(SR * 0.05), int(SR * 0.3)): # hinge: stick-slip pulses, quiet
         t = i / SR
-        f = 180 + 140 * math.sin(t * 7) + 60 * t
+        f = 820 + 260 * math.sin(t * 18)
         ph += 2 * math.pi * f / SR
-        saw = (ph / math.pi) % 2 - 1
-        grit = 1.0 if (i // 90) % 3 else 0.3
-        out.append(saw * grit * math.sin(math.pi * i / n) * 0.7)
-    return lowpass(out, 0.3)
+        grip = 0.5 + 0.5 * math.sin(2 * math.pi * 31 * t)
+        out[i] += 0.12 * math.sin(ph) * grip * math.sin(math.pi * (t - 0.05) / 0.25)
+    return lowpass(out, 0.45)
 
 
 def tone(freqs, dur, decay, harmonics=(1, 0.5, 0.25)):
