@@ -90,6 +90,19 @@ func _ready() -> void:
 		await _buildings()
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "concepts2": # bank, barber, hotel rebuilt from the owner's sheets
+		OUT = "res://docs/look/buildings/"
+		Game.forced_hour = 11.5
+		if world.ui is CanvasLayer: (world.ui as CanvasLayer).visible = false
+		world.sim.set_doors_locked(false)
+		await _wait(1.0)
+		for kind: String in ["bank", "barber", "hotel"]:
+			var b: Building = world.buildings[kind]
+			await _cam_shot("%s_game_front" % kind, b.to_global(Vector3(0, 3.0, -13)), b.to_global(Vector3(0, 3.0, 0)))
+			await _cam_shot("%s_game_34" % kind, b.to_global(Vector3(-8.5, 4.0, -9.5)), b.to_global(Vector3(0, 2.8, 0)))
+			await _shot("%s_game_in" % kind, b.to_global(b.at(0.0, b.depth() - 0.5)), b.to_global(b.at(0.0, 0.2, 1.1)))
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "church": # the chapel rebuilt from the owner's concept sheet
 		await _church()
 		get_tree().quit()

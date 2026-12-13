@@ -1,2 +1,6 @@
 """Asset Forge families: importing this package registers every family's builders with core.asset."""
 from . import drinkware, saloon, nature, characters, cowboy_proto, cowboy_ref, townsfolk, vehicles, gazette, stable, station, sheriff, ranch_stable, saloon_exterior, church, canyon, general_store, post_office, undertaker, fair  # noqa: F401
+from . import barber  # noqa: F401  (barber shop, owner's concept sheet)
+from . import houses  # noqa: F401  (houses pack, owner's concept sheet)
+from . import hotel  # noqa: F401  (Hotel Dusty Spur, owner's concept sheet)
+from . import bank  # noqa: F401  (Dusty Spur bank, owner's concept sheet)

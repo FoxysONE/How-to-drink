@@ -18,7 +18,7 @@ const STYLE := {
 	"offices": {"wall": ["wood_dark", "7a5236"], "floor": "wood_medium", "fc": "9c6b3f", "wain": "4a2c1a", "hours": Vector2i(9, 18)}, # the Gazette
 	"post_office": {"wall": ["wood_light", "c8a070"], "floor": "wood_light", "fc": "b88a5a", "wain": "6b4226", "hours": Vector2i(8, 18)},
 	"general_store": {"wall": ["wood_medium", "b07a48"], "floor": "wood_medium", "fc": "9c6b3f", "wain": "6b4226", "hours": Vector2i(8, 20)},
-	"barber": {"wall": ["", "f4f1ea"], "floor": "stone_tiles", "fc": "efe3c8", "wain": "a4452c", "hours": Vector2i(9, 20)},
+	"barber": {"wall": ["wood_medium", "a8683f"], "floor": "wood_medium", "fc": "b07a48", "wain": "7a3022", "hours": Vector2i(9, 20)}, # warm planks, red wainscot (concept sheet)
 	"undertaker": {"wall": ["wood_dark", "523428"], "floor": "wood_dark", "fc": "5e3a28", "wain": "3a2630", "hours": Vector2i(10, 19)},
 	"hotel": {"wall": ["", "f2dcc0"], "floor": "parquet", "fc": "b88a5a", "wain": "a4452c", "hours": Vector2i(0, 24)},
 	"stable": {"wall": ["wood_weathered", "8c5f3c"], "floor": "wood_weathered", "fc": "a07850", "wain": "6b4226", "hours": Vector2i(6, 21)},
@@ -329,20 +329,34 @@ static func visit(b: Building, pts: Array) -> void:
 
 
 # ---------------------------------------------------------------- trades
+## The bank hall (owner's concept sheet, town_bank2): the teller counter with three brass cages across
+## the room, the vault on the +u wall behind it, the stair to the banker's office along the -u wall,
+## the banker's desk corner (armchair, bookcase, globe, portrait) behind the counter, rope barriers,
+## the red runner, benches and potted palms by the door. Facing the back wall the viewer's right is -u.
+## Keep b.at(1.6, 2.0) free: BankRobbery puts the gold bag there, behind the counter's +u end.
 static func _bank(b: Building) -> void:
-	var hw := b.half_width()
-	put(b, "teller_counter", b.at(0.7, 2.0), 0.0, Vector3(3.0, 1.1, 0.7))
-	put(b, "vault", back_wall(b, -hw + 1.15), 0.0, Vector3(2.0, 2.2, 0.6))
-	put(b, "safe", b.at(hw - 0.5, 0.45), 0.0, Vector3(0.7, 0.9, 0.6))
-	put(b, "filing_cabinet", b.at(hw - 1.3, 0.35), 0.0, Vector3(0.55, 1.3, 0.6))
-	put(b, "chair", b.at(0.7, 1.2), 0.0, Vector3(0.46, 0.5, 0.46))
-	put(b, "chair", b.at(-hw + 0.5, 3.4), LEFT_WALL, Vector3(0.46, 0.5, 0.46))
-	put(b, "rug", b.at(0.4, 3.3))
-	picture(b, "ui/signs/bank.png", back_wall(b, 0.9, 2.7), 0.0, Vector2(1.3, 0.85))
-	picture(b, "ui/decor/landscape.png", side_wall(b, false, 1.2, 2.2), LEFT_WALL, Vector2(0.9, 0.7))
-	usable(b, b.at(0.7, 2.45), Vector3(3.0, 1.2, 0.3), "PROMPT_BANK", service(b, "bank"))
-	owner_at(b, 0.7, 1.4)
-	visit(b, [Vector2(0.2, 3.0), Vector2(1.6, 3.1), Vector2(-1.8, 3.3)])
+	put(b, "bank_teller_counter", b.at(-0.2, 2.6), 0.0, Vector3(3.6, 1.1, 0.7))
+	put(b, "bank_vault", side_wall(b, true, 0.95), RIGHT_WALL, Vector3(1.8, 2.3, 0.55))
+	put(b, "bank_stair", b.at(-b.half_width() + 0.5, 1.4), 0.0, Vector3(1.0, 3.0, 2.55))
+	put(b, "bank_desk", b.at(-1.1, 1.35), 0.0, Vector3(1.6, 0.8, 0.8))
+	put(b, "bank_armchair", b.at(-1.1, 0.72), 0.0, Vector3(0.6, 0.6, 0.6))
+	put(b, "bookcase", b.at(-1.0, 0.22), 0.0, Vector3(1.2, 2.0, 0.4))
+	put(b, "bank_globe", b.at(0.25, 0.5), 0.3, Vector3(0.45, 1.0, 0.45))
+	put(b, "bank_money_sack", b.at(2.2, 0.35), 0.3, Vector3(0.5, 0.7, 0.5))
+	put(b, "bank_money_sack", b.at(1.75, 0.3), -0.5)
+	picture(b, "ui/portraits/gentleman.png", back_wall(b, 1.0, 1.7), 0.0, Vector2(0.5, 0.6))
+	picture(b, "ui/signs/bank.png", back_wall(b, 1.0, 2.55), 0.0, Vector2(0.8, 0.52))
+	# queue rope on the -u side only: the +u side stays clear, it is the staff way round the counter
+	put(b, "bank_rope_barrier", b.at(-1.3, 3.75), 0.0, Vector3(1.5, 0.95, 0.15))
+	put(b, "bank_rug", b.at(0.0, 4.35, 0.025)) # the shell floor is 3 cm thick
+	put(b, "bench", side_wall(b, false, 4.25) + Vector3(0.25, 0, 0), LEFT_WALL, Vector3(1.8, 0.5, 0.45))
+	for u: float in [-1.75, 1.75]:
+		put(b, "bank_plant", b.at(u, 4.8), 0.4 * u, Vector3(0.45, 1.0, 0.45))
+	put(b, "wall_lamp", side_wall(b, true, 3.35, 2.1), RIGHT_WALL)
+	put(b, "wall_lamp", side_wall(b, false, 3.35, 2.1), LEFT_WALL)
+	usable(b, b.at(-0.2, 3.0), Vector3(3.4, 1.2, 0.3), "PROMPT_BANK", service(b, "bank"))
+	owner_at(b, 0.2, 1.9) # reached round the +u end of the counter (1.5 m gap, 1 m past the vault)
+	visit(b, [Vector2(-0.35, 3.35), Vector2(0.55, 3.35), Vector2(2.5, 4.4)]) # at the cages, inside the rope gap
 
 
 ## The sheriff's office (owner's concept sheet): the cage in the back right corner (bunk, straw, keys
@@ -510,20 +524,57 @@ static func _general_store(b: Building) -> void:
 	visit(b, [Vector2(-1.0, 1.0), Vector2(0.4, 2.9), Vector2(-1.6, 2.6)])
 
 
+## The barber shop (owner's concept sheet "BARBIER", town_barber: 5.7 x 4.6 m room): the vanity with two
+## basins against the back wall under two arched mirrors and three wall lamps, two red chairs facing it,
+## the red rug before them, the stove on the +u wall under the chimney with the shelf of tonics and towels
+## and a cabinet with the shaving bowl, the waiting bench under the shop window, a towel rail and a
+## portrait on the -u side, the washroom corner left of the door. Facing the back wall the viewer's right
+## is -u. tools/forge/families/barber.py builds the shell and the barber_* props.
 static func _barber(b: Building) -> void:
 	var hw := b.half_width()
-	for u: float in [-1.6, 0.4]:
-		put(b, "barber_chair", b.at(u, 1.2), PI, Vector3(0.6, 1.2, 0.6))
-		put(b, "mirror", back_wall(b, u), 0.0)
-	put(b, "washbasin", b.at(hw - 0.5, 0.3), 0.0, Vector3(0.7, 0.9, 0.45))
-	put(b, "hat_rack", b.at(hw - 0.4, b.depth() - 0.5), 0.0, Vector3(0.4, 1.8, 0.4))
-	put(b, "bench", side_wall(b, false, 3.0) + Vector3(0.3, 0, 0), LEFT_WALL, Vector3(1.8, 0.5, 0.45))
-	put(b, "stool", b.at(1.6, 1.0), 0.0, Vector3(0.38, 0.75, 0.38))
-	picture(b, "ui/signs/barber.png", back_wall(b, 1.6, 2.6), 0.0, Vector2(1.0, 0.68))
-	picture(b, "ui/decor/horseshoe.png", side_wall(b, true, 2.2, 2.0), RIGHT_WALL, Vector2(0.6, 0.6))
-	usable(b, b.at(-0.6, 1.2), Vector3(3.0, 1.3, 0.9), "PROMPT_SHAVE", service(b, "barber"))
-	owner_at(b, -0.6, 0.8, PI)
-	visit(b, [Vector2(-1.6, 1.2), Vector2(-2.6, 3.0), Vector2(0.8, 3.0)])
+	put(b, "barber_vanity", back_wall(b, -0.3), 0.0, Vector3(2.6, 0.9, 0.55))
+	for u: float in [-0.95, 0.35]: # mirrors over the basins, a chair before each
+		put(b, "barber_mirror", back_wall(b, u))
+		put(b, "barber_chair2", b.at(u, 1.55), PI, Vector3(0.62, 1.2, 0.62))
+	for u: float in [-1.75, -0.3, 1.15]:
+		put(b, "barber_wall_lamp", back_wall(b, u, 1.75))
+	var glow := OmniLight3D.new() # warm light over the mirrors (the wall lamps glow)
+	glow.position = b.at(-0.3, 0.6, 2.0)
+	glow.light_color = LAMP_COLOR
+	glow.light_energy = 0.9
+	glow.omni_range = 4.0
+	glow.distance_fade_enabled = true
+	glow.distance_fade_begin = 30.0
+	glow.distance_fade_length = 10.0
+	b.interior_root.add_child(glow)
+	b.lights.append(glow)
+	put(b, "barber_rug", b.at(-0.3, 3.0, 0.025)) # the shell floor is 3 cm thick
+	put(b, "barber_stove", b.at(hw - 0.55, 1.5), RIGHT_WALL, Vector3(0.6, 1.0, 0.6)) # under the model's chimney
+	put(b, "barber_shelf", side_wall(b, true, 2.75) - Vector3(0.2, 0, 0), RIGHT_WALL, Vector3(0.9, 1.9, 0.36))
+	put(b, "barber_cabinet", b.at(hw - 0.35, 4.0), RIGHT_WALL, Vector3(0.6, 0.85, 0.45))
+	put(b, "bench", b.at(1.2, 4.3), PI, Vector3(1.8, 0.5, 0.45))
+	put(b, "hat_rack", b.at(0.45, 4.2), 0.0, Vector3(0.4, 1.8, 0.4))
+	put(b, "barber_towel_rail", side_wall(b, false, 1.0, 1.5), LEFT_WALL)
+	picture(b, "ui/portraits/gentleman.png", back_wall(b, -2.25, 1.75), 0.0, Vector2(0.42, 0.52))
+	# washroom corner (front -u corner, door on its back side): the model plus its partition colliders
+	var a := b.interior
+	put(b, "barber_washroom", Vector3(a.position.x, a.position.y, a.position.z))
+	var parts := StaticBody3D.new()
+	parts.name = "Washroom"
+	b.interior_root.add_child(parts)
+	for box: Array in [[Vector3(0.08, 2.2, 1.5), Vector3(1.3, 1.1, 0.75)], [Vector3(0.5, 2.2, 0.08), Vector3(0.25, 1.1, 1.5)],
+			[Vector3(0.1, 2.2, 0.08), Vector3(1.25, 1.1, 1.5)], [Vector3(1.2, 0.8, 0.5), Vector3(0.6, 0.4, 0.3)]]:
+		var size: Vector3 = box[0]
+		var off: Vector3 = box[1]
+		var cs := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = size
+		cs.shape = shape
+		cs.position = a.position + off
+		parts.add_child(cs)
+	usable(b, b.at(-0.3, 1.55), Vector3(3.0, 1.3, 0.9), "PROMPT_SHAVE", service(b, "barber"))
+	owner_at(b, -0.3, 0.95, PI)
+	visit(b, [Vector2(-0.95, 2.4), Vector2(0.35, 2.4), Vector2(1.2, 3.75), Vector2(-2.2, 2.4)])
 
 
 ## The undertaker's parlour (owner's concept sheet): the casket on its stand under a purple cloth in the
@@ -563,19 +614,40 @@ static func _undertaker(b: Building) -> void:
 	visit(b, [Vector2(-0.3, 3.3), Vector2(1.5, 3.4)])
 
 
+## Hotel Dusty Spur (owner's concept sheet): the reception desk with its lamps before the pigeonhole key
+## board in the middle of the back wall, the luggage in the back corner on the left (+u), the lounge
+## (red sofa against the +u wall, coffee table, two wing armchairs, lamp table) at the front left, the red
+## rug and the brass chandelier between door and desk, plants, the staircase on the right (-u) climbing
+## to the bedrooms. tools/forge/families/hotel.py builds the shell and the hotel_* props.
 static func _hotel(b: Building) -> void:
 	var hw := b.half_width()
 	var d := b.depth()
 	var up := 3.3 # upper floor height above the ground floor
 	# ground floor: lobby
-	put(b, "shop_counter", b.at(1.5, 2.6), 0.0, Vector3(2.5, 1.1, 0.75))
-	put(b, "key_board", back_wall(b, 1.5), 0.0)
-	put(b, "chair", b.at(1.5, 1.7), 0.0, Vector3(0.46, 0.5, 0.46))
-	put(b, "rug", b.at(0.4, 4.0))
-	put(b, "piano", b.at(hw - 0.4, 4.6), RIGHT_WALL, Vector3(1.5, 1.45, 0.6))
-	put(b, "table", b.at(0.2, 0.9), 0.0, Vector3(1.1, 0.8, 1.1))
-	put(b, "chair", b.at(-0.65, 0.9), -PI / 2, Vector3(0.46, 0.5, 0.46))
-	picture(b, "ui/signs/hotel.png", back_wall(b, -0.6, 2.4), 0.0, Vector2(1.0, 0.68))
+	put(b, "hotel_reception_desk", b.at(0.6, 1.5), 0.0, Vector3(2.5, 1.1, 0.85))
+	put(b, "hotel_key_board", back_wall(b, 0.6), 0.0)
+	picture(b, "ui/signs/hotel.png", back_wall(b, 0.6, 2.75), 0.0, Vector2(0.9, 0.61))
+	put(b, "hotel_rug", b.at(0.3, 3.45, 0.03)) # on top of the 3 cm shell floor
+	put(b, "hotel_chandelier", b.at(0.4, 3.6, up - 0.16)) # hangs from the upper floor slab
+	var glow := OmniLight3D.new()
+	glow.position = b.at(0.4, 3.6, up - 0.9)
+	glow.light_color = LAMP_COLOR
+	glow.light_energy = 1.6
+	glow.omni_range = 6.5
+	glow.omni_attenuation = 1.3
+	glow.distance_fade_enabled = true
+	glow.distance_fade_begin = 30.0
+	glow.distance_fade_length = 10.0
+	b.interior_root.add_child(glow)
+	b.lights.append(glow)
+	put(b, "hotel_sofa", b.at(hw - 0.45, 3.85), RIGHT_WALL, Vector3(1.9, 0.9, 0.85))
+	put(b, "hotel_coffee_table", b.at(hw - 1.4, 3.85), PI / 2, Vector3(1.0, 0.5, 0.55))
+	put(b, "hotel_armchair", b.at(hw - 1.55, 2.6), 0.0, Vector3(0.82, 1.1, 0.8))
+	put(b, "hotel_armchair", b.at(hw - 1.55, d - 0.5), PI, Vector3(0.82, 1.1, 0.8))
+	put(b, "hotel_lamp_table", b.at(hw - 0.35, 2.55), 0.0, Vector3(0.5, 0.7, 0.5))
+	put(b, "hotel_luggage", b.at(hw - 0.75, 0.45), 0.1, Vector3(1.3, 1.0, 0.6))
+	put(b, "hotel_plant", b.at(hw - 0.4, d - 0.4), 0.0, Vector3(0.5, 1.2, 0.5))
+	put(b, "hotel_plant", b.at(-1.3, 0.4), 2.1, Vector3(0.5, 1.2, 0.5))
 	# stairs along the left wall, climbing towards the back, landing at v = 0.7. 1.4 m wide:
 	# the navmesh keeps 0.4 m from each edge, so a 1 m flight would be too narrow for NPCs
 	var sw := 1.4
@@ -616,15 +688,15 @@ static func _hotel(b: Building) -> void:
 		put(b, "partition", b.at(px + i + 0.5, d * 0.5, up), 0.0, Vector3(1.0, 3.2, 0.1))
 	for k in 2:
 		var cv := d * (0.25 + 0.5 * k)
-		put(b, "bed", b.at(hw - 1.05, cv, up), RIGHT_WALL, Vector3(1.0, 0.7, 2.0))
-		put(b, "nightstand", b.at(hw - 0.3, cv - 0.8 * (1 - 2 * k), up), RIGHT_WALL, Vector3(0.45, 0.6, 0.4))
+		put(b, "hotel_bed", b.at(hw - 1.05, cv, up), RIGHT_WALL, Vector3(1.2, 0.7, 2.0))
+		put(b, "nightstand", b.at(hw - 0.3, cv - 0.9 * (1 - 2 * k), up), RIGHT_WALL, Vector3(0.45, 0.6, 0.4))
 		put(b, "wardrobe", b.at(px + 0.35, cv + 0.6 * (1 - 2 * k), up), LEFT_WALL, Vector3(1.0, 2.0, 0.55))
 		put(b, "trunk", b.at(hw - 2.5, cv, up), RIGHT_WALL, Vector3(0.9, 0.7, 0.5))
-		_lamp(b, b.at(px + room_w / 2, cv), b.interior.end.y)
+		_lamp(b, b.at(px + room_w / 2, cv), b.interior.end.y + 0.35) # lantern 0.55 m under the 2.7 m ceiling
 		usable(b, b.at(hw - 1.05, cv, up), Vector3(2.0, 0.8, 1.1), "PROMPT_BED", note("NOTE_BED"))
-	usable(b, b.at(1.5, 3.05), Vector3(2.5, 1.2, 0.3), "PROMPT_HOTEL", service(b, "hotel"))
-	owner_at(b, 1.5, 1.9)
-	visit(b, [Vector2(0.6, 3.6), Vector2(1.5, 3.5), Vector2(-0.6, 1.8)])
+	usable(b, b.at(0.6, 2.05), Vector3(2.5, 1.2, 0.3), "PROMPT_HOTEL", service(b, "hotel"))
+	owner_at(b, 0.6, 0.85)
+	visit(b, [Vector2(0.6, 2.5), Vector2(1.1, 3.9), Vector2(-0.8, 3.4)])
 
 
 static func _slab(b: Building, lo: Vector3, hi: Vector3, mat: Material) -> void:

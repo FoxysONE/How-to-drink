@@ -41,8 +41,9 @@ const STORM := {"top": "2e4a36", "mid": "5f7a48", "hor": "a6b06a", "ghor": "6a6e
 const NAMES := ["top", "hor", "ghor", "sun", "sun_e", "amb", "amb_e", "fog", "fog_d", "lamps", "stars"]
 const WARM_NAMES := ["top", "mid", "hor", "ghor", "sun", "sun_e", "amb", "amb_e", "fog", "fog_d", "lamps", "stars",
 	"cl_lit", "cl_shade", "clouds"]
+## The north-east post stands at the hotel lot edge, clear of the new hotel's front steps.
 static var LAMP_POSTS: Array = Town.all([Vector3(-21, 0, 4.4), Vector3(-9, 0, 4.4), Vector3(9, 0, 4.4), Vector3(21, 0, 4.4),
-	Vector3(-21, 0, 12.2), Vector3(-6, 0, 12.2), Vector3(6, 0, 12.2), Vector3(21, 0, 12.2)])
+	Vector3(-21, 0, 12.2), Vector3(-6, 0, 12.2), Vector3(6, 0, 12.2), Vector3(17.6, 0, 12.2)])
 
 var world: SaloonWorld
 var wind := 0.5        ## 0..1 gust strength, drives dust speed and wind volume

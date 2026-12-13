@@ -139,6 +139,9 @@ SIGN_POST_OFFICE,POST OFFICE,BUREAU DE POSTE
 POST_SIGN_TELEGRAPH,TELEGRAPH,TÉLÉGRAPHE
 POST_SIGN_MAIL,MAIL,POSTE
 SIGN_GENERAL_STORE,"GENERAL\nSTORE","MAGASIN\nGÉNÉRAL"
+SIGN_BANK,BANK,BANQUE
+SIGN_HOTEL,"HOTEL\nDUSTY SPUR","HÔTEL\nDUSTY SPUR"
+SIGN_BARBER,BARBER,BARBIER
 PROMPT_BANK,Ask about your account,Consulter votre compte
 NOTE_BANK,"The banker checks the ledger: $%d earned in total, %d days in business.","Le banquier consulte le registre : %d $ gagnés au total, %d jours d'activité."
 PROMPT_WANTED,Wanted posters and licenses,Avis de recherche et licences

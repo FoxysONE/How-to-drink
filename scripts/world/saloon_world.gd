@@ -844,10 +844,10 @@ const HALF_W := 34.0 # main street half length (fences), design x
 static var PLAY_MIN := Town.at2(Vector2(-40, -24)) # walkable area (world x, z), includes the station and the church
 static var PLAY_MAX := Town.at2(Vector2(54, 40))
 ## [model, x, interior kind] (kinds: scripts/world/interiors.gd)
-const NORTH_ROW := [["town_undertaker2", -27.0, "undertaker"], ["town_bank", -18.0, "bank"],
+const NORTH_ROW := [["town_undertaker2", -27.0, "undertaker"], ["town_bank2", -18.0, "bank"],
 	["town_post_office2", -9.0, "post_office"], ["town_general_store", 1.0, "general_store"],
-	["town_sheriff2", 11.0, "sheriff"], ["town_hotel", 21.0, "hotel"]]
-const SOUTH_ROW := [["town_gazette", -13.0, "offices"], ["town_store", 13.5, "barber"]]
+	["town_sheriff2", 11.0, "sheriff"], ["town_hotel2", 21.0, "hotel"]]
+const SOUTH_ROW := [["town_gazette", -13.0, "offices"], ["town_barber", 13.5, "barber"]]
 
 
 func _build_exterior() -> void:
