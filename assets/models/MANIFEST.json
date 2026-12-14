@@ -18,6 +18,55 @@
   ],
   "within_budget": true
  },
+ "ammo_pistol": {
+  "family": "gunsmith",
+  "tris": 144,
+  "budget": 500,
+  "size_m": [
+   0.162,
+   0.075,
+   0.151
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "gs_box_r"
+  ],
+  "within_budget": true
+ },
+ "ammo_rifle": {
+  "family": "gunsmith",
+  "tris": 144,
+  "budget": 500,
+  "size_m": [
+   0.162,
+   0.09,
+   0.15
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "gs_box_g"
+  ],
+  "within_budget": true
+ },
+ "ammo_shells": {
+  "family": "gunsmith",
+  "tris": 144,
+  "budget": 500,
+  "size_m": [
+   0.162,
+   0.08,
+   0.156
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "gs_box_r",
+   "gs_box_y"
+  ],
+  "within_budget": true
+ },
  "anvil": {
   "family": "building_kit",
   "tris": 122,
@@ -2109,6 +2158,55 @@
    "cream",
    "iron",
    "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "gun_carbine": {
+  "family": "gunsmith",
+  "tris": 180,
+  "budget": 400,
+  "size_m": [
+   0.895,
+   0.121,
+   0.055
+  ],
+  "materials": [
+   "brass",
+   "gs_steel",
+   "iron",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "gun_coach_gun": {
+  "family": "gunsmith",
+  "tris": 120,
+  "budget": 400,
+  "size_m": [
+   0.94,
+   0.165,
+   0.058
+  ],
+  "materials": [
+   "gs_steel",
+   "iron",
+   "wood"
+  ],
+  "within_budget": true
+ },
+ "gun_lever_rifle": {
+  "family": "gunsmith",
+  "tris": 128,
+  "budget": 400,
+  "size_m": [
+   1.065,
+   0.144,
+   0.05
+  ],
+  "materials": [
+   "gs_steel",
+   "iron",
+   "wood_light"
   ],
   "within_budget": true
  },
