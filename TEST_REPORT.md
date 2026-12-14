@@ -1,3 +1,8 @@
+## 2026-12-14 - Hotbar icons, gunsmith catalogue
+
+- Full suite: **1936 passed, 0 failed** (exit 0). test_gunsmith: every piece has its icon and model, one card per revolver with its picture, the 3D preview exists and turns, clicking a card shows that piece, the long-guns tab, buying from the panel's button, an owned gun cannot be bought twice.
+- Captures looked at: docs/look/gunsmith/shop_panel*.png, docs/look/props/hotbar_*.png, assets/ui/items/*.png. Not played by a human.
+
 ## 2026-12-14 - Doorway stool, parchment hotbar, cellar barrel
 
 - test_lot9 alone: 40 passed, 0 failed (new: piano stool at the keys; stair foot -> stock shelf walk clear of the barrel table). Full suite: **1915 passed, 0 failed** (exit 0).

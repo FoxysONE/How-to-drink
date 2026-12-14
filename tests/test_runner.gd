@@ -3231,6 +3231,43 @@ func test_cellar() -> void:
 	await _frames(2)
 
 
+## The gunsmith's catalogue panel (owner: "you can't see the guns"): a card with a rendered icon per piece, the
+## selected one turning in a 3D preview, tabs per kind, buying from the detail's button.
+func _gunsmith_catalogue(w: SaloonWorld) -> void:
+	for id: String in GunStock.ITEMS:
+		check(ResourceLoader.exists(GunStock.icon(id)) and ResourceLoader.exists("res://assets/models/%s.glb" % GunStock.ITEMS[id].model),
+			"%s has its icon and its model" % id)
+	var modal: Control = w.ui._modal
+	var cards := modal.find_children("Card_*", "Button", true, false)
+	check(cards.size() == GunStock.of_kind("revolver").size(), "one card per revolver (%d)" % cards.size())
+	check(cards.all(func(c: Node) -> bool: return not c.find_children("*", "TextureRect", true, false).is_empty() \
+		and (c.find_children("*", "TextureRect", true, false)[0] as TextureRect).texture != null), "every card shows its piece")
+	await get_tree().process_frame
+	var turn := modal.find_child("Turntable", true, false) as Node3D
+	check(turn != null and turn.get_child_count() > 0, "the selected piece stands in the 3D preview")
+	var y0 := turn.rotation.y if turn else 0.0
+	await _frames(20)
+	check(turn != null and is_instance_valid(turn) and absf(turn.rotation.y - y0) > 0.01, "the preview turns")
+	(cards[2] as Button).pressed.emit()
+	await get_tree().process_frame
+	var heads := modal.find_child("Detail", true, false).find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	check(heads.has(tr("GUN_" + String(GunStock.of_kind("revolver")[2]).to_upper())), "clicking a card shows that piece")
+	Game.money = 500
+	Services.open(w.ui, "gunsmith", "long")
+	modal = w.ui._modal
+	cards = modal.find_children("Card_*", "Button", true, false)
+	check(cards.size() == GunStock.of_kind("long").size() and String(cards[0].name) == "Card_" + String(GunStock.of_kind("long")[0]), "the long-guns tab lists the long guns")
+	var buy := modal.find_child("Buy", true, false) as Button
+	check(buy != null and not buy.disabled, "the buy button is live with the money")
+	if buy:
+		buy.pressed.emit()
+	var first: String = GunStock.of_kind("long")[0]
+	check(Game.arsenal.get(first, 0) == 1 and Game.money == 500 - GunStock.price(first), "buying from the panel")
+	buy = w.ui._modal.find_child("Buy", true, false) as Button
+	check(buy != null and buy.disabled and buy.text == tr("SHOP_OWNED"), "an owned gun cannot be bought again")
+	Game.arsenal.erase(first)
+
+
 ## The gunsmith (owner's concept "ARMURERIE"): on its own lot, its door reachable from the street, a big
 ## room with the counter, the owner and many guns on show, and a counter where buying really works.
 func test_gunsmith() -> void:
@@ -3285,6 +3322,7 @@ func test_gunsmith() -> void:
 	if counter:
 		counter.interact(w.player)
 		check(w.ui.is_modal_open(), "the counter opens the gunsmith's panel")
+		await _gunsmith_catalogue(w)
 		w.ui.close_modal()
 	Game.money = 100
 	check(Game.buy_gun("schofield") and Game.money == 100 - GunStock.price("schofield") and Game.arsenal.get("schofield", 0) == 1,

@@ -4,6 +4,8 @@
 
 **Veiny forearm (2026-12-14):** `RideArm` (scripts/player/ride_arm.gd) on the camera, `Player._ride_arm.step(delta, RideArm.wants(p), horse._phase)`; pose by ELBOW / FIST / KNUCKLES constants, `TAN` tint. Model `ride_arm` in generate_assets.py. Capture `CAPTURE_ONLY=ride_arm`.
 
+**Item icons / gunsmith catalogue (2026-12-14):** icons from models: `tools/render_item_icons.ps1` (bench `tests/item_icon_bench.gd`: list of pieces, pose via `_posed`, wide 352x200 for gunsmith goods, `zoom` for the broom head, `_outlined` rim). `Hotbar.item_icon(id)` looks for assets/ui/items/<id>.png. `GunsmithShop.build(ui, box, again, tab)`: cards `Card_<id>`, `Detail` panel with a `Preview` SubViewport (`Turntable`), `Buy` button; `_sel` keeps the selection. New goods models in gunsmith.py (`gun_*`, `ammo_*`). Capture: `CAPTURE_ONLY=gunsmith` (shop_panel, _long, _ammo).
+
 **Hotbar skin (2026-12-14):** `HotbarUI` draws each slot with a StyleBoxTexture of assets/ui/skin/hotbar_slot(_on).png; regenerate with `python tools/textures/make_hotbar_slot.py` (Pillow) from art_src/ui/hotbar_slot_source.png. Children of a turned node (e.g. `_piano`) take positions in the parent's space.
 
 **Blocked walks (2026-12-14):** hall tables at x -1.55 / 1.75 (aisle centred on the door, tests aim at x 0.1); `SaloonCellar._prop` gives each solid prop its own StaticBody so PropReact moves the collider with it. Walk checks: test_lot9 `_walkways` / `_pushed_cellar_barrel`.

@@ -51,8 +51,8 @@ func _ready() -> void:
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.set_anchors_preset(Control.PRESET_FULL_RECT)
-		icon.offset_top = 2
-		icon.offset_bottom = -12
+		icon.offset_top = -2
+		icon.offset_bottom = 2
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		stack.add_child(icon)
 		var text := UITheme.label("", UITheme.FS_CAPTION - 1, TEXT)
@@ -97,7 +97,7 @@ func refresh() -> void:
 		var icon := stack.get_child(1) as TextureRect
 		icon.texture = Icons.tex(String(s.icon)) if String(s.icon) != "" else null
 		var text := stack.get_child(2) as Label
-		text.text = String(s.label)
+		text.text = "" if icon.texture else String(s.label) # the icon says it (the HUD's "In hand" line names it)
 		text.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM if icon.texture else VERTICAL_ALIGNMENT_CENTER
 		text.add_theme_font_size_override("font_size", UITheme.FS_CAPTION - (3 if icon.texture and text.text.length() > 9 else 1))
 		text.add_theme_color_override("font_color", TEXT_ON if on else TEXT)

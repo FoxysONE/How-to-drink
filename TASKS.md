@@ -1,3 +1,9 @@
+## Owner request (2026-12-14): hotbar icons, gunsmith GUI
+
+- [x] An icon for every hotbar item (rendered from the models).
+- [x] Gunsmith panel redone: cards with icons, 3D preview, tabs.
+- [ ] Owner: judge the new panel and icons in game.
+
 ## Owner playtest (2026-12-14, round 2)
 
 - [x] Remove the stool at the saloon entrance (piano stool offset bug).

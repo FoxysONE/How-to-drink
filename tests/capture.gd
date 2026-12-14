@@ -139,6 +139,10 @@ func _ready() -> void:
 		Services.open(world.ui, "gunsmith")
 		if world.ui is CanvasLayer: (world.ui as CanvasLayer).visible = true
 		await _shot("shop_panel", gs.to_global(gs.at(-1.4, 4.4)), gs.to_global(gs.at(-1.4, 2.4, 1.2)))
+		Services.open(world.ui, "gunsmith", "long")
+		await _shot("shop_panel_long", gs.to_global(gs.at(-1.4, 4.4)), gs.to_global(gs.at(-1.4, 2.4, 1.2)))
+		Services.open(world.ui, "gunsmith", "ammo")
+		await _shot("shop_panel_ammo", gs.to_global(gs.at(-1.4, 4.4)), gs.to_global(gs.at(-1.4, 2.4, 1.2)))
 		get_tree().quit()
 		return
 	if OS.get_environment("CAPTURE_ONLY") == "lot57": # talks in small spaces (tests/capture_lot57.gd)

@@ -1,3 +1,9 @@
+## 2026-12-14 - Item icons in the hotbar, the gunsmith's catalogue (owner request)
+
+- Item icons rendered from the real models (`tests/item_icon_bench.gd`, `tools/render_item_icons.ps1` -> assets/ui/items/<id>.png), with a dark sticker rim so they read on parchment: tray, broom, lasso, dirty mugs, and every gunsmith piece. The hotbar shows the icon alone when there is one (`Hotbar.item_icon`); drinks keep their own icons.
+- Gunsmith panel redone as a catalogue (`GunsmithShop`): tabs per kind, a grid of cards with each piece's icon on a parchment plate and its price, and the selected piece turning in 3D on red velvet with its description and the buy button. Panel 1100 px wide.
+- New models for the goods that had none (tools/forge/families/gunsmith.py): gun_lever_rifle, gun_carbine, gun_coach_gun, ammo_pistol, ammo_rifle, ammo_shells; `GunStock.ITEMS[id].model` is now set for all, `GunStock.icon(id)`.
+
 ## 2026-12-14 - Doorway stool, parchment hotbar, cellar barrel (owner playtest)
 
 - The stool in the saloon doorway was the piano stool: added as the piano's child with a hall position, it landed at (0, 0.6, -0.85) once the piano was bought. It now sits at the keys (`SaloonWorld`, piano block).

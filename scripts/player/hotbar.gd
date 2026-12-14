@@ -42,6 +42,13 @@ static func select_sound(id: String) -> String:
 	return String(SELECT_SOUNDS.get(id, "whoosh"))
 
 
+## Icon of a tool or carried item, rendered from its model (tests/item_icon_bench.gd -> assets/ui/items/);
+## "" when there is none (Icons.tex is tolerant anyway).
+static func item_icon(id: String) -> String:
+	var path := "res://assets/ui/items/%s.png" % id
+	return path if ResourceLoader.exists(path) else ""
+
+
 static func has_tool(id: String) -> bool:
 	return id != "" and tools.has(id)
 
@@ -72,12 +79,13 @@ func slots() -> Array:
 		icon = String(Game.DRINKS[hand].get("icon", ""))
 	elif hand == "dirty_mugs":
 		hand_label = tr("ITEM_DIRTY")
+		icon = item_icon(hand)
 	out.append({"id": hand, "label": hand_label, "count": 0, "icon": icon})
 	for id: String in order:
 		var n := 0
 		if id == "tray":
 			n = player.tray.count() if player.held == "tray" and player.tray else tray_drinks.size()
-		out.append({"id": id, "label": tool_name(id), "count": n, "icon": ""})
+		out.append({"id": id, "label": tool_name(id), "count": n, "icon": item_icon(id)})
 	while out.size() < SLOTS:
 		out.append({"id": "", "label": "", "count": 0, "icon": ""})
 	for i in out.size():

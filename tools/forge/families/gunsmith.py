@@ -660,3 +660,64 @@ def gunsmith_target():
     for x, z in ((0.07, 0.03), (-0.04, -0.08), (0.12, -0.15)):
         p.add("cyl", "charcoal", (x, 0.12, z), (0.025, 0.025, 0.01), rot=(math.pi / 2, 0, 0), seg=5)  # bullet holes
     p.build()
+
+
+# ------------------------------------------------------------------ shop goods on their own (shop icons, preview)
+# The gunsmith panel (GunsmithShop) shows every item from its own model: the revolvers come from the owner's
+# pack (weapon_*), the long guns and ammunition from these. Origin: the piece's centre, lying along +x.
+@_kit(400)
+def gun_lever_rifle():
+    """Lever-action rifle 1.05 m, light stock, lying along +x, sights up."""
+    p = Part("gun_lever_rifle")
+    rifle(p, (-0.525, 0, 0), (0, 0, 0), 1.0, "wood_light")
+    p.build()
+
+
+@_kit(400)
+def gun_carbine():
+    """Saddle carbine: a shorter dark-stocked rifle with brass bands and a saddle ring."""
+    p = Part("gun_carbine")
+    s = 0.84
+    rifle(p, (-0.525 * s, 0, 0), (0, 0, 0), s, "wood_dark")
+    for bx in (0.48, 0.66):
+        p.add("box", "brass", ((bx - 0.525) * s, 0, 0.012 * s), (0.02 * s, 0.05 * s, 0.05 * s), bevel=-1)
+    p.add("cyl", "brass", ((0.36 - 0.525) * s, 0.03, 0.0), (0.06 * s, 0.06 * s, 0.008), rot=(math.pi / 2, 0, 0), seg=8)
+    p.build()
+
+
+@_kit(400)
+def gun_coach_gun():
+    """Double-barrelled coach gun 0.95 m lying along +x."""
+    p = Part("gun_coach_gun")
+    shotgun(p, (-0.475, 0, 0), (0, 0, 0), 1.0, "wood")
+    p.build()
+
+
+def _ammo(name, col, n, h, r, tip, base="brass"):
+    """A carton of ammunition, lid label up, with a row of loose rounds standing in front of it."""
+    p = Part(name)
+    ammo_box(p, 0, 0.02, 0, 0.16, 0.1, 0.075, col)
+    for i in range(n):
+        x = -0.06 + i * (0.12 / max(n - 1, 1))
+        p.add("cyl", base, (x, -0.07, h * 0.3), (r * 2, r * 2, h * 0.6), seg=6)
+        p.add("cyl" if tip != "cone" else "cone", tip if tip != "cone" else "brass",
+              (x, -0.07, h * 0.6 + h * 0.2), (r * 1.8, r * 1.8, h * 0.4), seg=6)
+    p.build()
+
+
+@_kit(500)
+def ammo_pistol():
+    """Box of revolver cartridges, short brass rounds in front."""
+    _ammo("ammo_pistol", "gs_box_r", 4, 0.05, 0.011, "cone")
+
+
+@_kit(500)
+def ammo_rifle():
+    """Box of rifle cartridges, long bottle-necked rounds in front."""
+    _ammo("ammo_rifle", "gs_box_g", 4, 0.09, 0.01, "cone")
+
+
+@_kit(500)
+def ammo_shells():
+    """Box of shotgun shells, fat red paper shells on brass heads."""
+    _ammo("ammo_shells", "gs_box_y", 3, 0.08, 0.016, "gs_box_r")
