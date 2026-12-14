@@ -1,3 +1,9 @@
+## 2026-12-14 - The veiny forearm on the reins (owner request)
+
+- At a gallop (sprint on horseback) a huge veiny right forearm swings up into view, fist clenched on the reins, the "veiny forearm while driving" meme; it drops away at a trot or when dismounting (`RideArm`, scripts/player/ride_arm.gd, on the camera via `Player._ride_arm`).
+- New model `ride_arm` (tools/blender/generate_assets.py, 908 tris): swollen forearm, muscle ridges, raised veins, curled fist, rolled sleeve, reins. New palette keys `skin_vein`, `skin_shade`; the arm is tinted to a rider's tan in game (default skin vanished against the sunset sand).
+- Capture: `CAPTURE_ONLY=ride_arm` -> docs/screenshots/ride_arm_trot.png / ride_arm_gallop.png.
+
 ## 2026-12-14 - Game feel lots 1-7 (owner brief "Game Feel, immersion et interactions emergentes")
 
 - Lot 1: the bank robber caught with the lasso (or the broom) is its own outcome, not a won duel (`Story.bank_outcome(..., caught_by)`, method flag, $40/+0.05), Amos jokes about it, achievement "Rope justice". Led creatures slide along walls and never enter buildings (`Lasso.slide_move`); the rope slips when a wall cuts it, on height changes, cutscenes, day end, mounting. Hygiene inspection scores the real saloon (`Story.inspection_report`, scripts/world/inspection.gd): tables, mugs, broken tables, stains (capped), litter; the inspector's checklist in TalkView, stains glint with the broom, stains fade overnight.

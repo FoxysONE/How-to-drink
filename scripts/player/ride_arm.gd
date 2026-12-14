@@ -9,11 +9,13 @@ const SHOW_SPEED := Horse.TROT + 1.0 ## flat speed above which the arm comes up 
 const RISE := 4.0  ## grip per second coming up
 const DROP := 2.5  ## grip per second going down
 ## Camera space: the elbow low on the right (out of view), the fist just below the centre, over the horse's neck.
-const ELBOW := Vector3(0.42, -0.5, -0.12)
-const FIST := Vector3(0.03, -0.25, -0.62)
+const ELBOW := Vector3(0.52, -0.4, -0.2)
+const FIST := Vector3(0.0, -0.2, -0.6)
 const KNUCKLES := Vector3(0.35, 1.0, 0.45) ## roughly up, turned towards the camera: the veiny top shows
 const HIDDEN := Vector3(0.08, -0.7, 0.15) ## offset when out of view
 const SIZE := 1.3 ## the meme wants it bigger than life
+## A rider's sun-baked tan: the default skin vanishes against the sand at sunset.
+const TAN := {"skin": Color("c07e52"), "skin_shade": Color("9c6040"), "skin_vein": Color("7a3a26")}
 
 var grip := 0.0 ## 0 out of view .. 1 gripping the reins
 var _model: Node3D
@@ -26,6 +28,7 @@ func _init() -> void:
 	_model.basis = Basis.looking_at(FIST - ELBOW, KNUCKLES)
 	_model.position = ELBOW
 	_model.scale = Vector3.ONE * SIZE
+	Visuals.tint(_model, TAN)
 	add_child(_model)
 	visible = false
 	position = HIDDEN

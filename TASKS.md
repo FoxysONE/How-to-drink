@@ -1,3 +1,8 @@
+## Owner requests (2026-12-14)
+
+- [x] Veiny forearm gripping the reins at a gallop (meme).
+- [ ] Owner: judge the forearm in game (size, pose, swing timing).
+
 ## Owner playtest 1 (2026-12-13), full list in docs/PLAYTEST_1.md
 
 - [x] Lot A: counters, black screen and closing, saves, step-up, Ultra default, doors (sound and models), wash tub, balcony bench.

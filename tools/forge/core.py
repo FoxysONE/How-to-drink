@@ -36,6 +36,7 @@ PALETTE = {
     "cloth_green": "5F7A4E", "mirror": "7E8E8A", "ceramic": "D8CDB4", "jacket": "5A4636", "beard": "4A3426",
     "accent": "C8892E", "lips": "B56B5A", "fur": "8A6A4A", "fur_dark": "3A2E26", "beak": "D9A23A", "comb": "B8452C",
     "leaf": "6E8F4E", "dry": "B89A5E",
+    "skin_vein": "B06A50", "skin_shade": "CF9272",
 }
 AUTO_BEVEL = True  # see Part.add: pass bevel=-1 to keep a sharp box
 EMISSIVE = {"lamp_glow": 4.0, "window_light": 1.2}

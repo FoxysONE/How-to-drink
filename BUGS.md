@@ -1,3 +1,7 @@
+## Veiny forearm (2026-12-14)
+
+- Known: the forearm is drawn in the world (not a separate viewmodel layer): very close walls could clip through it at a gallop.
+
 ## Concept buildings (2026-12-13)
 
 - Fixed: 18 cm lip in the new bank doorway; street lamp standing on the new hotel steps; hotel stair foot and the banker's way blocked by props.

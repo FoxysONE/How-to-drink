@@ -1,3 +1,8 @@
+## 2026-12-14 - Veiny forearm on the reins
+
+- Headless suite: **1843 passed, 0 failed** (exit 0). test_horse: 4 new checks (a gallop calls for the arm, it comes up, a trot lets go, it leaves the view).
+- Looked at: docs/screenshots/ride_arm_trot.png (no arm) and ride_arm_gallop.png (arm across the lower right). Not played by a human: timing of the swing and the bob at a real gallop.
+
 ## 2026-12-14 - Game feel lots 1-7
 
 - Headless suite (private log, after reimport): **1839 passed, 0 failed**. New: test_lot1, test_feel, test_lot34, test_lot57.

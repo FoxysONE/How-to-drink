@@ -2768,6 +2768,16 @@ func test_horse() -> void:
 	var ran := Town.at(Vector3(0, 0, 8)).distance_to(Vector3(p.global_position.x, 0, p.global_position.z))
 	check(ran > Player.RUN * 1.2, "galloping covers more ground than running (%.1f m in 1 s)" % ran)
 	check(h.global_position.distance_to(p.global_position) < 0.01 and h.gait_speed > Horse.TROT, "the horse follows the rider at a gallop")
+	# the veiny forearm on the reins (owner request 2026-12-14): up at a gallop, gone at a trot
+	check(RideArm.wants(p) and not p._ride_arm.visible, "a gallop calls for the forearm (not shown yet)")
+	for i in 30:
+		p._ride_arm.step(1.0 / 60.0, RideArm.wants(p), h._phase)
+	check(p._ride_arm.visible and p._ride_arm.grip > 0.99, "the veiny forearm grips the reins at a gallop")
+	p.velocity = p.transform.basis * Vector3(0, 0, -Horse.TROT)
+	check(not RideArm.wants(p), "a trot lets go of it")
+	for i in 30:
+		p._ride_arm.step(1.0 / 60.0, RideArm.wants(p), h._phase)
+	check(not p._ride_arm.visible and p._ride_arm.grip == 0.0, "the forearm drops out of view at a trot")
 	# a doorway stops a rider: push into the saloon's front door from the street
 	p.global_position = Vector3(0, 0.05, 2.0)
 	p.rotation.y = 0.0
