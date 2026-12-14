@@ -1843,6 +1843,8 @@ func from_dict(d: Dictionary) -> bool:
 	stains_changed.emit()
 	saloon_name = clean_saloon_name(str(d.get("saloon_name", "")))
 	saloon_renamed.emit(saloon_display_name())
+	mine_day = 0 # the vein's daily count is not saved: a loaded day starts with a fresh vein
+	debug_ending = ""
 	day = maxi(1, int(d.get("day", 1)))
 	upgrades = {}
 	var u = d.get("upgrades", {})

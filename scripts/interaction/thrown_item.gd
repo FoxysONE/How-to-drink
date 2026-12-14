@@ -10,12 +10,14 @@ extends RigidBody3D
 const THROW_SPEED := 6.0   ## m/s along the view
 const LOFT := 1.2          ## m/s upward added to a throw
 const BREAK_SPEED := 3.2   ## impact speed (m/s) that breaks glass
+const FRAGILE_SPEED := 0.8 ## a glass falling off the tray breaks on any real knock (owner request 2026-12-14)
 const LIFETIME := 25.0     ## an unbroken item lies there this long
 const SHARDS := 6
 const WOOD_LIVES := 3      ## hard hits a wooden item takes before it splinters
 const TAP_GAP := 0.07      ## s between two contact sounds (a rolling item does not buzz)
 
 var breakable := true
+var fragile := false       ## off the tray (Tray._drop_top / scatter): breaks at FRAGILE_SPEED
 var kind := "glass"        ## "glass", "wood" or "metal" (Contact.item_kind)
 var hard_hits := 0
 var last_surface := ""     ## the surface of the last contact (tests)
@@ -76,7 +78,7 @@ func _on_hit(body: Node) -> void:
 	var react: Object = _react_of(body)
 	if react and speed > 0.8:
 		react.hit(_prev_v * mass * 2.5, global_position)
-	if breakable and speed > BREAK_SPEED:
+	if breakable and speed > (FRAGILE_SPEED if fragile else BREAK_SPEED):
 		hard_hits += 1
 		if kind != "wood" or hard_hits >= WOOD_LIVES:
 			shatter()
@@ -107,12 +109,15 @@ func shatter() -> void:
 	var at := global_position
 	SaloonLife.noise(get_tree(), at) # heads turn, the nearest jump (scripts/world/saloon_life.gd)
 	var wood := kind == "wood"
+	var lasting := false
 	if wood: # earthenware and staves: a crack and splinters, nothing spilt (the mugs were empty)
 		Game.sfx("splinter", at, -6.0, randf_range(0.9, 1.1))
 	else:
 		Game.sfx("crash", at, -6.0, randf_range(1.2, 1.5))
 		FX.burst(get_tree(), "splash", at + Vector3(0, 0.1, 0))
-		Game.add_stain(at, Stains.SPILL, 0.32) # what was in it ends on the planks (Stains, the broom cleans it)
+		# what was in it ends on the planks (Stains, the broom cleans it); in the saloon the shards stay there
+		# with it until it is swept (Stains._sync clears them), elsewhere they fade
+		lasting = Game.add_stain(at, Stains.SPILL, 0.32) >= 0
 	var host := get_parent()
 	for i in SHARDS:
 		var s := RigidBody3D.new()
@@ -141,6 +146,11 @@ func shatter() -> void:
 		s.angular_velocity = Vector3(randf_range(-10, 10), randf_range(-10, 10), randf_range(-10, 10))
 		var tw := s.create_tween()
 		tw.tween_interval(2.5)
-		tw.tween_property(mat, "albedo_color:a", 0.0, 1.0)
-		tw.tween_callback(s.queue_free)
+		if lasting:
+			s.add_to_group(Stains.SHARDS_GROUP)
+			s.set_meta("stain_at", at) # where it broke: the shards skid, the stain stays put
+			tw.tween_callback(func() -> void: s.freeze = true) # settled: lies there, no more physics
+		else:
+			tw.tween_property(mat, "albedo_color:a", 0.0, 1.0)
+			tw.tween_callback(s.queue_free)
 	queue_free()

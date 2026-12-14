@@ -5,7 +5,7 @@ config_version=5
 
 config/name="How to Drink"
 config/description="Western saloon management sandbox, 1-4 players."
-config/version="1.0.0-alpha"
+config/version="1.0.0-alpha.2"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://assets/logo/icon_transparent.png"

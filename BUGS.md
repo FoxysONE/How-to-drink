@@ -1,3 +1,7 @@
+## Blocked walks (2026-12-14)
+
+- FIXED: chair in the saloon doorway line; cellar barrel blocking the way (barrel table on the walk + pushed props left their collider behind + handrail end and cask pinching the stair foot).
+
 ## Veiny forearm (2026-12-14)
 
 - Known: the forearm is drawn in the world (not a separate viewmodel layer): very close walls could clip through it at a gallop.

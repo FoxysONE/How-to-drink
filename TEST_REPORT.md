@@ -1,3 +1,7 @@
+## 2026-12-14 - Blocked walks
+
+- Full suite: **1913 passed, 0 failed**. test_lot9: door aisle, cellar stair foot -> arch -> card room swept with a player-sized sphere; a shoved cellar barrel slides with its collider. test_props: aisle positions follow the new tables; the "clean floor" check now expects 0 stains (the shards step sweeps the last one). Not walked by a human yet.
+
 ## 2026-12-14 - Lot 8
 
 - Full suite (lot8 agent, lock held): **1868 passed, 0 failed**. Ending screen and illustrations seen in captures only.

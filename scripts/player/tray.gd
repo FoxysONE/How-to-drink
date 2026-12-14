@@ -144,7 +144,7 @@ func _drop_top() -> void:
 	var g := _remove_at(drinks.size() - 1)
 	var vel := global_basis * Vector3(sway.x, 0.6, sway.y).normalized() * 2.0 + _prev_vel
 	if is_inside_tree() and get_tree().current_scene:
-		ThrownItem.launch(g, get_tree().current_scene, vel)
+		ThrownItem.launch(g, get_tree().current_scene, vel).fragile = true
 	else:
 		g.queue_free()
 	glass_fell.emit(drink)
@@ -155,6 +155,6 @@ func scatter(base_vel: Vector3) -> void:
 	while not drinks.is_empty():
 		var g := _remove_at(drinks.size() - 1)
 		if is_inside_tree() and get_tree().current_scene:
-			ThrownItem.launch(g, get_tree().current_scene, base_vel + Vector3(randf_range(-1.5, 1.5), randf_range(0.5, 2.0), randf_range(-1.5, 1.5)))
+			ThrownItem.launch(g, get_tree().current_scene, base_vel + Vector3(randf_range(-1.5, 1.5), randf_range(0.5, 2.0), randf_range(-1.5, 1.5))).fragile = true
 		else:
 			g.queue_free()

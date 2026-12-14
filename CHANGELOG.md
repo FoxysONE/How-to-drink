@@ -1,3 +1,8 @@
+## 2026-12-14 - Blocked walks fixed (owner playtest)
+
+- Hall: the two table columns move to x -1.55 / 1.75 so the 1.1 m aisle is centred on the door; the front table's chair stood in the doorway line (`SaloonWorld.TABLE_SLOTS`).
+- Cellar: every solid prop gets its own StaticBody (`SaloonCellar._prop`), so a pushed barrel or crate takes its collider along instead of leaving an invisible wall. The barrel table and its stool leave the stair-foot -> arch walk, the cask and wine rack stand back from the stair foot, and the stair handrail collider no longer pokes past the last step.
+
 ## 2026-12-14 - Lot 8: art finishing, eight ending illustrations, ending screen
 
 - Concept sheets audited in game (bank, barber, hotel, gunsmith, cellar + card room, mine, houses): facades and interiors match, the real player walks every door; no building redone. test_lot8.

@@ -9,6 +9,7 @@ const KINDS := {
 	"smoke": {"tex": "smoke_curl", "amount": 6, "life": 2.2, "speed": [0.6, 1.2], "size": [0.5, 0.9], "color": Color(0.8, 0.78, 0.75, 0.75), "gravity": Vector3(-0.4, 0.4, 0), "spread": 18.0, "grow": 2.0},
 	"splash": {"tex": "liquid_splash", "amount": 5, "life": 0.5, "speed": [1.0, 2.0], "size": [0.2, 0.35], "color": Color(1.0, 0.85, 0.5, 0.9), "gravity": Vector3(0, -4.0, 0), "spread": 45.0, "grow": 1.2},
 	"foam": {"tex": "beer_foam", "amount": 4, "life": 0.7, "speed": [0.4, 0.8], "size": [0.2, 0.3], "color": Color(1, 1, 0.95, 0.9), "gravity": Vector3(0, 0.2, 0), "spread": 40.0, "grow": 1.5},
+	"sweep": {"tex": "dust_cloud", "amount": 5, "life": 0.6, "speed": [0.3, 0.7], "size": [0.15, 0.3], "color": Color(0.78, 0.66, 0.5, 0.7), "gravity": Vector3(0, 0.1, 0), "spread": 60.0, "grow": 1.8},
 	"sparkle": {"tex": "sparkles", "amount": 7, "life": 0.9, "speed": [0.6, 1.3], "size": [0.1, 0.22], "color": Color(1.0, 0.9, 0.5, 1.0), "gravity": Vector3(0, -0.6, 0), "spread": 180.0, "grow": 0.4},
 	"wind": {"tex": "wind_gust", "amount": 3, "life": 2.5, "speed": [1.5, 2.5], "size": [1.0, 1.6], "color": Color(1, 0.95, 0.85, 0.35), "gravity": Vector3(0.5, 0, 0), "spread": 8.0, "grow": 1.0},
 }

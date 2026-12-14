@@ -21,6 +21,7 @@ const DIRTY_NOTE := 0.8       ## below this cleanliness the owner is told once
 const OVERNIGHT := 0.2        ## dirt a stain loses every night (it dries and wears off: MAX and this keep it no endless chore)
 const HIGHLIGHT := Color(1.0, 0.82, 0.45) ## a faint warm glint on the stains while the broom is in hand
 const HIGHLIGHT_ENERGY := 0.2
+const SHARDS_GROUP := "glass_shards" ## broken glass lying on a stain (ThrownItem.shatter): swept away with it
 
 var _marks: Array[MeshInstance3D] = []
 var _mud_t := MUD_EVERY * 0.5
@@ -121,6 +122,10 @@ func _process(delta: float) -> void:
 ## Matches the drawn marks to Game.stains (one flat blotch per stain, its opacity = how dirty it still is).
 func _sync() -> void:
 	var list: Array = Game.stains
+	if is_inside_tree():
+		for s: Node3D in get_tree().get_nodes_in_group(SHARDS_GROUP):
+			if Stains.find(list, s.get_meta("stain_at", s.global_position), 0.1) < 0:
+				s.queue_free() # its stain was swept (or dried overnight): the shards go with it
 	while _marks.size() > list.size():
 		_marks.pop_back().queue_free()
 	while _marks.size() < list.size():

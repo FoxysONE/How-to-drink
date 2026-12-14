@@ -7,10 +7,11 @@ extends Node3D
 const M := "res://assets/models/"
 const FORGE_PILOT := ["bar_counter", "bar_counter_end", "table_round", "chair_saloon"]
 ## Owner playtest 2026-12-13 ("not enough tables, change the arrangement"): two columns of tables down the hall
-## (x -0.9 by the bar side, x 2.4 by the stair, 1.1 m aisle between their chairs), one across the back under the
-## dart lane, one in the back-left corner. The door aisle (z > -3) and the dart lane (x > 3, z -12.3) stay clear.
-const TABLE_SLOTS := [Vector3(-0.9, 0, -4.0), Vector3(2.4, 0, -4.0), Vector3(-0.9, 0, -6.6), Vector3(2.4, 0, -6.6),
-	Vector3(-0.9, 0, -9.2), Vector3(2.4, 0, -9.2), Vector3(0.9, 0, -11.8), Vector3(-1.6, 0, -13.6)]
+## (x -1.55 by the bar side, x 1.75 by the stair, 1.1 m aisle between their chairs centred on the door: at
+## x -0.9 / 2.4 the front table's chair stood right in the doorway line, owner playtest 2026-12-14), one across the
+## back under the dart lane, one in the back-left corner. The door aisle (z > -3) and the dart lane (x > 3, z -12.3) stay clear.
+const TABLE_SLOTS := [Vector3(-1.55, 0, -4.0), Vector3(1.75, 0, -4.0), Vector3(-1.55, 0, -6.6), Vector3(1.75, 0, -6.6),
+	Vector3(-1.55, 0, -9.2), Vector3(1.75, 0, -9.2), Vector3(0.9, 0, -11.8), Vector3(-1.6, 0, -13.6)]
 const BASE_TABLES := 5 ## tables before any "extra_table" upgrade
 static var SPAWNS: Array = Town.all([Vector3(-26, 0, 7), Vector3(26, 0, 7)])
 const TAPS := {"cactus_fizz": -3.6, "sarsaparilla": -5.6, "golden_dust": -7.6}

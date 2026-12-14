@@ -3,7 +3,18 @@ class_name DebugCommands
 ## Text commands so they can be typed, scripted and tested: run(world, "ending tycoon") -> answer line.
 
 const HELP := "help | money N | rep X | xp N | day N | act 1-5 | event ID | evidence | signatures | vander_refused | " + \
-	"fair | finale | ending ID | freeplay ID | endtime | report"
+	"fair | finale | ending ID | freeplay ID | endtime | report | quickstart | tp PLACE | inspect"
+## LOT 9: the 30-minute playtest route (PLAYTEST_CHECKLIST.md) starts a mid-campaign day with money, the lasso,
+## stock and a dirty floor, then `tp` hops between the new places. Debug builds only, like the whole console.
+const QUICK_DAY := 12 ## Act II, a calm Thursday: after Ezra's plan, before the tornado (14) and the robberies
+const QUICK_LEVEL := 6
+const QUICK_MONEY := 600
+const QUICK_STOCK := ["beer_classic", "beer_wheat", "beer_sheriff", "whiskey_cowboy", "whiskey_cactus"]
+const QUICK_STAINS := [Vector3(-1.5, 0, -4.0), Vector3(1.2, 0, -6.5), Vector3(3.0, 0, -3.2)]
+## tp places: [x, z, ray start y] in world space, or a Vector3 local to the mine (Mine.to_world)
+const TP := {"saloon": [0.0, -2.8, 3.0], "cellar": [-1.6, -8.6, -1.2], "bank": "bank", "gunsmith": "gunsmith",
+	"stable": "stable", "station": "station", "church": "church", "barber": "barber", "hotel": "hotel",
+	"sheriff": "sheriff", "post_office": "post_office", "general_store": "general_store", "mine": Vector3(0.0, 0.0, -5.0)}
 
 
 static func run(world: SaloonWorld, line: String) -> String:
@@ -84,6 +95,15 @@ static func run(world: SaloonWorld, line: String) -> String:
 		"report":
 			var p := Telemetry.export_report()
 			return p if p != "" else "report failed"
+		"quickstart":
+			return quickstart(world)
+		"tp":
+			return teleport(world, arg)
+		"inspect":
+			if world == null or world.story == null or Game.phase != Game.Phase.OPEN or world.story.inspector != null:
+				return "inspect: open the saloon first (one inspector at a time)"
+			world.story.start_inspection()
+			return "the hygiene inspector is here"
 	return "unknown command. " + HELP
 
 
@@ -92,3 +112,68 @@ static func _fair_tonight() -> void:
 		return
 	Game.story.fair_day = Game.day
 	Game.event = "fair"
+
+
+## The quick route's start: day QUICK_DAY with Ezra's plan, level QUICK_LEVEL, money, the lasso (hotbar slot),
+## the spirits license and stock, no tutorial, an ordinary day, a few stains for the broom. Only ever raises values.
+static func quickstart(world: SaloonWorld) -> String:
+	Game.tutorial = Game.TUTORIAL.size()
+	Game.day = maxi(Game.day, QUICK_DAY)
+	if Game.story.payments.is_empty():
+		Game._grant_plan()
+	var need := 0
+	for lv in range(1, QUICK_LEVEL):
+		need += Progression.xp_for(lv)
+	Game.xp = maxi(Game.xp, need)
+	Game.money = maxi(Game.money, QUICK_MONEY)
+	Game.gear["lasso"] = true
+	Lasso.sync_hotbar()
+	if not Game.licenses.has("spirits"):
+		Game.licenses.append("spirits")
+	for id: String in QUICK_STOCK:
+		if Game.DRINKS.has(id):
+			Game.inventory[id] = maxi(Game.stock(id), 12)
+	Game.event = ""
+	for p: Vector3 in QUICK_STAINS:
+		Game.add_stain(p, Stains.SPILL, 0.35)
+	Game.money_changed.emit(Game.money)
+	Game.upgrades_changed.emit()
+	Game.phase_changed.emit(Game.phase)
+	return "quickstart: day %d, level %d, $%d, lasso, spirits, stock, stains. tp %s" % [Game.day, Game.level(), Game.money, "|".join(TP.keys())]
+
+
+## World position for a tp place (y = where the ground ray starts); Vector3.INF when unknown.
+static func tp_spot(id: String) -> Vector3:
+	var t: Variant = TP.get(id)
+	if t is Array:
+		return Vector3(t[0], t[2], t[1])
+	if t is Vector3:
+		return Mine.to_world(t) + Vector3(0, 40, 0)
+	if t is String and Town.LOTS.has(t):
+		var lot: Array = Town.LOTS[t]
+		var rect: Array = lot[1]
+		var z: float = rect[1] - 1.5 if lot[0].y > 8.0 else rect[3] + 1.5 # the street side of the lot
+		var w := Town.at(Vector3(lot[0].x, 0, z))
+		return Vector3(w.x, 40, w.z)
+	return Vector3.INF
+
+
+## Puts the player on the ground at a tp place (a ray down on the world layer). Not while riding.
+static func teleport(world: SaloonWorld, id: String) -> String:
+	var spot := tp_spot(id)
+	if spot == Vector3.INF:
+		return "tp: " + " ".join(TP.keys())
+	if world == null or world.player == null:
+		return "tp needs the game world"
+	if TP[id] is String and world.buildings.has(TP[id]): # in front of the real door (the stable: inside, by the lasso)
+		var e: Vector3 = world.buildings[TP[id]].entrance(id == "stable")
+		spot = Vector3(e.x, e.y + 1.5, e.z)
+	if world.player.mount:
+		return "get off the horse first"
+	var q := PhysicsRayQueryParameters3D.create(spot, spot - Vector3(0, 60, 0), 1)
+	var hit := world.get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		return "tp %s: no ground" % id
+	world.player.global_position = hit.position + Vector3(0, 0.05, 0)
+	world.player.velocity = Vector3.ZERO
+	return "tp %s (%.1f, %.1f, %.1f)" % [id, hit.position.x, hit.position.y, hit.position.z]

@@ -82,7 +82,7 @@ func _stains_and_broom(w: SaloonWorld) -> void:
 	var stains := w.get_node_or_null("Stains") as Stains
 	check(stains != null, "the saloon draws floor stains")
 	check(Game.add_stain(Vector3(30, 0, 30), Stains.SPILL) == -1, "no stain outside the saloon")
-	var at := Vector3(0.75, 0, -5.6) # the aisle between the table columns
+	var at := Vector3(0.1, 0, -5.6) # the aisle between the table columns
 	var i := Game.add_stain(at, Game.DRINKS.cactus_fizz.color)
 	check(i == 0 and Game.stains.size() == 1 and stains._marks.size() == 1, "a spill leaves a stain on the floor")
 	check(Game.cleanliness() < 1.0, "a stain lowers cleanliness (%.2f)" % Game.cleanliness())
@@ -94,12 +94,32 @@ func _stains_and_broom(w: SaloonWorld) -> void:
 	var t := ThrownItem.launch(g, w, Vector3.ZERO)
 	t.shatter()
 	check(Game.stains.size() == 2 and Game.cleanliness() < dirty, "a broken glass stains the planks")
+	# owner request 2026-12-14: the broken glass stays on the stain until it is swept
+	var shards := w.get_tree().get_nodes_in_group(Stains.SHARDS_GROUP)
+	check(shards.size() == ThrownItem.SHARDS, "the shards stay on the floor (%d)" % shards.size())
+	# a glass off the tray breaks on a knock that a thrown one survives
+	var drops := []
+	for fragile: bool in [false, true]:
+		var dg: Node3D = load("res://assets/models/glass_tankard.glb").instantiate()
+		w.add_child(dg)
+		dg.global_position = Vector3(2.0 + (1.0 if fragile else 0.0), 0.25, -7.0)
+		var dt := ThrownItem.launch(dg, w, Vector3(0, -1.5, 0))
+		dt.fragile = fragile
+		drops.append(dt)
+	for k in 40:
+		await w.get_tree().physics_frame
+	check(is_instance_valid(drops[0]) and not drops[0]._broken, "a gentle knock does not break a thrown glass")
+	check(not is_instance_valid(drops[1]) or drops[1]._broken, "a glass falling off the tray breaks")
+	check(Game.stains.size() == 3, "it leaves a stain to sweep (%d)" % Game.stains.size())
+	if is_instance_valid(drops[0]):
+		drops[0].queue_free()
+	Game.scrub_stain(2, 1.0)
 	var saved := Game.to_dict()
 	check((saved.stains as Array).size() == 2, "stains are saved")
 	# the broom scrubs the stain under the crosshair: three strokes
 	p.set_held("")
 	p.hotbar.select(Hotbar.order.find("broom") + 1)
-	_aim(p, Vector3(0.75, 0.0, -3.2), at)
+	_aim(p, Vector3(0.1, 0.0, -3.2), at)
 	await r._frames(3)
 	var b := p._held_visual as Broom
 	var res := []
@@ -108,8 +128,15 @@ func _stains_and_broom(w: SaloonWorld) -> void:
 		res.append(Broom.use(p))
 	check(res == ["scrub", "scrub", "clean"], "three broom strokes clean the stain (%s)" % [res])
 	check(Game.stains.size() == 1 and stains._marks.size() == 1, "the cleaned stain is gone")
+	shards = w.get_tree().get_nodes_in_group(Stains.SHARDS_GROUP).filter(func(n: Node) -> bool: return not n.is_queued_for_deletion())
+	check(shards.size() == ThrownItem.SHARDS, "the glass shards wait on their own stain (%d)" % shards.size())
+	Game.scrub_stain(Stains.find(Game.stains, Vector3(-2.0, 0, -7.0)), 1.0)
+	shards = w.get_tree().get_nodes_in_group(Stains.SHARDS_GROUP).filter(func(n: Node) -> bool: return not n.is_queued_for_deletion())
+	check(shards.is_empty(), "sweeping the stain takes the shards with it")
+	check(FX.KINDS.has("sweep") and FX.KINDS.sweep.tex != "beer_foam", "the broom kicks up dust, not beer mugs")
 	b._ready_at = 0
-	check(Broom.use(p) == "air" and Game.stains.size() == 1, "sweeping a clean floor touches nothing else")
+	var last := Broom.use(p)
+	check(last == "air" and Game.stains.size() == 0, "sweeping a clean floor touches nothing else (%s, %d stains)" % [last, Game.stains.size()])
 	var loaded := Game.from_dict(saved)
 	check(loaded and Game.stains.size() == 2, "stains come back with a save (%s, %d)" % [loaded, Game.stains.size()])
 	Game.stains = []
@@ -130,8 +157,8 @@ func _broom_hit(w: SaloonWorld) -> void:
 	c._moving = false
 	c.state = Customer.State.ROWDY
 	c.velocity = Vector3.ZERO
-	_aim(p, Vector3(0.75, 0.0, -2.8), Vector3(0.75, 1.0, -4.3))
-	c.global_position = Vector3(0.75, 0.0, -4.3)
+	_aim(p, Vector3(0.1, 0.0, -2.8), Vector3(0.1, 1.0, -4.3))
+	c.global_position = Vector3(0.1, 0.0, -4.3)
 	await r._frames(3)
 	check(c.get_prompt(p).contains(tr("PROMPT_BROOM_HIT")), "with the broom a troublemaker's prompt is a whack")
 	var incidents := int(Game.stats.incidents)
@@ -148,7 +175,7 @@ func _broom_hit(w: SaloonWorld) -> void:
 	q._moving = false
 	q.state = Customer.State.WAITING_SEAT
 	q.timer = 99.0
-	q.global_position = Vector3(0.75, 0.0, -4.3)
+	q.global_position = Vector3(0.1, 0.0, -4.3)
 	var rep := Game.reputation
 	await r._frames(2)
 	b._ready_at = 0

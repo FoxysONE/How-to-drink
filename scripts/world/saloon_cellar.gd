@@ -232,20 +232,28 @@ func _shell() -> void:
 		_prop("cellar_curtain", Vector3(g.position.x + 0.06, FLOOR_Y, ARCH_Z + s * 1.0), s * PI / 2)
 
 
+## A solid prop gets its own StaticBody (model + box): a pushed barrel or crate (PropReact) then takes its
+## collider along instead of leaving an invisible wall where it stood (owner playtest 2026-12-14).
 func _prop(model: String, pos: Vector3, yaw: float, size := Vector3.ZERO, parent: Node = null) -> Node3D:
 	var n: Node3D = load("res://assets/models/%s.glb" % model).instantiate()
-	n.position = pos
-	n.rotation.y = yaw
-	(parent if parent else self).add_child(n)
-	Visuals.texture(n)
+	var at: Node = parent if parent else self
 	if size != Vector3.ZERO:
+		var body := StaticBody3D.new()
+		body.position = pos
+		body.rotation.y = yaw
+		at.add_child(body)
 		var cs := CollisionShape3D.new()
 		var b := BoxShape3D.new()
 		b.size = size
 		cs.shape = b
-		cs.position = pos + Vector3(0, size.y / 2.0, 0)
-		cs.rotation.y = yaw
-		_body.add_child(cs)
+		cs.position = Vector3(0, size.y / 2.0, 0)
+		body.add_child(cs)
+		body.add_child(n)
+	else:
+		n.position = pos
+		n.rotation.y = yaw
+		at.add_child(n)
+	Visuals.texture(n)
 	return n
 
 
@@ -276,9 +284,12 @@ func _stair() -> void:
 	_body.add_child(top)
 	var rail := CollisionShape3D.new() # the handrail side (+x), so nobody steps off into the cellar
 	var rb := BoxShape3D.new()
-	rb.size = Vector3(0.08, 1.0, len)
+	# 0.8 m shorter at the foot: a full-length tilted box poked its top corner out to z -7.46 at waist height and
+	# caught the owner stepping off the last step (owner playtest 2026-12-14)
+	rb.size = Vector3(0.08, 1.0, len - 0.8)
 	rail.shape = rb
-	rail.position = Vector3(STAIR_X + 0.46, FLOOR_Y + rise / 2.0 + 0.5, (z_low + z_high) / 2.0)
+	var up_slope := Vector3(0, sin(ang), cos(ang)) * 0.4
+	rail.position = Vector3(STAIR_X + 0.46, FLOOR_Y + rise / 2.0 + 0.5, (z_low + z_high) / 2.0) + up_slope
 	rail.rotation.x = -ang
 	_body.add_child(rail)
 	# stone stairwell wall on the open side above the cellar's front part (under the counter)
@@ -350,14 +361,17 @@ func _storage() -> void:
 	_prop("crate_bottles", Vector3(-2.1, f + 0.72, -3.45), -0.1)
 	_prop("sack", Vector3(-1.4, f, -3.4), 0.3, Vector3(0.45, 0.6, 0.35))
 	# left wall past the stair foot: a cask on its cradle and the wine rack
-	_prop("cellar_cask", Vector3(-4.9, f, -8.4), -PI / 2, Vector3(1.1, 1.05, 0.95))
-	_prop("cellar_wine_rack", Vector3(-5.18, f, -9.55), -PI / 2, Vector3(0.4, 1.8, 1.2))
+	# (both stand back from the stair foot, owner playtest 2026-12-14: the handrail's end reaches z -7.46, the
+	# cask at -8.4 left a gap narrower than the player to step off and turn)
+	_prop("cellar_cask", Vector3(-4.9, f, -8.9), -PI / 2, Vector3(1.1, 1.05, 0.95))
+	_prop("cellar_wine_rack", Vector3(-5.18, f, -9.9), -PI / 2, Vector3(0.4, 1.8, 1.2))
 	_prop("keg_rack", Vector3(-2.8, f, -9.9), PI, Vector3(1.8, 0.7, 0.6))
-	# an upturned barrel used as a table, with a bottle and a stool (the sheet's middle of the room)
-	_prop("barrel_v2", Vector3(-2.3, f, -7.0), 0.0, Vector3(0.65, 0.95, 0.65))
-	_prop("bottle_wine", Vector3(-2.38, f + 0.95, -7.05), 0.0)
-	_prop("bottle_whiskey", Vector3(-2.2, f + 0.95, -6.92), 0.0)
-	_prop("stool", Vector3(-1.6, f, -6.6), 0.5, Vector3(0.36, 0.5, 0.36))
+	# an upturned barrel used as a table, with a bottle and a stool; off the stair-foot -> arch walk (z -7..-8.5),
+	# it stood right across it (owner playtest 2026-12-14)
+	_prop("barrel_v2", Vector3(-2.6, f, -5.7), 0.0, Vector3(0.65, 0.95, 0.65))
+	_prop("bottle_wine", Vector3(-2.68, f + 0.95, -5.75), 0.0)
+	_prop("bottle_whiskey", Vector3(-2.5, f + 0.95, -5.62), 0.0)
+	_prop("stool", Vector3(-1.95, f, -5.35), 0.5, Vector3(0.36, 0.5, 0.36))
 	for s: Array in SHELVES:
 		var it := Interactable.make(Vector3(1.6, 2.1, 0.42), Vector3(0, 1.05, 0))
 		it.name = "StockShelf"

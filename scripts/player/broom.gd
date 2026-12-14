@@ -79,7 +79,7 @@ static func use(p: Player) -> String:
 			var i := Stains.find(Game.stains, at)
 			if i >= 0:
 				result = "clean" if Game.scrub_stain(i, Stains.SCRUB) else "scrub"
-				FX.burst(p.get_tree(), "foam", at + Vector3(0, 0.05, 0))
+				FX.burst(p.get_tree(), "sweep", at + Vector3(0, 0.05, 0)) # a puff of dust (it was the beer-mug icon)
 	Game.sfx("broom_swish_%d" % randi_range(1, 3), p.global_position + ahead, -6.0 if result in ["scrub", "clean"] else -9.0)
 	if b:
 		b._ready_at = Time.get_ticks_msec() + int(COOLDOWN * 1000)

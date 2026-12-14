@@ -2,6 +2,8 @@
 
 **Veiny forearm (2026-12-14):** `RideArm` (scripts/player/ride_arm.gd) on the camera, `Player._ride_arm.step(delta, RideArm.wants(p), horse._phase)`; pose by ELBOW / FIST / KNUCKLES constants, `TAN` tint. Model `ride_arm` in generate_assets.py. Capture `CAPTURE_ONLY=ride_arm`.
 
+**Blocked walks (2026-12-14):** hall tables at x -1.55 / 1.75 (aisle centred on the door, tests aim at x 0.1); `SaloonCellar._prop` gives each solid prop its own StaticBody so PropReact moves the collider with it. Walk checks: test_lot9 `_walkways` / `_pushed_cellar_barrel`.
+
 **Game feel lots 1-7 (2026-12-14):** Story.bank_outcome/inspection_report, scripts/world/inspection.gd, Lasso.slide_move/slip; Contact, Placing, PropReact (scripts/interaction/); SaloonLife + SituationGate, CardDuel (+card_duel_ui), DartsBanter; TalkView.camera_spot/interrupt_open; Surface, AmbienceZones (scripts/audio/); sfx generators tools/audio/sfx_world.py and generate_feel_sfx.py. Tests: test_lot1, test_feel, test_lot34, test_lot57. `SaloonLife.enabled = false` in the test runner. Next: lot 8 (art audit, 8 ending illustrations), lot 9 (playtest build, saves, PLAYTEST_CHECKLIST, 30-min route).
 
 **Round 2 (2026-12-13):** Hotbar (scripts/player/hotbar.gd: `Hotbar.register_tool(id, name_key, visual, use)`), Broom, Stains + `Game.cleanliness()`, CustomerGlass, Darts/Dart (scripts/world/darts.gd), Lasso (scripts/interaction/lasso.gd, `Game.gear`, group `lasso_target` + `on_lassoed`), `Player.activity` locks movement, TalkView (scripts/ui/talk_view.gd; GameUI.open_dialogue & co. use it), town_map.gd rewritten, Snake, TumbleRoll, stove.py. Captures: CAPTURE_ONLY=props|throwing|dialogue|art. Tests: TEST_ONLY=a,b.
