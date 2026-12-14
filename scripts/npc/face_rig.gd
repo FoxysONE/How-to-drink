@@ -19,6 +19,7 @@ const PRESETS := {
 }
 
 var expression := "neutral"
+var mouth := 0.0 ## extra jaw opening on top of the preset (TalkView flaps it with the babble)
 var blink := true ## benches turn it off for stable captures
 var _cur := {}
 var _blink_t := randf_range(1.0, 5.0)
@@ -27,7 +28,7 @@ var _blink_t := randf_range(1.0, 5.0)
 func _target() -> Dictionary:
 	var p: Dictionary = PRESETS.get(expression, {})
 	return {"gaze": p.get("gaze", [Vector2.ZERO, Vector2.ZERO]), "lid": p.get("lid", [0.0, 0.0]), "lid_tilt": p.get("lid_tilt", 0.0),
-		"jaw": p.get("jaw", 0.0), "tilt": p.get("tilt", 0.0), "eye": p.get("eye", 1.0)}
+		"jaw": minf(float(p.get("jaw", 0.0)) + mouth, 1.0), "tilt": p.get("tilt", 0.0), "eye": p.get("eye", 1.0)}
 
 
 ## Blends toward the preset (k = 1 snaps: benches).

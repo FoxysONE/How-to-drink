@@ -1383,4 +1383,74 @@ def anvil():
     p.build()
 
 
+# ---------------------------------------------------------------- first person
+_ARM = [(-0.03, 0.085, 0.075), (0.05, 0.112, 0.095), (0.14, 0.128, 0.104), (0.24, 0.112, 0.088),
+        (0.33, 0.082, 0.062), (0.40, 0.061, 0.046), (0.43, 0.066, 0.05)]
+
+
+def _arm_r(y):
+    """Half width (X) and half depth (Z) of the forearm at y (linear between the _ARM rings)."""
+    for (y0, w0, d0), (y1, w1, d1) in zip(_ARM, _ARM[1:]):
+        if y <= y1:
+            t = max(0.0, (y - y0) / (y1 - y0))
+            return w0 + (w1 - w0) * t, d0 + (d1 - d0) * t
+    return _ARM[-1][1], _ARM[-1][2]
+
+
+def _vein(p, pts, r=0.0085):
+    """A raised vein on the forearm: pts = [(y, angle around the arm), ...] (pi/2 = top, pi = inner side)."""
+    sec = []
+    for i, (y, a) in enumerate(pts):
+        w, d = _arm_r(y)
+        k = 1.0 + 0.02
+        c = (w * k * math.cos(a), y, d * k * math.sin(a))
+        rr = r * 1.35 * (0.45 if i in (0, len(pts) - 1) else 1.0)
+        sec.append((c, rr, rr * 0.8))
+    p.loft("skin_vein", sec, seg=4, side=(0, 0, 1) if abs(math.cos(pts[0][1])) < 0.7 else (1, 0, 0))
+
+
+@asset(budget=3000)
+def ride_arm():
+    """The rider's right forearm, gripping the reins (owner request 2026-12-14: the "huge veiny forearm while
+    driving" meme, shown at a gallop). First-person only: elbow at the origin, the arm runs along +Y (front),
+    knuckles up (+Z), the fist around y = 0.49 with the reins through it. Held by scripts/player/ride_arm.gd."""
+    p = Part("ride_arm")
+    p.loft("skin", [((0, y, 0), w, d) for y, w, d in _ARM], seg=10)
+    # the muscles: a big brachioradialis ridge on top, the flexor mass on the inner side
+    p.loft("skin", [((-0.02, 0.0, 0.03), 0.04, 0.03), ((-0.035, 0.1, 0.062), 0.07, 0.055),
+                    ((-0.03, 0.2, 0.05), 0.06, 0.045), ((-0.015, 0.31, 0.03), 0.03, 0.02)], seg=8)
+    p.loft("skin_shade", [((-0.06, 0.02, -0.01), 0.035, 0.04), ((-0.085, 0.12, -0.005), 0.05, 0.06),
+                          ((-0.065, 0.24, 0.0), 0.04, 0.045), ((-0.035, 0.33, 0.0), 0.02, 0.02)], seg=8)
+    p.loft("skin", [((0.05, 0.03, 0.02), 0.03, 0.03), ((0.075, 0.12, 0.03), 0.05, 0.05),
+                    ((0.06, 0.22, 0.02), 0.035, 0.04), ((0.03, 0.31, 0.01), 0.02, 0.02)], seg=8)
+    # the veins: a main cord snaking up the top, branches across, a fork over the wrist
+    _vein(p, [(0.0, 1.35), (0.07, 1.55), (0.13, 1.4), (0.2, 1.65), (0.27, 1.5), (0.34, 1.7), (0.4, 1.6)], 0.011)
+    _vein(p, [(0.02, 2.05), (0.09, 2.25), (0.16, 2.1), (0.23, 2.35), (0.3, 2.2), (0.37, 2.4)], 0.01)
+    _vein(p, [(0.13, 1.42), (0.17, 1.75), (0.2, 2.05), (0.24, 2.33)], 0.008)
+    _vein(p, [(0.04, 1.0), (0.1, 1.15), (0.16, 1.02), (0.22, 1.2), (0.29, 1.12)], 0.009)
+    _vein(p, [(0.27, 1.5), (0.31, 1.25), (0.36, 1.15)], 0.007)
+    _vein(p, [(0.06, 2.6), (0.13, 2.75), (0.21, 2.6), (0.28, 2.8)], 0.008)
+    # the rolled shirt sleeve at the elbow
+    p.loft("shirt", [((0, -0.16, 0), 0.13, 0.115), ((0, -0.04, 0), 0.135, 0.12), ((0, -0.01, 0), 0.125, 0.11)], seg=10)
+    p.loft("shirt", [((0, -0.07, 0), 0.142, 0.128), ((0, -0.03, 0), 0.142, 0.128)], seg=10)
+    # the fist, knuckles up, palm down
+    p.add("box", "skin", (0.0, 0.485, 0.01), (0.13, 0.11, 0.1))
+    for i, x in enumerate((-0.045, -0.015, 0.015, 0.045)):
+        dy = (0.0, 0.006, 0.004, -0.004)[i]
+        p.add("box", "skin", (x, 0.548 + dy, -0.005), (0.029, 0.05, 0.088))  # curled fingers
+        p.add("box", "skin_shade", (x, 0.528 + dy, 0.058), (0.026, 0.03, 0.016))  # knuckle bumps
+    p.loft("skin", [((-0.065, 0.44, 0.0), 0.026, 0.026), ((-0.075, 0.49, 0.025), 0.022, 0.022),
+                    ((-0.05, 0.535, 0.04), 0.019, 0.017), ((-0.025, 0.55, 0.04), 0.015, 0.013)], seg=6)  # thumb over
+    for x0, x1 in ((-0.03, -0.01), (0.02, 0.035)):
+        p.loft("skin_vein", [((x0, 0.44, 0.057), 0.004, 0.003), ((x0 + 0.005, 0.47, 0.064), 0.007, 0.005),
+                             ((x1, 0.51, 0.064), 0.004, 0.003)], seg=4, side=(1, 0, 0))
+    # the reins through the fist, falling away forward to the bit on both sides
+    p.add("box", "leather", (-0.01, 0.55, -0.03), (0.24, 0.022, 0.014), bevel=-1)
+    p.loft("leather", [((-0.12, 0.55, -0.03), 0.012, 0.005), ((-0.17, 0.62, -0.12), 0.012, 0.005),
+                       ((-0.2, 0.78, -0.28), 0.012, 0.005), ((-0.22, 1.05, -0.42), 0.012, 0.005)], seg=4)
+    p.loft("leather", [((0.11, 0.55, -0.03), 0.012, 0.005), ((0.15, 0.63, -0.13), 0.012, 0.005),
+                       ((0.17, 0.8, -0.3), 0.012, 0.005), ((0.16, 1.05, -0.44), 0.012, 0.005)], seg=4)
+    p.build()
+
+
 run()

@@ -28,6 +28,14 @@ const LEAD_SPEED := 5.0
 const GRAVITY := 9.8
 const ROPE_R := 0.013
 const ROPE_COLOR := Color("d8b878")
+const LEAD_RADIUS := 0.35 ## a led creature's body, swept along the ground (slide_move): it never walks through a wall
+const LEAD_BODY_Y := 0.95 ## centre of that upright cylinder (LEAD_BODY_H tall: steps under 0.45 m pass under it)
+const LEAD_BODY_H := 1.0
+const SKIN := 0.06        ## gap kept between a led body and a wall (see slide_move)
+const LEAD_MASK := 1 | 16 ## world + doorways (Player.MOUNT_BLOCK): a led horse or cow stays outside
+const SNAG_TIME := 1.5    ## seconds the rope may stay across a wall before it slips off
+const SLIP_DROP := 2.5    ## height between the owner and what they lead past which the rope slips (cellar, upstairs)
+const HORSE_SAVE := 1.0   ## a led horse's position goes to the save this often
 
 var player: Player
 var state := State.IDLE
@@ -48,6 +56,8 @@ var _coil: Node3D
 var _segs: Array[MeshInstance3D] = []
 var _candidates: Array[Node3D] = []
 var _girth := 0.2
+var _snag := 0.0 ## seconds the rope has been blocked by a wall while leading
+var _save_t := 0.0
 
 
 func _ready() -> void:
@@ -55,6 +65,8 @@ func _ready() -> void:
 	while n and not n is Player:
 		n = n.get_parent()
 	player = n as Player
+	add_to_group("lasso") # Cutscene lets go of whatever is led
+	Game.day_ended.connect(_on_day_ended)
 	_coil = load("res://assets/models/lasso.glb").instantiate()
 	_coil.scale = Vector3.ONE * 0.32
 	_coil.rotation = Vector3(0.25, PI + 0.5, 0.0) # the coil's face toward the eye
@@ -81,6 +93,10 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_let_go()
+
+
+func _on_day_ended(_report: Dictionary) -> void: # closing time: whatever was led stays where it stands
+	retract()
 
 
 ## Where the rope leaves the hand (world).
@@ -152,6 +168,7 @@ func _let_go() -> void:
 			Game.set_horse(h.global_position, h.rotation.y, "")
 	target = null
 	lead = false
+	_snag = 0.0
 
 
 ## Every node the loop can close on, near the player's world (once per throw).
@@ -187,6 +204,16 @@ static func catch_point(t: Node3D) -> Vector3:
 	return p + Vector3.UP * float(t.get_meta("lasso_height", 1.0))
 
 
+## The led body's sweep radius: the head pokes ahead of the centre (a horse's neck 0.85 m, a cow's 0.55 m),
+## so it stays out of the wall too.
+static func _lead_radius(t: Node3D) -> float:
+	if t is Horse:
+		return 0.85
+	if t is Animal and (t as Animal).kind in Animal.LASSO_KINDS:
+		return 0.55
+	return LEAD_RADIUS
+
+
 func _girth_of(t: Node3D) -> float:
 	if t is Horse:
 		return 0.24
@@ -198,6 +225,8 @@ func _girth_of(t: Node3D) -> float:
 func _physics_process(delta: float) -> void:
 	if player == null:
 		return
+	if player.held != "lasso" and state in [State.FLY, State.CAUGHT, State.LANDED]: # put away, or mounted: let go
+		retract()
 	match state:
 		State.SPIN:
 			_spin_t += delta
@@ -311,7 +340,8 @@ func _catch(t: Node3D) -> void:
 	caught.emit(t)
 
 
-## The robber running off with the gold: roped, he goes down in the street. Same result as a won duel.
+## The robber running off with the gold: roped, he goes down in the street. The robbery is stopped, but it is
+## no won duel: the method is "lasso" (its own bounty, reputation, sheriff line and achievement).
 func _rope_gentleman(g: BankRobbery.Gentleman) -> void:
 	var rob := g.rob
 	g.process_mode = Node.PROCESS_MODE_DISABLED # his run (a tween bound to him) stops dead
@@ -319,8 +349,7 @@ func _rope_gentleman(g: BankRobbery.Gentleman) -> void:
 		create_tween().tween_property(g.visual, "rotation:x", -PI / 2.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	if g.tag:
 		g.tag.text = tr("GENT_ROPED")
-	rob.duel_won = true
-	rob.finish(Story.bank_outcome(Story.bank_preps(Game.story, Game.day), true))
+	rob.finish(Story.bank_outcome(Story.bank_preps(Game.story, Game.day), false, "lasso"), "lasso")
 
 
 func _hold(delta: float) -> void:
@@ -334,15 +363,27 @@ func _hold(delta: float) -> void:
 		var to := player.global_position - target.global_position
 		to.y = 0.0
 		var d := to.length()
-		if d > MAX_LEN + 4.0: # left far behind (a door, a teleport): the rope slips
-			retract()
+		if d > MAX_LEN + 4.0 or absf(player.global_position.y - target.global_position.y) > SLIP_DROP: # left behind (a teleport, the cellar)
+			slip()
 			return
+		if rope_blocked(): # a wall between the hand and the neck: it holds a moment, then slips off
+			_snag += delta
+			if _snag > SNAG_TIME:
+				slip()
+				return
+		else:
+			_snag = maxf(0.0, _snag - delta * 2.0)
 		if d > LEAD:
 			var sp := minf((d - LEAD) * 2.5, LEAD_SPEED)
-			target.global_position += to / d * sp * delta
+			slide_move(target, to / d * sp * delta, LEAD_MASK, _lead_radius(target))
 			target.rotation.y = lerp_angle(target.rotation.y, atan2(-to.x, -to.z), clampf(delta * 5.0, 0.0, 1.0))
 			if target is Horse:
 				(target as Horse).gait_speed = maxf((target as Horse).gait_speed, sp)
+		if target is Horse: # a save made while leading puts it where it is now
+			_save_t += delta
+			if _save_t >= HORSE_SAVE:
+				_save_t = 0.0
+				Game.set_horse(target.global_position, target.rotation.y, "")
 		if target is Animal: # it stays roped instead of wandering off
 			(target as Animal)._walking = false
 			(target as Animal)._idle = maxf((target as Animal)._idle, 1.0)
@@ -350,6 +391,83 @@ func _hold(delta: float) -> void:
 		_timer -= delta
 		if _timer <= 0.0:
 			retract()
+
+
+## The rope slips off what it held (a wall in the way, the owner gone through a door or down the cellar).
+func slip() -> void:
+	if target and is_instance_valid(target):
+		Game.sfx("whoosh", loop_pos, -10.0, 1.3)
+		Game.notify_minor(tr("NOTE_LASSO_SLIPPED"))
+	retract()
+
+
+## True when the world (layer 1) cuts the line between the hand and the catch point.
+func rope_blocked() -> bool:
+	if target == null or not is_instance_valid(target) or not is_inside_tree():
+		return false
+	var c := catch_point(target)
+	if c == Vector3.INF:
+		return false
+	var q := PhysicsRayQueryParameters3D.create(hand(), c, 1, [player.get_rid()])
+	return not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+## Moves `t` (a led Node3D: horse, cow) by the flat `motion` like a sliding body: an upright cylinder (`radius`,
+## LEAD_BODY_H tall at LEAD_BODY_Y, clear of the ground) is swept against the world and the doorways (LEAD_MASK); on a hit the rest of the motion slides
+## along the wall. Whatever it already overlaps (a post it stands against) is ignored so it can get out; everything
+## else still blocks. Returns the move done.
+static func slide_move(t: Node3D, motion: Vector3, mask := LEAD_MASK, radius := LEAD_RADIUS) -> Vector3:
+	motion.y = 0.0
+	if motion.length() < 0.00001 or not t.is_inside_tree():
+		return Vector3.ZERO
+	var space := t.get_world_3d().direct_space_state
+	var q := PhysicsShapeQueryParameters3D.new()
+	var body := CylinderShape3D.new()
+	body.radius = radius
+	body.height = LEAD_BODY_H
+	q.shape = body
+	q.collision_mask = mask
+	var ex: Array[RID] = []
+	for n: Node in t.find_children("*", "CollisionObject3D", true, false):
+		ex.append((n as CollisionObject3D).get_rid())
+	q.exclude = ex
+	var start := t.global_position + Vector3.UP * LEAD_BODY_Y
+	body.radius = maxf(radius - 0.08, 0.05) # really inside (not just touching after the last slide)
+	q.transform = Transform3D(Basis(), start)
+	for hit: Dictionary in space.intersect_shape(q, 8):
+		ex.append(hit.rid)
+	body.radius = radius
+	q.exclude = ex
+	var moved := Vector3.ZERO
+	var left := motion
+	for i in 3:
+		q.transform = Transform3D(Basis(), start + moved)
+		q.motion = left
+		var r := space.cast_motion(q)
+		var safe := float(r[0]) if r.size() > 0 else 1.0
+		if safe >= 1.0:
+			moved += left
+			break
+		# stop a skin short: a cast starting in contact ignores what it touches (it would walk through next frame)
+		var kept := maxf(0.0, safe - SKIN / left.length())
+		var hit_at := start + moved + left * float(r[1])
+		moved += left * kept
+		q.transform = Transform3D(Basis(), hit_at)
+		q.motion = Vector3.ZERO
+		var info := space.get_rest_info(q)
+		if info.is_empty():
+			break
+		var nrm: Vector3 = info.normal
+		nrm.y = 0.0
+		if nrm.length() < 0.01:
+			break
+		nrm = nrm.normalized()
+		left *= 1.0 - kept
+		left -= nrm * left.dot(nrm)
+		if left.length() < 0.0001:
+			break
+	t.global_position += moved
+	return moved
 
 
 # ------------------------------------------------------------------ rope

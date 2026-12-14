@@ -15,7 +15,12 @@ var velocity := Vector3.ZERO
 var flying := false
 var stuck_in: Object = null
 var exclude: Array[RID] = []
+var trail := true ## a faint dotted wake while flying (owner lot 3: readable flight)
 var _age := 0.0
+var _dot_t := 0.0
+var _wobble := 0.0 ## seconds of quiver left after biting in
+var _rest: Basis
+static var _dot_mesh: SphereMesh
 
 
 static func make(flights := Color("a4452c")) -> Dart:
@@ -46,6 +51,37 @@ func _face(dir: Vector3) -> void:
 func _physics_process(delta: float) -> void:
 	if flying:
 		step(delta)
+		_drop_dot(delta)
+	elif _wobble > 0.0: # the flights quiver after the point bites, dying out fast
+		_wobble = maxf(0.0, _wobble - delta)
+		var k := _wobble / 0.45
+		global_basis = _rest * Basis(Vector3.RIGHT, sin(_wobble * 55.0) * 0.09 * k) * Basis(Vector3.UP, cos(_wobble * 47.0) * 0.06 * k)
+
+
+## A tiny cream dot left behind every few centimetres of flight; it shrinks away in a third of a second.
+func _drop_dot(delta: float) -> void:
+	_dot_t -= delta
+	if not trail or _dot_t > 0.0 or not is_inside_tree():
+		return
+	_dot_t = 0.02
+	if _dot_mesh == null:
+		_dot_mesh = SphereMesh.new()
+		_dot_mesh.radius = 0.0045
+		_dot_mesh.height = 0.009
+		_dot_mesh.radial_segments = 6
+		_dot_mesh.rings = 3
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = Color("efe3c8")
+		_dot_mesh.material = m
+	var dot := MeshInstance3D.new()
+	dot.mesh = _dot_mesh
+	dot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	get_parent().add_child(dot)
+	dot.global_position = global_transform * Vector3(0, 0, 0.13) # at the flights
+	var tw := dot.create_tween()
+	tw.tween_property(dot, "scale", Vector3.ONE * 0.05, 0.32).set_ease(Tween.EASE_IN)
+	tw.tween_callback(dot.queue_free)
 
 
 ## One integration step; true when the dart landed (or gave up) during it.
@@ -77,6 +113,8 @@ func step(delta: float) -> bool:
 	else: # the point bites along its flight line, the flights a little low from the arc
 		_face(velocity)
 		global_position = at + velocity.normalized() * EMBED
-		Game.sfx("thud", at, -8.0, randf_range(1.7, 2.0))
+		_rest = global_basis
+		_wobble = 0.45
+		Game.sfx("thud", at, -6.0, randf_range(1.35, 1.55)) # a dull thunk; Darts adds the clatter of a miss
 	landed.emit(self, at, stuck_in)
 	return true

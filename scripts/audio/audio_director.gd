@@ -13,6 +13,7 @@ var _lp: AudioEffectLowPassFilter
 var _reverb: AudioEffectReverb
 var _night_piece := false
 var _check := 0.0
+var zones: AmbienceZones
 
 
 func _ready() -> void:
@@ -26,6 +27,10 @@ func _ready() -> void:
 	_add_effect("Ambience", _lp)
 	_add_effect("SFX", _reverb)
 	Game.leveled_up.connect(func(_l: int) -> void: Game.sfx("success", null, -4.0))
+	zones = AmbienceZones.new() # room tone per building and hour (scripts/audio/ambience_zones.gd)
+	zones.name = "AmbienceZones"
+	zones.world = world
+	add_child(zones)
 
 
 func _exit_tree() -> void: # the buses outlive the world: remove our effects so they never stack
@@ -46,7 +51,7 @@ func _process(delta: float) -> void:
 	if world == null or world.player == null:
 		return
 	var p := world.player.global_position
-	inside = Furniture.ROOM.grow(0.6).has_point(Vector2(p.x, p.z)) and p.y < 3.0
+	inside = (Furniture.ROOM.grow(0.6).has_point(Vector2(p.x, p.z)) and p.y < 3.0) or AmbienceZones.is_inside(zones.zone)
 	_lp.cutoff_hz = lerpf(_lp.cutoff_hz, 1500.0 if inside else 20000.0, minf(delta * 4.0, 1.0))
 	_reverb.wet = lerpf(_reverb.wet, 0.14 if inside else 0.0, minf(delta * 4.0, 1.0))
 	_check -= delta

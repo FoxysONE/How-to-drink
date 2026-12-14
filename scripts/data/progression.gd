@@ -46,6 +46,7 @@ const ACHIEVEMENTS := {
 	"old_timer": ["ACH_YEAR", "ACH_YEAR_DESC", "days", 150, "customers", 500],
 	"legend_rank": ["ACH_MAXLEVEL", "ACH_MAXLEVEL_DESC", "level", 30, "saloon", 600],
 	"everyones_friend": ["ACH_FRIENDS", "ACH_FRIENDS_DESC", "friends", 6, "customers", 300],
+	"rope_justice": ["ACH_ROPE", "ACH_ROPE_DESC", "bank_lasso", 1, "cowboy", 50], ## the bank robber stopped with the lasso
 }
 
 

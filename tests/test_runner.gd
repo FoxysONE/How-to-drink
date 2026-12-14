@@ -17,6 +17,7 @@ func check(cond: bool, msg: String) -> void:
 
 func _ready() -> void:
 	await get_tree().process_frame
+	SaloonLife.enabled = false # random situations stay out of the other tests (test_lot34 drives them by hand)
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
 		test_day_cycle, test_story, test_tonic, test_tornado, test_robberies, test_world_and_nav, test_buildings, test_town_layout, test_town_sim, test_interaction, test_characters, test_duel, test_character_protos, test_head_gaze, test_customer_flow, test_incident, test_audio_director, test_build_mode, test_staff, test_full_day, test_story_world, test_raid_world, test_tonic_world, test_tornado_world, test_robbery_world, test_act4, test_fair, test_fair_world, test_act4_world, test_ui_panels, test_warm_look, test_cutscene_gives_back_pause, test_free_play, test_playtest_tools, test_upstairs, test_town_growth, test_horse, test_money_sinks, test_game_feel, test_step_up, test_playtest_fixes, test_tray_drink_dominoes]
 	tests.append(test_mine) # La Mine de Dusty Spur (scripts/world/mine.gd)
@@ -26,6 +27,10 @@ func _ready() -> void:
 	tests.append(test_talk_map) # in-world conversation and the drawn town map (tests/test_talk_map.gd)
 	tests.append(test_throwing) # darts from the oche, the lasso (tests/test_throwing.gd)
 	tests.append(test_art) # snakes, stove flues, tumbleweed roll, wall bands (tests/test_art.gd)
+	tests.append(test_feel) # lot 26: setting drinks down, tool switch, contact sounds, reactive props (tests/test_feel.gd)
+	tests.append(test_lot34) # darts banter, card room duels, saloon life situations (tests/test_lot34.gd)
+	tests.append(test_lot57) # talk camera in small rooms, interruptions, footsteps by surface, ambience zones (tests/test_lot57.gd)
+	tests.append(test_lot1) # lasso: bank method, led creatures and walls, rope release; hygiene inspection (tests/test_lot1.gd)
 	if OS.get_environment("TEST_ONLY") != "": # TEST_ONLY=test_props,test_mine runs just those
 		var only := OS.get_environment("TEST_ONLY").split(",")
 		tests = tests.filter(func(t: Callable) -> bool: return String(t.get_method()) in only)
@@ -585,7 +590,8 @@ func test_story() -> void:
 	var flags := {"bessie": true}
 	check(Story.bessie_encore(6, flags) >= 0 and Story.bessie_encore(6, {}) == -1 and Story.bessie_encore(4, flags) == -1 and Story.bessie_encore(9, flags) == -1,
 		"Bessie shows up again only the day after a big event")
-	check(Story.inspection_passed(0, false) and not Story.inspection_passed(1, false) and not Story.inspection_passed(0, true), "inspection: zero dirty mugs")
+	check(Story.inspection_passed(0, false) and Story.inspection_passed(1, false) and not Story.inspection_passed(2, false) and not Story.inspection_passed(1, true, 2.0),
+		"inspection: one dirty table is forgiven, two (or a table, mugs and a dirty floor) are not")
 	var s := Story.fresh()
 	check(Story.objective(1, s) == "OBJ_DAY1" and Story.objective(2, s) == "OBJ_TROUBLE" and Story.objective(3, s) == "OBJ_BESSIE"
 		and Story.objective(5, s) == "OBJ_BESSIE", "objectives of the first days")
@@ -3303,6 +3309,26 @@ func test_throwing() -> void:
 	await load("res://tests/test_throwing.gd").new().run(self)
 
 
+## LOT 1 (lasso outcome method, led creatures vs walls, the hygiene inspection from the real saloon): tests/test_lot1.gd.
+func test_lot1() -> void:
+	await load("res://tests/test_lot1.gd").new().run(self)
+
+
+## Lot 34 (game feel: darts, card room, spontaneous situations): tests/test_lot34.gd.
+func test_lot34() -> void:
+	await load("res://tests/test_lot34.gd").new().run(self)
+
+
 ## Owner playtest 1, art pass (B2/B4 bunting and walls, C6 stove and tumbleweed, D3 snakes): tests/test_art.gd.
 func test_art() -> void:
 	await load("res://tests/test_art.gd").new().run(self)
+
+
+## Lots 5 and 7 (game feel): the checks live in tests/test_lot57.gd.
+func test_lot57() -> void:
+	await load("res://tests/test_lot57.gd").new().run(self)
+
+
+## Lot 26 (game feel, reactive props): the checks live in tests/test_feel.gd.
+func test_feel() -> void:
+	await load("res://tests/test_feel.gd").new().run(self)

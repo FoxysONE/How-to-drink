@@ -81,6 +81,8 @@ func _ready() -> void:
 	_build_decor()
 	_build_exterior()
 	SaloonCellar.make(self) # the cellar and card room under the bar (cuts its hatch out of the floor and the ground)
+	if not menu_mode:
+		SaloonLife.make(self) # small unscripted moments: chats, clumsy elbows, rivals, reactions (scripts/world/saloon_life.gd)
 	_apply_upgrades(false)
 	if not menu_mode:
 		sim = TownSim.new()
@@ -133,6 +135,7 @@ func _ready() -> void:
 		add_child(player)
 		player.global_position = Vector3(0, 0.05, -2.8)
 		add_child(Stains.new()) # floor stains (Game.stains), the broom cleans them
+		PropReact.apply(self) # barrels, chairs, lamps, the piano, bells: reactive props (lot 26)
 		_add_horse()
 		for an: Animal in $Animals.get_children():
 			an.player = player

@@ -3945,6 +3945,24 @@
   ],
   "within_budget": true
  },
+ "ride_arm": {
+  "family": "legacy",
+  "tris": 908,
+  "budget": 3000,
+  "size_m": [
+   0.414,
+   0.566,
+   1.212
+  ],
+  "materials": [
+   "leather",
+   "shirt",
+   "skin",
+   "skin_shade",
+   "skin_vein"
+  ],
+  "within_budget": true
+ },
  "riding_horse": {
   "family": "animals",
   "tris": 960,

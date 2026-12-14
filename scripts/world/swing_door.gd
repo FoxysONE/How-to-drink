@@ -4,6 +4,8 @@ extends Node3D
 ## Defaults are the saloon bat-wings; town buildings use full-height `door_leaf` panels
 ## (one leaf below 1.3 m, two above). No colliders, so NPC navigation ignores doors.
 
+signal opened(by: Node3D) ## someone walked through a closed door (shop door bells: PropReact)
+
 const OPEN_ANGLE := 1.35
 
 var width := 1.96          ## opening width (m)
@@ -83,6 +85,8 @@ func _on_enter(b: Node3D) -> void:
 		_push = 1.0 if to_local(b.global_position).z > 0.0 else -1.0
 		if absf(_angle) < 0.3 and (b is Player or _near_player()):
 			Game.sfx("door_creak", global_position, -12.0)
+		if absf(_angle) < 0.3:
+			opened.emit(b)
 	_bodies.append(b)
 
 

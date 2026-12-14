@@ -363,6 +363,8 @@ func finish_day() -> Dictionary:
 
 func next_day(slot := "slot1") -> void:
 	day += 1
+	stains = Stains.overnight(stains) # spills dry out a little every night: no endless chore
+	stains_changed.emit()
 	_story_morning()
 	_begin_prep()
 	roll_event()
@@ -591,6 +593,7 @@ func stat_value(stat: String) -> int:
 		"days": return day
 		"level": return level()
 		"friends": return friendship.values().filter(func(f: float) -> bool: return f >= 1.0).size()
+		"bank_lasso": return 1 if story_flag("bank_by_lasso") else 0
 		"earned": return int(total_stats.get("earned", 0)) + int(stats.get("revenue", 0)) + int(stats.get("tips", 0))
 	return 0
 
@@ -1406,8 +1409,12 @@ func bank_prepare(id: String) -> bool:
 
 ## 17:00 is over (BankRobbery). Stopped: bounty by outcome; the first time also evidence 3, Ezra's confession (signature 4)
 ## and his gratitude (next payment -30 %). Gold gone: low tips for POOR_DAYS days, and (evidence missing) he comes back.
-func bank_robbery_end(outcome: String) -> int:
+## `method`: how he was caught (Story.BANK_METHODS), kept apart from the outcome: flag "bank_by_<method>".
+func bank_robbery_end(outcome: String, method := "") -> int:
 	set_story_flag("bank_%d" % day)
+	if method in Story.BANK_METHODS and outcome != "nothing":
+		set_story_flag("bank_by_" + method)
+		_check_achievements()
 	var bounty: int = Story.BANK_BOUNTY[outcome]
 	change_reputation(Story.BANK_REP[outcome])
 	if outcome == "nothing":

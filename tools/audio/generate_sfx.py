@@ -315,3 +315,8 @@ def snake_hiss(seed):
 # desert snakes (scripts/world/snake.gd): the rattle when they coil, the hiss of the others and the strike
 write("snake_rattle", snake_rattle(620))
 write("snake_hiss", snake_hiss(621))
+
+# talk babble voices, footsteps per surface, building ambiences, desert calls (tools/audio/sfx_world.py)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sfx_world  # noqa: E402
+sfx_world.run(OUT)

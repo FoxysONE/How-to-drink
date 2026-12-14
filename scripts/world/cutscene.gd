@@ -30,6 +30,7 @@ func _ready() -> void:
 	cam.make_current()
 	if world.player.mount: # cutscenes stage the owner on foot
 		world.player.dismount("", true)
+	get_tree().call_group("lasso", "retract") # whatever was led on the rope stays where it stands
 	_player_mode = world.player.process_mode
 	_ui_mode = world.ui.process_mode
 	world.player.process_mode = Node.PROCESS_MODE_DISABLED

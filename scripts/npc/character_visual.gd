@@ -32,6 +32,8 @@ const FACE := {Pose.ANGRY: "annoyed", Pose.CHEER: "surprised", Pose.DRUNK: "drun
 const FACE_RANGE := 14.0 ## beyond this the face rig sleeps (expressions are not readable anyway)
 var face: FaceRig
 var suspend_gaze := false
+var _glance: Node3D ## a short look at something else than the player (glance)
+var _glance_until := 0
 var _idle_anim := "idle" ## one of three idle stances, fixed per person so a crowd does not move in step
 
 
@@ -162,6 +164,10 @@ func _process(delta: float) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if face and player:
 		face.active = global_position.distance_squared_to(player.global_position) < FACE_RANGE * FACE_RANGE
+	if _glance and is_instance_valid(_glance) and _glance.is_inside_tree() and Time.get_ticks_msec() < _glance_until and not (pose in NO_GAZE):
+		_gaze.target = _glance
+		_gaze.active = true
+		return
 	var want := false
 	if player and is_visible_in_tree() and not suspend_gaze and not (pose in NO_GAZE) and global_position.distance_squared_to(player.global_position) < GAZE_RANGE * GAZE_RANGE:
 		var cam: Node3D = player.get("camera")
@@ -171,6 +177,13 @@ func _process(delta: float) -> void:
 	_gaze.active = true # the modifier fades its own weight; target=null releases the head
 	if not want:
 		_gaze.target = null
+
+
+## Turns the head toward `target` for `seconds` instead of the player (SaloonLife: a crash, a dart, a neighbour).
+func glance(target: Node3D, seconds := 2.5) -> void:
+	_glance = target
+	_glance_until = Time.get_ticks_msec() + int(seconds * 1000.0)
+	_gaze_t = 0.0
 
 
 func _set_pose(p: Pose) -> void:

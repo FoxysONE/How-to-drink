@@ -1,3 +1,14 @@
+## 2026-12-14 - Game feel lots 1-7 (owner brief "Game Feel, immersion et interactions emergentes")
+
+- Lot 1: the bank robber caught with the lasso (or the broom) is its own outcome, not a won duel (`Story.bank_outcome(..., caught_by)`, method flag, $40/+0.05), Amos jokes about it, achievement "Rope justice". Led creatures slide along walls and never enter buildings (`Lasso.slide_move`); the rope slips when a wall cuts it, on height changes, cutscenes, day end, mounting. Hygiene inspection scores the real saloon (`Story.inspection_report`, scripts/world/inspection.gd): tables, mugs, broken tables, stains (capped), litter; the inspector's checklist in TalkView, stains glint with the broom, stains fade overnight.
+- Lot 2: contact sounds by material (`Contact`), put a drink down on any table/counter (`Placing`), per-tool select sounds and a short non-blocking switch animation, wooden items splinter on the 3rd hit, metal never breaks.
+- Lot 3: darts trail, quivering flights, clatter on a miss, bigger slate, running HUD score, Lefty walks to the line, 14 banter pools, crowd reactions; card room: three named regulars with their own talk and Twenty-One without betting (`CardDuel`), challenges on chalk slates.
+- Lot 4: `SaloonLife` + `SituationGate` (weights, cooldowns, daily caps): table chats, two running rivalries, memory lines, clumsy customers, seat changes, onlookers, reactions to new furniture, breaking glass and snakes.
+- Lot 5: TalkView camera sweeps for a free spot (never in a wall), eased in/out, wider subtitles, clean interruptions (speaker leaves, shove, fight, cutscene, closing), per-archetype babble voices, faces react to the answer.
+- Lot 6: `PropReact` on 119 props: pushable barrels/crates/carts, chairs that tip, swaying signs, switchable lanterns, a playable piano, church bell rope and shop door bells.
+- Lot 7: footsteps by surface (`Surface`), ambience zones per building and hour (`AmbienceZones`), crows by day, coyote at night, mine/cellar drips.
+- Built by four parallel subagents in one working tree; committed together because their hunks share files.
+
 ## 2026-12-13 - Owner playtest 1, round 2: hotbar, broom and stains, sipping, real darts, lasso, in-world talk, new map, art fixes, snakes
 
 - Hotbar (`Hotbar`, `HotbarUI`): 6 slots, keys 1-6 / wheel: the hand, the tray, the broom, registered tools (lasso).

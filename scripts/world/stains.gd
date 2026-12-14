@@ -18,11 +18,15 @@ const MUD := Color("5a3d26")
 const ROOM := Rect2(-9.2, -15.0, 18.4, 17.6) ## the saloon's ground floor (x, z)
 const HATCH := Rect2(-5.7, -4.9, 1.7, 3.6)   ## the cellar hatch: never stained (it opens)
 const DIRTY_NOTE := 0.8       ## below this cleanliness the owner is told once
+const OVERNIGHT := 0.2        ## dirt a stain loses every night (it dries and wears off: MAX and this keep it no endless chore)
+const HIGHLIGHT := Color(1.0, 0.82, 0.45) ## a faint warm glint on the stains while the broom is in hand
+const HIGHLIGHT_ENERGY := 0.2
 
 var _marks: Array[MeshInstance3D] = []
 var _mud_t := MUD_EVERY * 0.5
 var _cleaner_t := CLEANER_EVERY
 var _noted := false
+var _lit := false ## the broom is in hand: stains glint (where to sweep)
 static var _textures: Array[Texture2D] = []
 
 
@@ -38,6 +42,25 @@ static func cleanliness_of(list: Array) -> float:
 	for s: Dictionary in list:
 		dirt += float(s.get("dirt", 0.0))
 	return clampf(1.0 - DIRT_COST * dirt, MIN_CLEAN, 1.0)
+
+
+## The stains after a night: every one a little fainter, the faintest gone.
+static func overnight(list: Array) -> Array:
+	var out := []
+	for s: Dictionary in list:
+		var e := s.duplicate()
+		e.dirt = float(e.get("dirt", 0.0)) - OVERNIGHT
+		if float(e.dirt) > 0.05:
+			out.append(e)
+	return out
+
+
+## How much dirt is on the floor (a full stain = 1): the hygiene inspection reads it.
+static func total_dirt(list: Array) -> float:
+	var dirt := 0.0
+	for s: Dictionary in list:
+		dirt += float(s.get("dirt", 0.0))
+	return dirt
 
 
 ## A save's stains, checked (bad entries dropped).
@@ -74,9 +97,13 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	var w := get_parent() as SaloonWorld
+	var lit := w != null and is_instance_valid(w.player) and w.player.held == "broom"
+	if lit != _lit:
+		_lit = lit
+		_sync()
 	if Game.phase != Game.Phase.OPEN:
 		return
-	var w := get_parent() as SaloonWorld
 	if w and w.customers and w.customers.get_child_count() > 0:
 		_mud_t -= delta
 		if _mud_t <= 0.0:
@@ -118,6 +145,9 @@ func _sync() -> void:
 		var c := Color(str(s.c)).darkened(0.25)
 		c.a = 0.85 * pow(float(s.dirt), 0.7)
 		mat.albedo_color = c
+		mat.emission_enabled = _lit
+		mat.emission = HIGHLIGHT
+		mat.emission_energy_multiplier = HIGHLIGHT_ENERGY
 		var r := float(s.r)
 		m.position = Vector3(float(s.x), _floor_y(Vector3(float(s.x), 0.0, float(s.z))) + 0.006 + (i % 4) * 0.0008, float(s.z))
 		m.rotation.y = float(key % 628) / 100.0

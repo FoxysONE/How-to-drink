@@ -8,10 +8,35 @@ extends Control
 ## when nothing is left to answer); Escape leaves (GameUI pause -> close_modal). It is GameUI's modal
 ## (adopt_modal), so movement stays locked and every caller's close hook runs as before.
 ## Usage: `var t := TalkView.open(ui, speaker, name, role)`, then `t.say()` / `t.lines()` / `t.set_choices()`.
+## Lot 5 polish: the camera is re-aimed every few frames and eased (no snap in or out); its spot is shape-cast
+## from the speaker's head and must also be in plain view of the player's eye, so it never sits in or behind a
+## wall, a post or a counter (small rooms: it pulls in and widens instead). Each line is babbled in the
+## speaker's own voice (voice_<kind>_N, tools/audio/sfx_world.py, pitched per person) while the jaw flaps; the
+## speaker's face reacts to the answer picked. The talk ends cleanly by itself when the world interrupts it:
+## the speaker walks off or is gone, a fight or a run starts (RUN / DUEL / AIM), the player is shoved or hit
+## away, a cutscene takes the screen, closing time (LAST_CALL / SUMMARY); anyone may call
+## `TalkView.interrupt_open(tree, reason)` (e.g. a thrown object hitting the player).
 
 const FOV := 46.0            ## framing zoom (player camera: 75)
 const EASE_IN := 0.5
-const EASE_OUT := 0.3
+const EASE_OUT := 0.35
+const CAM_RADIUS := 0.16     ## the camera is a ball this big for the wall test (near plane 0.05 never clips)
+const MIN_SHOT := 0.42       ## closest the camera comes to the head (tight corners)
+const REAIM := 0.15          ## seconds between two camera spot searches
+const LEAVE_DIST := 4.5      ## the speaker walked this far off (beyond where they started): the talk is over
+const SHOVE_DIST := 1.1      ## the player was moved this far (shoved, hit, lassoed): the talk is over
+const FIGHT_POSES := [CharacterVisual.Pose.RUN, CharacterVisual.Pose.DUEL, CharacterVisual.Pose.AIM]
+const SUB_W := 860.0         ## subtitle column width (px): about 70 characters a line at the subtitle size
+const FS_LINE := 26
+## Babble voice per character archetype (Archetypes ids); default drawl. Seconds between syllables per voice.
+const VOICE_BY_ARCH := {
+	"sheriff": "gruff", "cowboy": "gruff", "miner": "gruff", "outlaw": "gruff", "farmer": "gruff", "stranger": "gruff",
+	"banker": "posh", "merchant": "posh", "hotelier": "posh",
+	"barber": "chirpy", "shopkeeper": "chirpy", "postal_clerk": "chirpy", "station_clerk": "chirpy", "musician": "chirpy",
+	"undertaker": "wheeze", "preacher": "wheeze",
+}
+const VOICE_GAP := {"gruff": 0.13, "posh": 0.11, "chirpy": 0.085, "drawl": 0.17, "wheeze": 0.16}
+const REACTION := {"danger": "annoyed", "primary": "satisfied", "ghost": "confused"} ## answer tone -> face
 const CAM_DIST := 1.7        ## camera to the speaker's head (never behind the player's eye: the hands hang there)
 const HEAD_FALLBACK := 1.62  ## head height when the speaker has no "head" bone
 const INPUT_GRACE_MS := 200  ## the E press that opened the talk must not also advance it
@@ -32,6 +57,28 @@ var _opts: Array = []        ## current answers: {text, call, disabled, tone}
 var _born := 0
 var _visual: CharacterVisual
 var _set_talk := false       ## we put the speaker in the TALK pose (given back on exit)
+var _blend := 0.0            ## 0 = the player's eye, 1 = the talk shot (tweened, eased)
+var _spot := Vector3.ZERO    ## smoothed camera spot
+var _look := Vector3.ZERO    ## smoothed point looked at
+var _want := Vector3.ZERO    ## last spot found by the search
+var _fov := FOV
+var _reaim := 0.0
+var _player: Player
+var _start := Vector3.ZERO   ## player position when the talk began
+var _leave := LEAVE_DIST
+var _ending := false
+var _watch := false          ## a speaker in the world: watch for interruptions
+var _voice := "drawl"
+var _voice_pitch := 1.0
+var _voice_player: AudioStreamPlayer3D
+var _babble := 0.0
+var _expr_base := ""         ## the face before a reaction ("" = no reaction showing)
+var _expr_t := 0.0
+var _pose0 := -1             ## the speaker's pose when the talk began (an incident may start in a fight pose)
+var _sk: Skeleton3D          ## cached head bone (head_of searches the tree)
+var _bone := -1
+
+signal interrupted(reason: String)
 
 
 ## Opens the conversation with `who` (Resident, Customer, CharacterVisual or any Node3D; null = no camera move).
@@ -57,6 +104,8 @@ static func reuse(u: GameUI, who: Node3D, display_name: String, role := "", kind
 
 func _ready() -> void:
 	_born = Time.get_ticks_msec()
+	add_to_group("talk_view")
+	Game.phase_changed.connect(_on_phase)
 	mouse_filter = Control.MOUSE_FILTER_STOP # a click anywhere advances the line
 
 
@@ -66,7 +115,7 @@ func _build(display_name: String, role: String, role_color: Color) -> void:
 	shade.name = "SubtitleShade"
 	var g := Gradient.new()
 	g.set_color(0, Color(0, 0, 0, 0))
-	g.set_color(1, Color(UITheme.INK, 0.62))
+	g.set_color(1, Color(UITheme.INK, 0.72))
 	var gt := GradientTexture2D.new()
 	gt.gradient = g
 	gt.fill_from = Vector2(0, 0)
@@ -85,8 +134,10 @@ func _build(display_name: String, role: String, role_color: Color) -> void:
 	col.name = "Subtitles"
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_theme_constant_override("separation", UITheme.SP_S)
-	col.anchor_left = 0.18
-	col.anchor_right = 0.82
+	col.anchor_left = 0.5 # a fixed reading width, not a share of the screen: short lines read at a glance
+	col.anchor_right = 0.5
+	col.offset_left = -SUB_W / 2.0
+	col.offset_right = SUB_W / 2.0
 	col.anchor_top = 1.0
 	col.anchor_bottom = 1.0
 	col.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -113,7 +164,7 @@ func _build(display_name: String, role: String, role_color: Color) -> void:
 	note_label.visible = false
 	col.add_child(note_label)
 
-	line = _outlined(UITheme.label("", UITheme.FS_H3, UITheme.CREAM), 9)
+	line = _outlined(UITheme.label("", FS_LINE, UITheme.CREAM), 9)
 	line.name = "Line"
 	line.add_theme_font_override("font", UITheme.body_font(600))
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD
@@ -192,6 +243,7 @@ func _show(text: String, color: Color) -> void:
 	line.visible_ratio = 0.0 # typewriter, short enough not to slow reading
 	_typing = line.create_tween()
 	_typing.tween_property(line, "visible_ratio", 1.0, clampf(text.length() * 0.018, 0.15, 1.1))
+	_babble = 0.0 if color != UITheme.MUTED else INF # narration (muted) is not spoken
 	_refresh_choices()
 
 
@@ -274,6 +326,7 @@ func pick(i: int) -> void:
 	if i < 0 or i >= _opts.size() or bool(_opts[i].get("disabled", false)):
 		return
 	Game.sfx("ui_click")
+	react(String(_opts[i].get("tone", "")))
 	var cb: Callable = _opts[i].call
 	if cb.is_valid():
 		cb.call()
@@ -326,13 +379,86 @@ static func _visual_of(n: Node) -> CharacterVisual:
 	return v as CharacterVisual if v is CharacterVisual else null
 
 
+## Where the talk camera stands to frame `head` for a viewer at `eye`: a head-and-shoulders shot from the
+## player's side, a little off-axis. Each candidate (off-axis right, left, wider, straight) is a ball swept
+## from the head outwards (it stops short of any wall, post or shelf); it must also see the player's eye
+## (so the eased move from the eye never crosses anything). The longest free shot wins; nothing free at
+## all (a counter between them, a broom cupboard) -> the player's own eye, a free spot by definition.
+static func camera_spot(space: PhysicsDirectSpaceState3D, head: Vector3, eye: Vector3, exclude: Array[RID] = []) -> Vector3:
+	var flat := Vector3(eye.x - head.x, 0, eye.z - head.z)
+	var dist := flat.length()
+	if dist < 0.05:
+		return eye
+	var dir := flat / dist
+	var right := (-dir).cross(Vector3.UP).normalized()
+	var reach := clampf(dist - 0.05, MIN_SHOT, CAM_DIST)
+	var ball := SphereShape3D.new()
+	ball.radius = CAM_RADIUS
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = ball
+	q.collision_mask = 1
+	q.exclude = exclude
+	q.transform = Transform3D(Basis(), head)
+	var best := eye
+	var best_len := 0.0
+	for side: float in [0.14, -0.14, 0.4, -0.4, 0.0]:
+		var aim := (dir + right * side / reach + Vector3.UP * 0.03).normalized()
+		q.motion = aim * reach
+		var frac := space.cast_motion(q)
+		var free := reach * frac[0]
+		if free < MIN_SHOT or free <= best_len + 0.05:
+			continue
+		var spot := head + aim * free
+		var r := PhysicsRayQueryParameters3D.create(eye, spot, 1, exclude)
+		if not space.intersect_ray(r).is_empty():
+			continue
+		best = spot
+		best_len = free
+		if free > reach * 0.92: # (almost) the full shot: good enough
+			break
+	if best_len == 0.0:
+		return eye + (head - eye).normalized() * 0.05
+	return best
+
+
+## Same head-and-shoulders framing when the camera has to sit closer (a seated guest, a tight corner): widen to match.
+static func fov_for(spot: Vector3, head: Vector3) -> float:
+	return clampf(rad_to_deg(2.0 * atan(tan(deg_to_rad(FOV) / 2.0) * CAM_DIST / maxf(spot.distance_to(head), 0.3))), FOV, 72.0)
+
+
+## head_of with the bone cached (the camera follows it every frame).
+func _head() -> Vector3:
+	if _sk == null and _visual and is_instance_valid(_visual):
+		for sk: Skeleton3D in _visual.find_children("*", "Skeleton3D", true, false):
+			if sk.find_bone("head") >= 0:
+				_sk = sk
+				_bone = sk.find_bone("head")
+				break
+	if _sk and is_instance_valid(_sk):
+		return _sk.global_transform * _sk.get_bone_global_pose(_bone).origin + Vector3.UP * 0.1
+	return speaker.global_position + Vector3.UP * HEAD_FALLBACK
+
+
+func _exclude() -> Array[RID]:
+	var ex: Array[RID] = []
+	if speaker is CollisionObject3D:
+		ex.append((speaker as CollisionObject3D).get_rid())
+	if _player:
+		ex.append(_player.get_rid())
+	return ex
+
+
 ## The camera the conversation looks through, eased from the player's eye to a close shot of the head.
 func _frame() -> void:
 	var p: Player = ui.world.player if ui.world else null
 	if speaker == null or not is_instance_valid(speaker) or not speaker.is_inside_tree() or p == null or not p.camera.current:
 		return
+	_player = p
+	_watch = true
+	_start = p.global_position
 	var head := head_of(speaker)
 	var eye := p.camera.global_position
+	_leave = maxf(LEAVE_DIST, Vector2(head.x - eye.x, head.z - eye.z).length() + 2.0)
 	cam = Camera3D.new()
 	cam.name = "TalkCamera"
 	cam.fov = p.camera.fov
@@ -340,32 +466,21 @@ func _frame() -> void:
 	ui.world.add_child(cam)
 	cam.global_transform = p.camera.global_transform
 	cam.make_current()
-	# the player turns to the speaker, so handing the view back lands on them
+	# the player turns to the speaker (hidden behind our camera), so handing the view back lands on them
 	var to := head - p.global_position
 	p.rotation.y = atan2(-to.x, -to.z)
 	var flat := Vector3(eye.x - head.x, 0, eye.z - head.z)
-	var dist := flat.length()
-	var dir := flat / dist if dist > 0.05 else -speaker.global_basis.z
-	var pitch := clampf(atan2(head.y - 0.1 - eye.y, maxf(dist, 0.3)), -0.7, 0.7)
+	var pitch := clampf(atan2(head.y - 0.1 - eye.y, maxf(flat.length(), 0.3)), -0.7, 0.7)
 	p.set("_pitch", pitch)
 	p.camera.rotation.x = pitch
 	_turn_speaker(p)
-	var fwd := -dir
-	var right := fwd.cross(Vector3.UP).normalized()
-	var pos := head + dir * clampf(dist - 0.05, 0.45, CAM_DIST) + right * 0.14 + Vector3.UP * 0.04
-	var q := PhysicsRayQueryParameters3D.create(head, pos, 1) # never through a wall or a counter post
-	if speaker is CollisionObject3D:
-		q.exclude = [(speaker as CollisionObject3D).get_rid()]
-	var hit := speaker.get_world_3d().direct_space_state.intersect_ray(q)
-	if hit: # something in the way (a table, a post): shoot from the player's own eye, always a free spot
-		pos = eye + (head - eye).normalized() * 0.05
-	var look := head - Vector3.UP * 0.14 # head a little above the middle: the subtitles sit under the chin
-	var target := Transform3D(Basis.looking_at(look - pos, Vector3.UP), pos)
-	var tw := cam.create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tw.tween_property(cam, "global_transform", target, EASE_IN)
-	# same head-and-shoulders framing when the camera has to sit closer (a seated guest, a tight corner): widen to match
-	var fov := clampf(rad_to_deg(2.0 * atan(tan(deg_to_rad(FOV) / 2.0) * CAM_DIST / maxf(pos.distance_to(head), 0.3))), FOV, 72.0)
-	tw.tween_property(cam, "fov", fov, EASE_IN)
+	_want = camera_spot(speaker.get_world_3d().direct_space_state, head, eye, _exclude())
+	_spot = _want
+	_look = head - Vector3.UP * 0.14
+	_fov = fov_for(_spot, head)
+	_reaim = REAIM
+	_apply()
+	create_tween().tween_property(self, "_blend", 1.0, EASE_IN).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 ## Faces the player and plays the talk gesture (a seated person keeps their seat and just talks).
@@ -377,14 +492,164 @@ func _turn_speaker(p: Player) -> void:
 		var d := p.global_position - speaker.global_position
 		if Vector2(d.x, d.z).length() > 0.2:
 			var yaw := atan2(-d.x, -d.z) # model front = -Z
-			speaker.create_tween().tween_property(speaker, "rotation:y", speaker.rotation.y + wrapf(yaw - speaker.rotation.y, -PI, PI), 0.35)
+			speaker.create_tween().tween_property(speaker, "rotation:y", speaker.rotation.y + wrapf(yaw - speaker.rotation.y, -PI, PI), 0.35) \
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	if _visual and _visual.pose == CharacterVisual.Pose.STAND:
 		_visual.pose = CharacterVisual.Pose.TALK
 		_set_talk = true
+	var arch := String(_visual.look.get("arch", "")) if _visual else ""
+	_voice = voice_for(arch)
+	_voice_pitch = 0.9 + float(absi(hash(name_label.text if name_label else arch)) % 21) / 100.0 # one fixed pitch per person
+	_pose0 = _visual.pose if _visual else -1
 
 
-## Hands the view back to the player's eye (eased) unless something else took the screen meanwhile.
+## The babble voice of a character archetype.
+static func voice_for(arch: String) -> String:
+	return VOICE_BY_ARCH.get(arch, "drawl")
+
+
+## The camera this frame: the player's eye blended (eased) into the talk shot.
+func _apply() -> void:
+	if cam == null or _player == null or not is_instance_valid(_player):
+		return
+	var shot := Transform3D(Basis.looking_at(_look - _spot, Vector3.UP), _spot)
+	cam.global_transform = _player.camera.global_transform.interpolate_with(shot, _blend)
+	cam.fov = lerpf(_player.camera.fov, _fov, _blend)
+
+
+func _process(delta: float) -> void:
+	if _ending:
+		return
+	if _watch:
+		if _interrupted():
+			return
+		_babble_step(delta)
+	if cam == null or not is_instance_valid(cam) or not cam.is_inside_tree():
+		return
+	var head := _head()
+	_reaim -= delta
+	if _reaim <= 0.0: # the speaker turns, sways, sits: follow, softly
+		_reaim = REAIM
+		_want = camera_spot(speaker.get_world_3d().direct_space_state, head, _player.camera.global_position, _exclude())
+	var k := 1.0 - exp(-5.0 * delta)
+	_spot = _spot.lerp(_want, k)
+	_look = _look.lerp(head - Vector3.UP * 0.14, 1.0 - exp(-7.0 * delta))
+	_fov = lerpf(_fov, fov_for(_want, head), k)
+	_apply()
+
+
+# ---------------------------------------------------------------- interruptions
+## Ends the talk now (the callers' close hooks run as for Escape). `reason` (translated) is told to the player.
+func interrupt(reason := "") -> void:
+	if _ending or is_queued_for_deletion():
+		return
+	_ending = true
+	interrupted.emit(reason)
+	if reason != "":
+		Game.notify(reason)
+	if ui and ui._modal == self:
+		ui.close_modal()
+
+
+## Ends whatever conversation is open (true if there was one): for events that cut a talk short.
+static func interrupt_open(tree: SceneTree, reason := "") -> bool:
+	for n: Node in tree.get_nodes_in_group("talk_view"):
+		var t := n as TalkView
+		if t and not t._ending and not t.is_queued_for_deletion():
+			t.interrupt(reason)
+			return true
+	return false
+
+
+## The world cut in: returns true when the talk was ended.
+func _interrupted() -> bool:
+	if not is_instance_valid(speaker) or not speaker.is_inside_tree():
+		interrupt()
+		return true
+	if not is_instance_valid(_player) or not _player.is_inside_tree():
+		interrupt()
+		return true
+	if cam and is_instance_valid(cam) and not cam.current and _blend > 0.0:
+		interrupt() # a cutscene or a duel took the screen
+		return true
+	var d := speaker.global_position - _player.global_position
+	if Vector2(d.x, d.z).length() > _leave:
+		interrupt(tr("TALK_INT_LEFT"))
+		return true
+	if _player.global_position.distance_to(_start) > SHOVE_DIST:
+		interrupt(tr("TALK_INT_HIT"))
+		return true
+	if _visual and is_instance_valid(_visual) and _visual.pose in FIGHT_POSES and _visual.pose != _pose0:
+		interrupt(tr("TALK_INT_FIGHT"))
+		return true
+	return false
+
+
+func _on_phase(phase: int) -> void:
+	if phase == Game.Phase.LAST_CALL or phase == Game.Phase.SUMMARY:
+		interrupt(tr("TALK_INT_CLOSING"))
+
+
+# ---------------------------------------------------------------- voice and face
+## While a line types out: a babbled syllable every few letters (spaces and punctuation are pauses), jaw open.
+func _babble_step(delta: float) -> void:
+	var face: FaceRig = _visual.face if _visual and is_instance_valid(_visual) else null
+	if face:
+		face.mouth = move_toward(face.mouth, 0.0, delta * 3.5)
+	if _expr_base != "":
+		_expr_t -= delta
+		if _expr_t <= 0.0 and face:
+			face.expression = _expr_base
+			_expr_base = ""
+	if _babble == INF or _typing == null or not _typing.is_running():
+		return
+	_babble -= delta
+	if _babble > 0.0:
+		return
+	_babble = VOICE_GAP.get(_voice, 0.15) * randf_range(0.9, 1.15)
+	var i := clampi(int(line.visible_ratio * line.text.length()), 0, maxi(line.text.length() - 1, 0))
+	var ch := line.text.substr(i, 1)
+	if ch == "" or " .,!?;:-'\"".contains(ch):
+		return # a beat of silence
+	if _voice_player == null:
+		_voice_player = AudioStreamPlayer3D.new()
+		_voice_player.name = "TalkVoice"
+		_voice_player.bus = "SFX"
+		_voice_player.unit_size = 3.0
+		_voice_player.max_distance = 14.0
+		_voice_player.volume_db = -9.0
+		_voice_player.max_polyphony = 2
+		speaker.add_child(_voice_player)
+	var path := "res://assets/audio/voice_%s_%d.wav" % [_voice, randi_range(1, 4)]
+	if not ResourceLoader.exists(path):
+		return
+	_voice_player.stream = load(path)
+	_voice_player.pitch_scale = _voice_pitch * randf_range(0.95, 1.06)
+	_voice_player.global_position = _head()
+	_voice_player.play()
+	if face:
+		face.mouth = randf_range(0.35, 0.6)
+
+
+## The speaker's face answers the player's pick: annoyed at a rude one, pleased at a good one, puzzled at a dodge.
+func react(tone: String) -> void:
+	var face: FaceRig = _visual.face if _visual and is_instance_valid(_visual) else null
+	if face == null or not REACTION.has(tone):
+		return
+	if _expr_base == "":
+		_expr_base = face.expression
+	face.expression = REACTION[tone]
+	_expr_t = 1.6
+
+
+## Hands the view back to the player's eye (eased, following the eye live) unless something else took the screen.
 func _exit_tree() -> void:
+	if _voice_player and is_instance_valid(_voice_player):
+		_voice_player.queue_free()
+	if is_instance_valid(_visual) and _visual.face:
+		_visual.face.mouth = 0.0
+		if _expr_base != "":
+			_visual.face.expression = _expr_base
 	if _set_talk and is_instance_valid(_visual) and _visual.pose == CharacterVisual.Pose.TALK:
 		_visual.pose = CharacterVisual.Pose.STAND
 	if cam == null or not is_instance_valid(cam):
@@ -395,10 +660,17 @@ func _exit_tree() -> void:
 	if not c.is_inside_tree() or c.is_queued_for_deletion() or p == null or not p.is_inside_tree() or not c.current:
 		c.queue_free()
 		return
-	var tw := c.create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tw.tween_property(c, "global_transform", p.camera.global_transform, EASE_OUT)
-	tw.tween_property(c, "fov", p.camera.fov, EASE_OUT)
-	tw.chain().tween_callback(func() -> void:
+	var from := c.global_transform
+	var fov0 := c.fov
+	var glide := func(k: float) -> void:
+		if not is_instance_valid(p) or not p.is_inside_tree():
+			return
+		var e := ease(k, -1.8) # in-out, aimed at the live eye: the player may already be turning
+		c.global_transform = from.interpolate_with(p.camera.global_transform, e)
+		c.fov = lerpf(fov0, p.camera.fov, e)
+	var tw := c.create_tween()
+	tw.tween_method(glide, 0.0, 1.0, EASE_OUT)
+	tw.tween_callback(func() -> void:
 		if c.current and is_instance_valid(p):
 			p.camera.make_current()
 		c.queue_free())

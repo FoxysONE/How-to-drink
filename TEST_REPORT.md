@@ -1,3 +1,8 @@
+## 2026-12-14 - Game feel lots 1-7
+
+- Headless suite (private log, after reimport): **1839 passed, 0 failed**. New: test_lot1, test_feel, test_lot34, test_lot57.
+- Captures looked at by the agents: docs/look/lot1, lot26, lot34, lot57 (lot1 bank_lasso_amos is badly framed). Nothing played by a human: feel, sound mix and NPC situation frequency are NOT validated.
+
 ## 2026-12-13 - Round 2 (hotbar, broom, sipping, darts, lasso, talk, map, art, snakes)
 
 - Headless suite (private log, after reimport): **1635 passed, 0 failed**, no SCRIPT ERROR. New: test_props, test_throwing, test_talk_map, test_art. `TEST_ONLY=name1,name2` runs a subset.

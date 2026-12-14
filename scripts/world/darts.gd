@@ -29,6 +29,10 @@ const ZOOM_FOV := 52.0
 const RIVAL_SPEED := 11.0
 const RED := Color("a4452c")
 const GREEN := Color("4f7a46")
+const LEFTY_WATCH := Vector3(-0.95, -BULL_HEIGHT, -FACE - OCHE + 1.0) ## beside the lane, facing the thrower (in view)
+const LEFTY_LINE := Vector3(0.42, -BULL_HEIGHT, -FACE - OCHE - 0.12)  ## where he throws from
+
+static var streak := 0 ## legs the owner has won in a row against Lefty (this session)
 
 var player: Player
 var active := false
@@ -52,6 +56,12 @@ var _hint: Label
 var _bar_fill: ColorRect
 var _bar: Control
 var _rng := RandomNumberGenerator.new()
+var banter := SituationGate.new() ## only its line memory: Lefty does not repeat himself
+var _lefty_bubble: Label3D
+var _lefty_hud: Label
+var _score_hud: Label
+var _say_n := 0
+var _taunted := false
 
 
 ## Board + oche + prompts, at `pos` (the bull) facing the room along -Z rotated by `yaw`.
@@ -99,26 +109,27 @@ func _ready() -> void:
 	# the chalk scoreboard to the right of the board (the window is on its left)
 	var slate := MeshInstance3D.new()
 	var sm := BoxMesh.new()
-	sm.size = Vector3(0.58, 0.42, 0.02)
+	sm.size = Vector3(0.84, 0.6, 0.02)
 	slate.mesh = sm
 	slate.material_override = Visuals.material(Color("2b2724"))
-	slate.position = Vector3(-0.66, 0.05, -0.01)
+	slate.position = Vector3(-0.8, 0.03, -0.01)
 	add_child(slate)
 	var frame := MeshInstance3D.new()
 	var fm := BoxMesh.new()
-	fm.size = Vector3(0.62, 0.46, 0.012)
+	fm.size = Vector3(0.88, 0.64, 0.012)
 	frame.mesh = fm
 	frame.material_override = Visuals.material(Color("6b4226"))
-	frame.position = Vector3(-0.66, 0.05, -0.002)
+	frame.position = Vector3(-0.8, 0.03, -0.002)
 	add_child(frame)
 	_score_label = Label3D.new()
 	_score_label.font_size = 40
-	_score_label.pixel_size = 0.0006
+	_score_label.pixel_size = 0.00125
+	_score_label.line_spacing = 6.0
 	_score_label.modulate = Color("efe3c8")
 	_score_label.outline_size = 0
 	_score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_score_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	_score_label.position = Vector3(-0.66 + 0.26, 0.05 + 0.19, -0.022)
+	_score_label.position = Vector3(-0.8 + 0.38, 0.03 + 0.27, -0.022)
 	_score_label.rotation.y = PI
 	_score_label.double_sided = false
 	add_child(_score_label)
@@ -196,11 +207,23 @@ func start(p: Player) -> void:
 		_rival = CharacterVisual.make("cowboy", 7341)
 		_rival.name = "Lefty"
 		add_child(_rival)
-		_rival.position = Vector3(0.95, -BULL_HEIGHT, -FACE - OCHE - 0.45)
-		_rival.rotation.y = atan2(0.95, -(FACE + OCHE + 0.45)) # facing the board (model front -Z)
+		_rival.position = LEFTY_WATCH
+		_lefty_bubble = Label3D.new()
+		_lefty_bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_lefty_bubble.font_size = 40
+		_lefty_bubble.pixel_size = 0.0013
+		_lefty_bubble.outline_size = 10
+		_lefty_bubble.outline_modulate = Color("2b1d16")
+		_lefty_bubble.modulate = Color("efe3c8")
+		_lefty_bubble.width = 520.0
+		_lefty_bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_lefty_bubble.position.y = 2.15
+		_rival.add_child(_lefty_bubble)
+	_lefty_face(stand_point(), true)
 	_hud_build()
 	new_leg()
 	Game.notify_minor(tr("DARTS_HINT"))
+	lefty_say(DartsBanter.greet_event(Game.story_flag("darts_beat_lefty"), streak))
 
 
 func leave() -> void:
@@ -218,9 +241,12 @@ func leave() -> void:
 	if _hud:
 		_hud.queue_free()
 		_hud = null
+		_lefty_hud = null
+		_score_hud = null
 	if _rival:
 		_rival.queue_free()
 		_rival = null
+		_lefty_bubble = null
 	_update_board()
 
 
@@ -230,6 +256,7 @@ func new_leg() -> void:
 	you = []
 	rival = []
 	turn = "you"
+	_taunted = false
 	_show_hand(true)
 	_update_board()
 
@@ -262,6 +289,9 @@ func _input(event: InputEvent) -> void:
 			if turn == "you" and you.size() + _flying < DARTS_PER_TURN and not charging:
 				charging = true
 				_charge_t = 0.0
+				if not _taunted and you.size() == DARTS_PER_TURN - 1 and _rng.randf() < 0.3:
+					_taunted = true # the last dart of the turn: Lefty tries to get in the owner's head
+					lefty_say("taunt")
 			elif turn == "done":
 				new_leg()
 		elif charging:
@@ -349,6 +379,15 @@ func _landed(dart: Dart, at: Vector3, collider: Object, who: String) -> void:
 	_update_board()
 	if dart.stuck_in == null:
 		dart.queue_free()
+	elif collider != _board_body:
+		_clatter(dart)
+	var ev := DartsBanter.classify(who, int(s[0]))
+	if DartsBanter.speaks(ev, _rng):
+		lefty_say(ev)
+	if int(s[0]) >= 50 or (int(s[0]) >= 40 and _rng.randf() < 0.5):
+		SaloonLife.crowd(get_tree(), at, "great")
+	elif int(s[0]) == 0 and who == "you" and _rng.randf() < 0.5:
+		SaloonLife.crowd(get_tree(), at, "miss")
 	if who == "you" and you.size() >= DARTS_PER_TURN:
 		turn = "rival"
 		_show_hand(false)
@@ -383,6 +422,14 @@ func _rival_turn() -> void:
 		if is_instance_valid(d):
 			d.queue_free()
 	_darts.clear()
+	if _rival:
+		_rival.pose = CharacterVisual.Pose.WALK
+		var tw := _rival.create_tween()
+		tw.tween_property(_rival, "position", LEFTY_LINE, 0.5)
+		tw.tween_callback(func() -> void:
+			if _rival:
+				_lefty_face(global_position, false)
+				_rival.pose = CharacterVisual.Pose.AIM)
 	for i in DARTS_PER_TURN:
 		get_tree().create_timer(0.6 + i * 1.1).timeout.connect(rival_throw)
 
@@ -408,6 +455,9 @@ func rival_throw() -> Dart:
 	_flying += 1
 	if _rival:
 		_rival.pose = CharacterVisual.Pose.SERVE
+		get_tree().create_timer(0.55).timeout.connect(func() -> void:
+			if _rival and turn == "rival" and _rival.pose == CharacterVisual.Pose.SERVE:
+				_rival.pose = CharacterVisual.Pose.AIM)
 	Game.sfx("whoosh", from, -18.0, 1.6)
 	return dart
 
@@ -424,16 +474,82 @@ func _finish_leg() -> void:
 	else:
 		Game.notify_minor(tr("DARTS_DRAW") % a)
 	Game.sfx("success" if a > b else "grumble", global_position, -8.0)
+	streak = streak + 1 if a > b else 0
+	if a > b:
+		Game.set_story_flag("darts_beat_lefty")
 	if _rival:
-		_rival.pose = CharacterVisual.Pose.LAUGH if a < b else CharacterVisual.Pose.CHEER
+		var tw := _rival.create_tween()
+		tw.tween_property(_rival, "position", LEFTY_WATCH, 0.5)
+		tw.tween_callback(func() -> void:
+			if _rival:
+				_lefty_face(stand_point(), true)
+				lefty_say(DartsBanter.leg_event(a, b, streak)))
+		_rival.pose = CharacterVisual.Pose.WALK
+	SaloonLife.crowd(get_tree(), global_position, "great" if a > b else "miss")
 	_update_board()
+
+
+## Lefty turns to face `world_point` (true = when watching, the owner at the line).
+func _lefty_face(world_point: Vector3, watching: bool) -> void:
+	if _rival == null:
+		return
+	var p := _rival.global_position
+	var t := stand_point() if watching else world_point
+	_rival.global_rotation.y = atan2(-(t.x - p.x), -(t.z - p.z))
+
+
+## Lefty says a line for `event` (DartsBanter): over his head, and on the HUD (he is beside the owner, not always in view).
+func lefty_say(event: String) -> String:
+	if _rival == null or event == "":
+		return ""
+	var text := tr(DartsBanter.line(event, banter, _rng))
+	_say_n += 1
+	var n := _say_n
+	if _lefty_bubble:
+		_lefty_bubble.text = text
+		_lefty_bubble.visible = true
+	if _lefty_hud:
+		_lefty_hud.text = "%s \"%s\"" % [tr("DARTS_RIVAL"), text]
+		_lefty_hud.modulate.a = 1.0
+	var keep := _rival.pose in [CharacterVisual.Pose.WALK, CharacterVisual.Pose.AIM, CharacterVisual.Pose.SERVE]
+	if not keep:
+		_rival.pose = DartsBanter.pose(event)
+	get_tree().create_timer(3.2).timeout.connect(func() -> void:
+		if n != _say_n:
+			return
+		if _lefty_bubble:
+			_lefty_bubble.visible = false
+		if _lefty_hud:
+			_lefty_hud.create_tween().tween_property(_lefty_hud, "modulate:a", 0.0, 0.4)
+		if _rival and _rival.pose in [CharacterVisual.Pose.TALK, CharacterVisual.Pose.LAUGH, CharacterVisual.Pose.ANGRY, CharacterVisual.Pose.CHEER]:
+			_rival.pose = CharacterVisual.Pose.STAND)
+	return text
+
+
+## A dart that hit the wall or a beam does not hold: it drops to the planks with a little metal clatter.
+func _clatter(dart: Dart) -> void:
+	Game.sfx("glass_clink", dart.global_position, -16.0, 2.3)
+	if absf(dart.global_basis.z.y) > 0.7: # already lying on a floor or a table
+		return
+	dart._wobble = 0.0
+	var floor_y := stand_point().y + 0.006
+	var fall := sqrt(maxf(0.02, (dart.global_position.y - floor_y) * 2.0 / Dart.GRAVITY))
+	var tw := dart.create_tween()
+	tw.tween_interval(0.25)
+	tw.tween_property(dart, "global_position:y", floor_y, fall).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func() -> void:
+		var f := -dart.global_basis.z
+		f.y = 0.0
+		dart.global_basis = Basis.looking_at(f.normalized() if f.length() > 0.01 else Vector3.FORWARD, Vector3.UP)
+		Game.sfx("thud", dart.global_position, -14.0, 2.4)
+		Game.sfx("glass_clink", dart.global_position, -18.0, 2.8))
 
 
 # ------------------------------------------------------------------ chalk and HUD
 func _line(throws: Array) -> String:
 	var parts := PackedStringArray()
 	for t: Array in throws:
-		parts.append(t[1])
+		parts.append(t[1] if int(t[0]) > 0 else "0")
 	return "%s  = %d" % [" ".join(parts), total(throws)] if not throws.is_empty() else "..."
 
 
@@ -442,6 +558,10 @@ func _update_board() -> void:
 		return
 	_score_label.text = "%s\n%s %s\n%s %s\n%s %d" % [tr("MG_DARTS").to_upper(), tr("DARTS_YOU"), _line(you), tr("DARTS_RIVAL"), _line(rival),
 		tr("DARTS_BEST"), int(Game.minigame_best.get("darts", 0))]
+	if streak >= 2:
+		_score_label.text += "\n" + tr("DARTS_STREAK") % streak
+	if _score_hud:
+		_score_hud.text = tr("DARTS_SCORE_HUD") % [total(you), total(rival)]
 
 
 func _hud_build() -> void:
@@ -452,13 +572,30 @@ func _hud_build() -> void:
 	add_child(_hud)
 	var box := VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	box.offset_top = -230
+	box.offset_top = -290
 	box.offset_bottom = -120 # above the hotbar
 	box.offset_left = -260
 	box.offset_right = 260
 	box.alignment = BoxContainer.ALIGNMENT_END
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud.add_child(box)
+	_lefty_hud = UITheme.label("", UITheme.FS_BODY, UITheme.CREAM)
+	_lefty_hud.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lefty_hud.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lefty_hud.custom_minimum_size.x = 520
+	_lefty_hud.add_theme_color_override("font_outline_color", UITheme.INK)
+	_lefty_hud.add_theme_constant_override("outline_size", 6)
+	box.add_child(_lefty_hud)
+	_score_hud = UITheme.heading("", UITheme.FS_LEAD, UITheme.GOLD)
+	_score_hud.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_score_hud.add_theme_color_override("font_outline_color", UITheme.INK)
+	_score_hud.add_theme_constant_override("outline_size", 8)
+	var top := CenterContainer.new() # the running score, top of the screen, readable at a glance
+	top.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	top.offset_top = 70
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(_score_hud)
+	_hud.add_child(top)
 	_bar = Control.new()
 	_bar.custom_minimum_size = Vector2(260, 14)
 	_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

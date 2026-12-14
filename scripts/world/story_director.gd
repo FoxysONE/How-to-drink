@@ -131,7 +131,7 @@ func _process(delta: float) -> void:
 		start_inspection()
 	if inspect_left >= 0.0:
 		inspect_left -= delta
-		_tag.text = tr("INSPECT_TAG") % ceili(maxf(inspect_left, 0.0))
+		_tag.text = Inspection.tag_text(ceili(maxf(inspect_left, 0.0)), Inspection.report(world))
 		if inspect_left < 0.0:
 			_end_inspection()
 	sync_act4()
@@ -705,18 +705,17 @@ func start_inspection() -> void:
 			t.set_dirty(true)
 			dirtied += 1
 	inspect_left = Story.INSPECTION_TIME
+	Inspection.attach_talk(self, inspector) # talk to him: his checklist
 	Game.notify(tr("NOTE_INSPECTOR") % int(Story.INSPECTION_TIME))
 	Game.sfx("shop_bell")
 
 
 func _end_inspection() -> void:
 	inspect_left = -1.0
-	var dirty := world.tables.filter(func(t: SaloonTable) -> bool: return t.dirty).size()
-	var carrying := world.player.held == "dirty_mugs" or world.staff_root.get_children().any(
-		func(n: Node) -> bool: return n is Staff and n.carry == "dirty_mugs")
+	var rep := Inspection.report(world) # the real saloon: tables, mugs, floor stains, litter, broken furniture
 	Game.set_story_flag("inspection")
 	var guy := inspector
-	if Story.inspection_passed(dirty, carrying):
+	if rep.passed:
 		Game.change_reputation(Story.INSPECTION_REP)
 		Game.notify(tr("NOTE_INSPECT_OK"))
 		Game.sfx("success")
@@ -725,6 +724,8 @@ func _end_inspection() -> void:
 		return
 	Game.change_reputation(-Story.INSPECTION_REP)
 	Game.notify(tr("NOTE_INSPECT_FAIL"))
+	if not rep.issues.is_empty():
+		Game.notify_minor(tr("NOTE_INSPECT_SCORE") % [int(rep.score), Story.INSPECT_PASS, Inspection.issue_text(rep.issues[0])])
 	_tag.text = ""
 	guy.pose = CharacterVisual.Pose.STAND
 	var fall := guy.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

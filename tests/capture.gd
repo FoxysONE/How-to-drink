@@ -73,6 +73,10 @@ func _ready() -> void:
 				await _shot("q%d_%02d_bank" % [q, int(h)], bank.to_global(bank.at(0.0, bank.depth() - 0.5)), bank.to_global(bank.at(0.0, 0.2, 1.1)))
 		get_tree().quit()
 		return
+	if mode == "ride_arm": # docs/screenshots/ride_arm_*.png: the veiny forearm on the reins at a gallop
+		await _ride_arm()
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_UI") != "": # quick resolution pass: HUD + UI screens only, suffixed files
 		await _shot("01_interior", Vector3(4.5, 0, -1.2), Vector3(0, 1, -9))
 		await _services()
@@ -101,6 +105,10 @@ func _ready() -> void:
 			await _cam_shot("%s_game_front" % kind, b.to_global(Vector3(0, 3.0, -13)), b.to_global(Vector3(0, 3.0, 0)))
 			await _cam_shot("%s_game_34" % kind, b.to_global(Vector3(-8.5, 4.0, -9.5)), b.to_global(Vector3(0, 2.8, 0)))
 			await _shot("%s_game_in" % kind, b.to_global(b.at(0.0, b.depth() - 0.5)), b.to_global(b.at(0.0, 0.2, 1.1)))
+		get_tree().quit()
+		return
+	if OS.get_environment("CAPTURE_ONLY") == "lot34": # darts banter, card room, saloon life (tests/capture_lot34.gd)
+		await load("res://tests/capture_lot34.gd").new().run(self)
 		get_tree().quit()
 		return
 	if OS.get_environment("CAPTURE_ONLY") == "throwing": # darts from the oche and the lasso (tests/capture_throwing.gd)
@@ -133,12 +141,24 @@ func _ready() -> void:
 		await _shot("shop_panel", gs.to_global(gs.at(-1.4, 4.4)), gs.to_global(gs.at(-1.4, 2.4, 1.2)))
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "lot57": # talks in small spaces (tests/capture_lot57.gd)
+		await load("res://tests/capture_lot57.gd").new().run(self)
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "dialogue": # owner playtest 1: in-world talk and the drawn map (tests/capture_dialogue.gd)
 		await load("res://tests/capture_dialogue.gd").new().run(self)
 		get_tree().quit()
 		return
 	if OS.get_environment("CAPTURE_ONLY") == "props": # owner playtest 1: hotbar, broom over a stain, customers sipping (tests/capture_props.gd)
 		await load("res://tests/capture_props.gd").new().run(self)
+		get_tree().quit()
+		return
+	if OS.get_environment("CAPTURE_ONLY") == "lot26": # lot 26: set-down drink, tool switch, reactive props (tests/capture_lot26.gd)
+		await load("res://tests/capture_lot26.gd").new().run(self)
+		get_tree().quit()
+		return
+	if OS.get_environment("CAPTURE_ONLY") == "lot1": # LOT 1: stains glint, the inspector's checklist, the lassoed robber (tests/capture_lot1.gd)
+		await load("res://tests/capture_lot1.gd").new().run(self)
 		get_tree().quit()
 		return
 	if OS.get_environment("CAPTURE_ONLY") == "art": # owner playtest 1 art pass (tests/capture_art.gd)
@@ -384,6 +404,27 @@ func _shot(name: String, pos: Vector3, look: Vector3) -> void:
 	img.save_png(ProjectSettings.globalize_path(OUT + name + ".png"))
 	print("SHOT ", name)
 	await _perf(name)
+
+
+func _ride_arm() -> void:
+	Game.forced_hour = 17.8
+	var p := world.player
+	_aim_player(Town.at(Vector3(-20, 0, 8)), Town.at(Vector3(20, 1.8, 8)))
+	p.mount_horse(world.horse)
+	for tag: String in ["trot", "gallop"]:
+		var v := Horse.TROT if tag == "trot" else Horse.GALLOP
+		_aim_player(Town.at(Vector3(-20, 0, 8)), Town.at(Vector3(20, 1.2, 8)))
+		p.camera.rotation.x = -0.12
+		p.set_physics_process(false)
+		for i in 40: # drive the arm and the gait without moving the body
+			p.velocity = p.transform.basis * Vector3(0, 0, -v)
+			p._ride_arm.step(1.0 / 60.0, RideArm.wants(p), world.horse._phase)
+			await get_tree().process_frame
+		p.camera.position.y = Player.RIDE_EYE
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "ride_arm_%s.png" % tag))
+		print("SHOT ride_arm_", tag)
+	p.set_physics_process(true)
 
 
 func _aim_player(pos: Vector3, look: Vector3) -> void:

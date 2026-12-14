@@ -927,11 +927,11 @@ STORY_SHERIFF_2,"""The record is four.""",« Le record est de quatre. »
 BESSIE_NAME,Bessie,Bessie
 NOTE_BESSIE,"Reverend Ambrose: ""My cow Bessie has escaped! She is on the bank porch. Nobody knows how.""",Révérend Ambrose : « Ma vache Bessie s'est échappée ! Elle est sur le perron de la banque. Personne ne sait comment. »
 NOTE_BESSIE_DONE,Bessie is roped. The Reverend signs his act of support.,Bessie est ramenée. Le révérend signe son acte de soutien.
-NOTE_INSPECTOR,The hygiene inspector is here! %d seconds to clean every dirty mug.,L'inspecteur sanitaire est là ! %d secondes pour laver toutes les chopes sales.
+NOTE_INSPECTOR,The hygiene inspector is here! %d seconds: clear the tables and sweep the floor (talk to him for his checklist).,L'inspecteur sanitaire est là ! %d secondes : débarrassez les tables et balayez le sol (parlez-lui pour sa liste).
 INSPECT_TAG,INSPECTION %d,INSPECTION %d
 INSPECT_OK_TAG,Spotless.,Impeccable.
 NOTE_INSPECT_OK,The inspector found nothing. Reputation up.,L'inspecteur n'a rien trouvé. La réputation monte.
-NOTE_INSPECT_FAIL,A dirty mug! The inspector faints with horror. Reputation down.,Une chope sale ! L'inspecteur s'évanouit d'horreur. La réputation baisse.
+NOTE_INSPECT_FAIL,Not clean enough! The inspector faints with horror. Reputation down.,Pas assez propre ! L'inspecteur s'évanouit d'horreur. La réputation baisse.
 GAG_MEASURE,*measures*,*prend des mesures*
 GAG_DISAPPOINTED,...disappointed.,...déçu.
 GAG_CORNELIUS,"Cornelius Graves, undertaker, takes his measurements. He leaves disappointed.","Cornelius Graves, croque-mort, prend ses mesures. Il repart déçu."
@@ -1756,3 +1756,229 @@ BARK_LASSOED_1,Hey! I'm no calf!,Hé ! Je suis pas un veau !
 BARK_LASSOED_2,Very funny. Untie me.,Très drôle. Détachez-moi.
 BARK_LASSOED_3,Save it for the cattle!,Gardez ça pour le bétail !
 GENT_ROPED,"(roped, most impolitely)","(attrapé au lasso, fort impoliment)"
+NOTE_BANK_WON_LASSO,"Roped in the middle of Main Street like a runaway calf. The gold is safe, the town is in stitches. Bounty $%d.","Attrapé au lasso en pleine grand-rue comme un veau échappé. L'or est sauvé, la ville est pliée de rire. Prime de %d $."
+NOTE_BANK_WON_BROOM,"Swept off the bank porch. The gold is safe. Bounty $%d.","Balayé du perron de la banque. L'or est sauvé. Prime de %d $."
+AMOS_BANK_LASSO_1,"Roped like a heifer? I'll put 'arrested by the sheriff' in the report. Nobody reads them.","Attrapé comme une génisse ? J'écrirai 'arrêté par le shérif' dans le rapport. Personne ne les lit."
+AMOS_BANK_LASSO_2,"Fine roping. Next time leave me some, I had a speech ready.","Joli lancer. La prochaine fois laissez-m'en un peu, j'avais préparé un discours."
+NOTE_LASSO_SLIPPED,The rope slipped off.,La corde a glissé.
+ACH_ROPE,Rope justice,Justice à la corde
+ACH_ROPE_DESC,Stop the bank robber with the lasso,Arrêter le voleur de la banque au lasso
+PROMPT_INSPECTOR,Ask the inspector,Interroger l'inspecteur
+INSPECTOR_NAME,The hygiene inspector,L'inspecteur sanitaire
+INSPECTOR_ROLE,Checklist in hand,Liste en main
+INSPECT_TALK_OK,"Mm-hm. %d points out of 100, I need %d. Don't get comfortable.","Mm-hm. %d points sur 100, il m'en faut %d. Ne vous relâchez pas."
+INSPECT_TALK_BAD,"Hm. %d points out of 100, and I need %d. My smelling salts are close at hand.","Hum. %d points sur 100, et il m'en faut %d. Mes sels sont à portée de main."
+INSPECT_WORST,Looking at: %s,Il regarde : %s
+INSPECT_ISSUE_TABLES,Dirty tables: %d,Tables sales : %d
+INSPECT_ISSUE_MUGS,Dirty mugs still in hand,Chopes sales encore en main
+INSPECT_ISSUE_BROKEN,Broken tables: %d,Tables cassées : %d
+INSPECT_ISSUE_FLOOR,Stains on the floor (broom),Taches au sol (balai)
+INSPECT_ISSUE_LITTER,Things lying on the floor: %d,Objets qui traînent par terre : %d
+INSPECT_OK_TABLES,Tables cleared,Tables débarrassées
+INSPECT_OK_MUGS,Mugs washed,Chopes lavées
+INSPECT_OK_BROKEN,Furniture in one piece,Mobilier intact
+INSPECT_OK_FLOOR,Floor swept,Sol balayé
+INSPECT_OK_LITTER,Nothing lying about,Rien ne traîne
+NOTE_INSPECT_SCORE,Inspection: %d/100 (needed %d). Worst: %s.,Inspection : %d/100 (il fallait %d). Le pire : %s.
+TALK_INT_LEFT,They wandered off mid-sentence.,Parti en plein milieu de la phrase.
+TALK_INT_HIT,Whoa! The talk is cut short.,Oh ! La conversation tourne court.
+TALK_INT_FIGHT,Trouble! The talk will have to wait.,Du grabuge ! La causette attendra.
+TALK_INT_CLOSING,Closing time: the talk will wait.,C'est l'heure de fermer : la causette attendra.
+PROMPT_PUT_DOWN,Put down %s,Poser : %s
+PROMPT_PROP_PUSH,Push,Pousser
+PROMPT_PROP_KNOCK_OVER,Knock over,Renverser
+PROMPT_PROP_STAND_UP,Set it back up,Remettre debout
+PROMPT_PROP_ROCK,Rock it,Faire basculer
+PROMPT_PROP_KNOCK,Give it a knock,Donner un coup
+PROMPT_PROP_DOUSE,Put out the lamp,Éteindre la lampe
+PROMPT_PROP_LIGHT,Light the lamp,Allumer la lampe
+PROMPT_PROP_PIANO,Play a note,Jouer une note
+PROMPT_PROP_BELL,Ring the bell,Sonner la cloche
+DARTS_STREAK,%d legs in a row!,%d manches d'affilée !
+DARTS_SCORE_HUD,YOU %d  -  LEFTY %d,VOUS %d  -  LEFTY %d
+LEFTY_GREET_1,"Step up, friend. Mind the line, it bites.","Approchez, l'ami. Attention à la ligne, elle mord."
+LEFTY_GREET_2,"Three darts each. Loser buys nothing, this is a friendly house.","Trois fléchettes chacun. Le perdant ne paie rien, la maison est honnête."
+LEFTY_GREET_3,They call me Lefty. Don't ask which hand I throw with.,On m'appelle Lefty. Ne demandez pas de quelle main je lance.
+LEFTY_GREET_REVENGE_1,You again. I've been practising on the barn door.,Encore vous. Je me suis entraîné sur la porte de la grange.
+LEFTY_GREET_REVENGE_2,Last time was luck. Today is arithmetic.,"La dernière fois, c'était de la chance. Aujourd'hui, c'est de l'arithmétique."
+LEFTY_GREET_CHAMP_1,The champion returns. I polished my excuses.,Le champion est de retour. J'ai astiqué mes excuses.
+LEFTY_GREET_CHAMP_2,Go easy on me. My pride has a limp.,Allez-y doucement. Ma fierté boite.
+LEFTY_YOU_GREAT_1,Now that's just rude.,"Ça, c'est franchement impoli."
+LEFTY_YOU_GREAT_2,Who taught you that? I want a word with them.,Qui vous a appris ça ? J'aimerais lui dire deux mots.
+LEFTY_YOU_GREAT_3,Hrmph. The board likes you today.,Hmpf. La cible vous aime bien aujourd'hui.
+LEFTY_YOU_GREAT_4,Lucky. Lucky lucky lucky.,"De la chance. De la chance, de la chance."
+LEFTY_YOU_GOOD_1,Not bad. Not good either.,Pas mal. Pas bien non plus.
+LEFTY_YOU_GOOD_2,"It counts. Barely, but it counts.","Ça compte. De justesse, mais ça compte."
+LEFTY_YOU_GOOD_3,Respectable. For a barkeep.,Respectable. Pour un patron de bar.
+LEFTY_YOU_MEH_1,"The board's the round thing, friend.","La cible, c'est le truc rond, l'ami."
+LEFTY_YOU_MEH_2,I'll write that down. Small.,Je note. En tout petit.
+LEFTY_YOU_MEH_3,Brave choice of number.,Choix de chiffre courageux.
+LEFTY_YOU_MISS_1,Ha! The wall thanks you.,Ha ! Le mur vous remercie.
+LEFTY_YOU_MISS_2,Did the window owe you money?,La fenêtre vous devait de l'argent ?
+LEFTY_YOU_MISS_3,Somebody duck next time!,"La prochaine fois, que quelqu'un se baisse !"
+LEFTY_YOU_MISS_4,"That one's still flying, I think.","Celle-là vole encore, je crois."
+LEFTY_ME_GREAT_1,And THAT is how it's done!,Et VOILA comment on fait !
+LEFTY_ME_GREAT_2,"Write it big on the slate, barkeep.","Écrivez-le en gros sur l'ardoise, patron."
+LEFTY_ME_GREAT_3,"Still got it. Never had it, still got it.","Toujours la main. Jamais eue, toujours la main."
+LEFTY_ME_MISS_1,The floor's crooked in here.,Le plancher est de travers ici.
+LEFTY_ME_MISS_2,That was a practice dart. Obviously.,C'était une fléchette d'essai. Évidemment.
+LEFTY_ME_MISS_3,Who moved the board?!,Qui a bougé la cible ?!
+LEFTY_TAUNT_1,Last dart. No pressure. Everybody's watching.,Dernière fléchette. Pas de pression. Tout le monde regarde.
+LEFTY_TAUNT_2,Your elbow's doing a funny thing.,Votre coude fait un drôle de truc.
+LEFTY_TAUNT_3,Breathe. Or don't. I'm not your mother.,Respirez. Ou pas. Je ne suis pas votre mère.
+LEFTY_WIN_1,Another leg for Lefty! Chalk it up!,Encore une manche pour Lefty ! À la craie !
+LEFTY_WIN_2,Don't feel bad. Everybody loses to me.,Ne le prenez pas mal. Tout le monde perd contre moi.
+LEFTY_WIN_3,Same time tomorrow? I could use the practice. Not.,Demain même heure ? J'ai besoin d'entraînement. Non.
+LEFTY_LOSE_1,Fine. FINE. Best of three hundred.,Bon. BON. En trois cents manches.
+LEFTY_LOSE_2,The darts are bent. I'm filing a complaint.,Les fléchettes sont tordues. Je porte plainte.
+LEFTY_LOSE_3,Enjoy it. It won't happen twice.,Savourez. Ça n'arrivera pas deux fois.
+LEFTY_DRAW_1,A draw. Nobody tell anybody.,Égalité. Personne n'en parle.
+LEFTY_DRAW_2,"Even! Another one, I insist.","À égalité ! Une autre, j'insiste."
+LEFTY_STREAK_1,Again?! Are you sure you're a barkeep?,Encore ?! Vous êtes sûr d'être patron de bar ?
+LEFTY_STREAK_2,I'm retiring. Tomorrow. Maybe.,Je prends ma retraite. Demain. Peut-être.
+CARDS_JACK,One-Eye Jack,Jack le Borgne
+CARDS_PENNY,Percival Penny,Percival Penny
+CARDS_ABE,Old Abe,Le vieil Abe
+CARDS_ROLE_JACK,"Card sharp (retired, he says)","Tricheur (à la retraite, dit-il)"
+CARDS_ROLE_PENNY,"Bank clerk, counts everything","Commis de banque, compte tout"
+CARDS_ROLE_ABE,"Old drover, tells tall tales","Vieux convoyeur, raconte des histoires"
+CARDS_PLAY,Deal me in: Twenty-One,Distribuez-moi : Vingt-et-un
+CARDS_ASK,Tell me about yourself,Parlez-moi de vous
+CARDS_GAME,Twenty-One,Vingt-et-un
+CARDS_GAME_HINT,Against %s. Get closer to 21 than him without going over. First to 2 hands.,Contre %s. Approchez-vous de 21 plus que lui sans dépasser. Le premier à 2 mains.
+CARDS_YOU,You,Vous
+CARDS_SCORE,You %d  -  %d Him,Vous %d  -  %d Lui
+CARDS_YOUR_MOVE,"Another card, or hold?","Une autre carte, ou on s'arrête ?"
+CARDS_HIT,Card,Carte
+CARDS_STAND,Hold,Je reste
+CARDS_NEXT,Next hand,Main suivante
+CARDS_REMATCH,Rematch,Revanche
+CARDS_RESULT_WIN,You take the hand.,Vous prenez la main.
+CARDS_RESULT_LOSE,He takes the hand.,Il prend la main.
+CARDS_RESULT_PUSH,Even: nobody takes it.,Égalité : personne ne la prend.
+CARDS_RESULT_BUST,Over 21: busted.,Plus de 21 : sauté.
+CARDS_RESULT_THEIR_BUST,He went over 21!,Il a dépassé 21 !
+CARDS_MATCH_WIN,Match won! The room remembers.,Partie gagnée ! La salle s'en souviendra.
+CARDS_MATCH_LOSE,Match lost. There's always a rematch.,Partie perdue. Il y a toujours une revanche.
+CARDS_PUSH_LINE,"Even. Again, again.","Égalité. Encore, encore."
+CARDS_CH_TITLE,HOUSE CHALLENGES,DÉFIS DE LA MAISON
+CARDS_CH_BEAT,Beat %s at 21,Battre %s au 21
+CARDS_CH_STREAK,Win %s matches in a row,Gagner %s parties d'affilée
+CARDS_STREAK_NOW,Current streak: %d,Série en cours : %d
+CARDS_CH_DONE,Card room: you beat %s!,Salle de jeu : vous avez battu %s !
+CARDS_CH_STREAK_DONE,Card room: %d wins in a row!,Salle de jeu : %d victoires d'affilée !
+CARDS_CH_ALL_DONE,You beat every regular in the card room. They want a portrait of you on the wall.,Vous avez battu tous les habitués de la salle de jeu. Ils veulent votre portrait au mur.
+CARDS_RULES,"HOUSE RULES
+1. No betting. Not even peanuts.
+2. Guns stay upstairs.
+3. Abe's stories are not cheating.
+4. Jack's eye patch is not cheating.
+5. Probably.","RÈGLES DE LA MAISON
+1. Aucun pari. Même pas des cacahuètes.
+2. Les armes restent en haut.
+3. Les histoires d'Abe ne sont pas de la triche.
+4. Le bandeau de Jack non plus.
+5. Probablement."
+CARDS_JACK_GREET_NEW,"Sit, sit. I don't cheat anymore. Mostly I just watch.","Asseyez-vous. Je ne triche plus. La plupart du temps, je regarde."
+CARDS_JACK_GREET_BEATEN,The one who beat me. I've been counting the cards since. All fifty-two are still there.,"Celui qui m'a battu. Depuis, je compte les cartes. Les cinquante-deux sont toujours là."
+CARDS_JACK_GREET_WON,Back for another lesson? The first one was free.,Revenu pour une autre leçon ? La première était gratuite.
+CARDS_JACK_ABOUT_1,"Lost the eye in Abilene. Won it back in Tucson. Lost it again, long story.","J'ai perdu l'oeil à Abilene. Je l'ai regagné à Tucson. Reperdu ensuite, longue histoire."
+CARDS_JACK_ABOUT_2,I played on the riverboats. Now I play for the pleasure. Pleasure pays worse.,J'ai joué sur les bateaux à aubes. Maintenant je joue pour le plaisir. Ça paie moins bien.
+CARDS_JACK_ABOUT_3,Penny there thinks I keep aces in my sleeve. I keep them in my boot.,Penny croit que je cache des as dans ma manche. Je les cache dans ma botte.
+CARDS_JACK_DEAL_1,"Cut the deck. No, the other way.","Coupez le paquet. Non, dans l'autre sens."
+CARDS_JACK_DEAL_2,Fresh hand. Nothing up my sleeves. Check.,Nouvelle main. Rien dans les manches. Vérifiez.
+CARDS_JACK_HAND_WON_1,"The house always... well, I always.","La maison gagne toujours... enfin, moi."
+CARDS_JACK_HAND_WON_2,Read you like a wanted poster.,Je vous lis comme une affiche de prime.
+CARDS_JACK_HAND_LOST_1,Hm. You've played before.,Hum. Vous avez déjà joué.
+CARDS_JACK_HAND_LOST_2,Who's been teaching you? Was it Penny? It was Penny.,Qui vous apprend ? C'est Penny ? C'est Penny.
+CARDS_JACK_BUST_1,Too greedy. Old habit.,Trop gourmand. Vieille habitude.
+CARDS_JACK_MATCH_WON_1,Good game. Tell nobody how easy it was.,Belle partie. Ne dites à personne que c'était facile.
+CARDS_JACK_MATCH_LOST_1,Well played. I'm checking my boot.,Bien joué. Je vérifie ma botte.
+CARDS_PENNY_GREET_NEW,"Ah. A new player. Statistically, you will lose. Please sit.","Ah. Un nouveau joueur. Statistiquement, vous allez perdre. Asseyez-vous."
+CARDS_PENNY_GREET_BEATEN,You defeated me. I have recalculated everything twice.,Vous m'avez battu. J'ai tout recalculé deux fois.
+CARDS_PENNY_GREET_WON,Back? The odds remain in my favour. I wrote them down.,De retour ? Les chances restent de mon côté. Je les ai notées.
+CARDS_PENNY_ABOUT_1,I count coins at the bank all day. At night I count cards. On Sundays I count sheep.,"Je compte les pièces à la banque toute la journée. Le soir, les cartes. Le dimanche, les moutons."
+CARDS_PENNY_ABOUT_2,I never take a third card above fifteen. Prudence is a virtue. Also a strategy.,Je ne prends jamais de carte au-dessus de quinze. La prudence est une vertu. Et une stratégie.
+CARDS_PENNY_ABOUT_3,Abe once told me a cow can count to four. I have checked. It cannot.,Abe m'a dit qu'une vache sait compter jusqu'à quatre. J'ai vérifié. Non.
+CARDS_PENNY_DEAL_1,"Dealing. Two cards, as per regulations.","Je distribue. Deux cartes, conformément au règlement."
+CARDS_PENNY_DEAL_2,A new hand. I have adjusted my ledger.,Une nouvelle main. J'ai ajusté mon registre.
+CARDS_PENNY_HAND_WON_1,As predicted. Page four of my notes.,Comme prévu. Page quatre de mes notes.
+CARDS_PENNY_HAND_WON_2,A modest gain. Carry the one.,Un gain modeste. Je retiens un.
+CARDS_PENNY_HAND_LOST_1,Irregular. Highly irregular.,Irrégulier. Hautement irrégulier.
+CARDS_PENNY_HAND_LOST_2,I shall file a note about this.,Je vais rédiger une note à ce sujet.
+CARDS_PENNY_BUST_1,Over twenty-one. A clerical error.,Plus de vingt-et-un. Une erreur d'écriture.
+CARDS_PENNY_MATCH_WON_1,The ledger balances. In my favour.,Le registre est équilibré. En ma faveur.
+CARDS_PENNY_MATCH_LOST_1,I demand an audit. Then a rematch.,J'exige un audit. Puis une revanche.
+CARDS_ABE_GREET_NEW,"Pull up a chair, young'un. Did I ever tell you about the time I played cards with a bear?","Prends une chaise, petit. Je t'ai déjà raconté la fois où j'ai joué aux cartes avec un ours ?"
+CARDS_ABE_GREET_BEATEN,You beat me fair and square. Bear never managed that.,Tu m'as battu à la loyale. L'ours n'y est jamais arrivé.
+CARDS_ABE_GREET_WON,Back for more? I'll go easy. I won't.,Tu en redemandes ? J'irai doucement. Non.
+CARDS_ABE_ABOUT_1,Drove ten thousand head from Texas. Or a hundred. My memory rounds up.,J'ai mené dix mille têtes depuis le Texas. Ou cent. Ma mémoire arrondit.
+CARDS_ABE_ABOUT_2,I always take one more card. Life's too short to hold at nineteen.,Je prends toujours une carte de plus. La vie est trop courte pour s'arrêter à dix-neuf.
+CARDS_ABE_ABOUT_3,Jack's eye patch? Swapped it to the left side in '68. Nobody noticed but me.,"Le bandeau de Jack ? Il l'a changé d'oeil en 68. Personne n'a remarqué, sauf moi."
+CARDS_ABE_DEAL_1,"Deal 'em slow, my eyes ain't what they were.","Distribue doucement, mes yeux ne sont plus ce qu'ils étaient."
+CARDS_ABE_DEAL_2,This hand's for the bear.,"Cette main-là, c'est pour l'ours."
+CARDS_ABE_HAND_WON_1,Yee-haw! Still sharp as a cactus.,Yee-haw ! Toujours piquant comme un cactus.
+CARDS_ABE_HAND_WON_2,Told you. Never hold at nineteen.,Je te l'avais dit. Jamais s'arrêter à dix-neuf.
+CARDS_ABE_HAND_LOST_1,Well I'll be. You've got a gift.,Ça alors. T'as un don.
+CARDS_ABE_HAND_LOST_2,Reminds me of '71. I lost then too.,Ça me rappelle 71. J'avais perdu aussi.
+CARDS_ABE_BUST_1,Over again! Worth it.,Dépassé encore ! Ça valait le coup.
+CARDS_ABE_MATCH_WON_1,"Good game, young'un. Buy the bear a drink. He's not here.","Belle partie, petit. Offre un verre à l'ours. Il n'est pas là."
+CARDS_ABE_MATCH_LOST_1,Beaten! I'll tell everybody it was close.,Battu ! Je dirai à tout le monde que c'était serré.
+LIFE_CLUMSY_1,Whoops! Who put that glass there?,Oups ! Qui a mis ce verre là ?
+LIFE_CLUMSY_2,My elbow has a mind of its own.,Mon coude n'en fait qu'à sa tête.
+LIFE_CLUMSY_3,That was empty. Mostly.,Il était vide. Presque.
+LIFE_LAUGH_1,Ha! Smooth as a cactus.,Ha ! Souple comme un cactus.
+LIFE_LAUGH_2,"Nice one, butterfingers.","Joli, mains de beurre."
+LIFE_LAUGH_3,Somebody get this man a bib.,Qu'on donne un bavoir à ce monsieur.
+LIFE_SEAT_1,Too much draught here. I'm moving.,Trop de courant d'air ici. Je change.
+LIFE_SEAT_2,That table has a better view of the piano.,Cette table a une meilleure vue sur le piano.
+LIFE_SEAT_3,This chair wobbles. Like my uncle.,Cette chaise est bancale. Comme mon oncle.
+LIFE_CRASH_1,Whoa! What broke?,Wouah ! Qu'est-ce qui a cassé ?
+LIFE_CRASH_2,Easy with the glassware!,Doucement avec la verrerie !
+LIFE_CRASH_3,Somebody owes the house a glass.,Quelqu'un doit un verre à la maison.
+LIFE_CRASH_4,I nearly swallowed my moustache.,J'ai failli avaler ma moustache.
+LIFE_NOTICE_1,Is that new? Looks good.,C'est nouveau ? Ça a de l'allure.
+LIFE_NOTICE_2,The place keeps getting fancier.,L'endroit devient de plus en plus chic.
+LIFE_NOTICE_3,Who moved the furniture? I like it.,Qui a bougé les meubles ? J'aime bien.
+LIFE_CURIOUS_1,Heard they changed things in there. Let me look.,Il paraît qu'ils ont changé des choses là-dedans. Je jette un oeil.
+LIFE_CURIOUS_2,New furniture at the saloon? Fancy.,Des meubles neufs au saloon ? Chic.
+LIFE_CURIOUS_3,Just looking. Just looking!,"Je regarde. Je regarde, c'est tout !"
+LIFE_FIGHT_1,Here we go again...,Et c'est reparti...
+LIFE_FIGHT_2,Five cents on the angry one.,Cinq cents sur le plus énervé.
+LIFE_FIGHT_3,Somebody fetch the barkeep!,Qu'on aille chercher le patron !
+LIFE_CROWD_GREAT_1,Oooh! Right in the middle!,Ooooh ! En plein milieu !
+LIFE_CROWD_GREAT_2,Did you see that throw?!,Vous avez vu ce lancer ?!
+LIFE_CROWD_GREAT_3,Bravo! Another!,Bravo ! Une autre !
+LIFE_CROWD_MISS_1,Heh. Mind the window.,Héhé. Attention à la fenêtre.
+LIFE_CROWD_MISS_2,The wall's winning.,C'est le mur qui gagne.
+LIFE_CROWD_MISS_3,"Ouch. My cousin throws better, and he's a mule.","Aïe. Mon cousin lance mieux, et c'est une mule."
+LIFE_SNAKE_1,SNAKE! Snake snake snake!,SERPENT ! Serpent serpent serpent !
+LIFE_SNAKE_2,Nope. Nope. Going the other way.,Non. Non. Je passe par là-bas.
+LIFE_SNAKE_3,"Easy, fella... I'm just passing through.","Doucement, mon gars... je ne fais que passer."
+LIFE_ANIMAL_1,"Afternoon, beast.","Bonjour, la bête."
+LIFE_ANIMAL_2,You look like my brother-in-law.,Tu ressembles à mon beau-frère.
+LIFE_ANIMAL_3,"Shoo. Shoo! ...Fine, stay.","Ouste. Ouste ! ...Bon, reste."
+LIFE_STRETCH_1,"Ahh, my back.","Aaah, mon dos."
+LIFE_STRETCH_2,What a day.,Quelle journée.
+LIFE_MEM_DARTS,They say the record at the dart lane is %d. Not mine.,"Paraît que le record aux fléchettes, c'est %d. Pas le mien."
+LIFE_MEM_LEFTY,Somebody finally beat Lefty. He's still sulking.,Quelqu'un a enfin battu Lefty. Il boude encore.
+LIFE_MEM_CRASH,Watch your glass. One already went over today.,Attention à votre verre. Il y en a déjà un qui est tombé aujourd'hui.
+LIFE_MEM_DIRTY,My boots stick to the floor. Is that a feature?,Mes bottes collent au plancher. C'est voulu ?
+LIFE_MEM_FIGHT,Remember that brawl? The piano still flinches.,Vous vous souvenez de la bagarre ? Le piano sursaute encore.
+LIFE_MEM_CARDS,The barkeep beat all three card sharks downstairs. All three!,Le patron a battu les trois requins de la cave. Les trois !
+RIVAL_AMOS_BILLY_1_A,Billy Ray. In my saloon. Behaving. I'll believe it when I see it.,Billy Ray. Dans mon saloon. Sage. Je le croirai quand je le verrai.
+RIVAL_AMOS_BILLY_1_B,"It's not your saloon, Sheriff. And you're seeing it.","Ce n'est pas votre saloon, shérif. Et vous le voyez."
+RIVAL_AMOS_BILLY_2_A,"I've got a cell with your name carved in it, Billy.","J'ai une cellule avec ton nom gravé dedans, Billy."
+RIVAL_AMOS_BILLY_2_B,I carved it myself. Nice cell. Good light.,C'est moi qui l'ai gravé. Belle cellule. Bonne lumière.
+RIVAL_AMOS_BILLY_3_A,"Fine. One drink. Then you go home, Billy.","Bon. Un verre. Ensuite tu rentres, Billy."
+RIVAL_AMOS_BILLY_3_B,Is that... the Sheriff buying me a drink? Somebody paint this.,C'est... le shérif qui m'offre un verre ? Qu'on peigne ça.
+RIVAL_EZRA_LUCAS_1_A,Mr Brandt. I see you can afford a drink. Interesting.,M. Brandt. Je vois que vous pouvez vous offrir un verre. Intéressant.
+RIVAL_EZRA_LUCAS_1_B,Pennington. I see you can afford a smile. Rare.,Pennington. Je vois que vous pouvez vous offrir un sourire. C'est rare.
+RIVAL_EZRA_LUCAS_2_A,I've added your bar tab to your loan. Compound interest.,J'ai ajouté votre ardoise à votre prêt. Intérêts composés.
+RIVAL_EZRA_LUCAS_2_B,And I've added you to my prayers. Simple interest.,Et moi je vous ai ajouté à mes prières. Intérêts simples.
+RIVAL_EZRA_LUCAS_3_A,"Same table as yesterday, Brandt? Predictable.","Même table qu'hier, Brandt ? Prévisible."
+RIVAL_EZRA_LUCAS_3_B,"You counted my chairs? Go home, Ezra.","Vous comptez mes chaises ? Rentrez chez vous, Ezra."
+RIVAL_ABSENT_A_AMOS_BILLY,No sign of %s tonight. Suspicious.,Pas de %s ce soir. Suspect.
+RIVAL_ABSENT_B_AMOS_BILLY,Is %s around? I'm told I'm under watch.,%s est dans le coin ? Il paraît que je suis surveillé.
+RIVAL_ABSENT_A_EZRA_LUCAS,"If %s comes in, tell him his loan is waiting.","Si %s arrive, dites-lui que son prêt l'attend."
+RIVAL_ABSENT_B_EZRA_LUCAS,"If %s comes in, I was never here.","Si %s arrive, je ne suis jamais venu."

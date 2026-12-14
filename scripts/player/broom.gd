@@ -105,10 +105,10 @@ static func _whack(p: Player, who: Node) -> String:
 		Game.change_reputation(-0.05)
 		Game.notify_minor(tr_key("NOTE_BROOM_RUDE"))
 		return "rude"
-	if who is BankRobbery.Gentleman: # knocked flat on the porch: as good as a won duel
+	if who is BankRobbery.Gentleman: # knocked flat on the porch: stopped, but no duel (method "broom")
 		var g := who as BankRobbery.Gentleman
 		flinch(g.visual)
-		g.rob.duel_over(true)
+		g.rob.duel_over(true, "broom")
 		Game.notify(tr_key("NOTE_BROOM_GENT"))
 		return "gent"
 	if who.has_method("broom_hit"):

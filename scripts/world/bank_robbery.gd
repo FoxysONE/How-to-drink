@@ -22,6 +22,7 @@ var gent: Gentleman
 var step := Step.SCOUT
 var duel_won := false
 var outcome := ""
+var method := "" ## how he was stopped: "duel", "lasso", "broom" ("" = the preparations alone, or not at all)
 var _wait := 0.0
 var _say := 0
 var _spots := {} ## trap id -> marker node
@@ -294,9 +295,10 @@ func walk_out() -> void:
 	Game.notify(tr("NOTE_BANK_ROBBING") % int(EXIT_WAIT))
 
 
-## The duel at the bank exit: he faints (Cornelius comes), or he runs on with the bag.
-func duel_over(won: bool) -> void:
-	duel_won = won
+## The duel at the bank exit: he faints (Cornelius comes), or he runs on with the bag. `by`: what floored him
+## ("duel", or "broom" for a swing on the porch: no duel, its own result).
+func duel_over(won: bool, by := "duel") -> void:
+	duel_won = won and by == "duel"
 	if not won:
 		run()
 		return
@@ -304,7 +306,7 @@ func duel_over(won: bool) -> void:
 	gent.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).tween_property(gent.visual, "rotation:x", -PI / 2.0, 0.55)
 	gent.tag.text = tr("GENT_FAINTED")
 	StoryDirector.undertaker_measures(world, [Town.at(Vector3(-27, 0, 12.5))], gent.global_position)
-	finish(Story.bank_outcome(Story.bank_preps(Game.story, Game.day), true))
+	finish(Story.bank_outcome(Story.bank_preps(Game.story, Game.day), duel_won, "" if by == "duel" else by), by)
 
 
 ## He runs with the bag: the traps and/or the flour decide where it ends.
@@ -368,14 +370,24 @@ func _floured() -> void:
 	Game.sfx("whoosh", gent.global_position)
 
 
-func finish(result: String) -> void:
+func finish(result: String, by := "") -> void:
 	if step == Step.DONE:
 		return
 	step = Step.DONE
 	outcome = result
-	Game.bank_robbery_end(result)
+	method = by
+	Game.bank_robbery_end(result, by)
 	Game.sfx("success" if result != "nothing" else "grumble")
-	if Story.bank_preps(Game.story, Game.day).has("sheriff"): # warned: Amos comes... late, with his food excuse
+	var warned: bool = Story.bank_preps(Game.story, Game.day).has("sheriff")
+	if by == "lasso": # Amos turns up anyway, for once on time to take the credit
+		var amos := CharacterVisual.make("sheriff", int(Residents.get_data("amos").seed))
+		world.add_child(amos)
+		_props.append(amos)
+		amos.global_position = gent.global_position + Vector3(1.6, 0, 1.2) if is_instance_valid(gent) else world.buildings["bank"].entrance(false)
+		amos.pose = CharacterVisual.Pose.TALK
+		StoryDirector._face(amos, gent.global_position if is_instance_valid(gent) else amos.global_position + Vector3.FORWARD)
+		StoryDirector._label3d(tr("AMOS_BANK_LASSO_%d" % (1 + Game.day % 2)), amos, 2.4)
+	elif warned: # warned: Amos comes... late, with his food excuse
 		var amos := CharacterVisual.make("sheriff", int(Residents.get_data("amos").seed))
 		world.add_child(amos)
 		_props.append(amos)

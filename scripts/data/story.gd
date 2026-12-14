@@ -154,8 +154,11 @@ const BANK_HOUR := 17.0
 const BANK_SLEEP := 3
 const BANK_PREPS := ["notebook", "banana", "molasses", "flour", "sheriff"]
 const BANK_TRAPS := ["banana", "molasses"]
-const BANK_BOUNTY := {"flour": 100, "traps": 80, "duel": 50, "nothing": 0} ## the clever way pays most
-const BANK_REP := {"flour": 0.1, "traps": 0.2, "duel": 0.1, "nothing": -0.1}
+## Outcome = what stopped him (a preparation first, else how he was caught: a won duel, the lasso, the broom).
+## The lasso and the broom stop the robbery without a duel: smaller bounty, the town laughs more than it cheers.
+const BANK_BOUNTY := {"flour": 100, "traps": 80, "duel": 50, "lasso": 40, "broom": 30, "nothing": 0} ## the clever way pays most
+const BANK_REP := {"flour": 0.1, "traps": 0.2, "duel": 0.1, "lasso": 0.05, "broom": 0.05, "nothing": -0.1}
+const BANK_METHODS := ["duel", "lasso", "broom"] ## Game.bank_robbery_end records the method as flag "bank_by_<method>"
 const POOR_DAYS := 3 ## gold gone: the town tips less...
 const POOR_TIPS := 0.75
 const GHOST_DAYS := 7 ## floured: "the ghost of Main Street", a little reputation every morning for a week
@@ -242,13 +245,16 @@ static func bank_preps(s: Dictionary, day: int) -> Array:
 	return s.bank_prep if int(s.bank_day) == day else []
 
 
-## What happens at 17:00: the best of what was prepared (flour beats traps beats a won duel).
-static func bank_outcome(preps: Array, duel_won: bool) -> String:
+## What happens at 17:00: the best of what was prepared (flour beats traps beats a won duel); `caught_by` = he was
+## stopped another way ("lasso", "broom"): that is the outcome when nothing prepared decided it. Never a duel.
+static func bank_outcome(preps: Array, duel_won: bool, caught_by := "") -> String:
 	if preps.has("flour"):
 		return "flour"
 	if BANK_TRAPS.all(func(t: String) -> bool: return preps.has(t)):
 		return "traps"
-	return "duel" if duel_won else "nothing"
+	if duel_won:
+		return "duel"
+	return caught_by if BANK_BOUNTY.has(caught_by) and caught_by != "" else "nothing"
 
 
 ## Amount of payment `i` of Ezra's plan (30 % off once he is grateful).
@@ -561,9 +567,32 @@ static func next_payment(payments: Array) -> int:
 	return -1
 
 
-## Hygiene rule: spotless means no dirty table and nobody carrying dirty mugs.
-static func inspection_passed(dirty_tables: int, carrying_mugs: bool) -> bool:
-	return dirty_tables == 0 and not carrying_mugs
+## The hygiene inspection scores the real saloon (Inspection.state): 100 points, INSPECT_COST lost per dirty table,
+## dirty mugs still carried, broken table, full stain of floor dirt (Stains.total_dirt), thing lying on the floor,
+## each kind capped (INSPECT_CAP). A reasonably kept saloon passes: the floor alone never fails it, two dirty tables do.
+const INSPECT_PASS := 60
+const INSPECT_COST := {"tables": 25, "mugs": 15, "broken": 10, "floor": 5, "litter": 8}
+const INSPECT_CAP := {"tables": 75, "mugs": 15, "broken": 20, "floor": 40, "litter": 24}
+
+
+## {"score": 0..100, "passed", "issues": [[key, amount, points lost], ...] worst first} for a state dictionary
+## with the INSPECT_COST keys ("mugs" = 1 while dirty mugs are carried).
+static func inspection_report(st: Dictionary) -> Dictionary:
+	var score := 100
+	var issues := []
+	for k: String in INSPECT_COST:
+		var amount := float(st.get(k, 0))
+		var lost := mini(roundi(amount * float(INSPECT_COST[k])), int(INSPECT_CAP[k]))
+		if lost > 0:
+			issues.append([k, amount, lost])
+			score -= lost
+	issues.sort_custom(func(a: Array, b: Array) -> bool: return int(a[2]) > int(b[2]))
+	return {"score": maxi(score, 0), "passed": score >= INSPECT_PASS, "issues": issues}
+
+
+static func inspection_passed(dirty_tables: int, carrying_mugs: bool, floor_dirt := 0.0, litter := 0, broken := 0) -> bool:
+	return inspection_report({"tables": dirty_tables, "mugs": 1 if carrying_mugs else 0, "floor": floor_dirt,
+		"litter": litter, "broken": broken}).passed
 
 
 ## Localization key of the journal's current objective.

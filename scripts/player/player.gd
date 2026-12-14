@@ -59,6 +59,7 @@ var _base_fov := 75.0
 var _last_prompt := ""
 var mount: Horse = null ## riding (mount_horse / dismount)
 var _ride_box: CollisionShape3D
+var _ride_arm: RideArm ## the veiny forearm on the reins at a gallop (scripts/player/ride_arm.gd)
 const RIDE_EYE := 2.5
 const RIDE_HEIGHT := 2.7
 const RIDE_ACCEL := 3.2 ## a horse picks up speed and stops with some weight
@@ -88,6 +89,8 @@ func _ready() -> void:
 	_hand = Node3D.new()
 	_hand.position = Vector3(0.36, -0.36, -0.55)
 	camera.add_child(_hand)
+	_ride_arm = RideArm.new()
+	camera.add_child(_ride_arm)
 	camera.make_current()
 	hotbar = Hotbar.new()
 	hotbar.name = "Hotbar"
@@ -109,6 +112,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_kick = 1.0
 		if target and target.has_method("interact") and target.get_prompt(self) != "":
 			target.interact(self)
+			_refresh_prompt(true)
+		elif Placing.try_place(self) != null: # a drink set down on the table / counter in view (lot 26)
 			_refresh_prompt(true)
 		elif mount:
 			dismount()
@@ -186,6 +191,7 @@ func _physics_process(delta: float) -> void:
 	if mount: # the horse's own rhythm replaces the walking bob and the boots
 		running = flat_speed > Horse.TROT + 1.0
 		_step_dist = 0.0
+	_ride_arm.step(delta, RideArm.wants(self), mount._phase if mount else 0.0)
 	camera.fov = lerpf(camera.fov, _base_fov + (5.0 * m if running else 0.0) + drunk * 2.5 * m, clampf(delta * 6, 0, 1))
 	_kick = move_toward(_kick, 0.0, delta * 7.0)
 	_pop = move_toward(_pop, 0.0, delta * 5.0)
@@ -196,10 +202,8 @@ func _physics_process(delta: float) -> void:
 		_step_dist += flat_speed * delta
 		if _step_dist > 1.6:
 			_step_dist = 0.0
-			# cowboy boots (owner's recording, tools/audio/import_owner_sounds.py); outside, a sand scuff under them
-			Game.sfx("boot_%d" % randi_range(1, 6), global_position, -8.0 if on_wood() else -14.0)
-			if not on_wood():
-				Game.sfx("step_sand_%d" % randi_range(1, 3), global_position, -14.0)
+			# cowboy boots (owner's recording) plus the ground's own layer: sand, stone, carpet (scripts/audio/surface.gd)
+			Surface.footstep(get_parent() as SaloonWorld, global_position)
 
 	_update_target()
 	if _held_visual:
@@ -220,6 +224,8 @@ func _refresh_prompt(force := false) -> void:
 	var p := ""
 	if target and is_instance_valid(target) and not Game.build_active:
 		p = target.get_prompt(self)
+	if p == "" and held in Game.DRINKS and not Game.build_active and not Placing.spot(self).is_empty():
+		p = tr("PROMPT_PUT_DOWN") % held_name()
 	if p != _last_prompt or force:
 		_last_prompt = p
 		target_changed.emit(p)
@@ -263,6 +269,10 @@ func set_held(item: String) -> void:
 			_held_visual.add_child(m)
 	if _held_visual:
 		_hand.add_child(_held_visual)
+		if Settings.motion > 0.0: # switch animation (lot 26): the new item comes up tilted and settles, never blocking input
+			var rest := _held_visual.rotation
+			_held_visual.rotation = rest + Vector3(-0.55, 0.0, 0.3) * Settings.motion
+			_held_visual.create_tween().tween_property(_held_visual, "rotation", rest, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	held_changed.emit(item)
 	_refresh_prompt(true)
 
@@ -336,7 +346,7 @@ func throw_held() -> ThrownItem:
 		var vis := _held_visual
 		_held_visual = null # set_held must not tween it away: it is the thrown body's mesh now
 		var vel := -camera.global_basis.z * ThrownItem.THROW_SPEED + Vector3.UP * ThrownItem.LOFT + Vector3(velocity.x, 0, velocity.z)
-		t = ThrownItem.launch(vis, get_parent(), vel)
+		t = ThrownItem.launch(vis, get_parent(), vel, true, Contact.item_kind(held))
 	set_held("")
 	return t
 

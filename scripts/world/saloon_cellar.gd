@@ -45,6 +45,11 @@ var _stone: Material
 var _floor_mat: Material
 var _wood_dark: Material
 var _body: StaticBody3D
+var regulars := {} ## CardDuel.REGULARS id -> CharacterVisual at the card table
+var slate: Label3D ## the house challenges, in chalk
+var rules: Label3D
+var _talk := SituationGate.new()
+var _talk_rng := RandomNumberGenerator.new()
 
 
 static func make(w: SaloonWorld) -> SaloonCellar:
@@ -466,21 +471,31 @@ func _game_room() -> void:
 	tcs.position = Vector3(0, 0.4, 0)
 	table.add_child(tcs)
 	_prop("cellar_card_table", Vector3.ZERO, 0.0, Vector3.ZERO, table)
-	# five chairs around it; three regulars, the chair towards the arch is the owner's
-	var players := [["outlaw", 731, CharacterVisual.Pose.SIT], ["banker", 1871, CharacterVisual.Pose.SIT_DRINK], ["cowboy", 77, CharacterVisual.Pose.SIT]]
+	# five chairs around it; three named regulars (CardDuel.REGULARS), the chair towards the arch is the owner's
 	for i in 5:
 		var a := PI + i * TAU / 5.0
 		var off := Vector3(cos(a), 0, sin(a)) * 0.98
 		var yaw := atan2(cos(a), sin(a))
 		_prop("chair_saloon", off, yaw, Vector3.ZERO, table)
-		if i in [1, 2, 4]:
-			var who: Array = players[[1, 2, 4].find(i)]
-			var v := CharacterVisual.make(who[0], who[1])
+		for id: String in CardDuel.ORDER:
+			var who: Dictionary = CardDuel.REGULARS[id]
+			if int(who.seat) != i:
+				continue
+			var v := CharacterVisual.make(String(who.arch), int(who.seed))
 			v.name = "CardPlayer%d" % i
 			table.add_child(v)
 			v.position = off
 			v.rotation.y = yaw
-			v.pose = who[2]
+			v.pose = who.pose
+			regulars[id] = v
+			var talk := Interactable.make(Vector3(0.6, 1.4, 0.6), Vector3(0, 0.7, 0))
+			talk.name = "Talk_" + id
+			talk.collision_layer = 8
+			talk.position = off * 1.12
+			table.add_child(talk)
+			talk.prompt_fn = func(_p: Node) -> String: return tr("PROMPT_TALK") % tr(String(who.name))
+			talk.interacted.connect(func(_p: Node) -> void: talk_regular(id))
+	_card_room_dressing(table)
 	_bar_shelf()
 	var seat := Interactable.make(Vector3(0.9, 1.2, 0.8), Vector3(0, 0.6, 0))
 	seat.name = "CardSeat"
@@ -512,6 +527,90 @@ func _game_room() -> void:
 	world._wall_picture("ui/decor/poker.png", Vector3(g.end.x - 0.02, f + 1.55, -7.0), PI / 2, Vector2(0.7, 0.7))
 	world._wall_picture("ui/posters/wanted_2.png", Vector3(1.0, f + 1.6, g.end.y - 0.02), 0.0, Vector2(0.55, 0.75), false)
 	_prop("lasso", Vector3(-0.1 + 0.02, f + 1.7, ARCH_Z + 1.55), PI / 2)
+
+
+## The card room's own identity: cards dealt on the felt, a chalk slate of house rules (no betting, ever) and the
+## house challenges with the owner's record (CardDuel.challenges), refreshed after each match.
+func _card_room_dressing(table: Node3D) -> void:
+	var deal := [["hearts_a", Vector3(-0.32, 0, 0.12), 0.3, true], ["spades_k", Vector3(-0.22, 0, 0.2), -0.2, true], ["back", Vector3(0.1, 0, -0.25), 0.8, false],
+		["back", Vector3(0.14, 0, -0.22), 1.1, false], ["clubs_7", Vector3(0.3, 0, 0.18), 2.4, true], ["back", Vector3(0.0, 0, 0.02), 0.0, false]]
+	for d: Array in deal:
+		var s := Sprite3D.new()
+		s.texture = load("res://assets/ui/cards/%s.png" % d[0])
+		s.pixel_size = 0.07 / maxf(1.0, float(s.texture.get_width()))
+		s.axis = Vector3.AXIS_Y
+		s.shaded = true
+		s.position = d[1] + Vector3(0, 0.805 + randf() * 0.002, 0)
+		s.rotation.y = d[2]
+		table.add_child(s)
+	var g := GAME_ROOM
+	slate = _chalk_slate(Vector3(g.position.x + 0.03, FLOOR_Y + 1.5, -5.45), PI / 2, Vector2(1.05, 0.72), 0.0015)
+	rules = _chalk_slate(Vector3(g.end.x - 0.03, FLOOR_Y + 1.7, -5.75), -PI / 2, Vector2(0.95, 0.7), 0.0013)
+	rules.text = tr("CARDS_RULES")
+	refresh_slate()
+
+
+## A framed blackboard on a wall at `pos` facing `yaw` (0 = +Z); returns its chalk text.
+func _chalk_slate(pos: Vector3, yaw: float, size: Vector2, px: float) -> Label3D:
+	var root := Node3D.new()
+	root.position = pos
+	root.rotation.y = yaw
+	add_child(root)
+	var frame := MeshInstance3D.new()
+	var fm := BoxMesh.new()
+	fm.size = Vector3(size.x + 0.05, size.y + 0.05, 0.02)
+	frame.mesh = fm
+	frame.material_override = _wood_dark
+	root.add_child(frame)
+	var board := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(size.x, size.y, 0.01)
+	board.mesh = bm
+	board.material_override = Visuals.material(Color("2b2724"))
+	board.position.z = 0.012
+	root.add_child(board)
+	var l := Label3D.new()
+	l.font_size = 36
+	l.pixel_size = px
+	l.outline_size = 0
+	l.modulate = Color("efe3c8")
+	l.double_sided = false
+	l.width = (size.x - 0.08) / px
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	l.position = Vector3(-size.x / 2.0 + 0.05, size.y / 2.0 - 0.05, 0.019) # a left-aligned Label3D starts at its position
+	root.add_child(l)
+	return l
+
+
+func refresh_slate() -> void:
+	if slate == null:
+		return
+	var rows := PackedStringArray([tr("CARDS_CH_TITLE")])
+	for c: Dictionary in CardDuel.challenges():
+		rows.append("[%s] %s" % ["x" if c.done else " ", tr(String(c.key)) % (tr(String(c.arg)) if String(c.arg).begins_with("CARDS_") else String(c.arg))])
+	if CardDuelUI.streak > 0:
+		rows.append(tr("CARDS_STREAK_NOW") % CardDuelUI.streak)
+	slate.text = "\n".join(rows)
+
+
+## Talking to a regular at the card table (TalkView): a greeting that remembers the last match, then play,
+## ask about him, or leave.
+func talk_regular(id: String) -> TalkView:
+	if world.ui == null or not regulars.has(id):
+		return null
+	var who: Dictionary = CardDuel.REGULARS[id]
+	var tv := TalkView.open(world.ui, regulars[id], tr(String(who.name)), tr("CARDS_ROLE_" + id.to_upper()), "dialogue", UITheme.GOLD)
+	tv.lines([tr("CARDS_%s_GREET_%s" % [id.to_upper(), CardDuel.memory_of(id).to_upper()])])
+	tv.set_choices([
+		{"text": tr("CARDS_PLAY"), "tone": "primary", "call": func() -> void:
+			CardDuelUI.open(world.ui, id, func(_r: String, _w: bool) -> void: refresh_slate())},
+		{"text": tr("CARDS_ASK"), "call": func() -> void:
+			tv.say(tr(_talk.line("CARDS_%s_ABOUT" % id.to_upper(), 3, _talk_rng)))},
+		{"text": tr("TALK_LEAVE"), "tone": "ghost", "call": world.ui.close_modal},
+	])
+	return tv
 
 
 ## The gamblers' shelf: a few bottles and glasses of their own, always there.

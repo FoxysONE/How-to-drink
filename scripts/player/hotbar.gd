@@ -18,12 +18,15 @@ static var tools := {
 	"broom": {"name": "HOTBAR_BROOM", "visual": func() -> Node3D: return Broom.make(), "use": func(p: Player) -> void: Broom.use(p)},
 }
 static var order: Array[String] = ["tray", "broom"]
+## Lot 26: each tool has its own select sound (tools/audio/generate_feel_sfx.py); "" is the hand slot.
+const SELECT_SOUNDS := {"": "select_hand", "tray": "select_tray", "broom": "select_broom", "lasso": "select_lasso"}
 
 var player: Player
 var selected := 0 ## 0 = the hand, k = order[k - 1]
 var hand_item := "" ## what slot 1 holds while a tool is out (a drink id or "dirty_mugs")
 var tray_drinks: Array[String] = [] ## the tray's glasses while it is put away
 var _switching := false
+var last_sound := "" ## the select sound played last (tests)
 
 
 ## Another system's tool (the lasso...): `visual` builds the hand model, `use` runs on E / left click.
@@ -32,6 +35,11 @@ static func register_tool(id: String, name_key: String, visual := Callable(), us
 	tools[id] = {"name": name_key, "visual": visual, "use": use}
 	if not order.has(id) and order.size() < SLOTS - 1:
 		order.append(id)
+
+
+## The select sound of tool `id` ("" = the hand): its own, else a plain whoosh.
+static func select_sound(id: String) -> String:
+	return String(SELECT_SOUNDS.get(id, "whoosh"))
 
 
 static func has_tool(id: String) -> bool:
@@ -101,7 +109,8 @@ func select(i: int) -> bool:
 		hand_item = ""
 	_switching = false
 	selected = i
-	Game.sfx("whoosh", player.global_position, -20.0, 1.5)
+	last_sound = select_sound(want if i > 0 else "")
+	Game.sfx(last_sound, player.global_position + Vector3.UP * 1.3, -10.0)
 	changed.emit()
 	return true
 

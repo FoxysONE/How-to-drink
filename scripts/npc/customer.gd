@@ -472,6 +472,17 @@ func _clear_sip() -> void:
 
 
 ## Short reaction above the head (game feel): the emote pops in, holds `seconds`, then the normal bubble returns.
+## A spoken line over the head for `seconds` (SaloonLife: chats, rivals, reactions); the tonic's captions win.
+func say(text: String, seconds := 3.0) -> void:
+	if green or _caption == null:
+		return
+	_caption.text = text
+	_caption.modulate = Color("efe3c8")
+	_caption.pixel_size = 0.003
+	_caption.position.y = 2.95
+	_caption_t = -seconds
+
+
 func react(icon: String, seconds := 1.6) -> void:
 	_react_t = seconds
 	_emote.position.y = 1.75 # just above a seated hat: visible from serving distance
@@ -488,6 +499,9 @@ func _update_bubble() -> void:
 		_caption.text = "~ %s ~" % tr("GREEN_SAY_%d" % (int(_caption_t / 4.0) % Story.GREEN_CAPTIONS + 1))
 	elif _caption_t >= 0.0 and _caption.text != "":
 		_caption.text = ""
+		_caption.modulate = Color("b5e86a") # a spoken line (say) was cream, bigger and lower
+		_caption.pixel_size = 0.0022
+		_caption.position.y = 3.25
 	if _react_t > 0.0:
 		_react_t -= get_physics_process_delta_time()
 		if _react_t <= 0.0:

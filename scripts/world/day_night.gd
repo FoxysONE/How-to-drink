@@ -357,7 +357,7 @@ func _apply(h: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	for l in _lamps:
 		var near := cam == null or cam.global_position.distance_to(l.global_position) < 38.0
-		l.visible = near and lamps > 0.02
+		l.visible = near and lamps > 0.02 and not l.get_meta("off", false) # a doused lamp stays dark (PropReact)
 		l.light_energy = 1.5 * lamps
 	# lit windows: glass glows warm when it gets dark
 	var glass := Visuals.glass()
