@@ -128,7 +128,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif mount:
 			dismount()
 	elif event.is_action_pressed("drop") and held != "":
-		if held in Game.DRINKS:
+		if held in Game.DRINKS or (held == "tray" and tray and tray.count() > 0):
 			Game.notify_minor(tr("NOTE_POURED"))
 		Game.sfx("whoosh", global_position, -14.0)
 		throw_held()
@@ -381,8 +381,17 @@ func drink() -> bool:
 ## Drop key: the held item flies from the hand along the view as a ThrownItem (bounces, glass breaks).
 func throw_held() -> ThrownItem:
 	var t: ThrownItem = null
-	if held == "tray" and tray and is_inside_tree(): # the whole tray goes: every glass flies
-		tray.scatter(-camera.global_basis.z * ThrownItem.THROW_SPEED * 0.6 + Vector3(velocity.x, 0, velocity.z))
+	if held == "tray": # one glass at a time off the top; an empty tray is put away (a drink waiting in slot 1 comes back)
+		if tray and tray.count() > 0 and is_inside_tree():
+			t = tray.throw_top(-camera.global_basis.z * ThrownItem.THROW_SPEED + Vector3.UP * ThrownItem.LOFT + Vector3(velocity.x, 0, velocity.z))
+			held_changed.emit("tray") # the count on the hotbar and the held name
+			_refresh_prompt(true)
+			return t
+		if hotbar:
+			hotbar.select(0)
+		if held == "tray":
+			set_held("")
+		return null
 	if _held_visual and is_inside_tree() and held != "tray":
 		var vis := _held_visual
 		_held_visual = null # set_held must not tween it away: it is the thrown body's mesh now

@@ -1,3 +1,8 @@
+## 2026-12-14 (8) - Dropping things off the tray, one glass at a time (owner request)
+
+- The drop key with the tray in hand used to throw every glass at once, so the tray went to 0. Now it throws only the top glass (`Tray.throw_top`), as a fragile glass that breaks on the floor. The tray and the rest stay in hand, and the hotbar count goes down one by one.
+- Dropping the empty tray puts it away: a drink waiting in slot 1 comes back to the hand.
+
 ## 2026-12-14 (7) - Upstairs fixed, co-op holes closed, blood (owner request)
 
 - Upper floors: walking up a stair no longer hops every frame. `Player._step_up` treated the stair ramps (saloon, hotel, cellar) as a step, lifted the body, so the player was airborne all the way up (camera dips, no footsteps). Walkable slopes are now left to `move_and_slide`.

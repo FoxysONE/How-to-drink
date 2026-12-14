@@ -1,3 +1,8 @@
+## Dropping things (2026-12-14, 8)
+
+- FIXED: the drop key on the tray threw every glass at once ("it goes to 0").
+- Known: thrown items are local only in co-op, and they cannot be picked up again (they break or vanish after `ThrownItem.LIFETIME`).
+
 ## Upstairs / co-op / blood (2026-12-14, 7)
 
 - FIXED: the player was airborne all the way up every stair (`_step_up` stepped on the ramp collider every frame).

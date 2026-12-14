@@ -22,6 +22,7 @@ func run(runner: Node) -> void:
 	w._trouble_sent = true
 	await r._frames(2)
 	await _hotbar(w)
+	await _drop_from_tray(w)
 	await _stains_and_broom(w)
 	await _broom_hit(w)
 	await _glasses(w)
@@ -62,6 +63,34 @@ func _hotbar(w: SaloonWorld) -> void:
 	p.set_held("")
 	check(hb.selected == 0, "empty hands select slot 1")
 	hb.tray_drinks.clear()
+
+
+## Owner 2026-12-14 ("dropping items bugs, it goes to 0"): the drop key on the tray throws the top glass only;
+## an empty tray is put away and a drink waiting in slot 1 comes back.
+func _drop_from_tray(w: SaloonWorld) -> void:
+	var p := w.player
+	var hb := p.hotbar
+	var tray := Hotbar.order.find("tray") + 1
+	p.set_held("beer_classic")
+	var t := p.throw_held()
+	check(t is ThrownItem and p.held == "" and hb.slots()[0].id == "", "a drink in hand is thrown, the hand slot empties")
+	hb.select(tray)
+	p.tray.add("beer_classic")
+	p.tray.add("sarsaparilla")
+	t = p.throw_held()
+	check(t is ThrownItem and t.fragile and p.held == "tray" and p.tray.count() == 1 and p.tray.drinks == ["beer_classic"],
+		"the drop key throws only the top glass off the tray (%d left)" % p.tray.count())
+	check(hb.slots()[tray].count == 1 and p.held_name() == tr("ITEM_TRAY") % 1, "the tray slot and the held name count down")
+	hb.select(0)
+	p.set_held("cactus_fizz")
+	hb.select(tray)
+	p.throw_held()
+	check(p.held == "tray" and p.tray.count() == 0 and hb.hand_item == "cactus_fizz", "the last glass goes, the tray stays in hand")
+	check(p.throw_held() == null and p.held == "cactus_fizz" and hb.selected == 0, "dropping the empty tray puts it away: the waiting drink comes back")
+	p.set_held("")
+	await r._frames(2)
+	for n in w.get_tree().get_nodes_in_group("litter"):
+		n.queue_free()
 
 
 func _aim(p: Player, pos: Vector3, look: Vector3) -> void:

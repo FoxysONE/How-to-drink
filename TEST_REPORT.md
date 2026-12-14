@@ -1,3 +1,9 @@
+## 2026-12-14 (8) - Dropping off the tray
+
+- Full suite: **2092 passed, 0 failed** (exit 0). New tests/test_props.gd `_drop_from_tray` (4 checks): a drink in hand is thrown; with 2 glasses on the tray, the drop throws only the top one (fragile) and the count goes 2 -> 1 on the tray, the hotbar and the held name; the last glass goes and the tray stays; dropping the empty tray gives back the drink waiting in slot 1. The temporary tests/probe_drop.gd left by the previous session was turned into these checks and removed.
+- The suite ran on a tree that also held another session's uncommitted UPnP work in scripts/autoload/net.gd (not part of this commit).
+- Not played by a human.
+
 ## 2026-12-14 (7) - Upstairs, co-op, blood
 
 - Full suite: **2087 passed, 0 failed** (exit 0). A run just before gave 2086 passed, 1 failed; that run happened while another session was adding casino tests to the same tree, and the failure was not identified. tests/test_art.gd: new check "stacked windows both stay open in the lining".

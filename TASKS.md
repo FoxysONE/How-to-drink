@@ -1,3 +1,9 @@
+## Owner request (2026-12-14): dropping things on the floor
+
+- [x] Drop key on the tray: one glass at a time, an empty tray is put away (tests/test_props.gd `_drop_from_tray`).
+- [ ] Owner: try it in game (throwing speed, the "poured" note on each glass).
+- [ ] Not done: picking up a thrown item from the floor; thrown items are not synced in co-op (each machine sees only its own).
+
 ## Owner request (2026-12-14): co-op check, upper floors, blood
 
 - [x] Co-op: net bench passes; slap and mine nugget now synced (new checks in tests/net_bench_run.gd).

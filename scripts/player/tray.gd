@@ -150,6 +150,20 @@ func _drop_top() -> void:
 	glass_fell.emit(drink)
 
 
+## The drop key on the tray (owner 2026-12-14: "dropping items bugs, it goes to 0"): only the top glass is
+## thrown, at `vel`; the tray and the rest stay in hand. Null when the tray is empty.
+func throw_top(vel: Vector3) -> ThrownItem:
+	if drinks.is_empty():
+		return null
+	var g := _remove_at(drinks.size() - 1)
+	if is_inside_tree() and get_tree().current_scene:
+		var t := ThrownItem.launch(g, get_tree().current_scene, vel)
+		t.fragile = true
+		return t
+	g.queue_free()
+	return null
+
+
 ## Everything flies off (the tray thrown or dropped): each glass as a ThrownItem; the tray empties.
 func scatter(base_vel: Vector3) -> void:
 	while not drinks.is_empty():
