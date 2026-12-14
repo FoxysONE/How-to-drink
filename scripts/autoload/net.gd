@@ -1,0 +1,438 @@
+extends Node
+## Co-op (owner request 2026-12-14), Godot high-level multiplayer over ENet as planned in TECHNICAL_ARCHITECTURE.md:
+## the host is authoritative. Up to MAX_PLAYERS players; solo is simply no peer.
+##
+## Host: runs the whole saloon (customers, clock, money, stock, story) like solo. It sends each joining player
+##   the save (Game.to_dict) and the live state, then every STATE_EVERY the live state (Game.net_state), every
+##   SNAP_EVERY the customers (position, state, order, patience) and the tables' dirt, and every customer spawn
+##   / departure. Its own Game is the truth.
+## Client: plays in its own copy of the town. Its Game never moves the clock and never saves; every Game mutator
+##   it calls (buying, taking a serving, earning...) is forwarded to the host (`forward`, at the top of those
+##   functions) and the result comes back with the next state. Its customers are puppets (Customer.puppet) of
+##   the host's; serving one sends an intent (customer_action). The story director, staff and spawning are host
+##   only (V1: clients do not see story events or hired staff).
+## Everyone: sends its player's pose POSE_EVERY to the others, who show a RemotePlayer for it (name, held item,
+##   on horseback, lying dead drunk: E on it gives mouth-to-mouth, Blackout.revive on that player's machine).
+
+signal peers_changed
+signal status_changed(text: String)
+
+const PORT := 24565
+const MAX_PLAYERS := 4
+const POSE_EVERY := 0.05
+const SNAP_EVERY := 0.1
+const STATE_EVERY := 0.5
+## Game functions a client forwards to the host instead of running (see Game: `if Net.forward(...)`).
+const FORWARDED := [
+	&"earn", &"spend", &"pay", &"add_xp", &"spend_skill_point", &"finish_minigame", &"record_drink", &"tutorial_event",
+	&"buy_furniture", &"buy_buff", &"buy_gear", &"buy_gun", &"groom", &"befriend", &"change_reputation",
+	&"record_customer_served", &"hire", &"dismiss", &"record_wrong_drink", &"record_unhappy", &"record_incident",
+	&"book_event", &"buy_upgrade", &"buy_servings", &"buy_ingredient", &"buy_container", &"start_mix", &"take_serving",
+	&"order_crate", &"collect_parcels", &"buy_license", &"deposit", &"withdraw", &"borrow", &"repay", &"rest", &"donate",
+	&"open_saloon", &"last_call", &"next_day", &"set_saloon_name", &"add_stain", &"scrub_stain", &"pay_installment",
+	&"repair_table", &"courier", &"record_arrival",
+]
+
+var my_name := "Cowboy"
+var names := {} ## peer id -> player name (everyone, the host included)
+var world: Node = null ## the SaloonWorld in play (set by SaloonWorld), null in the menus
+var remote := {} ## peer id -> RemotePlayer in `world`
+var _applying := false
+var _pose_t := 0.0
+var _snap_t := 0.0
+var _state_t := 0.0
+var _next_customer := 1
+var _welcomed := false
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	multiplayer.peer_connected.connect(_on_peer_connected)
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.connected_to_server.connect(_on_connected)
+	multiplayer.connection_failed.connect(func() -> void:
+		_drop_peer()
+		status_changed.emit(tr("NET_FAILED")))
+	multiplayer.server_disconnected.connect(_on_server_gone)
+
+
+# ---------------------------------------------------------------- session
+func active() -> bool:
+	return multiplayer.has_multiplayer_peer() and not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer) \
+		and multiplayer.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED
+
+
+func is_host() -> bool:
+	return active() and multiplayer.is_server()
+
+
+func is_client() -> bool:
+	return active() and not multiplayer.is_server()
+
+
+func my_id() -> int:
+	return multiplayer.get_unique_id() if active() else 1
+
+
+func player_count() -> int:
+	return names.size() if active() else 1
+
+
+func host(port := PORT) -> Error:
+	leave()
+	var peer := ENetMultiplayerPeer.new()
+	var err := peer.create_server(port, MAX_PLAYERS - 1)
+	if err != OK:
+		status_changed.emit(tr("NET_HOST_FAILED") % port)
+		return err
+	multiplayer.multiplayer_peer = peer
+	names = {1: my_name}
+	_next_customer = 1
+	_partners()
+	status_changed.emit(tr("NET_HOSTING") % port)
+	peers_changed.emit()
+	return OK
+
+
+func join(address: String, port := PORT) -> Error:
+	leave()
+	var peer := ENetMultiplayerPeer.new()
+	var err := peer.create_client(address.strip_edges() if address.strip_edges() != "" else "127.0.0.1", port)
+	if err != OK:
+		status_changed.emit(tr("NET_FAILED"))
+		return err
+	multiplayer.multiplayer_peer = peer
+	_welcomed = false
+	status_changed.emit(tr("NET_JOINING") % address)
+	return OK
+
+
+func leave() -> void:
+	if multiplayer.has_multiplayer_peer() and not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer):
+		multiplayer.multiplayer_peer.close()
+	_drop_peer()
+
+
+func _drop_peer() -> void:
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	names = {}
+	for id: int in remote.keys():
+		if is_instance_valid(remote[id]):
+			remote[id].queue_free()
+	remote = {}
+	_partners()
+	peers_changed.emit()
+
+
+## This machine's LAN addresses (IPv4), shown to the host so friends can type one in. Captures show an example
+## address instead (no real address in the repository's screenshots).
+static func local_addresses() -> Array:
+	if OS.get_environment("CAPTURE_ONLY") != "":
+		return ["192.168.1.20"]
+	var out := []
+	for a: String in IP.get_local_addresses():
+		if a.count(".") == 3 and not a.begins_with("127.") and not a.begins_with("169.254."):
+			out.append(a)
+	return out
+
+
+func _partners() -> void:
+	Blackout.coop_partners = maxi(0, player_count() - 1)
+
+
+func _on_peer_connected(id: int) -> void:
+	if is_host():
+		status_changed.emit(tr("NET_PLAYER_JOINED") % player_count())
+
+
+func _on_peer_disconnected(id: int) -> void:
+	if names.has(id):
+		if world:
+			Game.notify(tr("NET_LEFT") % String(names[id]))
+		names.erase(id)
+	if remote.has(id):
+		if is_instance_valid(remote[id]):
+			remote[id].queue_free()
+		remote.erase(id)
+	_partners()
+	if is_host():
+		_names.rpc(names)
+	peers_changed.emit()
+
+
+func _on_connected() -> void:
+	_hello.rpc_id(1, my_name)
+
+
+func _on_server_gone() -> void:
+	_drop_peer()
+	status_changed.emit(tr("NET_HOST_LEFT"))
+	if world and world.is_inside_tree():
+		Game.ui_blocking = false
+		get_tree().paused = false
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+
+
+@rpc("any_peer", "reliable")
+func _hello(player_name: String) -> void:
+	if not is_host():
+		return
+	var id := multiplayer.get_remote_sender_id()
+	names[id] = player_name.strip_edges().substr(0, 20) if player_name.strip_edges() != "" else "Cowboy"
+	_partners()
+	_names.rpc(names)
+	_welcome.rpc_id(id, Game.to_dict(), Game.net_state(), _customer_list())
+	if world:
+		Game.notify(tr("NET_JOINED") % String(names[id]))
+	peers_changed.emit()
+
+
+@rpc("authority", "reliable")
+func _names(all: Dictionary) -> void:
+	names = all
+	_partners()
+	peers_changed.emit()
+
+
+## The client joins the host's game: its save and live state, then the town is built (no intro).
+@rpc("authority", "reliable")
+func _welcome(save: Dictionary, state: Dictionary, customers: Array) -> void:
+	_welcomed = true
+	Game.intro_pending = false
+	Game.from_dict(save)
+	Game.apply_net_state(state)
+	_pending_customers = customers
+	status_changed.emit(tr("NET_JOINED_GAME"))
+	get_tree().change_scene_to_file("res://scenes/game.tscn")
+
+
+var _pending_customers := []
+
+
+## Called by SaloonWorld once it is built: clients create the host's customers already in the saloon.
+func world_ready(w: Node) -> void:
+	world = w
+	remote = {}
+	if is_client():
+		_spawn_pending()
+		_want_customers.rpc_id(1) # any that arrived while this town was being built
+
+
+func _spawn_pending() -> void:
+	var pending := _pending_customers
+	_pending_customers = []
+	for c: Array in pending:
+		_c_spawn(c[0], c[1], c[2], c[3], c[4], c[5], c[6])
+
+
+@rpc("any_peer", "reliable")
+func _want_customers() -> void:
+	if is_host():
+		_c_list.rpc_id(multiplayer.get_remote_sender_id(), _customer_list())
+
+
+@rpc("authority", "reliable")
+func _c_list(customers: Array) -> void:
+	_pending_customers.append_array(customers)
+	if world:
+		_spawn_pending()
+
+
+func world_gone(w: Node) -> void:
+	if world == w:
+		world = null
+		remote = {}
+
+
+# ---------------------------------------------------------------- game state
+## Client side of Game's mutators: true = sent to the host, the caller does nothing locally.
+func forward(method: StringName, args: Array = []) -> bool:
+	if not is_client() or _applying:
+		return false
+	_request.rpc_id(1, method, args)
+	return true
+
+
+@rpc("any_peer", "reliable")
+func _request(method: StringName, args: Array) -> void:
+	if not is_host() or not method in FORWARDED:
+		return
+	Game.callv(method, args)
+	_state_t = STATE_EVERY # the result goes out at once
+
+
+@rpc("authority", "reliable")
+func _state(state: Dictionary) -> void:
+	_applying = true
+	Game.apply_net_state(state)
+	_applying = false
+
+
+@rpc("authority", "reliable")
+func _day_ended(report: Dictionary) -> void:
+	_applying = true
+	Game.day_ended.emit(report)
+	_applying = false
+
+
+func _process(delta: float) -> void:
+	if not active() or world == null or not is_instance_valid(world):
+		return
+	_pose_t += delta
+	if _pose_t >= POSE_EVERY:
+		_pose_t = 0.0
+		var p: Player = world.get("player")
+		if p:
+			_pose.rpc(p.global_position, p.rotation.y, p.held, p.mount != null, p.crouching, p.blackout.down if p.blackout else false,
+				Vector2(p.velocity.x, p.velocity.z).length())
+	if is_host():
+		_snap_t += delta
+		if _snap_t >= SNAP_EVERY:
+			_snap_t = 0.0
+			_c_snap.rpc(_customer_snaps(), _table_dirt())
+		_state_t += delta
+		if _state_t >= STATE_EVERY:
+			_state_t = 0.0
+			_state.rpc(Game.net_state())
+
+
+## Host: the day summary opens on every screen.
+func day_ended(report: Dictionary) -> void:
+	if is_host() and not _applying:
+		_day_ended.rpc(report)
+
+
+# ---------------------------------------------------------------- players
+@rpc("any_peer", "unreliable_ordered")
+func _pose(pos: Vector3, yaw: float, held: String, mounted: bool, crouch: bool, down: bool, speed: float) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if world == null or not is_instance_valid(world) or id == my_id():
+		return
+	var rp: RemotePlayer = remote.get(id)
+	if rp == null or not is_instance_valid(rp):
+		rp = RemotePlayer.make(id, String(names.get(id, "Cowboy")))
+		world.add_child(rp)
+		rp.global_position = pos
+		remote[id] = rp
+	rp.apply(pos, yaw, held, mounted, crouch, down, speed)
+
+
+## Mouth-to-mouth on a remote player lying dead drunk (RemotePlayer's prompt): their machine brings them round.
+func revive(id: int) -> void:
+	if active():
+		_revive.rpc_id(id, String(names.get(my_id(), my_name)))
+
+
+@rpc("any_peer", "reliable")
+func _revive(by_name: String) -> void:
+	var p: Player = world.get("player") if world else null
+	if p and p.blackout and p.blackout.revive(self):
+		Game.notify_minor(tr("NET_CPR_BY") % by_name)
+
+
+# ---------------------------------------------------------------- customers
+## Host: a unique name for a new customer, the same node name on every machine.
+func name_customer(c: Node) -> void:
+	c.name = "C%d" % _next_customer
+	_next_customer += 1
+
+
+func customer_spawned(c: Customer) -> void:
+	if is_host():
+		_c_spawn.rpc(String(c.name), c.type_id, int(c.get_meta("seed", 0)), c.position, c.arch_override, c.display_name,
+			String(c.data.get("drink", "")))
+
+
+func _customer_list() -> Array:
+	var out := []
+	if world and world.get("customers"):
+		for c in world.customers.get_children():
+			if c is Customer and not c.is_queued_for_deletion():
+				out.append([String(c.name), c.type_id, int(c.get_meta("seed", 0)), c.global_position, c.arch_override, c.display_name, String(c.data.get("drink", ""))])
+	return out
+
+
+@rpc("authority", "reliable")
+func _c_spawn(cname: String, type_id: String, seed_value: int, pos: Vector3, arch: String, display: String, drink: String) -> void:
+	if world == null or not is_instance_valid(world):
+		_pending_customers.append([cname, type_id, seed_value, pos, arch, display, drink]) # the town is still loading
+		return
+	if world.customers.has_node(cname):
+		return
+	var c := Customer.new()
+	c.puppet = true
+	c.name = cname
+	c.arch_override = arch
+	c.display_name = display
+	c.setup(world, type_id, seed_value)
+	if drink != "":
+		c.data.drink = drink
+	c.position = pos
+	world.customers.add_child(c)
+
+
+func _customer_snaps() -> Array:
+	var out := []
+	for c in world.customers.get_children():
+		if c is Customer and not c.is_queued_for_deletion():
+			out.append((c as Customer).net_snap())
+	return out
+
+
+func _table_dirt() -> Array:
+	var out := []
+	for t in world.get("tables"):
+		out.append(t.dirty)
+	return out
+
+
+@rpc("authority", "unreliable_ordered")
+func _c_snap(snaps: Array, dirt: Array) -> void:
+	if world == null or not is_instance_valid(world):
+		return
+	var seen := {}
+	for s: Array in snaps:
+		seen[s[0]] = true
+		var c := world.customers.get_node_or_null(NodePath(String(s[0]))) as Customer
+		if c:
+			c.net_apply(s)
+	for c in world.customers.get_children():
+		if c is Customer and c.puppet and not seen.has(String(c.name)):
+			c.net_missing()
+	var tables: Array = world.get("tables")
+	for i in mini(dirt.size(), tables.size()):
+		if tables[i].dirty != bool(dirt[i]):
+			tables[i].set_dirty(bool(dirt[i]))
+
+
+## Client: an action on a puppet customer, done by the host on the real one ("deliver" a drink, sell a "smoke").
+func customer_action(c: Customer, kind: String, arg: String) -> void:
+	_c_act.rpc_id(1, String(c.name), kind, arg)
+
+
+@rpc("any_peer", "reliable")
+func _c_act(cname: String, kind: String, arg: String) -> void:
+	if not is_host() or world == null:
+		return
+	var c := world.customers.get_node_or_null(NodePath(cname)) as Customer
+	if c == null:
+		return
+	match kind:
+		"deliver":
+			c.deliver(arg, 1.0)
+		"smoke":
+			if c.state == Customer.State.CONSUMING and c.smoke_want == arg:
+				c.smoke_sold(arg)
+
+
+## Client: a dirty table cleared (its mugs are now in this player's hands).
+func table_cleared(t: Node) -> void:
+	if is_client() and world:
+		_t_clear.rpc_id(1, (world.get("tables") as Array).find(t))
+
+
+@rpc("any_peer", "reliable")
+func _t_clear(i: int) -> void:
+	if is_host() and world and i >= 0 and i < (world.get("tables") as Array).size():
+		world.tables[i].set_dirty(false)

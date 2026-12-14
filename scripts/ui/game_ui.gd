@@ -43,6 +43,10 @@ func _ready() -> void:
 	Game.phase_changed.connect(func(_p: int) -> void: _refresh())
 	Game.notified.connect(_note)
 	Game.day_ended.connect(_open_summary)
+	Game.phase_changed.connect(func(ph: int) -> void: # co-op: a partner started the next day
+		if ph == Game.Phase.PREP and _modal_kind == "summary":
+			_modal_kind = ""
+			close_modal())
 	world.player.target_changed.connect(func(p: String) -> void:
 		if p != "" and not _prompt.visible: # the prompt eases in instead of popping
 			_prompt.modulate.a = 0.0
@@ -846,7 +850,7 @@ func _open_summary(r: Dictionary) -> void:
 
 func open_pause() -> void:
 	var box := _open_modal("pause")
-	get_tree().paused = true
+	get_tree().paused = not Net.active() # co-op: the saloon goes on for the others
 	box.add_child(UITheme.title(tr("MENU_PAUSED"), UITheme.FS_H1))
 	box.add_child(UITheme.label(tr("HUD_DAY") % Game.day + "  -  " + Game.clock_text() + "  -  $ %d" % Game.money, UITheme.FS_SMALL, UITheme.MUTED))
 	box.get_child(-1).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -872,6 +876,7 @@ func open_pause() -> void:
 		Game.ui_blocking = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		Game.autosave()
+		Net.leave()
 		get_tree().change_scene_to_file("res://scenes/main_menu.tscn"), "secondary"))
 	box.add_child(UITheme.confirm_button(tr("MENU_QUIT"), Game.request_quit))
 

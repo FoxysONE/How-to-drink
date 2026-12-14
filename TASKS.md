@@ -4,7 +4,10 @@
 - [x] Drunkenness you can see (swimming double view, hiccups), slower to wear off.
 - [x] Owner decisions: tobacco is an upgrade sold to customers; dead drunk = passing out (mouth-to-mouth in co-op); slapping customers costs nothing.
 - [x] Ledger redone as a catalogue.
-- [ ] Co-op (not built): set `Blackout.coop_partners`, let a partner's interact ray reach the player layer (2) so the mouth-to-mouth prompt shows, sync `Blackout` state.
+- [x] Co-op V1 (Net, CoopPanel, RemotePlayer, puppet customers, mouth-to-mouth).
+- [x] New game starts on horseback.
+- [ ] Co-op V2: story events and cutscenes for everyone, staff and troublemakers synced, build mode, shared residents, Steam lobbies (GodotSteam, needs the owner's Steamworks account).
+- [ ] Owner: play a real co-op session on two PCs (LAN), and over the internet with port 24565 open.
 - [ ] Owner: judge tobacco prices (8 / 4 $), the 40 % ask rate, the 9 s blackout.
 
 ## Owner request (2026-12-14): the slap

@@ -186,11 +186,15 @@ func play_intro() -> void:
 		hero.look.colors.poncho = Color("a9493a")
 		hero.look.colors.poncho_band = Color("e2c9a0")
 		hero.apply_look(hero.look)
-	world.add_child(hero)
-	hero.global_position = Town.at(Vector3(-20, 0, 8))
-	hero.rotation.y = -PI / 2.0 # walking east (+X)
-	hero.pose = CharacterVisual.Pose.WALK
-	hero.walk_speed = 2.0
+	# owner request 2026-12-14: the stranger rides into town on the horse that becomes the player's
+	var horse: Horse = world.horse
+	horse.add_child(hero)
+	hero.position = RIDER_SEAT
+	hero.pose = CharacterVisual.Pose.SIT
+	horse.global_position = Town.at(Vector3(-20, 0, 8))
+	horse.rotation.y = -PI / 2.0 # riding east (+X)
+	Game.set_horse(horse.global_position, horse.rotation.y, "") # not hitched: no lead rope to the rail
+	horse.drive_speed = Horse.WALK
 	if hero.face:
 		hero.face.blink = true
 	bars(true, 0.01)
@@ -201,30 +205,31 @@ func play_intro() -> void:
 	await wait(1.5)
 	say(tr("INTRO_1"))
 	await wait(6.5)
-	# B: tracking the stranger down the street, the sun rising ahead of him
-	var walk := hero.create_tween()
-	walk.tween_property(hero, "global_position", Town.at(Vector3(-6, 0, 8)), 10.0)
+	# B: tracking the rider down the street, the sun rising ahead of him
+	var ride := horse.create_tween()
+	ride.tween_property(horse, "global_position", Town.at(Vector3(-6, 0, 8)), 10.0)
 	say(tr("INTRO_2"))
 	var t := 0.0
 	while t < 10.0 and not skipping:
-		var p := hero.global_position
-		_aim(p + Vector3(-2.2, 1.5, 4.2), p + Vector3(1.8, 1.3, 0))
+		var p := horse.global_position
+		_aim(p + Vector3(-3.0, 2.3, 5.2), p + Vector3(1.8, 2.0, 0))
 		await get_tree().process_frame
 		t += get_process_delta_time()
-	# C: he turns to the saloon; over the shoulder towards the facade
+	# C: he turns to the saloon and walks the horse up to the porch; over the shoulder towards the facade
 	if not skipping:
-		walk = hero.create_tween()
-		walk.tween_property(hero, "rotation:y", 0.0, 0.6)
-		walk.tween_property(hero, "global_position", Vector3(0, 0, 3.6), 6.0)
-		walk.tween_callback(func() -> void: hero.pose = CharacterVisual.Pose.STAND)
-		shot(Town.at(Vector3(-3.5, 2.0, 13.5)), Vector3(0, 3.6, -1), 7.0, Town.at(Vector3(-0.8, 2.3, 9.5)), Vector3(0, 4.0, -1))
+		ride = horse.create_tween()
+		ride.tween_property(horse, "rotation:y", 0.0, 0.8)
+		ride.tween_property(horse, "global_position", ARRIVAL, 6.0)
+		ride.tween_callback(func() -> void: horse.drive_speed = 0.0)
+		shot(Town.at(Vector3(-4.0, 2.8, 15.5)), Vector3(0, 3.6, -1), 7.0, Town.at(Vector3(-1.2, 3.0, 11.5)), Vector3(0, 4.0, -1))
 		say(tr("INTRO_3"))
 	await wait(7.0)
-	# D: his face as he looks up at it
+	# D: his face as he looks up at it from the saddle
 	if not skipping:
 		if hero.face:
 			hero.face.expression = "surprised"
-		shot(Vector3(0.7, 1.75, 1.9), Vector3(0, 1.85, 3.6), 5.0, Vector3(0.5, 1.7, 2.3), Vector3(0, 1.85, 3.6))
+		var face := horse.to_global(RIDER_SEAT + Vector3(0, 1.3, 0))
+		shot(face + Vector3(0.9, -0.2, -2.0), face + Vector3(0, 0.05, 0), 5.0, face + Vector3(0.55, -0.15, -1.45), face + Vector3(0, 0.1, 0))
 		say(tr("INTRO_4"))
 	await wait(5.0)
 	skippable = false
@@ -232,9 +237,32 @@ func play_intro() -> void:
 	fade_out(m, 1.5)
 	await fade(true, 1.2)
 	sky.kill()
+	if ride:
+		ride.kill()
 	hero.queue_free()
+	horse.drive_speed = -1.0
+	ride_in(world)
 	bars(false, 0.01)
 	finish_with_fade()
+
+
+const RIDER_SEAT := Vector3(0, 0.78, 0.12) ## the sitting hero's origin on the horse (CharacterVisual SIT pose)
+const ARRIVAL := Vector3(0.0, 0.0, 6.6)    ## where the horse stops, facing the saloon door (-z)
+
+
+## The game starts in the saddle in front of the saloon (after the arrival, or a skipped one).
+static func ride_in(w: SaloonWorld) -> void:
+	var horse := w.horse
+	var p := w.player
+	if horse == null or p == null:
+		return
+	if p.mount:
+		p.dismount("", true)
+	horse.global_position = ARRIVAL
+	horse.rotation.y = 0.0
+	p.global_position = ARRIVAL + Vector3(0, 0.05, 0)
+	p.rotation.y = 0.0
+	p.mount_horse(horse)
 
 
 ## finish() behind a black screen that then fades in on the player's view.

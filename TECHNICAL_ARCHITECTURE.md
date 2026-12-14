@@ -39,5 +39,5 @@ tools/            blender/, audio/, *.ps1 automation, godot/ (ignored)
 - **Inputs**: built in code from *physical* keycodes (layout-independent). Rebinding stores physical codes.
 - **Quality**: Low/Med/High toggle MSAA, render scale, sun shadows, SSAO, glow and two lantern shadows.
 
-## Multiplayer plan (phase 6, not started)
+## Multiplayer (V1 built 2026-12-14: see HANDOFF.md "Co-op V1"; below the original plan)
 Godot high-level multiplayer over ENet, with the host authoritative: `Game` mutations become host-side RPC handlers, and clients send intents (interact with node path X). A MultiplayerSpawner handles customers and players; a MultiplayerSynchronizer handles customer state, position and pose plus table dirt. Solo is a host with no peers. GodotSteam lobbies come later, replacing ENet transport via SteamMultiplayerPeer.

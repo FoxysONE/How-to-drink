@@ -222,6 +222,8 @@ func _notification(what: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if Net.is_client(): # co-op: the host's clock and brewing (Net state)
+		return
 	for id: String in brewing.keys():
 		brewing[id] -= delta
 		if brewing[id] <= 0.0:
@@ -296,6 +298,8 @@ func _begin_prep() -> void:
 
 
 func open_saloon() -> void:
+	if Net.forward(&"open_saloon", []): # co-op client: the host does it
+		return
 	if phase == Phase.PREP:
 		phase = Phase.OPEN
 		tutorial_event("open")
@@ -308,6 +312,8 @@ func open_saloon() -> void:
 
 
 func last_call() -> void:
+	if Net.forward(&"last_call", []): # co-op client: the host does it
+		return
 	if phase == Phase.OPEN:
 		phase = Phase.LAST_CALL
 		phase_changed.emit(phase)
@@ -359,10 +365,13 @@ func finish_day() -> Dictionary:
 	phase_changed.emit(phase)
 	money_changed.emit(money)
 	day_ended.emit(report)
+	Net.day_ended(report) # co-op: the summary on every screen
 	return report
 
 
 func next_day(slot := "slot1") -> void:
+	if Net.forward(&"next_day", [slot]): # co-op client: the host does it
+		return
 	day += 1
 	stains = Stains.overnight(stains) # spills dry out a little every night: no endless chore
 	stains_changed.emit()
@@ -491,6 +500,8 @@ static func period_of(h: float) -> String:
 
 # ------------------------------------------------------------------ economy
 func earn(amount: int, tip: int) -> void:
+	if Net.forward(&"earn", [amount, tip]): # co-op client: the host does it
+		return
 	money += amount + tip
 	stats.revenue += amount
 	stats.tips += tip
@@ -498,6 +509,8 @@ func earn(amount: int, tip: int) -> void:
 
 
 func spend(amount: int) -> bool:
+	if Net.forward(&"spend", [amount]): # co-op client: the host does it
+		return true
 	if amount > money:
 		return false
 	money -= amount
@@ -508,6 +521,8 @@ func spend(amount: int) -> bool:
 
 ## Forced cost (damage, sheriff): may push cash below zero.
 func pay(amount: int) -> void:
+	if Net.forward(&"pay", [amount]): # co-op client: the host does it
+		return
 	if has_buff("insured"):
 		amount = amount / 2
 	money -= amount
@@ -566,6 +581,8 @@ func skill_mult(id: String) -> float:
 
 
 func add_xp(kind: String) -> void:
+	if Net.forward(&"add_xp", [kind]): # co-op client: the host does it
+		return
 	var before := level()
 	xp += int(Progression.XP.get(kind, 0))
 	var after := level()
@@ -579,6 +596,8 @@ func add_xp(kind: String) -> void:
 
 
 func spend_skill_point(id: String) -> bool:
+	if Net.forward(&"spend_skill_point", [id]): # co-op client: the host does it
+		return true
 	if not Progression.SKILLS.has(id) or skill_points() <= 0 or skill(id) >= Progression.SKILL_MAX:
 		return false
 	skills[id] = skill(id) + 1
@@ -611,6 +630,8 @@ func _check_achievements() -> void:
 
 ## Result of a mini-game: best score, XP, and a small house prize (no stake is ever taken).
 func finish_minigame(id: String, score: int) -> void:
+	if Net.forward(&"finish_minigame", [id, score]): # co-op client: the host does it
+		return
 	minigame_best[id] = maxi(int(minigame_best.get(id, 0)), score)
 	var prize := score / Minigames.PRIZE_DIV
 	money += prize
@@ -625,6 +646,8 @@ func finish_minigame(id: String, score: int) -> void:
 
 ## A drink was served: collection book, XP.
 func record_drink(id: String, perfect: bool) -> void:
+	if Net.forward(&"record_drink", [id, perfect]): # co-op client: the host does it
+		return
 	var so := special_order()
 	if not so.is_empty() and id == so[0]:
 		stats.event_drinks = int(stats.get("event_drinks", 0)) + 1
@@ -639,6 +662,8 @@ func record_drink(id: String, perfect: bool) -> void:
 
 
 func tutorial_event(name: String) -> void:
+	if Net.forward(&"tutorial_event", [name]): # co-op client: the host does it
+		return
 	if tutorial < TUTORIAL.size() and TUTORIAL[tutorial] == name:
 		tutorial += 1
 		sfx("coin", null, -8.0)
@@ -650,6 +675,8 @@ func tutorial_event(name: String) -> void:
 
 # ------------------------------------------------------------------ furniture layout
 func buy_furniture(id: String) -> bool:
+	if Net.forward(&"buy_furniture", [id]): # co-op client: the host does it
+		return true
 	if not Furniture.ITEMS.has(id) or level() < Furniture.unlock_level(id) or not _pay(deal(Furniture.ITEMS[id][2])):
 		return false
 	furniture[id] = int(furniture.get(id, 0)) + 1
@@ -709,6 +736,8 @@ func tip_mult() -> float:
 
 
 func buy_buff(name: String, price: int) -> bool:
+	if Net.forward(&"buy_buff", [name, price]): # co-op client: the host does it
+		return true
 	if has_buff(name) or not _pay(price):
 		return false
 	buffs[name] = day
@@ -717,6 +746,8 @@ func buy_buff(name: String, price: int) -> bool:
 
 ## Stable courier: crates in transit reach the station right away.
 func courier() -> bool:
+	if Net.forward(&"courier", []): # co-op client: the host does it
+		return true
 	if orders.is_empty() or not _pay(COURIER_PRICE):
 		return false
 	for o: Dictionary in orders:
@@ -734,6 +765,8 @@ func has_gear(id: String) -> bool:
 
 ## A tool bought once (the lasso at the stable): false when already owned or too expensive.
 func buy_gear(id: String, price: int) -> bool:
+	if Net.forward(&"buy_gear", [id, price]): # co-op client: the host does it
+		return true
 	if gear.has(id) or not _pay(price):
 		return false
 	gear[id] = true
@@ -741,6 +774,8 @@ func buy_gear(id: String, price: int) -> bool:
 
 
 func buy_gun(id: String) -> bool:
+	if Net.forward(&"buy_gun", [id]): # co-op client: the host does it
+		return true
 	if not GunStock.ITEMS.has(id) or (not GunStock.is_ammo(id) and arsenal.has(id)):
 		return false
 	if not _pay(GunStock.price(id)):
@@ -750,6 +785,8 @@ func buy_gun(id: String) -> bool:
 
 
 func groom() -> bool:
+	if Net.forward(&"groom", []): # co-op client: the host does it
+		return true
 	if stats.get("groomed", false) or not spend(SHAVE_PRICE):
 		return false
 	stats.groomed = true
@@ -759,6 +796,8 @@ func groom() -> bool:
 
 ## First conversation of the day with a resident: raises friendship. True if it changed.
 func befriend(id: String) -> bool:
+	if Net.forward(&"befriend", [id]): # co-op client: the host does it
+		return true
 	if _talked_day.get(id, 0) == day:
 		return false
 	_talked_day[id] = day
@@ -768,11 +807,15 @@ func befriend(id: String) -> bool:
 
 
 func change_reputation(delta: float) -> void:
+	if Net.forward(&"change_reputation", [delta]): # co-op client: the host does it
+		return
 	reputation = clampf(reputation + delta, 0.0, 5.0)
 	reputation_changed.emit(reputation)
 
 
 func record_customer_served(satisfaction: float) -> void:
+	if Net.forward(&"record_customer_served", [satisfaction]): # co-op client: the host does it
+		return
 	stats.served += 1
 	if is_rush():
 		stats.rush_served = int(stats.get("rush_served", 0)) + 1
@@ -788,6 +831,8 @@ var staff := {} ## role -> 1 while hired
 
 ## Hiring pays the first day's wage at once; then wages are paid at each day's close.
 func hire(role: String) -> bool:
+	if Net.forward(&"hire", [role]): # co-op client: the host does it
+		return true
 	if not STAFF.has(role) or staff.has(role) or level() < int(STAFF[role].level) or not _pay(int(STAFF[role].wage)):
 		return false
 	staff[role] = 1
@@ -796,6 +841,8 @@ func hire(role: String) -> bool:
 
 
 func dismiss(role: String) -> void:
+	if Net.forward(&"dismiss", [role]): # co-op client: the host does it
+		return
 	if staff.erase(role):
 		staff_changed.emit()
 
@@ -808,6 +855,8 @@ func wages() -> int:
 
 
 func record_wrong_drink() -> void:
+	if Net.forward(&"record_wrong_drink", []): # co-op client: the host does it
+		return
 	stats.wrong = int(stats.get("wrong", 0)) + 1
 
 
@@ -848,10 +897,14 @@ static func day_insights(r: Dictionary, comfort_now: int) -> Array[String]:
 
 
 func record_arrival() -> void:
+	if Net.forward(&"record_arrival", []): # co-op client: the host does it
+		return
 	stats.customers += 1
 
 
 func record_unhappy() -> void:
+	if Net.forward(&"record_unhappy", []): # co-op client: the host does it
+		return
 	stats.unhappy += 1
 	if event == "election":
 		votes[1] += 1
@@ -859,6 +912,8 @@ func record_unhappy() -> void:
 
 
 func record_incident(peaceful: bool) -> void:
+	if Net.forward(&"record_incident", [peaceful]): # co-op client: the host does it
+		return
 	stats.incidents += 1
 	if peaceful:
 		add_xp("incident")
@@ -898,6 +953,8 @@ func prep_mult() -> float:
 
 ## Books tomorrow's evening (BOOKINGS): paid now, it replaces tomorrow's random event (story days keep theirs).
 func book_event(id: String) -> bool:
+	if Net.forward(&"book_event", [id]): # co-op client: the host does it
+		return true
 	if not BOOKINGS.has(id) or String(story.get("booked", "")) != "":
 		return false
 	if not _pay(BOOKINGS[id]):
@@ -915,6 +972,8 @@ func upgrade_lock(id: String) -> String:
 
 
 func buy_upgrade(id: String) -> bool:
+	if Net.forward(&"buy_upgrade", [id]): # co-op client: the host does it
+		return true
 	var cost := next_upgrade_cost(id)
 	if cost < 0 or upgrade_lock(id) != "":
 		return false
@@ -955,6 +1014,8 @@ func _pay(price: int) -> bool:
 
 
 func buy_servings(id: String) -> bool:
+	if Net.forward(&"buy_servings", [id]): # co-op client: the host does it
+		return true
 	if Catalog.lock_reason(id) != "" or DRINKS[id].infinite or not _pay(Catalog.pack_price(id)):
 		return false
 	inventory[id] = stock(id) + Catalog.PACK
@@ -962,6 +1023,8 @@ func buy_servings(id: String) -> bool:
 
 
 func buy_ingredient(id: String) -> bool:
+	if Net.forward(&"buy_ingredient", [id]): # co-op client: the host does it
+		return true
 	if not Catalog.INGREDIENTS.has(id) or not Catalog.ingredient_unlocked(id) or not _pay(Catalog.ing_pack_price(id)):
 		return false
 	pantry[id] = int(pantry.get(id, 0)) + Catalog.PACK
@@ -969,6 +1032,8 @@ func buy_ingredient(id: String) -> bool:
 
 
 func buy_container(id: String) -> bool:
+	if Net.forward(&"buy_container", [id]): # co-op client: the host does it
+		return true
 	if containers.has(id) or not Catalog.CONTAINERS.has(id) or not _pay(Catalog.CONTAINERS[id][1]):
 		return false
 	containers.append(id)
@@ -977,6 +1042,8 @@ func buy_container(id: String) -> bool:
 
 ## Starts mixing a batch. Returns "" or a localisation key explaining the refusal.
 func start_mix(id: String) -> String:
+	if Net.forward(&"start_mix", [id]): # co-op client: the host does it
+		return ""
 	var d: Dictionary = DRINKS[id]
 	if d.infinite or Catalog.lock_reason(id) != "":
 		return "LOCK_GENERIC"
@@ -999,6 +1066,8 @@ func reserve(id: String, delta: int) -> void:
 
 
 func take_serving(id: String) -> bool:
+	if Net.forward(&"take_serving", [id]): # co-op client: the host does it
+		return true
 	if DRINKS[id].infinite:
 		var c: int = mini(int(DRINKS[id].tap_cost), money) # keg refill; never blocks the player
 		money -= c
@@ -1016,6 +1085,8 @@ func crate_price(id: String) -> int:
 
 
 func order_crate(id: String) -> bool:
+	if Net.forward(&"order_crate", [id]): # co-op client: the host does it
+		return true
 	if Catalog.lock_reason(id) != "" or DRINKS[id].infinite or not _pay(crate_price(id)):
 		return false
 	var o := {"id": id, "qty": CRATE, "trains": 1}
@@ -1043,6 +1114,8 @@ func _on_train(_slot: int) -> void:
 
 
 func collect_parcels() -> int:
+	if Net.forward(&"collect_parcels", []): # co-op client: the host does it
+		return 0
 	var n := 0
 	for p: Dictionary in parcels:
 		inventory[p.id] = stock(p.id) + int(p.qty)
@@ -1052,6 +1125,8 @@ func collect_parcels() -> int:
 
 
 func buy_license(id: String) -> bool:
+	if Net.forward(&"buy_license", [id]): # co-op client: the host does it
+		return true
 	var l: Dictionary = LICENSES[id]
 	if licenses.has(id) or reputation < l.rep or not _pay(l.price):
 		return false
@@ -1060,6 +1135,8 @@ func buy_license(id: String) -> bool:
 
 
 func deposit(n: int) -> bool:
+	if Net.forward(&"deposit", [n]): # co-op client: the host does it
+		return true
 	if n <= 0 or n > money:
 		return false
 	money -= n
@@ -1069,6 +1146,8 @@ func deposit(n: int) -> bool:
 
 
 func withdraw(n: int) -> bool:
+	if Net.forward(&"withdraw", [n]): # co-op client: the host does it
+		return true
 	if n <= 0 or n > bank:
 		return false
 	bank -= n
@@ -1078,6 +1157,8 @@ func withdraw(n: int) -> bool:
 
 
 func borrow() -> bool:
+	if Net.forward(&"borrow", []): # co-op client: the host does it
+		return true
 	if loan + LOAN_STEP > LOAN_MAX:
 		return false
 	loan += LOAN_STEP
@@ -1087,6 +1168,8 @@ func borrow() -> bool:
 
 
 func repay(n: int) -> bool:
+	if Net.forward(&"repay", [n]): # co-op client: the host does it
+		return true
 	n = mini(n, loan)
 	if n <= 0 or n > money:
 		return false
@@ -1098,6 +1181,8 @@ func repay(n: int) -> bool:
 
 ## Night at the hotel: skips the rest of the morning.
 func rest() -> bool:
+	if Net.forward(&"rest", []): # co-op client: the host does it
+		return true
 	if phase != Phase.PREP or prep_time >= PREP_LENGTH - 1.0 or not _pay(REST_PRICE):
 		return false
 	prep_time = PREP_LENGTH
@@ -1105,6 +1190,8 @@ func rest() -> bool:
 
 
 func donate() -> bool:
+	if Net.forward(&"donate", []): # co-op client: the host does it
+		return true
 	if _rested_day == day or not _pay(10):
 		return false
 	_rested_day = day
@@ -1335,6 +1422,8 @@ func take_debris(id: String) -> bool:
 
 
 func repair_table() -> bool:
+	if Net.forward(&"repair_table", []): # co-op client: the host does it
+		return true
 	if int(story.broken) <= 0 or not _pay(Story.REPAIR_COST):
 		return false
 	story.broken -= 1
@@ -1736,6 +1825,8 @@ func amos_excuse() -> String:
 
 
 func pay_installment() -> bool:
+	if Net.forward(&"pay_installment", []): # co-op client: the host does it
+		return true
 	var i := Story.next_payment(story.payments)
 	if i < 0 or not _pay(Story.payment_due(i, story)):
 		return false
@@ -1788,6 +1879,8 @@ var stains: Array = [] ## saloon floor stains (Stains draws them): {"x", "z", "r
 ## A spill or muddy print at `pos` (ignored outside the saloon hall); past Stains.MAX it soaks into the closest one.
 ## Returns the stain's index, or -1.
 func add_stain(pos: Vector3, color: Color, radius := 0.3) -> int:
+	if Net.forward(&"add_stain", [pos, color, radius]): # co-op client: the host does it
+		return 0
 	if not Stains.inside(pos):
 		return -1
 	var i := Stains.find(stains, pos, 0.0)
@@ -1805,6 +1898,8 @@ func add_stain(pos: Vector3, color: Color, radius := 0.3) -> int:
 
 ## One broom stroke (or the cleaner) on stain `i`: true when it is gone.
 func scrub_stain(i: int, amount: float) -> bool:
+	if Net.forward(&"scrub_stain", [i, amount]): # co-op client: the host does it
+		return true
 	if i < 0 or i >= stains.size():
 		return false
 	stains[i].dirt = float(stains[i].dirt) - amount
@@ -1818,6 +1913,52 @@ func scrub_stain(i: int, amount: float) -> bool:
 ## 1 = spotless saloon floor; stains lower it (customers' satisfaction, Customer.deliver).
 func cleanliness() -> float:
 	return Stains.cleanliness_of(stains)
+
+
+## Co-op: the live state the host sends to the clients (Net) every half second, beyond the save.
+const NET_KEYS := ["money", "reputation", "day", "phase", "day_time", "prep_time", "inventory", "pantry", "brewing",
+	"upgrades", "staff", "stats", "reserved", "event", "containers", "licenses", "furniture", "placed", "stains", "xp",
+	"skills", "spent_points", "total_stats", "collection", "arsenal", "gear", "bank", "loan", "orders", "parcels",
+	"saloon_name", "tutorial", "clock_hold", "story", "buffs", "votes", "leaked"]
+
+
+func net_state() -> Dictionary:
+	var d := {}
+	for k: String in NET_KEYS:
+		var v: Variant = get(k)
+		d[k] = v.duplicate(true) if v is Dictionary or v is Array else v
+	return d
+
+
+## Co-op client: takes the host's state, with the same signals as if it had happened here.
+func apply_net_state(d: Dictionary) -> void:
+	var old_phase := phase
+	var old_money := money
+	var old_rep := reputation
+	var old_up := upgrades.duplicate()
+	var old_staff := staff.duplicate()
+	var old_placed := placed.size()
+	var old_stains := stains.size()
+	var old_name := saloon_name
+	for k: String in NET_KEYS:
+		if d.has(k):
+			set(k, d[k])
+	if phase != old_phase:
+		phase_changed.emit(phase)
+	if money != old_money:
+		money_changed.emit(money)
+	if not is_equal_approx(reputation, old_rep):
+		reputation_changed.emit(reputation)
+	if upgrades != old_up:
+		upgrades_changed.emit()
+	if staff != old_staff:
+		staff_changed.emit()
+	if placed.size() != old_placed:
+		layout_changed.emit()
+	if stains.size() != old_stains:
+		stains_changed.emit()
+	if saloon_name != old_name:
+		saloon_renamed.emit(saloon_display_name())
 
 
 func to_dict() -> Dictionary:
@@ -1965,6 +2106,8 @@ func save_path(slot: String) -> String:
 
 ## Writes to a temp file first, then rotates the previous save into .bak.
 func save_game(slot := "slot1") -> bool:
+	if Net.is_client(): # co-op: a joined player's own save is never overwritten by the host's game
+		return false
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
 	var path := save_path(slot)
 	var f := FileAccess.open(path + ".tmp", FileAccess.WRITE)
@@ -2013,6 +2156,8 @@ static func clean_saloon_name(raw: String) -> String:
 
 
 func set_saloon_name(raw: String) -> void:
+	if Net.forward(&"set_saloon_name", [raw]): # co-op client: the host does it
+		return
 	saloon_name = clean_saloon_name(raw)
 	saloon_renamed.emit(saloon_display_name())
 

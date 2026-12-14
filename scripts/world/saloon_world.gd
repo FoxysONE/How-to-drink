@@ -156,6 +156,10 @@ func _ready() -> void:
 			var dc := DebugConsole.new()
 			dc.world = self
 			add_child(dc)
+		if Net.is_client(): # co-op: the story is the host's (V1: events play on the host only)
+			story.enabled = false
+		Net.world_ready(self)
+		tree_exiting.connect(Net.world_gone.bind(self))
 		if Game.intro_pending:
 			Game.intro_pending = false
 			var intro := Cutscene.new(self)
@@ -168,7 +172,7 @@ func _process(delta: float) -> void:
 		var guests := mini(customers.get_child_count(), 10)
 		var crowd_gain := -80.0 if guests == 0 else -35.0 + guests * 1.5
 		_crowd.volume_db = lerpf(_crowd.volume_db, crowd_gain, minf(delta * 2.0, 1.0))
-	if menu_mode:
+	if menu_mode or Net.is_client(): # co-op: the host brings the customers in and ends the day
 		return
 	match Game.phase:
 		Game.Phase.OPEN:
@@ -203,13 +207,17 @@ func spawn_customer(type_id := "") -> Customer:
 	var c := Customer.new()
 	c.setup(self, type_id if type_id != "" else CustomerTypes.pick(rng, Game.reputation), rng.randi())
 	c.position = spawn_point(rng)
+	Net.name_customer(c)
 	customers.add_child(c)
+	Net.customer_spawned(c)
 	Game.record_arrival()
 	return c
 
 
-## One Staff node per hired role (Game.staff); dismissed ones leave.
+## One Staff node per hired role (Game.staff); dismissed ones leave. Co-op clients: none (V1, host only).
 func sync_staff() -> void:
+	if Net.is_client():
+		return
 	for n: Node in staff_root.get_children():
 		if not Game.staff.has(String(n.get_meta("staff_role", ""))):
 			n.queue_free()
@@ -233,7 +241,7 @@ func _spawn_interval() -> float:
 
 
 func can_admit_resident() -> bool:
-	return Game.phase == Game.Phase.OPEN and customers.get_child_count() < seat_count() + 1 and not gold_rush_out()
+	return not Net.is_client() and Game.phase == Game.Phase.OPEN and customers.get_child_count() < seat_count() + 1 and not gold_rush_out()
 
 
 ## Old Gus's fake gold rush (GDD 4.9): the saloon stays empty until 18:00.
@@ -253,7 +261,9 @@ func admit_resident(r: Resident) -> void:
 	c.position = r.global_position
 	r.set_meta("in_saloon", true)
 	r.set_hidden_at_home(true)
+	Net.name_customer(c)
 	customers.add_child(c)
+	Net.customer_spawned(c)
 	Game.record_arrival()
 	c.tree_exiting.connect(func() -> void:
 		if is_instance_valid(r):

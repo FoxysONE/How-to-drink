@@ -17,6 +17,8 @@ func _ready() -> void:
 	get_tree().paused = false
 	Game.ui_blocking = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if Net.active() and Net.world == null: # back from a co-op game: the session ends with it
+		Net.leave()
 	var w := SaloonWorld.new()
 	w.menu_mode = true
 	add_child(w)
@@ -97,6 +99,9 @@ func _build() -> void:
 	cont.visible = has_save # no dead button: Continue only exists when there is a save
 	box.add_child(cont)
 	box.add_child(UITheme.button(tr("MENU_NEW_GAME"), _ask_saloon_name, "secondary" if has_save else "primary"))
+	var coop := UITheme.button(tr("MENU_COOP"), _open_coop)
+	coop.name = "Coop"
+	box.add_child(coop)
 	box.add_child(UITheme.button(tr("MENU_SETTINGS"), _open_settings))
 	box.add_child(UITheme.button(tr("MENU_QUIT"), Game.request_quit, "ghost"))
 	var foot := HBoxContainer.new()
@@ -128,7 +133,10 @@ func _ask_saloon_name() -> void:
 	_menu.hide()
 	var panel := SaloonNamePanel.make("SALOON_NAME_START")
 	_ui.add_child(panel)
-	panel.cancelled.connect(_menu.show)
+	panel.cancelled.connect(func() -> void:
+		if Net.is_host(): # hosting a new saloon, then backed out
+			Net.leave()
+		_menu.show())
 	panel.confirmed.connect(func(n: String) -> void:
 		Game.reset_new_game()
 		Game.set_saloon_name(n)
@@ -142,6 +150,27 @@ func _start_game() -> void:
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	get_tree().change_scene_to_file("res://scenes/game.tscn")
+
+
+## Co-op (CoopPanel): host the saved saloon or a new one, or join a friend's.
+func _open_coop() -> void:
+	if not _menu.visible:
+		return
+	_menu.hide()
+	var panel := CoopPanel.new()
+	_ui.add_child(panel)
+	panel.closed.connect(_menu.show)
+	panel.host_saved.connect(func() -> void:
+		panel.queue_free()
+		if Game.load_game():
+			_start_game()
+		else:
+			Net.leave()
+			_menu.show())
+	panel.host_new.connect(func() -> void:
+		panel.queue_free()
+		_menu.show()
+		_ask_saloon_name())
 
 
 func _open_settings() -> void:

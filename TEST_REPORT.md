@@ -1,3 +1,9 @@
+## 2026-12-14 (3) - Co-op V1, arrival on horseback
+
+- Full suite: **2036 passed, 0 failed** (exit 0). New tests/test_coop.gd (17 checks): solo never forwards, net state round trip with signals, puppet customer follows snapshots / shows its glass / leaves, RemotePlayer standing / riding / dead drunk with the mouth-to-mouth prompt, the arrival mounts the player.
+- Two real game processes on 127.0.0.1 (`tools/run_net_test.ps1`, tests/net_bench*.gd): **NET TEST PASSED**, 18 checks: join, host state received, each sees the other, a client purchase paid on the host, a client serves the host's customer and the host is paid, the client passed out is brought round by the host's mouth-to-mouth.
+- Captures looked at: docs/look/coop/ (partner standing with a drink, on horseback, lying dead drunk with the prompt, the co-op panel with an example address), docs/screenshots/42_intro_* (riding into town, face from the saddle, in the saddle at the start). Not played by humans on two machines yet.
+
 ## 2026-12-14 (2) - Tobacco sales, blackout, ledger
 
 - Full suite: **2019 passed, 0 failed** (exit 0). tests/test_smoking.gd now 66 checks: boxes hidden until the upgrade, ask rate, wrong smoke refused, sale paid and the cigar at their mouth, request dropped on leaving; passing out at 3.0, no moving / drinking while down, view on the floor, waking alone still tipsy, co-op mouth-to-mouth by a second Player; ledger cards, pictures, buy keeps it open, pips, staff tab.

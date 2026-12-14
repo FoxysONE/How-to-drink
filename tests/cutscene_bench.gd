@@ -15,6 +15,11 @@ func _ready() -> void:
 		await _wait(t[0])
 		await _png(t[1])
 	await _wait(5.0)
+	await _png("42_intro_e_saddle") # the game starts in the saddle in front of the saloon
+	print("MOUNTED ", world.player.mount != null)
+	if OS.get_environment("INTRO_ONLY") != "":
+		get_tree().quit()
+		return
 	Game.open_saloon()
 	for result: String in ["win", "lose"]:
 		var c := world.spawn_customer("troublemaker")

@@ -185,7 +185,7 @@ func _physics_process(delta: float) -> void:
 	# camera height, bob and footsteps
 	var flat_speed := Vector2(velocity.x, velocity.z).length()
 	var moving := is_on_floor() and flat_speed > 0.5
-	if moving and Game.tutorial == 0:
+	if moving and Game.tutorial == 0 and mount == null: # on foot: the arrival is in the saddle
 		_walked += flat_speed * delta
 		if _walked > 4.0:
 			Game.tutorial_event("moved")

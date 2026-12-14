@@ -505,7 +505,7 @@ MG_DARTS_LEFT,Darts left: %d,Fléchettes restantes : %d
 MG_MOVES,Moves: %d,Coups : %d
 MG_RESULT,Score %d (best %d),Score %d (record %d)
 NOTE_MINIGAME,Score %d: the house gives $%d.,Score %d : la maison offre %d $.
-TUT_MOVED,Look around with the mouse and walk to the bar (WASD).,Regardez avec la souris et marchez jusqu'au bar (ZQSD/WASD).
+TUT_MOVED,Get off your horse (E) and walk into the saloon to the bar (WASD).,Descendez de cheval (E) et entrez dans le saloon jusqu'au bar (ZQSD/WASD).
 TUT_HELD,Press E on a house keg behind the bar to take a drink.,Appuyez sur E devant un fût derrière le bar pour prendre une boisson.
 TUT_OPEN,Flip the sign by the door to open the saloon.,Retournez la pancarte près de la porte pour ouvrir le saloon.
 TUT_SERVED,Bring the drink a customer asked for (see the bubble) and press E.,Apportez la boisson demandée par un client (voir la bulle) et appuyez sur E.
@@ -2016,3 +2016,24 @@ LEDGER_TAB_UPGRADES,Upgrades,Améliorations
 LEDGER_TAB_STAFF,Staff,Personnel
 LEDGER_LOCKED,Later,Plus tard
 STAFF_HIRED,Hired,Embauché
+MENU_COOP,Play together,Jouer en coop
+NET_TITLE,Play together,Jouer en coop
+NET_BLURB,"Up to 4 players run the saloon together. The host's saloon is the one played; on the internet the host must open port 24565 on their router.","Jusqu'à 4 joueurs tiennent le saloon ensemble. C'est le saloon de l'hôte qui est joué ; par internet, l'hôte doit ouvrir le port 24565 sur sa box."
+NET_YOUR_NAME,Your name,Votre nom
+NET_HOST,Host,Héberger
+NET_HOST_HINT,Your address for the others: %s (port %d),Votre adresse pour les autres : %s (port %d)
+NET_HOST_SAVED,Host my saloon,Héberger mon saloon
+NET_HOST_NEW,Host a new saloon,Héberger un nouveau saloon
+NET_JOIN,Join a friend,Rejoindre un ami
+NET_JOIN_BTN,Join,Rejoindre
+NET_JOINING,Connecting to %s...,Connexion à %s...
+NET_JOINED_GAME,Joined! Loading the town...,Connecté ! Chargement de la ville...
+NET_FAILED,Could not reach the host.,Impossible de joindre l'hôte.
+NET_HOST_FAILED,Could not host on port %d (already in use?).,Impossible d'héberger sur le port %d (déjà utilisé ?).
+NET_HOSTING,Hosting on port %d.,Partie hébergée sur le port %d.
+NET_PLAYER_JOINED,%d players in the saloon.,%d joueurs dans le saloon.
+NET_JOINED,%s joined the saloon.,%s a rejoint le saloon.
+NET_LEFT,%s left the saloon.,%s a quitté le saloon.
+NET_HOST_LEFT,The host closed the game.,L'hôte a fermé la partie.
+NET_CPR_BY,%s brought you round with mouth-to-mouth!,%s vous a ranimé par un bouche-à-bouche !
+NET_HOST_TROUBLE,Only the host can handle a troublemaker for now.,Pour l'instant seul l'hôte peut gérer un fauteur de troubles.

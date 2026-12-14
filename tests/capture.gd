@@ -153,6 +153,10 @@ func _ready() -> void:
 		await load("res://tests/capture_dialogue.gd").new().run(self)
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "coop": # co-op: the other players, the menu panel (tests/capture_coop.gd)
+		await load("res://tests/capture_coop.gd").new().run(self)
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "smoke": # cigars, cigarettes and the drunk view (tests/capture_smoke.gd)
 		await load("res://tests/capture_smoke.gd").new().run(self)
 		get_tree().quit()

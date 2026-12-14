@@ -89,6 +89,7 @@ func _on_interacted(player: Player) -> void:
 		return
 	if dirty and player.held == "":
 		set_dirty(false)
+		Net.table_cleared(self) # co-op client: the host's table too
 		player.set_held("dirty_mugs")
 		FX.burst(get_tree(), "dust", global_position + Vector3(0, 0.8, 0))
 		Game.sfx("serve", global_position, -6.0)

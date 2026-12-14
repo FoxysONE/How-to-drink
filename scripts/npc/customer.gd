@@ -54,6 +54,10 @@ var arch_override := ""        # residents keep their own look
 var resident: Resident
 var display_name := ""
 var _tipsy := false # happy customers sometimes stagger out
+var puppet := false ## co-op client: a copy of the host's customer, moved by its snapshots (Net), no own mind
+var _net_pos := Vector3.ZERO
+var _net_yaw := 0.0
+var _net_gone := 0.0
 var smoke_want := "" ## "cigar" / "cigarette" asked for over the drink ("tobacco" upgrade, sell_smoke), "" = none
 var smoking: NpcSmoke ## the one they bought, at the mouth
 const SMOKE_CHANCE := 0.4 ## share of served customers who then ask for a smoke (tobacco upgrade bought)
@@ -74,6 +78,7 @@ func setup(w: Node, id: String, seed_value: int) -> void:
 	type_id = id
 	data = CustomerTypes.TYPES[id].duplicate()
 	rng.seed = seed_value
+	set_meta("seed", seed_value)
 
 
 func _ready() -> void:
@@ -146,6 +151,10 @@ func _ready() -> void:
 	patience = patience_max
 	if data.get("trouble", false):
 		trouble_at = rng.randf_range(5.0, 12.0)
+	_net_pos = position
+	if puppet:
+		agent.avoidance_enabled = false
+		return
 	go_to(world.entry_point(), _on_entered)
 
 
@@ -201,6 +210,9 @@ func _face(yaw: float) -> void:
 
 # ---------------------------------------------------------------- states
 func _physics_process(delta: float) -> void:
+	if puppet:
+		_puppet_step(delta)
+		return
 	if _moving:
 		_move(delta)
 	if not _closing and Game.phase == Game.Phase.LAST_CALL:
@@ -420,6 +432,9 @@ func get_prompt(player: Player) -> String:
 
 
 func interact(player: Player) -> void:
+	if puppet:
+		_puppet_interact(player)
+		return
 	if state == State.ORDERING and player.has_drink():
 		serve(player)
 	elif state == State.CONSUMING and smoke_want != "" and player.held == smoke_want:
@@ -440,6 +455,78 @@ func serve(player: Player) -> void:
 	deliver(order, 1.0)
 
 
+# ---------------------------------------------------------------- co-op (Net)
+## The host's view of this customer for the clients' puppets.
+func net_snap() -> Array:
+	return [String(name), global_position, rotation.y, state, order, clampf(patience / patience_max, 0.0, 1.0),
+		visual.pose if visual else 0, smoke_want, smoking.id if is_instance_valid(smoking) else "", display_name]
+
+
+## Client: the host's latest view of this customer.
+func net_apply(s: Array) -> void:
+	_net_gone = 0.0
+	_net_pos = s[1]
+	_net_yaw = s[2]
+	var was := state
+	state = s[3] as State
+	order = s[4]
+	patience = float(s[5]) * patience_max
+	if visual and visual.pose != int(s[6]):
+		visual.pose = s[6] as CharacterVisual.Pose
+	smoke_want = s[7]
+	if state == State.CONSUMING and was != State.CONSUMING and order != "":
+		_served_glass = CustomerGlass.serve(self, order)
+		react("emote_heart", 1.2)
+	elif state != State.CONSUMING and was == State.CONSUMING:
+		_clear_sip()
+	if String(s[8]) != "" and not is_instance_valid(smoking):
+		smoking = NpcSmoke.give(self, s[8])
+
+
+## Client: gone from the host's snapshots (left the saloon): faded out after a moment.
+func net_missing() -> void:
+	_net_gone += 0.1
+	if _net_gone > 1.0 and not is_queued_for_deletion():
+		queue_free()
+
+
+func _puppet_step(delta: float) -> void:
+	var w := 1.0 - exp(-10.0 * delta)
+	if global_position.distance_to(_net_pos) > 4.0:
+		global_position = _net_pos
+	else:
+		global_position = global_position.lerp(_net_pos, w)
+	rotation.y = lerp_angle(rotation.y, _net_yaw, w)
+	_update_sip(delta)
+	_update_bubble()
+
+
+## Client: serving a puppet sends the intent to the host (Net.customer_action); the hand is emptied here.
+func _puppet_interact(player: Player) -> void:
+	if state == State.ORDERING and player.has_drink():
+		if not player.carries(order):
+			Game.record_wrong_drink()
+			Game.notify_minor(tr("NOTE_WRONG_DRINK"))
+			Game.sfx("grumble", global_position, -6.0)
+			react("emote_wrong", 1.4)
+			return
+		player.give(order)
+		Game.sfx("coin", global_position)
+		Game.sfx("glass_clink", global_position, -6.0)
+		Net.customer_action(self, "deliver", order)
+		state = State.CONSUMING # until the host's next snapshot confirms it
+		_served_glass = CustomerGlass.serve(self, order)
+	elif state == State.CONSUMING and smoke_want != "" and player.held == smoke_want:
+		var item := smoke_want
+		player.puffs_left = 0
+		player.set_held("")
+		smoke_want = ""
+		Game.sfx("coin", global_position)
+		Net.customer_action(self, "smoke", item)
+	elif state == State.ROWDY:
+		Game.notify_minor(tr("NET_HOST_TROUBLE"))
+
+
 ## Over their drink, a customer may ask for a cigar or a cigarette once the saloon sells tobacco (the "tobacco"
 ## upgrade): "" when not, or by chance (SMOKE_CHANCE), a cigar a little less often than a cigarette.
 static func roll_smoke(r: RandomNumberGenerator) -> String:
@@ -452,9 +539,14 @@ static func roll_smoke(r: RandomNumberGenerator) -> String:
 ## smoked at the table, which keeps them seated a little longer.
 func sell_smoke(player: Player) -> void:
 	var item := smoke_want
-	smoke_want = ""
 	player.puffs_left = 0
 	player.set_held("")
+	smoke_sold(item)
+
+
+## The sale itself (a co-op partner's sale arrives here on the host: Net._c_act).
+func smoke_sold(item: String) -> void:
+	smoke_want = ""
 	var price: int = int(Smoking.ITEMS[item].price)
 	var tip := roundi(price * 0.4 * satisfaction * float(data.get("tip", 1.0)) * Game.tip_mult())
 	Game.earn(price, tip)

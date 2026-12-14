@@ -1,0 +1,103 @@
+extends Node
+## The two sides of tests/net_bench.gd (lives on the root so it survives scene changes).
+
+const PORT := 24599
+var role := ""
+var fails := 0
+
+
+func check(cond: bool, what: String) -> void:
+	print("NET CHECK %s %s %s" % ["ok" if cond else "FAIL", role, what])
+	if not cond:
+		fails += 1
+
+
+func _ready() -> void:
+	if role == "host":
+		_host()
+	else:
+		_client()
+
+
+func _wait(sec: float) -> void:
+	await get_tree().create_timer(sec).timeout
+
+
+func _until(cond: Callable, sec: float) -> bool:
+	var t := 0.0
+	while t < sec:
+		if cond.call():
+			return true
+		await _wait(0.1)
+		t += 0.1
+	return cond.call()
+
+
+func _done() -> void:
+	print("NET DONE %s %d" % [role, fails])
+	Net.leave()
+	get_tree().quit(1 if fails > 0 else 0)
+
+
+func _host() -> void:
+	Game.reset_new_game()
+	Game.money = 500
+	Net.my_name = "Host"
+	check(Net.host(PORT) == OK, "hosting")
+	get_tree().change_scene_to_file("res://scenes/game.tscn")
+	check(await _until(func() -> bool: return Net.world != null, 30.0), "host world up")
+	var w: SaloonWorld = Net.world
+	w.story.enabled = false
+	w._spawn_timer = 99999.0
+	check(await _until(func() -> bool: return Net.names.size() == 2, 40.0), "a player joined")
+	await _wait(3.0)
+	Game.open_saloon()
+	var c := w.spawn_customer("traveler")
+	await _wait(1.5)
+	c._moving = false
+	c.global_position = Vector3(1.0, 0.0, -6.0)
+	c.order = "cactus_fizz"
+	c.state = Customer.State.ORDERING
+	check(await _until(func() -> bool: return c.state == Customer.State.CONSUMING, 25.0), "the client's serve reached the customer")
+	check(await _until(func() -> bool: return Net.remote.has(2) or Net.remote.size() > 0, 5.0), "the client is shown here")
+	var rp: RemotePlayer = Net.remote.values()[0] if Net.remote.size() > 0 else null
+	check(rp != null and await _until(func() -> bool: return rp.down, 25.0), "the client lies dead drunk here")
+	if rp:
+		check(rp._prompt.get_prompt(w.player) == tr("PROMPT_CPR"), "mouth-to-mouth offered on them")
+		rp._prompt.interact(w.player)
+	await _wait(6.0)
+	_done()
+
+
+func _client() -> void:
+	await _wait(4.0) # the host builds its town first
+	Net.my_name = "Guest"
+	Game.money = 1
+	check(Net.join("127.0.0.1", PORT) == OK, "joining")
+	check(await _until(func() -> bool: return Net.world != null, 60.0), "client world up")
+	var w: SaloonWorld = Net.world
+	check(Net.is_client() and Game.money == 500, "the host's money arrived (%d)" % Game.money)
+	check(await _until(func() -> bool: return Net.remote.has(1), 5.0), "the host is shown here")
+	check(Blackout.coop_partners == 1, "one partner")
+	var before := Game.money
+	Game.buy_ingredient("wheat")
+	check(await _until(func() -> bool: return Game.money < before, 5.0), "a purchase paid on the host (%d -> %d)" % [before, Game.money])
+	var found := [] # a lambda cannot assign an outer local: it fills this instead
+	await _until(func() -> bool:
+		for n in w.customers.get_children():
+			if n is Customer and n.puppet and n.state == Customer.State.ORDERING:
+				found.append(n)
+				return true
+		return false, 25.0)
+	var cust: Customer = found[0] if not found.is_empty() else null
+	check(cust != null, "a puppet customer ordering here")
+	if cust:
+		var money := Game.money
+		w.player.set_held(cust.order)
+		cust.interact(w.player)
+		check(w.player.held == "", "the drink left the hand")
+		check(await _until(func() -> bool: return Game.money > money, 6.0), "the drink paid on the host (%d -> %d)" % [money, Game.money])
+	w.player.blackout.pass_out()
+	check(await _until(func() -> bool: return not w.player.blackout.down, 30.0), "brought round by the host's mouth-to-mouth")
+	await _wait(1.0)
+	_done()

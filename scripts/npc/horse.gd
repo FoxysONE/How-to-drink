@@ -16,6 +16,7 @@ const SALOON_HITCH := Vector3(3.15, 0, 5.3) ## facing the right hitching rail of
 var world: SaloonWorld
 var rider: Player
 var gait_speed := 0.0 ## current flat speed, set from the rider each frame
+var drive_speed := -1.0 ## >= 0: moved by a cutscene (the arrival), legs and hooves at this speed with no rider
 var _body: StaticBody3D
 var _prompt: Interactable
 var _model: Node3D
@@ -154,6 +155,8 @@ func _process(delta: float) -> void:
 		if _save_t > 2.0:
 			_save_t = 0.0
 			Game.set_horse(global_position, rotation.y, "")
+	elif drive_speed >= 0.0:
+		gait_speed = drive_speed
 	else:
 		gait_speed = move_toward(gait_speed, 0.0, delta * 8.0)
 	_animate(delta)
@@ -233,15 +236,15 @@ func _animate(delta: float) -> void:
 	if _tail:
 		_tail.rotation.x = lerpf(_tail.rotation.x, -clampf(s / GALLOP, 0.0, 1.0) * 0.9, 1.0 - exp(-4.0 * delta))
 		_tail.rotation.z = sin(_idle * 1.7) * 0.15
-	if s > 1.0 and rider:
+	if s > 1.0 and (rider or drive_speed > 0.0):
 		_clop += delta * freq * (2.0 if gallop else 2.0)
 		if _clop > 1.0:
 			_clop = 0.0
-			var hard := rider.on_wood() or global_position.z < 3.0
+			var hard := (rider.on_wood() if rider else false) or global_position.z < 3.0
 			Game.sfx(("hoof_%d" if hard else "hoof_sand_%d") % randi_range(1, 3), global_position, -10.0 if hard else -12.0)
 			if gallop and not hard:
 				FX.burst(get_tree(), "dust", global_position - global_basis.z * -0.9 + Vector3(0, 0.15, 0))
 		_startle_t -= delta
-		if gallop and _startle_t <= 0.0:
+		if gallop and rider and _startle_t <= 0.0:
 			_startle_t = 0.25
 			_startle()
