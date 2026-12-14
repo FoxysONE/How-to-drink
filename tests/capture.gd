@@ -153,6 +153,10 @@ func _ready() -> void:
 		await load("res://tests/capture_dialogue.gd").new().run(self)
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "brimstone": # the devil's night (tests/capture_brimstone.gd)
+		await load("res://tests/capture_brimstone.gd").new().run(self)
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "coop": # co-op: the other players, the menu panel (tests/capture_coop.gd)
 		await load("res://tests/capture_coop.gd").new().run(self)
 		get_tree().quit()

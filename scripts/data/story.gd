@@ -204,11 +204,39 @@ const SPECIAL_EVENING := 10 ## posters and a featured drink (price war counter)
 const VOTE_PERFECT := 0.7
 
 
+## Mr. Brimstone's night (owner request 2026-12-14, the devilish scene): from PACT_DAY, the first open evening at
+## PACT_HOUR the devil walks in (Brimstone) and offers a pact. Sign: PACT_CASH and PACT_REP at once, and
+## PACT_DEBT_DAYS later he comes back for PACT_DEBT_SHARE of the till. Refuse: a little respect from the town.
+## Or play him at Twenty-One (CardDuel "brimstone"): won, he pays and goes; lost, the pact stands for nothing.
+## "pact": Pact step, "pact_day": the day the debt falls due.
+enum Pact { NONE, OFFERED, SIGNED, REFUSED, BEATEN, PAID }
+const PACT_DAY := 13
+const PACT_HOUR := 21.0
+const PACT_CASH := 250
+const PACT_REP := 1.5
+const PACT_DEBT_DAYS := 7
+const PACT_DEBT_SHARE := 0.5
+const PACT_REFUSE_REP := 0.3
+const PACT_WIN_CASH := 150
+const PACT_WIN_REP := 0.8
+const PACT_PATHS := ["sign", "refuse", "cards_won", "cards_lost"]
+
+
+## True when Mr. Brimstone comes tonight: from PACT_DAY until his offer is answered.
+static func pact_due(day: int, s: Dictionary) -> bool:
+	return day >= PACT_DAY and int(s.get("pact", Pact.NONE)) in [Pact.NONE, Pact.OFFERED]
+
+
+## What he takes when the debt falls due.
+static func pact_debt(money: int) -> int:
+	return maxi(0, int(money * PACT_DEBT_SHARE))
+
+
 static func fresh() -> Dictionary:
 	return {"signatures": [], "evidence": [], "flags": {}, "payments": [], "help": 0, "amos": 0, "raids_won": 0,
 		"tonic": Tonic.NONE, "tonic_path": "", "tonic_day": 0, "quack_days": 0, "tornado_day": 0, "debris": [], "broken": 0,
 		"train_retry": 0, "loco_day": 0, "bank_retry": 0, "bank_day": 0, "bank_drinks": 0, "bank_prep": [], "poor_until": 0, "ghost_until": 0, "nation_retry": 0, "vander_day": 0, "votes_saloon": 0, "votes_baron": 0, ## votes_*: final election tally
-		"fair_day": 0, "election_retry": 0, "ending": "", "ending_day": 0, "growth": 0, "funded": 0} ## growth: free-play town growth announced (town_growth); fair_day: the Governor's Fair (0 = not set); ending: ENDINGS id once played
+		"fair_day": 0, "election_retry": 0, "ending": "", "ending_day": 0, "growth": 0, "funded": 0, "pact": Pact.NONE, "pact_day": 0} ## growth: free-play town growth announced (town_growth); fair_day: the Governor's Fair (0 = not set); ending: ENDINGS id once played
 
 
 ## Today's passengers on the platform (deterministic per day): [{fake, tell, name, line, look}], tell "" when real.
@@ -760,7 +788,7 @@ static func sanitize(src) -> Dictionary:
 		for v in p:
 			s.payments.append(clampi(int(v), Pay.PENDING, Pay.MISSED))
 	for key: String in ["help", "amos", "raids_won", "tonic_day", "quack_days", "tornado_day", "broken",
-			"train_retry", "loco_day", "bank_retry", "bank_day", "bank_drinks", "poor_until", "ghost_until", "nation_retry", "vander_day", "votes_saloon", "votes_baron", "fair_day", "election_retry", "ending_day", "growth", "funded"]:
+			"train_retry", "loco_day", "bank_retry", "bank_day", "bank_drinks", "poor_until", "ghost_until", "nation_retry", "vander_day", "votes_saloon", "votes_baron", "fair_day", "election_retry", "ending_day", "growth", "funded", "pact_day"]:
 		var n = src.get(key, 0)
 		if n is int or n is float:
 			s[key] = clampi(int(n), 0, 100000)
@@ -768,6 +796,9 @@ static func sanitize(src) -> Dictionary:
 	var bk = src.get("booked", "")
 	if bk is String and bk in ["festival", "musician_visit", "thirsty_miners"]:
 		s.booked = bk # tomorrow's booked evening (Game.BOOKINGS)
+	var pc = src.get("pact", 0)
+	if pc is int or pc is float:
+		s.pact = clampi(int(pc), Pact.NONE, Pact.PAID)
 	var t = src.get("tonic", 0)
 	if t is int or t is float:
 		s.tonic = clampi(int(t), Tonic.NONE, Tonic.DONE)

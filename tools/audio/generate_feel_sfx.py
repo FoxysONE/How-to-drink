@@ -11,6 +11,7 @@ the other (some owner-imported) sounds. Run: python tools/audio/generate_feel_sf
   match_strike, smoke_inhale, smoke_exhale, smoke_cough          a cigar or a cigarette (Smoking)
   hiccup                                                         the drunk owner (DrunkView)
   cpr_breath, wake_gasp                                          dead drunk: mouth-to-mouth, coming round (Blackout)
+  thunder, hellfire, devil_sting, pact_seal                      Mr. Brimstone's night (Brimstone)
 Extra arguments after the folder write only those sounds: python tools/audio/generate_feel_sfx.py assets/audio slap_1
 """
 import math, os, random, struct, sys, wave
@@ -351,6 +352,83 @@ def wake_gasp():
     return out
 
 
+def _over(out, xs, at):
+    """Adds xs into out from sample `at`, growing out as needed."""
+    if len(out) < at + len(xs):
+        out += [0.0] * (at + len(xs) - len(out))
+    for i, x in enumerate(xs):
+        out[at + i] += x
+    return out
+
+
+def thunder():
+    """A storm right overhead: a bright crack, then a long rolling rumble that swells and dies away."""
+    rnd.seed(2300)
+    n = int(SR * 3.2)
+    crack = [x * math.exp(-i / (SR * 0.05)) * 1.4 for i, x in enumerate(noise(int(SR * 0.3), 0.5))]
+    rumble = noise(n, 0.012)
+    out = []
+    for i, x in enumerate(rumble):
+        t = i / SR
+        swell = 1.0 + 0.6 * math.sin(TAU * 1.3 * t) * math.sin(TAU * 0.35 * t)
+        out.append(x * 6.0 * min(1.0, t / 0.12) * math.exp(-t / 1.1) * swell)
+    return _over(out, crack, 0)
+
+
+def hellfire():
+    """A drink catching fire: a deep whoomp of flame rising, then the crackle of it burning."""
+    rnd.seed(2400)
+    n = int(SR * 1.3)
+    out = []
+    body = noise(n, 0.08)
+    for i, x in enumerate(body):
+        t = i / SR
+        env = min(1.0, t / 0.08) * math.exp(-max(0.0, t - 0.08) / 0.45)
+        out.append(x * 2.6 * env + math.sin(TAU * (60 + 40 * t) * t) * 0.5 * env)
+    for k in range(18):
+        at = int(SR * (0.15 + rnd.random() * 1.05))
+        pop = [rnd.uniform(-1, 1) * math.exp(-j / 30.0) * 0.5 for j in range(220)]
+        out = _over(out, pop, at)
+    return out
+
+
+def devil_sting():
+    """The stranger walks in: a low dissonant organ chord (a tritone over a drone) swelling and fading."""
+    rnd.seed(2500)
+    n = int(SR * 3.0)
+    out = []
+    freqs = [(55.0, 1.0), (77.78, 0.7), (110.0, 0.5), (155.56, 0.35), (116.54, 0.3)]
+    for i in range(n):
+        t = i / SR
+        env = min(1.0, t / 0.6) * math.exp(-max(0.0, t - 1.2) / 0.7)
+        trem = 1.0 + 0.25 * math.sin(TAU * 5.5 * t)
+        v = 0.0
+        for f, a in freqs:
+            v += a * (math.sin(TAU * f * t) + 0.3 * math.sin(TAU * 2 * f * t) + 0.12 * math.sin(TAU * 3 * f * t))
+        out.append(v * env * trem)
+    return out
+
+
+def pact_seal():
+    """The pact signed: a quill scratching a signature, then a deep boom and a hiss of embers."""
+    rnd.seed(2600)
+    out = []
+    pos = 0
+    for k in range(5):
+        n = int(SR * (0.08 + rnd.random() * 0.1))
+        stroke = [x * math.sin(math.pi * i / n) * 0.8 for i, x in enumerate(noise(n, 0.7))]
+        out = _over(out, stroke, pos)
+        pos += n + int(SR * 0.03)
+    pos += int(SR * 0.15)
+    boom = []
+    for i in range(int(SR * 1.6)):
+        t = i / SR
+        boom.append(math.sin(TAU * (48 - 14 * t) * t) * 2.0 * math.exp(-t / 0.5))
+    out = _over(out, boom, pos)
+    hiss = [x * 0.6 * math.exp(-i / (SR * 0.5)) for i, x in enumerate(noise(int(SR * 1.2), 0.5))]
+    return _over(out, hiss, pos + int(SR * 0.1))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for i in range(3):
@@ -380,3 +458,7 @@ if __name__ == "__main__":
     write("hiccup", hiccup())
     write("cpr_breath", cpr_breath())
     write("wake_gasp", wake_gasp())
+    write("thunder", thunder())
+    write("hellfire", hellfire())
+    write("devil_sting", devil_sting())
+    write("pact_seal", pact_seal())

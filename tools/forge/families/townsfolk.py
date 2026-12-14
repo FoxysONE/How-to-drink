@@ -12,6 +12,7 @@ Parts (Godot node names):
   head     Hair_<Short|Long|Bun|Slick>, Beard_<Full|Goatee|Chops>, Mustache_<Walrus|Handlebar|Thin>,
            Hat_<Cowboy|Sheriff|Bowler|Top|Straw|Cap|Miner|Bonnet>
   acc      Acc_<Star|Glasses|Bowtie|Scarf|Satchel|Watch|Holster>
+  special  Hair_Crop, Acc_Lapels (satin peak lapels for Jacket_Slim), Acc_Horns: Mr. Brimstone (_brimstone)
 Material keys (tinted per look): skin shirt sleeve pants boots vest jacket hat hair beard accent poncho poncho_band,
 plus fixed white eyes mouth leather brass gold iron cream hay cloth_red lamp_glow.
 
@@ -501,6 +502,64 @@ def _bake_groups():
     return groups
 
 
+def _brimstone(arm, rng):
+    """Mr. Brimstone's own parts: a short crop (tight faded sides, a little height on top), black satin peak
+    lapels on the slim jacket (accent), two small horns through the hair (boots colour)."""
+    # crop: a skin-tight fade over the skull, then a block of volume on the crown
+    p = Part("Hair_Crop")
+    g = 0.006
+    rings = [sec(z, rx + g, yf + g, yb + g, n=10, p=2.3, cy=cy) for z, rx, yf, yb, cy in HEAD if z >= 1.66]
+    rings.append([(0.004, 0.028, TOP + g)])
+    shell(p, "hair", rings, rng=rng, jit=0.02, cap0=False)
+    for v in p.bm.verts:
+        k = min(1.0, max(0.0, (v.co.y + 0.06) / 0.18))
+        cut = 1.72 + (1.865 - 1.72) * k
+        if v.co.z < cut:
+            v.co.z = cut
+    top = []
+    for z, rx, yf, yb, cy in HEAD:
+        if z >= 1.84:
+            top += sec(z + 0.012, rx + 0.022, yf + 0.016, yb + 0.02, n=10, p=2.6, cy=cy)
+    top += [(x * 0.8, y * 0.8, TOP + 0.04) for x, y, _z in sec(0, 0.05, 0.05, 0.055, n=8, cy=0.03)]
+    hull(p, "hair", top, rng, 0.004)
+    skin(p, arm, HEAD_W)
+    # lapels: lie on Jacket_Slim along its opening edge, a wide peak at the chest narrowing to the button
+    w, grow = MORPHS["Slim"][0], 0.026 + 0.006
+
+    def pt(z, a, out=0.0):
+        rx = max(0.17, 0.19 + 0.012 * (z - 0.9) / 0.5) * w + grow + out
+        yf = 0.12 + 0.01 * bump(z, 1.22, 0.2) + grow + out
+        sn, c = math.sin(a), math.cos(a)
+        r = (abs(sn) ** 2.6 + abs(c) ** 2.6) ** (-1.0 / 2.6)
+        return (rx * sn * r, yf * c * r, z)
+
+    opening = [(1.02, 0.43), (1.14, 0.5), (1.28, 0.62), (1.4, 0.8)]
+    width = {1.02: 0.04, 1.14: 0.2, 1.28: 0.42, 1.4: 0.3}
+    p = Part("Acc_Lapels")
+    for sx in (-1, 1):
+        for (z0, a0), (z1, a1) in zip(opening, opening[1:]):
+            pts = []
+            for z, a in ((z0, a0), (z1, a1)):
+                for da in (0.0, width[z]):
+                    for out in (0.0, 0.008):
+                        x, y, zz = pt(z, a + da, out)
+                        pts.append((x * sx, y, zz))
+            hull(p, "accent", pts)
+        # the collar band over the shoulder, behind the neck
+        x0, y0, _ = pt(1.4, 0.8)
+        hull(p, "accent", mirror_x([(x0, y0, 1.4), (x0 + 0.01, y0 + 0.008, 1.4), (0.1, 0.02, 1.47), (0.11, 0.03, 1.465),
+                                    (0.08, -0.05, 1.47), (0.09, -0.04, 1.46)], sx))
+    skin(p, arm, body_weights)
+    # horns: two short curved cones through the crop, a little outward and back
+    p = Part("Acc_Horns")
+    for sx in (-1, 1):
+        base, mid, tip = (0.055 * sx, 0.035, 1.93), (0.075 * sx, 0.04, 1.985), (0.1 * sx, 0.025, 2.03)
+        ring = lambda c, r: [(c[0] + r * math.cos(t), c[1] + r * math.sin(t), c[2]) for t in [TAU * i / 6 for i in range(6)]]
+        hull(p, "boots", ring(base, 0.02) + ring(mid, 0.013))
+        hull(p, "boots", ring(mid, 0.013) + [tip])
+    skin(p, arm, "head")
+
+
 @asset(family="characters", budget=40000)
 def townsfolk():
     rng = random.Random(71)
@@ -511,6 +570,7 @@ def townsfolk():
     _heads(arm, rng)
     _hats(arm, rng)
     _accessories(arm, rng)
+    _brimstone(arm, random.Random(666))  # own seed: the parts above keep their exact shapes
     _shade(_bake_groups())
     _anims(arm)
     return True  # carries animations

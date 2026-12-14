@@ -16,6 +16,8 @@ const REGULARS := {
 	"jack": {"name": "CARDS_JACK", "arch": "outlaw", "seed": 731, "seat": 1, "stand": 17, "pose": CharacterVisual.Pose.SIT},
 	"penny": {"name": "CARDS_PENNY", "arch": "banker", "seed": 1871, "seat": 2, "stand": 15, "pose": CharacterVisual.Pose.SIT_DRINK},
 	"abe": {"name": "CARDS_ABE", "arch": "cowboy", "seed": 77, "seat": 4, "stand": 19, "pose": CharacterVisual.Pose.SIT},
+	## Mr. Brimstone plays for his pact at the bar (StoryDirector.pact_cards), never in the card room (not in ORDER).
+	"brimstone": {"name": "BRIMSTONE_NAME", "arch": "", "seed": 666, "seat": -1, "stand": 18, "pose": CharacterVisual.Pose.STAND},
 }
 const ORDER := ["jack", "penny", "abe"]
 const STREAK_GOAL := 3

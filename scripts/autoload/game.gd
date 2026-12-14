@@ -1223,6 +1223,7 @@ func _story_morning() -> void:
 	if day == Story.LOAN_OFFER_DAY + 1 and story.payments.is_empty():
 		_grant_plan()
 	_tonic_morning()
+	_pact_morning()
 	if day <= int(story.ghost_until):
 		change_reputation(Story.GHOST_REP)
 		notify(tr("NOTE_GHOST_TALK"))
@@ -1330,6 +1331,55 @@ func tonic_choice(path: String) -> bool:
 		staff["dishwasher"] = 1
 		staff_changed.emit()
 	return true
+
+
+## Mr. Brimstone is at the bar (StoryDirector): his offer stands until answered (he comes back the next nights).
+func pact_offer() -> void:
+	if Net.forward(&"pact_offer", []):
+		return
+	if int(story.pact) == Story.Pact.NONE:
+		story.pact = Story.Pact.OFFERED
+
+
+## The owner's answer (Story.PACT_PATHS). False if no offer is open.
+func pact_choice(path: String) -> bool:
+	if Net.forward(&"pact_choice", [path]):
+		return false
+	if int(story.pact) != Story.Pact.OFFERED or not path in Story.PACT_PATHS:
+		return false
+	match path:
+		"sign", "cards_lost":
+			story.pact = Story.Pact.SIGNED
+			story.pact_day = day + Story.PACT_DEBT_DAYS
+			set_story_flag("pact_signed")
+			if path == "sign":
+				earn(Story.PACT_CASH, 0)
+				change_reputation(Story.PACT_REP)
+				notify(tr("NOTE_PACT_SIGNED") % [Story.PACT_CASH, Story.PACT_DEBT_DAYS])
+			else:
+				notify(tr("NOTE_PACT_LOST") % Story.PACT_DEBT_DAYS)
+		"refuse":
+			story.pact = Story.Pact.REFUSED
+			change_reputation(Story.PACT_REFUSE_REP)
+			notify(tr("NOTE_PACT_REFUSED"))
+		"cards_won":
+			story.pact = Story.Pact.BEATEN
+			set_story_flag("brimstone_beaten")
+			earn(Story.PACT_WIN_CASH, 0)
+			change_reputation(Story.PACT_WIN_REP)
+			notify(tr("NOTE_PACT_BEATEN") % Story.PACT_WIN_CASH)
+	return true
+
+
+## The morning the debt falls due: he was there before dawn, half the till is gone.
+func _pact_morning() -> void:
+	if int(story.pact) != Story.Pact.SIGNED or day < int(story.pact_day):
+		return
+	var debt := Story.pact_debt(money)
+	money -= debt
+	money_changed.emit(money)
+	story.pact = Story.Pact.PAID
+	notify(tr("NOTE_PACT_COLLECTED") % debt)
 
 
 ## True on the day the sheriff closes the saloon (the accepted tonic deal).

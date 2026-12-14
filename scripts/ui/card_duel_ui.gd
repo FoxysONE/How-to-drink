@@ -31,7 +31,10 @@ static func open(u: GameUI, rival_id: String, result_cb := Callable()) -> CardDu
 	box.get_parent().custom_minimum_size.x = 640
 	var name_text := TranslationServer.translate(String(CardDuel.REGULARS[rival_id].name))
 	UITheme.header(box, TranslationServer.translate("CARDS_GAME"), TranslationServer.translate("CARDS_GAME_HINT") % name_text)
-	box.add_child(UITheme.chip(TranslationServer.translate("MG_NO_STAKES"), UITheme.SAGE))
+	if rival_id == "brimstone": # the one game that is played for something: his pact
+		box.add_child(UITheme.chip(TranslationServer.translate("CARDS_STAKES_PACT"), UITheme.BRICK))
+	else:
+		box.add_child(UITheme.chip(TranslationServer.translate("MG_NO_STAKES"), UITheme.SAGE))
 	box.get_child(-1).size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var v := CardDuelUI.new()
 	v.ui = u

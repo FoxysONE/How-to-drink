@@ -2037,3 +2037,32 @@ NET_LEFT,%s left the saloon.,%s a quitté le saloon.
 NET_HOST_LEFT,The host closed the game.,L'hôte a fermé la partie.
 NET_CPR_BY,%s brought you round with mouth-to-mouth!,%s vous a ranimé par un bouche-à-bouche !
 NET_HOST_TROUBLE,Only the host can handle a troublemaker for now.,Pour l'instant seul l'hôte peut gérer un fauteur de troubles.
+BRIMSTONE_NAME,Mr. Brimstone,M. Brimstone
+BRIMSTONE_TITLE,A gentleman of the night,Un gentleman de la nuit
+PROMPT_BRIMSTONE,Talk to the stranger in red,Parler à l'étranger en rouge
+NOTE_BRIMSTONE,A storm breaks over Dusty Spur. Someone just walked in...,Un orage éclate sur Dusty Spur. Quelqu'un vient d'entrer...
+BRIMSTONE_HELLO,"Good evening, barkeep. Lovely place. A little... mortal. Don't mind the smell of sulphur, it's my cologne.","Bonsoir, patron. Joli endroit. Un peu... mortel. Ne faites pas attention à l'odeur de soufre, c'est mon parfum."
+BRIMSTONE_OFFER,"One signature, right here, and your saloon becomes the legend of the West. $%d in your till tonight, and the whole town loves you.","Une signature, juste là, et votre saloon devient la légende de l'Ouest. %d $ dans votre caisse ce soir, et toute la ville vous adore."
+BRIMSTONE_DEBT,"In exchange? Oh, a tiny little debt. I'll drop by in %d days. You won't feel a thing. Much.","En échange ? Oh, une toute petite dette. Je passerai dans %d jours. Vous ne sentirez rien. Presque."
+OPT_PACT_REFUSE,No thank you. Finish your drink and get out.,Non merci. Finissez votre verre et sortez.
+OPT_PACT_CARDS,Let's play Twenty-One for it,On le joue au Vingt-et-un
+OPT_PACT_SIGN,"Sign (+$%d and the town's love, right now)","Signer (+%d $ et l'amour de la ville, tout de suite)"
+BRIMSTONE_SIGNED,Pleasure doing business. See you soon... partner.,Un plaisir de faire affaire. À très bientôt... associé.
+BRIMSTONE_REFUSED,A soul with principles. How rare. How boring.,Une âme qui a des principes. Comme c'est rare. Comme c'est ennuyeux.
+BRIMSTONE_BEATEN,Beaten by a barkeep... Keep the money. And never tell anyone.,Battu par un barman... Gardez l'argent. Et ne le dites à personne.
+BRIMSTONE_LATER,Last call already? I'll be back. I always come back.,Déjà la dernière tournée ? Je reviendrai. Je reviens toujours.
+NOTE_PACT_SIGNED,Pact signed: +$%d and the town adores you. He'll be back for his debt in %d days.,Pacte signé : +%d $ et la ville vous adore. Il reviendra chercher sa dette dans %d jours.
+NOTE_PACT_LOST,Lost at cards: the pact stands and you get nothing. He'll be back for his debt in %d days.,Perdu aux cartes : le pacte tient et vous n'avez rien gagné. Il reviendra chercher sa dette dans %d jours.
+NOTE_PACT_REFUSED,You showed the devil the door. The town respects your nerve (reputation up).,Vous avez montré la porte au diable. La ville respecte votre cran (réputation en hausse).
+NOTE_PACT_BEATEN,You beat the devil at cards! +$%d and the whole town is talking about it.,Vous avez battu le diable aux cartes ! +%d $ et toute la ville en parle.
+NOTE_PACT_COLLECTED,Mr. Brimstone came before dawn to collect his debt: -$%d from the till.,M. Brimstone est passé avant l'aube chercher sa dette : -%d $ dans la caisse.
+CARDS_STAKES_PACT,Stake: the pact,Enjeu : le pacte
+CARDS_BRIMSTONE_DEAL_1,Shall we? I do love a game of chance. Chance has never once beaten me.,On y va ? J'adore les jeux de hasard. Le hasard ne m'a jamais battu.
+CARDS_BRIMSTONE_DEAL_2,Cut the deck if you like. It won't help.,Coupez le paquet si vous voulez. Ça ne servira à rien.
+CARDS_BRIMSTONE_HAND_WON_1,Twenty-one. Of course.,Vingt-et-un. Évidemment.
+CARDS_BRIMSTONE_HAND_WON_2,The house always wins. And I own a great many houses.,La maison gagne toujours. Et je possède beaucoup de maisons.
+CARDS_BRIMSTONE_HAND_LOST_1,Hm. Beginner's luck. It runs out.,Hm. La chance du débutant. Elle s'épuise.
+CARDS_BRIMSTONE_HAND_LOST_2,Interesting. Very interesting.,Intéressant. Très intéressant.
+CARDS_BRIMSTONE_BUST_1,Too greedy. I like that in a soul.,"Trop gourmand. J'aime ça, chez une âme."
+CARDS_BRIMSTONE_MATCH_WON_1,"Your signature, then. Right here, in red.","Votre signature, alors. Juste là, en rouge."
+CARDS_BRIMSTONE_MATCH_LOST_1,Impossible... I invented this game!,Impossible... C'est moi qui ai inventé ce jeu !

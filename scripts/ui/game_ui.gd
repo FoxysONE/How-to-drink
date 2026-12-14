@@ -616,6 +616,27 @@ func open_tonic(d: StoryDirector) -> void:
 	t.set_choices(opts)
 
 
+## Mr. Brimstone at the bar (StoryDirector, the devil's pact): his offer face to face, then sign, refuse, or
+## play him at Twenty-One for it (CardDuelUI, rival "brimstone"); "later" leaves the offer open tonight.
+func open_brimstone(d: StoryDirector) -> void:
+	if d.brimstone == null:
+		return
+	var t := TalkView.open(self, d.brimstone.visual, tr("BRIMSTONE_NAME"), tr("BRIMSTONE_TITLE"), "incident", UITheme.BRICK)
+	t.lines([tr("BRIMSTONE_HELLO"), tr("BRIMSTONE_OFFER") % Story.PACT_CASH, tr("BRIMSTONE_DEBT") % Story.PACT_DEBT_DAYS])
+	t.set_choices([
+		{"text": tr("OPT_PACT_REFUSE"), "call": func() -> void:
+			if d.pact_choice("refuse"):
+				close_modal()},
+		{"text": tr("OPT_PACT_CARDS"), "call": func() -> void:
+			close_modal()
+			CardDuelUI.open(self, "brimstone", func(_r: String, won: bool) -> void: d.pact_cards(won))},
+		{"text": tr("OPT_PACT_SIGN") % Story.PACT_CASH, "call": func() -> void:
+			if d.pact_choice("sign"):
+				close_modal()},
+		{"text": tr("OPT_TONIC_LATER"), "call": close_modal, "tone": "ghost"},
+	])
+
+
 ## Chief Aiyana's negotiation (Delegation, GDD 4.7), face to face (TalkView): the opening choice (talk, or listen
 ## to Vandermolen), then per Story.NEGOTIATION exchange her reply to the last answer and the next question as
 ## subtitles, then the result. Closing halfway starts over.

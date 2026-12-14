@@ -46,6 +46,7 @@ var guide_walking := false
 var _guide_tw: Tween
 var _guide_tag: Label3D
 var tornado: Tornado
+var brimstone: Brimstone ## Mr. Brimstone at the bar while his offer stands (Story.pact_due)
 var train_rob: TrainRobbery
 var bank_rob: BankRobbery
 var _loco: Node3D
@@ -75,6 +76,10 @@ func _on_phase(phase: int) -> void:
 			if Game.day == Story.FIRST_TROUBLE_DAY:
 				Game.notify(tr("NOTE_STORY_TROUBLE"))
 		Game.Phase.LAST_CALL:
+			if brimstone != null: # the night is over: he goes, his offer still stands for another night
+				brimstone.say(tr("BRIMSTONE_LATER"))
+				brimstone.vanish(2.5)
+				brimstone = null
 			_sheriff_due = Game.day == 1 and not Game.story_flag("sheriff_visit")
 			if Game.event == "fair" and Game.story.ending == "":
 				start_fair_finale()
@@ -135,6 +140,50 @@ func _process(delta: float) -> void:
 		if inspect_left < 0.0:
 			_end_inspection()
 	sync_act4()
+	if brimstone == null and Game.phase == Game.Phase.OPEN and Story.pact_due(Game.day, Game.story) \
+			and Game.hour() >= Story.PACT_HOUR and not world.ui.is_modal_open() and not Game.build_active \
+			and not world.get_children().any(func(n: Node) -> bool: return n is Cutscene):
+		start_brimstone(true)
+
+
+# ------------------------------------------------------------------ Mr. Brimstone (the devil's pact)
+## The storm, the lamps turning red, the devil at the bar (cinematic: he walks in from the porch).
+func start_brimstone(cinematic: bool) -> Brimstone:
+	brimstone = Brimstone.make(world)
+	world.add_child(brimstone)
+	brimstone.prompt.interacted.connect(func(_p: Node) -> void: world.ui.open_brimstone(self))
+	Game.pact_offer()
+	if cinematic:
+		brimstone.walk_in()
+		Game.notify(tr("NOTE_BRIMSTONE"))
+	else:
+		brimstone.at_bar()
+	return brimstone
+
+
+## The owner's answer from the talk (GameUI.open_brimstone); he says his last word and is gone.
+func pact_choice(path: String) -> bool:
+	if not Game.pact_choice(path):
+		return false
+	var b := brimstone
+	brimstone = null
+	if b == null:
+		return true
+	match path:
+		"sign", "cards_lost":
+			Game.sfx("pact_seal", b.global_position)
+			b.say(tr("BRIMSTONE_SIGNED"))
+		"refuse":
+			b.say(tr("BRIMSTONE_REFUSED"))
+		"cards_won":
+			b.say(tr("BRIMSTONE_BEATEN"))
+	b.vanish(2.6)
+	return true
+
+
+## The end of the Twenty-One match against him (CardDuelUI): won or lost, the pact is settled.
+func pact_cards(won: bool) -> void:
+	pact_choice("cards_won" if won else "cards_lost")
 
 
 # ------------------------------------------------------------------ day 1: the sheriff
