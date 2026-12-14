@@ -165,6 +165,10 @@ func _ready() -> void:
 		await load("res://tests/capture_smoke.gd").new().run(self)
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "dart_throw": # free darts in people's mouths (tests/capture_dart_throw.gd)
+		await load("res://tests/capture_dart_throw.gd").new().run(self)
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "slap": # the owner's slap and knock-out (tests/capture_slap.gd)
 		await load("res://tests/capture_slap.gd").new().run(self)
 		get_tree().quit()

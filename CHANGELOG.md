@@ -1,3 +1,9 @@
+## 2026-12-14 (5) - Free darts in people's mouths (owner request)
+
+- New hotbar tool "Darts" (slot 4, always there): a fistful of darts in the hand, E / left click throws one where the crosshair is, anywhere (`DartThrow`, scripts/interaction/dart_throw.gd). Sober, it lands where you aim (the gravity drop is compensated); drunk, it scatters. Darts stick in walls, beams and tables (25 s, at most 20 around).
+- On a customer, a townsman, the staff or a co-op partner: in the mouth ("In the mouth!", they yelp "My tooth!", "Mmmpf!"...), in the head, or in the body. The dart stays planted and follows them for 6 s. Three darts in the mouth in a row and they go down like after three slaps (stars, back up after 5 s). With darts out, clicking a person throws instead of serving / talking.
+- Co-op: every dart is flown on the other machines too; a partner's dart in your face sticks in your view for a moment ("Pete planted a dart in your mouth!"). Partners get a dart-only hurtbox (physics layer 7).
+
 ## 2026-12-14 (4) - Mr. Brimstone, the devil's pact (owner request)
 
 - From day 13, at 21:00 on an open evening: thunder, the lamps turn red, Mr. Brimstone (coral velvet dinner jacket, black satin lapels, black shirt and bow tie, short crop, small horns, red aura: InfernalAura) walks in and waits at the bar with a burning drink. E: his offer (sign: +$250 and reputation now, half the till taken 7 days later; refuse: a little reputation; or play him at Twenty-One for it). Unanswered, he comes back the next night. New parts Hair_Crop, Acc_Lapels, Acc_Horns in townsfolk.glb; sounds thunder, hellfire, devil_sting, pact_seal.

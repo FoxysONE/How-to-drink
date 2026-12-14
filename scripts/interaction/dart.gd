@@ -15,6 +15,7 @@ var velocity := Vector3.ZERO
 var flying := false
 var stuck_in: Object = null
 var exclude: Array[RID] = []
+var mask := 1 ## what the flight hits (DartThrow adds people and partners)
 var trail := true ## a faint dotted wake while flying (owner lot 3: readable flight)
 var _age := 0.0
 var _dot_t := 0.0
@@ -90,7 +91,7 @@ func step(delta: float) -> bool:
 	var from := global_position
 	var to := from + velocity * delta + Vector3.DOWN * 0.5 * GRAVITY * delta * delta # exact under gravity at any step
 	velocity.y -= GRAVITY * delta
-	var q := PhysicsRayQueryParameters3D.create(from, to, 1, exclude)
+	var q := PhysicsRayQueryParameters3D.create(from, to, mask, exclude)
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	if hit.is_empty():
 		global_position = to

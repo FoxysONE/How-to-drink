@@ -1,3 +1,8 @@
+## Free darts (2026-12-14)
+
+- Open (pre-existing, not from the darts): `test_raid_world` "the clock runs out: the till is robbed" now fails every run (was flaky before); reproduced without the darts change.
+- Known: on a co-op client, reactions of the host's customers to a dart are played on the local puppet only (each machine flies the dart and reacts on its own; nothing goes through Game).
+
 ## Owner playtest round 2 (2026-12-14)
 
 - FIXED: a bar-style stool stood in the saloon doorway after buying the piano (piano stool placed in hall coordinates under the turned piano node).

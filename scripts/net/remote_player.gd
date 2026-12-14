@@ -18,6 +18,7 @@ var _label: Label3D
 var _horse: Node3D
 var _prompt: Interactable
 var _speed := 0.0
+var _hurtbox: StaticBody3D ## DartThrow.TARGET_LAYER: free darts hit the partner (nothing else looks at this layer)
 
 
 static func make(id: int, nick: String) -> RemotePlayer:
@@ -56,7 +57,23 @@ func _ready() -> void:
 			Game.sfx("cpr_breath", global_position)
 			Net.revive(peer))
 	add_child(_prompt)
+	_hurtbox = StaticBody3D.new()
+	_hurtbox.name = "DartHurtbox"
+	_hurtbox.collision_layer = DartThrow.TARGET_LAYER
+	_hurtbox.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.3
+	cap.height = 1.8
+	cs.shape = cap
+	cs.position.y = 0.9
+	_hurtbox.add_child(cs)
+	add_child(_hurtbox)
 	_refresh_label("")
+
+
+func hurtbox_rid() -> RID:
+	return _hurtbox.get_rid() if _hurtbox else RID()
 
 
 func apply(pos: Vector3, yaw: float, held: String, is_mounted: bool, crouch: bool, is_down: bool, speed: float) -> void:

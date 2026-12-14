@@ -1,3 +1,9 @@
+## 2026-12-14 (5) - Free darts
+
+- Full suite: **2051 passed, 1 failed**. The failure is `test_raid_world` "the clock runs out: the till is robbed", which also fails on the same tree without the darts change (checked: 2035 passed, same 1 failed), so it predates this step (see BUGS.md). New tests/test_dart_throw.gd (16 checks): slot, dart flies, cooldown, aimed at the mouth -> mouth and stays planted at the mouth, belly -> body, 3 mouth hits knock out, wall -> world, partner hurtbox takes a mouth hit, a partner's dart in my face. Hotbar-related subset rerun after the last hand-pose change: 331 passed, 0 failed.
+- `tools/run_net_test.ps1`: NET TEST PASSED (the new `Net._dart` RPC does not disturb the session; the dart itself over the network is not in the bench yet).
+- Captures looked at (docs/look/dart_throw/, `CAPTURE_ONLY=dart_throw`): darts in hand, a dart in a customer's mouth (first person and side close-up), a partner's dart in my face. Fixed from them: the darts in hand were out of view (Player rewrites the held visual's position.y every frame: the pose now lives on a child "Fist"), the dart in my face was hidden behind the hotbar. Not played by a human.
+
 ## 2026-12-14 (3) - Co-op V1, arrival on horseback
 
 - Full suite: **2036 passed, 0 failed** (exit 0). New tests/test_coop.gd (17 checks): solo never forwards, net state round trip with signals, puppet customer follows snapshots / shows its glass / leaves, RemotePlayer standing / riding / dead drunk with the mouth-to-mouth prompt, the arrival mounts the player.

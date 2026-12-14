@@ -2066,3 +2066,20 @@ CARDS_BRIMSTONE_HAND_LOST_2,Interesting. Very interesting.,Intéressant. Très i
 CARDS_BRIMSTONE_BUST_1,Too greedy. I like that in a soul.,"Trop gourmand. J'aime ça, chez une âme."
 CARDS_BRIMSTONE_MATCH_WON_1,"Your signature, then. Right here, in red.","Votre signature, alors. Juste là, en rouge."
 CARDS_BRIMSTONE_MATCH_LOST_1,Impossible... I invented this game!,Impossible... C'est moi qui ai inventé ce jeu !
+HOTBAR_DARTS,Darts,Fléchettes
+DART_HINT,"Darts: left click throws one where you aim. Go for the mouth!","Fléchettes : clic gauche pour en lancer une là où vous visez. Visez la bouche !"
+DART_IN_MOUTH,In the mouth!,En pleine gueule !
+DART_IN_HEAD,In the head!,Dans le crâne !
+DART_MOUTH_1,Mmmpf!,Mmmpf !
+DART_MOUTH_2,My tooth!,Ma dent !
+DART_MOUTH_3,"Hey, are you crazy?!","Hé, ça va pas ?!"
+DART_MOUTH_4,Thpit... thpit!,Pfft... pfft !
+DART_MOUTH_5,I'm gonna eat you!,Je vais te bouffer !
+DART_HEAD_1,Ow! My head!,Aïe ! Ma tête !
+DART_HEAD_2,Who threw that?!,Qui a lancé ça ?!
+DART_HEAD_3,Not the hat!,Pas le chapeau !
+DART_BODY_1,Ouch!,Aïe !
+DART_BODY_2,Watch it!,Fais gaffe !
+DART_BODY_3,Hey! That stings!,Hé ! Ça pique !
+DART_HIT_ME_FACE,%s planted a dart in your mouth!,%s t'a planté une fléchette en pleine gueule !
+DART_HIT_ME_BODY,%s hit you with a dart.,%s t'a touché avec une fléchette.

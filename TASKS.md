@@ -1,3 +1,9 @@
+## Owner request (2026-12-14): darts in my mates' and customers' mouths
+
+- [x] Free darts as a hotbar tool, thrown anywhere, mouth / head / body hits on people and co-op partners, KO after 3 in the mouth, co-op sync.
+- [ ] Owner: try it in game (aim feel, 14 m/s speed, 0.33 s between throws, 3 mouth hits to KO); co-op on two PCs.
+- [ ] Item icon for the darts slot (tools/render_item_icons.ps1 bench), a select sound.
+
 ## Owner request (2026-12-14): tobacco, getting drunk
 
 - [x] Cigars and cigarettes to take at the bar and smoke.

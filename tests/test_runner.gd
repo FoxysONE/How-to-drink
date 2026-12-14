@@ -34,6 +34,7 @@ func _ready() -> void:
 	tests.append(test_lot8) # concept-sheet buildings walked in and lit, no chips, ending illustrations and screen (tests/test_lot8.gd)
 	tests.append(test_lot9) # old saves load, new fields round-trip, the playtest quickstart / tp (tests/test_lot9.gd)
 	tests.append(test_slap) # the owner's slap and knock-out (tests/test_slap.gd)
+	tests.append(test_dart_throw) # free darts in people's mouths (tests/test_dart_throw.gd)
 	tests.append(test_smoking) # cigars and cigarettes (tests/test_smoking.gd)
 	tests.append(test_coop) # co-op without a network, the arrival on horseback (tests/test_coop.gd)
 	if OS.get_environment("TEST_ONLY") != "": # TEST_ONLY=test_props,test_mine runs just those
@@ -3385,6 +3386,11 @@ func test_smoking() -> void:
 ## The owner's slap: tests/test_slap.gd.
 func test_slap() -> void:
 	await load("res://tests/test_slap.gd").new().run(self)
+
+
+## Free darts: tests/test_dart_throw.gd.
+func test_dart_throw() -> void:
+	await load("res://tests/test_dart_throw.gd").new().run(self)
 
 
 ## LOT 9 (alpha stabilisation: save compatibility, playtest quick route): tests/test_lot9.gd.

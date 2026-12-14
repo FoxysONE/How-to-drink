@@ -16,8 +16,9 @@ const SLOTS := 6
 static var tools := {
 	"tray": {"name": "HOTBAR_TRAY", "visual": Callable(), "use": Callable()},
 	"broom": {"name": "HOTBAR_BROOM", "visual": func() -> Node3D: return Broom.make(), "use": func(p: Player) -> void: Broom.use(p)},
+	"darts": {"name": "HOTBAR_DARTS", "visual": func() -> Node3D: return DartThrow.make_hand(), "use": func(p: Player) -> void: DartThrow.use(p)},
 }
-static var order: Array[String] = ["tray", "broom"]
+static var order: Array[String] = ["tray", "broom", "darts"]
 ## Lot 26: each tool has its own select sound (tools/audio/generate_feel_sfx.py); "" is the hand slot.
 const SELECT_SOUNDS := {"": "select_hand", "tray": "select_tray", "broom": "select_broom", "lasso": "select_lasso"}
 
@@ -176,7 +177,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func use_tool() -> bool:
 	var id := player.held
 	var t: Node = player.target
-	if t and is_instance_valid(t) and t.get_prompt(player) != "" and not (id == "broom" and Broom.handles(t)):
+	if t and is_instance_valid(t) and t.get_prompt(player) != "" and not (id == "broom" and Broom.handles(t)) \
+			and not (id == "darts" and DartThrow.handles(t)):
 		return false
 	var f: Callable = tools.get(id, {}).get("use", Callable())
 	if not f.is_valid():

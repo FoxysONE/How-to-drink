@@ -331,6 +331,20 @@ func _revive(by_name: String) -> void:
 		Game.notify_minor(tr("NET_CPR_BY") % by_name)
 
 
+## A free dart I threw (DartThrow.use): the others fly the same dart on their machine (it can hit them).
+func dart(from: Vector3, vel: Vector3) -> void:
+	if active():
+		_dart.rpc(from, vel)
+
+
+@rpc("any_peer", "reliable")
+func _dart(from: Vector3, vel: Vector3) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if world == null or not is_instance_valid(world) or id == my_id():
+		return
+	DartThrow.remote_throw(world, from, vel, String(names.get(id, "Cowboy")), remote.get(id))
+
+
 # ---------------------------------------------------------------- customers
 ## Host: a unique name for a new customer, the same node name on every machine.
 func name_customer(c: Node) -> void:
