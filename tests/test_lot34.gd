@@ -15,6 +15,7 @@ func run(runner: Node) -> void:
 	_gate()
 	_banter()
 	_cards()
+	_gamble()
 	Game.reset_new_game()
 	var w: SaloonWorld = load("res://scenes/game.tscn").instantiate()
 	r.add_child(w)
@@ -24,7 +25,7 @@ func run(runner: Node) -> void:
 	await r._frames(3)
 	await _life(w)
 	await _darts(w)
-	_cellar(w)
+	await _cellar(w)
 	Game.reset_new_game()
 	w.queue_free()
 	await r._frames(2)
@@ -231,7 +232,54 @@ func _cellar(w: SaloonWorld) -> void:
 	check(cel.rules != null and cel.rules.text != "", "the house rules slate")
 	if w.ui:
 		var tv := cel.talk_regular("abe")
-		check(tv != null and tv.choice_texts().size() == 3, "talking to Abe: play, ask, leave")
-		tv.pick(0)
+		check(tv != null and tv.choice_texts().size() == 4, "talking to Abe: blackjack, duel, ask, leave")
+		tv.pick(1)
 		check(w.ui._modal_kind == "minigame", "playing opens the card table")
 		w.ui.close_modal()
+		await _casino(w, cel)
+
+
+## The cellar casino's rules (scripts/data/gamble.gd).
+func _gamble() -> void:
+	check(Gamble.WHEEL.size() == 37 and Gamble.RED.size() == 18, "a single-zero wheel, 18 reds")
+	check(Gamble.color_of(0) == "green" and Gamble.color_of(32) == "red" and Gamble.color_of(15) == "black", "pocket colours")
+	check(Gamble.roulette_return("red", 32) == 2.0 and Gamble.roulette_return("red", 0) == 0.0, "red pays even money, never on zero")
+	check(Gamble.roulette_return("green", 0) == 36.0 and Gamble.roulette_return("n17", 17) == 36.0 and Gamble.roulette_return("n17", 18) == 0.0, "zero and straight up pay 35 to 1")
+	check(Gamble.roulette_return("even", 0) == 0.0 and Gamble.roulette_return("odd", 7) == 2.0 and Gamble.roulette_return("high", 19) == 2.0, "outside bets")
+	check(Gamble.dice_return(9, 4) == 2.0 and Gamble.dice_return(4, 4) == 1.0 and Gamble.dice_return(3, 11) == 0.0, "dice: win, push, loss")
+	check(Gamble.blackjack_return(["hearts_a", "spades_k"], ["clubs_10", "clubs_9"]) == 2.5, "a natural pays 3 to 2")
+	check(Gamble.blackjack_return(["hearts_k", "spades_q", "clubs_5"], ["clubs_10", "clubs_6", "hearts_k"]) == 0.0, "the owner's bust loses even if the dealer busts")
+	check(Gamble.blackjack_return(["hearts_k", "spades_8"], ["clubs_10", "clubs_6", "hearts_k"]) == 2.0, "dealer bust pays")
+	check(Gamble.blackjack_return(["hearts_k", "spades_8"], ["clubs_10", "clubs_8"]) == 1.0, "a tie is a push")
+	check(Gamble.payout(25, 2.5) == 62 and Gamble.payout(25, 0.0) == 0, "payouts round down")
+	for v in range(1, 7):
+		check((GambleTable.face_up(v) * {1: Vector3.UP, 6: Vector3.DOWN, 2: Vector3.BACK, 5: Vector3.FORWARD, 3: Vector3.RIGHT, 4: Vector3.LEFT}[v]).is_equal_approx(Vector3.UP), "die face %d lands on top" % v)
+
+
+## The three tables in the card room: each takes the camera, takes the stake, gives the cash back on a win.
+func _casino(w: SaloonWorld, cel: SaloonCellar) -> void:
+	for k: String in ["DiceSpot", "RouletteSpot", "CardSeat"]:
+		check(cel.get_node_or_null(k) is Interactable, "%s at the casino" % k)
+	check(cel.get_node_or_null("CardTable/CardDealer") != null and cel.get_node_or_null("Croupier") != null and cel.get_node_or_null("DicePlayer") != null, "dealer, croupier and Sam are there")
+	for kind: String in ["dice", "roulette", "blackjack"]:
+		Game.money = 200
+		var t := GambleTable.open(w.ui, cel, kind)
+		check(w.ui._modal_kind == "minigame" and t.cam.current, "%s: the camera sits at the table" % kind)
+		t.all_in()
+		check(t.stake == 200, "%s: all in stakes the whole cash" % kind)
+		match kind:
+			"dice": t.roll()
+			"roulette":
+				t.pick_bet("green")
+				t.spin()
+			_: t.deal()
+		check(Game.money == 0 or Game.money == 200 or Game.money >= 400 or (kind == "roulette" and Game.money == 7200), "%s: everything bet, settled at once (cash %d)" % [kind, Game.money])
+		w.ui.close_modal()
+		await r._frames(2)
+		check(w.player.camera.current, "%s: leaving gives the eye back" % kind)
+	Game.money = 0
+	var t2 := GambleTable.open(w.ui, cel, "dice")
+	t2.roll()
+	check(Game.money == 0 and t2.stake == 0, "no cash, no bet")
+	w.ui.close_modal()
+	await r._frames(2)

@@ -107,6 +107,10 @@ func _ready() -> void:
 			await _shot("%s_game_in" % kind, b.to_global(b.at(0.0, b.depth() - 0.5)), b.to_global(b.at(0.0, 0.2, 1.1)))
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "casino": # the card room casino (tests/capture_casino.gd)
+		await load("res://tests/capture_casino.gd").new().run(self)
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "lot34": # darts banter, card room, saloon life (tests/capture_lot34.gd)
 		await load("res://tests/capture_lot34.gd").new().run(self)
 		get_tree().quit()

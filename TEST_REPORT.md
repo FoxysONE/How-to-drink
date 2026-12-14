@@ -1,3 +1,10 @@
+## 2026-12-14 (6) - Cellar casino
+
+- Full suite: **2087 passed, 0 failed** (exit 0). tests/test_lot34.gd has new checks. `_gamble`: wheel and colours, every roulette bet, dice win/push/loss, blackjack natural / bust / dealer bust / push, round-down payouts, each die face lands on top. `_casino`: the three spots, the dealer, croupier and Sam; each table takes the camera, ALL IN stakes the whole cash, the bet is settled at once, leaving gives the eye back, and with no cash there is no bet.
+- The log still ends with the known shutdown leak lines (#22 family).
+- Captures looked at (docs/look/casino/, `CAPTURE_ONLY=casino`): the room, the dice in the air and landed, the wheel spinning and stopped, and a blackjack hand dealt and played out (with a top view). Fixed from them: the panel ran off the screen (button widths), the roulette camera was too low (the pads were hidden), and the owner's own cards were under the panel (camera raised, FOV 70, hand moved closer in). Also fixed: the stake was zeroed while on the table, and the cash label showed the outcome before the animation.
+- Not tested by a human: whether it is fun, the pacing, and how readable the cards are on real screens.
+
 ## 2026-12-14 (5) - Free darts
 
 - Full suite: **2051 passed, 1 failed**. The failure is `test_raid_world` "the clock runs out: the till is robbed", which also fails on the same tree without the darts change (checked: 2035 passed, same 1 failed), so it predates this step (see BUGS.md). New tests/test_dart_throw.gd (16 checks): slot, dart flies, cooldown, aimed at the mouth -> mouth and stays planted at the mouth, belly -> body, 3 mouth hits knock out, wall -> world, partner hurtbox takes a mouth hit, a partner's dart in my face. Hotbar-related subset rerun after the last hand-pose change: 331 passed, 0 failed.

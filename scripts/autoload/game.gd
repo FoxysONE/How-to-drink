@@ -519,6 +519,15 @@ func spend(amount: int) -> bool:
 	return true
 
 
+## The cellar casino (Gamble, GambleTable): `delta` dollars won (or lost when negative). Not takings and not
+## expenses: the day's report and its goals stay about the saloon.
+func gamble(delta: int) -> void:
+	if Net.forward(&"gamble", [delta]): # co-op client: the host does it
+		return
+	money += delta
+	money_changed.emit(money)
+
+
 ## Forced cost (damage, sheriff): may push cash below zero.
 func pay(amount: int) -> void:
 	if Net.forward(&"pay", [amount]): # co-op client: the host does it

@@ -1,3 +1,11 @@
+## Owner request (2026-12-14): a real casino downstairs
+
+- [x] Sam the dice player in the cellar (replaces the Memory chair), real-money bets with ALL IN at any time.
+- [x] Roulette with a croupier: red / black / green, even / odd, halves, single number.
+- [x] Blackjack in 3D at the felt with the regulars and a dealer, short hands.
+- [ ] Owner: try it (camera framing at each table, pacing of the dice / 4 s spin / deal, payouts). Decide whether gambling needs a limit or a house edge beyond the zero.
+- [ ] Ideas not done: several roulette bets at once, double down / split at blackjack, co-op players at the same table.
+
 ## Owner request (2026-12-14): darts in my mates' and customers' mouths
 
 - [x] Free darts as a hotbar tool, thrown anywhere, mouth / head / body hits on people and co-op partners, KO after 3 in the mouth, co-op sync.

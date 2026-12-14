@@ -1,3 +1,12 @@
+## 2026-12-14 (6) - The cellar casino: bet it all on dice, roulette and blackjack (owner request)
+
+- The card room is now a real gambling den. Every game is played for the owner's own cash, with chips (+5, +25, +100), Clear, and ALL IN at any time. The last stake is kept for the next round. Rules and payouts are in `Gamble` (scripts/data/gamble.gd); money goes through `Game.gamble` (not takings, not expenses).
+- The game is played in the world (`GambleTable`, scripts/ui/gamble_table.gd): the camera sits at the table, and a small panel at the bottom holds the stake and the buttons. Short rounds of a few seconds.
+- Dice: Snake-Eyes Sam sits on a stool by his barrel. Two modelled dice each are thrown onto the barrel; the higher total takes the pot, and a tie gives the stakes back.
+- Roulette: a new table by the back wall, with a croupier. A European wheel (37 coloured, numbered pockets) and a ball that spins and drops into its pocket. Bet on red, black, green (0), even, odd, 1-18, 19-36 or a single number (35 to 1). Chips are stacked on the felt pad of the bet.
+- Blackjack: the free chair at the felt (or "Blackjack for money" when talking to a regular). A dealer sits in the fifth chair, and the cards are dealt as 3D cards on the felt to you, Jack, Penny, Abe and the dealer. Hit or stand; the regulars play to their nerve; the dealer draws to 17. A natural pays 3 to 2. Each hand's total and result float above it.
+- The Memory game is gone from the cellar. The no-stakes Twenty-One duel and its challenges stay in the regulars' talk menu, and Mr. Brimstone's pact game is unchanged. The house rules slate now reads "Bet it all. Win it all."
+
 ## 2026-12-14 (5) - Free darts in people's mouths (owner request)
 
 - New hotbar tool "Darts" (slot 4, always there): a fistful of darts in the hand, E / left click throws one where the crosshair is, anywhere (`DartThrow`, scripts/interaction/dart_throw.gd). Sober, it lands where you aim (the gravity drop is compensated); drunk, it scatters. Darts stick in walls, beams and tables (25 s, at most 20 around).

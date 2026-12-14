@@ -1669,7 +1669,7 @@ PROMPT_HATCH_OPEN,Open the cellar trapdoor,Ouvrir la trappe de la cave
 PROMPT_HATCH_CLOSE,Close the cellar trapdoor,Fermer la trappe de la cave
 NOTE_HATCH_BLOCKED,Step off the stair first,Descendez d'abord de l'escalier
 PROMPT_CELLAR_STOCK,Liquor stock: take a bottle,Stock d'alcool : prendre une bouteille
-PROMPT_CELLAR_CARDS,Sit in on the card game,S'asseoir à la table de cartes
+PROMPT_CELLAR_CARDS,Sit down at the blackjack table,S'asseoir au blackjack
 SIGN_GUNSMITH,GUNSMITH,ARMURERIE
 BLD_GUNSMITH,Gunsmith,Armurerie
 PROMPT_GUNSMITH,See the guns,Voir les armes
@@ -1869,16 +1869,16 @@ CARDS_CH_DONE,Card room: you beat %s!,Salle de jeu : vous avez battu %s !
 CARDS_CH_STREAK_DONE,Card room: %d wins in a row!,Salle de jeu : %d victoires d'affilée !
 CARDS_CH_ALL_DONE,You beat every regular in the card room. They want a portrait of you on the wall.,Vous avez battu tous les habitués de la salle de jeu. Ils veulent votre portrait au mur.
 CARDS_RULES,"HOUSE RULES
-1. No betting. Not even peanuts.
+1. Bet it all. Win it all.
 2. Guns stay upstairs.
 3. Abe's stories are not cheating.
 4. Jack's eye patch is not cheating.
-5. Probably.","RÈGLES DE LA MAISON
-1. Aucun pari. Même pas des cacahuètes.
+5. Sam's dice? Probably.","RÈGLES DE LA MAISON
+1. On mise tout. On gagne tout.
 2. Les armes restent en haut.
 3. Les histoires d'Abe ne sont pas de la triche.
 4. Le bandeau de Jack non plus.
-5. Probablement."
+5. Les dés de Sam ? Probablement."
 CARDS_JACK_GREET_NEW,"Sit, sit. I don't cheat anymore. Mostly I just watch.","Asseyez-vous. Je ne triche plus. La plupart du temps, je regarde."
 CARDS_JACK_GREET_BEATEN,The one who beat me. I've been counting the cards since. All fifty-two are still there.,"Celui qui m'a battu. Depuis, je compte les cartes. Les cinquante-deux sont toujours là."
 CARDS_JACK_GREET_WON,Back for another lesson? The first one was free.,Revenu pour une autre leçon ? La première était gratuite.
@@ -2083,3 +2083,56 @@ DART_BODY_2,Watch it!,Fais gaffe !
 DART_BODY_3,Hey! That stings!,Hé ! Ça pique !
 DART_HIT_ME_FACE,%s planted a dart in your mouth!,%s t'a planté une fléchette en pleine gueule !
 DART_HIT_ME_BODY,%s hit you with a dart.,%s t'a touché avec une fléchette.
+CARDS_BLACKJACK,Blackjack for money,Blackjack pour de l'argent
+DICE_NAME,Snake-Eyes Sam,Sam Double-Un
+PROMPT_DICE,Play dice with %s,Jouer aux dés avec %s
+PROMPT_ROULETTE,Play roulette,Jouer à la roulette
+DICE_SAM_WIN,"Beginner's luck. Again?","La chance du débutant. On remet ça ?"
+DICE_SAM_LOSE,The bones love me tonight.,Les os m'aiment ce soir.
+DICE_SAM_PUSH,"Even. Roll 'em again.","Égalité. On relance."
+GB_DICE,Dice with %s,Dés avec %s
+GB_ROULETTE,Roulette,Roulette
+GB_BLACKJACK,Blackjack,Blackjack
+GB_DICE_HINT,"Two dice each, highest total takes the pot. A tie gives the stakes back.","Deux dés chacun, le plus gros total rafle la mise. Égalité : chacun reprend sa mise."
+GB_ROULETTE_HINT,"Red, black, even, odd, 1-18 and 19-36 pay even money. Green (the zero) and a single number pay 35 to 1.","Rouge, noir, pair, impair, 1-18 et 19-36 paient la mise. Le vert (le zéro) et un numéro plein paient 35 fois."
+GB_BLACKJACK_HINT,"Beat the dealer without going over 21. The dealer draws to 17. Blackjack pays 3 to 2.","Battez le croupier sans dépasser 21. Le croupier tire jusqu'à 17. Le blackjack paie 3 pour 2."
+GB_STAKE,Stake: $%d,Mise : %d $
+GB_ALL_IN,ALL IN,TAPIS
+GB_CLEAR,Clear,Effacer
+GB_LEAVE,Leave the table,Quitter la table
+GB_PLACE,"Place your stake, then play.","Placez votre mise, puis jouez."
+GB_NO_STAKE,Put some money on the table first.,Mettez d'abord de l'argent sur la table.
+GB_WON,You win $%d!,Vous gagnez %d $ !
+GB_LOST,You lose $%d.,Vous perdez %d $.
+GB_PUSH,Push: your stake comes back.,Égalité : votre mise vous revient.
+GB_ROLL,Roll the dice,Lancer les dés
+GB_DICE_YOU,You rolled %d...,Vous faites %d...
+GB_DICE_RESULT,You %d - %s %d,Vous %d - %s %d
+GB_SPIN,Spin the wheel,Lancer la bille
+GB_RIEN,No more bets!,Rien ne va plus !
+GB_BALL,The ball stops on %d %s.,La bille s'arrête sur le %d %s.
+GB_COL_RED,red,rouge
+GB_COL_BLACK,black,noir
+GB_COL_GREEN,green,vert
+GB_RED,Red,Rouge
+GB_BLACK,Black,Noir
+GB_GREEN,Green (0),Vert (0)
+GB_EVEN,Even,Pair
+GB_ODD,Odd,Impair
+GB_LOW,1-18,1-18
+GB_HIGH,19-36,19-36
+GB_NUMBER,Number %d,Numéro %d
+GB_PAD_RED,RED,ROUGE
+GB_PAD_BLACK,BLACK,NOIR
+GB_PAD_GREEN,0,0
+GB_PAD_NUMBER,No.,Num.
+GB_PAD_EVEN,EVEN,PAIR
+GB_PAD_ODD,ODD,IMPAIR
+GB_PAD_LOW,1-18,1-18
+GB_PAD_HIGH,19-36,19-36
+GB_DEAL,Deal,Distribuer
+GB_TAG_BUST,BUST,SAUTE
+GB_TAG_BJ,BLACKJACK,BLACKJACK
+GB_TAG_WIN,WIN,GAGNE
+GB_TAG_LOSE,LOSE,PERD
+GB_TAG_PUSH,PUSH,EGALITE

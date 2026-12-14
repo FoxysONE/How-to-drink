@@ -4,6 +4,8 @@ extends Node3D
 ## a two-leaf trapdoor in the floor behind the bar opens on a plank stair down to a stone cellar (casks, a wine
 ## rack, crates and the liquor stock shelves, whose bottles follow Game.inventory), and through a stone arch hung
 ## with red curtains, a card room with a green-felt table, three regulars and a pendant lamp.
+## Since 2026-12-14 the card room is a real casino (GambleTable): blackjack at the felt with a dealer in seat 3,
+## Snake-Eyes Sam's dice on his barrel, a roulette table with its croupier by the back wall.
 ## Built by SaloonWorld._ready (one hook) after the town ground: it cuts its stairwell out of the hall floor and
 ## its volume out of the ground collider (any box collider in the way), and the hall's floor planes over the hatch.
 ## Its own bodies hang under this node, not under world.level, so the navmesh never covers the hatch or the cellar
@@ -20,6 +22,9 @@ const GAME_ROOM := Rect2(-0.1, -10.9, 5.7, 6.3) ## card room (x -0.1..5.6, z -10
 const ARCH_Z := -7.8 ## the 1.6 m arch through the dividing wall (x -0.5..-0.1)
 const WALL_T := 0.3
 const CARD_TABLE := Vector3(2.75, FLOOR_Y, -7.9)
+const DEALER_SEAT := 3 ## the blackjack dealer's chair at the card table (the owner's is 0)
+const DICE_BARREL := Vector3(5.15, FLOOR_Y + 0.95, -9.4) ## top centre of Sam's barrel, where the dice land
+const ROULETTE := Vector3(1.0, FLOOR_Y, -9.95) ## roulette table centre, on the floor
 ## Stock shelves: [position on the cellar floor, yaw]; each has 4 levels of SLOTS_PER_LEVEL bottles.
 const SHELVES := [[Vector3(-3.7, FLOOR_Y, -10.68), PI], [Vector3(-1.9, FLOOR_Y, -10.68), PI],
 	[Vector3(-0.72, FLOOR_Y, -4.6), PI / 2]]
@@ -47,6 +52,8 @@ var _wood_dark: Material
 var _body: StaticBody3D
 var regulars := {} ## CardDuel.REGULARS id -> CharacterVisual at the card table
 var slate: Label3D ## the house challenges, in chalk
+var roulette: Node3D ## the wheel (GambleTable.make_wheel)
+var felt_cards: Array[Sprite3D] = [] ## the cards left on the felt (decor, hidden while blackjack is dealt)
 var rules: Label3D
 var _talk := SituationGate.new()
 var _talk_rng := RandomNumberGenerator.new()
@@ -488,10 +495,16 @@ func _game_room() -> void:
 	_prop("cellar_card_table", Vector3.ZERO, 0.0, Vector3.ZERO, table)
 	# five chairs around it; three named regulars (CardDuel.REGULARS), the chair towards the arch is the owner's
 	for i in 5:
-		var a := PI + i * TAU / 5.0
-		var off := Vector3(cos(a), 0, sin(a)) * 0.98
-		var yaw := atan2(cos(a), sin(a))
+		var off := seat_dir(i) * 0.98
+		var yaw := atan2(off.x, off.z)
 		_prop("chair_saloon", off, yaw, Vector3.ZERO, table)
+		if i == DEALER_SEAT:
+			var dealer := CharacterVisual.make("merchant", 2512)
+			dealer.name = "CardDealer"
+			table.add_child(dealer)
+			dealer.position = off
+			dealer.rotation.y = yaw
+			dealer.pose = CharacterVisual.Pose.SIT
 		for id: String in CardDuel.ORDER:
 			var who: Dictionary = CardDuel.REGULARS[id]
 			if int(who.seat) != i:
@@ -520,7 +533,7 @@ func _game_room() -> void:
 	seat.prompt_key = "PROMPT_CELLAR_CARDS"
 	seat.interacted.connect(func(_p: Player) -> void:
 		if world.ui:
-			Minigames.open(world.ui, "memory"))
+			GambleTable.open(world.ui, self, "blackjack"))
 	var col := StaticBody3D.new() # the chairs and the regulars stay solid around the table
 	add_child(col)
 	var cc := CollisionShape3D.new()
@@ -534,14 +547,91 @@ func _game_room() -> void:
 	_prop("crate_v2", Vector3(g.end.x - 0.45, f, g.end.y - 0.45), 0.2, Vector3(0.72, 0.72, 0.72))
 	_prop("crate_v2", Vector3(g.end.x - 1.2, f, g.end.y - 0.42), -0.1, Vector3(0.72, 0.72, 0.72))
 	_prop("crate_bottles", Vector3(g.end.x - 0.45, f + 0.72, g.end.y - 0.45), 0.3)
-	_prop("barrel_v2", Vector3(g.end.x - 0.45, f, -9.4), 0.0, Vector3(0.65, 0.95, 0.65))
-	_prop("bottle_whiskey", Vector3(g.end.x - 0.5, f + 0.95, -9.4), 0.0)
-	_prop("tin_cup", Vector3(g.end.x - 0.35, f + 0.95, -9.3), 0.0)
-	_prop("stool", Vector3(g.end.x - 0.5, f, -8.4), 0.0, Vector3(0.36, 0.5, 0.36))
+	_dice_corner()
+	_roulette()
 	_prop("longhorn_mount", Vector3(2.0, f + 1.9, g.position.y + 0.02), PI)
 	world._wall_picture("ui/decor/poker.png", Vector3(g.end.x - 0.02, f + 1.55, -7.0), PI / 2, Vector2(0.7, 0.7))
 	world._wall_picture("ui/posters/wanted_2.png", Vector3(1.0, f + 1.6, g.end.y - 0.02), 0.0, Vector2(0.55, 0.75), false)
 	_prop("lasso", Vector3(-0.1 + 0.02, f + 1.7, ARCH_Z + 1.55), PI / 2)
+
+
+func show_felt_cards(on: bool) -> void:
+	for s: Sprite3D in felt_cards:
+		s.visible = on
+
+
+## Unit vector from the card table's centre to chair `i` (0 = the owner's, towards the arch).
+static func seat_dir(i: int) -> Vector3:
+	var a := PI + i * TAU / 5.0
+	return Vector3(cos(a), 0, sin(a))
+
+
+## Snake-Eyes Sam on his stool by the barrel: two dice, highest total takes the pot (GambleTable "dice").
+func _dice_corner() -> void:
+	var b := DICE_BARREL
+	_prop("barrel_v2", Vector3(b.x, FLOOR_Y, b.z), 0.0, Vector3(0.65, 0.95, 0.65))
+	_prop("tin_cup", b + Vector3(0.18, 0, 0.12), 0.0)
+	var stool := Vector3(b.x - 0.05, FLOOR_Y, b.z + 1.0)
+	_prop("stool", stool, 0.0, Vector3(0.36, 0.5, 0.36))
+	var sam := CharacterVisual.make("miner", 4242)
+	sam.name = "DicePlayer"
+	add_child(sam)
+	sam.position = stool
+	sam.rotation.y = 0.24
+	sam.pose = CharacterVisual.Pose.SIT
+	var it := Interactable.make(Vector3(0.8, 1.2, 0.8), Vector3(0, 0.6, 0))
+	it.name = "DiceSpot"
+	it.collision_layer = 8
+	it.position = Vector3(b.x - 0.6, FLOOR_Y, b.z - 0.1)
+	add_child(it)
+	it.prompt_fn = func(_p: Node) -> String: return tr("PROMPT_DICE") % tr("DICE_NAME")
+	it.interacted.connect(func(_p: Node) -> void:
+		if world.ui:
+			GambleTable.open(world.ui, self, "dice"))
+
+
+## The roulette table by the back wall: wooden base, green felt, the wheel on the left, the betting pads on the
+## right (red, black, green...), the croupier standing behind it (GambleTable "roulette").
+func _roulette() -> void:
+	var r := ROULETTE
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = Vector3(1.3, 0.86, 0.84)
+	cs.shape = bx
+	cs.position = r + Vector3(0, 0.43, 0)
+	_body.add_child(cs)
+	var base := _wall(Vector3(1.22, 0.8, 0.76), r + Vector3(0, 0.4, 0), _wood_dark, false)
+	base.name = "RouletteTable"
+	_wall(Vector3(1.3, 0.06, 0.84), r + Vector3(0, 0.83, 0), Visuals.material(Color("2f5d3a")), false)
+	roulette = GambleTable.make_wheel()
+	roulette.name = "RouletteWheel"
+	roulette.position = r + Vector3(-0.3, 0.86, 0)
+	add_child(roulette)
+	for k: String in GambleTable.PADS:
+		var at: Vector2 = GambleTable.PADS[k]
+		_wall(Vector3(0.12, 0.004, 0.2), r + Vector3(at.x, 0.862, at.y), Visuals.material(GambleTable.PAD_COLOR.get(k, Color("3f7a4c"))), false)
+		var l := Label3D.new()
+		l.text = tr("GB_PAD_" + k.to_upper())
+		l.font_size = 32
+		l.pixel_size = 0.0005
+		l.outline_size = 0
+		l.modulate = Color("efe3c8")
+		l.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2), r + Vector3(at.x, 0.866, at.y)) # read from the player's side
+		add_child(l)
+	var croupier := CharacterVisual.make("hotelier", 905)
+	croupier.name = "Croupier"
+	add_child(croupier)
+	croupier.position = r + Vector3(0.1, 0, -0.62)
+	croupier.rotation.y = PI
+	var it := Interactable.make(Vector3(1.2, 1.2, 0.6), Vector3(0, 0.6, 0))
+	it.name = "RouletteSpot"
+	it.collision_layer = 8
+	it.position = r + Vector3(0, 0, 0.72)
+	add_child(it)
+	it.prompt_key = "PROMPT_ROULETTE"
+	it.interacted.connect(func(_p: Node) -> void:
+		if world.ui:
+			GambleTable.open(world.ui, self, "roulette"))
 
 
 ## The card room's own identity: cards dealt on the felt, a chalk slate of house rules (no betting, ever) and the
@@ -558,6 +648,7 @@ func _card_room_dressing(table: Node3D) -> void:
 		s.position = d[1] + Vector3(0, 0.805 + randf() * 0.002, 0)
 		s.rotation.y = d[2]
 		table.add_child(s)
+		felt_cards.append(s)
 	var g := GAME_ROOM
 	slate = _chalk_slate(Vector3(g.position.x + 0.03, FLOOR_Y + 1.5, -5.45), PI / 2, Vector2(1.05, 0.72), 0.0015)
 	rules = _chalk_slate(Vector3(g.end.x - 0.03, FLOOR_Y + 1.7, -5.75), -PI / 2, Vector2(0.95, 0.7), 0.0013)
@@ -619,7 +710,9 @@ func talk_regular(id: String) -> TalkView:
 	var tv := TalkView.open(world.ui, regulars[id], tr(String(who.name)), tr("CARDS_ROLE_" + id.to_upper()), "dialogue", UITheme.GOLD)
 	tv.lines([tr("CARDS_%s_GREET_%s" % [id.to_upper(), CardDuel.memory_of(id).to_upper()])])
 	tv.set_choices([
-		{"text": tr("CARDS_PLAY"), "tone": "primary", "call": func() -> void:
+		{"text": tr("CARDS_BLACKJACK"), "tone": "primary", "call": func() -> void:
+			GambleTable.open(world.ui, self, "blackjack")},
+		{"text": tr("CARDS_PLAY"), "call": func() -> void:
 			CardDuelUI.open(world.ui, id, func(_r: String, _w: bool) -> void: refresh_slate())},
 		{"text": tr("CARDS_ASK"), "call": func() -> void:
 			tv.say(tr(_talk.line("CARDS_%s_ABOUT" % id.to_upper(), 3, _talk_rng)))},

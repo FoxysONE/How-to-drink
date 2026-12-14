@@ -1,3 +1,9 @@
+## Cellar casino (2026-12-14)
+
+- Known (by design): leaving a blackjack hand before it is played out forfeits the stake on the felt. Leaving mid-roll or mid-spin loses nothing, because the bet is settled when it is placed.
+- Known: in co-op, only the host's machine has the tables in sync; a client plays its own tables, with money forwarded through `Game.gamble`.
+- Known: the card table model carries a few blank cards of its own in the middle of the felt; they stay visible during blackjack.
+
 ## Free darts (2026-12-14)
 
 - Open (pre-existing, not from the darts): `test_raid_world` "the clock runs out: the till is robbed" now fails every run (was flaky before); reproduced without the darts change.
