@@ -1982,3 +1982,11 @@ RIVAL_ABSENT_A_AMOS_BILLY,No sign of %s tonight. Suspicious.,Pas de %s ce soir. 
 RIVAL_ABSENT_B_AMOS_BILLY,Is %s around? I'm told I'm under watch.,%s est dans le coin ? Il paraît que je suis surveillé.
 RIVAL_ABSENT_A_EZRA_LUCAS,"If %s comes in, tell him his loan is waiting.","Si %s arrive, dites-lui que son prêt l'attend."
 RIVAL_ABSENT_B_EZRA_LUCAS,"If %s comes in, I was never here.","Si %s arrive, je ne suis jamais venu."
+ENDING_KEEP_OPEN,Keep the saloon open,Garder le saloon ouvert
+ENDING_ST_DAYS,Days,Jours
+ENDING_ST_SERVED,Served,Servis
+ENDING_ST_EARNED,Earned,Gagné
+ENDING_ST_FRIENDS,Friends,Amis
+ENDING_ST_PROOF,Evidence,Preuves
+ENDING_ST_SIGNATURES,Signatures,Signatures
+ENDING_FREE_PLAY_SUB,"Free play: the town keeps growing, your regulars keep drinking, and the other endings wait for a new game.","Mode libre : la ville continue de grandir, vos habitués continuent de boire, et les autres fins attendent une nouvelle partie."

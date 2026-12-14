@@ -2,7 +2,7 @@
 
 Props for scripts/world/saloon_cellar.gd: the trapdoor leaf, the cellar stair, the open liquor shelf
 (its bottles are added in Godot from the stock), the diamond wine rack, a cask on its cradle, the stone
-arch between the cellar and the game room, a red curtain, the green-felt card table with cards, chips
+arch between the cellar and the game room, a red curtain, the green-felt card table with cards (no chips)
 and a bottle, and the pendant lamp over it. The stone walls, floor and ceiling are built in Godot
 (stone_bricks / stone_tiles textures).
 Front = Blender +Y (Godot -Z). Origins in each docstring.
@@ -217,8 +217,8 @@ def cellar_curtain():
 
 @_kit
 def cellar_card_table():
-    """Round card table 1.3 m with a green felt top and a padded rim, cards dealt to five places, chip
-    stacks, a bottle and two glasses. Origin: floor centre."""
+    """Round card table 1.3 m with a green felt top and a padded rim, cards dealt to five places (no chips:
+    the owner wants no betting), a bottle and two glasses. Origin: floor centre."""
     p = Part("cellar_card_table")
     rnd = random.Random(21)
     p.add("lathe", "wood_dark", profile=[(0, 0.03), (0.42, 0.03), (0.38, 0.09), (0.1, 0.16), (0.08, 0.68), (0.16, 0.72), (0, 0.72)], seg=10)
@@ -230,17 +230,9 @@ def cellar_card_table():
         cx, cy = math.cos(a) * 0.4, math.sin(a) * 0.4
         for c in range(2):
             p.add("box", "white", (cx + c * 0.035, cy, 0.784 + c * 0.002), (0.07, 0.1, 0.003), rot=(0, 0, a + 0.2 * c), bevel=-1)
-        for s in range(rnd.randint(1, 3)):
-            ox, oy = math.cos(a + 0.5) * 0.25, math.sin(a + 0.5) * 0.25
-            m = rnd.choice(["cloth_red", "cream", "cl_chip_b", "charcoal"])
-            for k in range(rnd.randint(2, 4)):
-                p.add("cyl", m, (ox + s * 0.05, oy, 0.787 + k * 0.011), (0.045, 0.045, 0.01), seg=5)
-    for k in range(5):  # the pot and the flop
+    for k in range(5):  # the flop
         p.add("box", "white", (-0.15 + k * 0.075, -0.05, 0.785), (0.06, 0.09, 0.003), bevel=-1)
         p.add("box", "cloth_red" if k % 2 else "charcoal", (-0.15 + k * 0.075, -0.05, 0.7875), (0.02, 0.025, 0.001), bevel=-1)
-    for m, x, y in (("cloth_red", 0.08, 0.1), ("cl_chip_b", 0.13, 0.08), ("cream", 0.1, 0.15)):
-        for k in range(rnd.randint(3, 5)):
-            p.add("cyl", m, (x, y, 0.787 + k * 0.011), (0.045, 0.045, 0.01), seg=5)
     p.add("cyl", "glass_amber", (-0.12, 0.16, 0.78 + 0.1), (0.08, 0.08, 0.2), seg=6)
     p.add("cyl", "glass_amber", (-0.12, 0.16, 0.78 + 0.25), (0.03, 0.03, 0.1), seg=5)
     for x in (-0.24, 0.0):

@@ -764,36 +764,10 @@ func open_confrontation(options: Array, pick: Callable) -> void:
 			pick.call(id), "primary" if id == options[0] else "secondary")))
 
 
-## The end of the Fair: the ending earned (Story.ENDINGS), what led there, then free play.
+## The end of the Fair: the ending earned (Story.ENDINGS), its illustration, the run's numbers, then free play
+## (full screen, mockup 15_ending: scripts/ui/ending_screen.gd).
 func open_ending(id: String, on_close := Callable()) -> void:
-	var box := _open_modal("incident")
-	Game.begin_cutscene() # the ending screen is a moment of its own: notes wait until it is closed
-	_on_close = func() -> void:
-		Game.end_cutscene()
-		if on_close.is_valid():
-			on_close.call()
-	box.add_child(UITheme.overline(tr("ENDING_OVERLINE"), UITheme.GOLD))
-	var pic := "res://assets/ui/endings/%s.jpg" % id
-	if ResourceLoader.exists(pic): # composed in town with the game's own models (CAPTURE_ONLY=endings)
-		var tr_ := TextureRect.new()
-		tr_.texture = load(pic)
-		tr_.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tr_.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		tr_.custom_minimum_size = Vector2(520, 230)
-		box.add_child(tr_)
-	box.add_child(UITheme.title(tr("ENDING_%s_TITLE" % id.to_upper()), UITheme.FS_H2))
-	var line := UITheme.label(tr("ENDING_%s_TEXT" % id.to_upper()), UITheme.FS_LEAD)
-	line.autowrap_mode = TextServer.AUTOWRAP_WORD
-	line.custom_minimum_size.x = 520
-	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(line)
-	box.add_child(HSeparator.new())
-	var s := Game.story
-	box.add_child(UITheme.muted(tr("ENDING_TALLY") % [s.signatures.size(), Story.SIGNATURES_MAX, s.evidence.size(),
-		Story.EVIDENCE_MAX, Game.reputation, Game.level()]))
-	box.add_child(UITheme.muted(tr("ENDING_RECAP") % [Game.day, Game.stat_value("served"), Game.stat_value("earned"), Game.money]))
-	box.add_child(UITheme.muted(tr("ENDING_DISCOVERED") % [maxi(1, Game.endings_seen().size()), Story.ENDINGS.size()]))
-	box.add_child(_wide(UITheme.button(tr("ENDING_CONTINUE"), close_modal, "primary")))
+	EndingScreen.open(self, id, on_close)
 
 
 ## The fake inspector (sabotage): pay his fine, or ask for his card.

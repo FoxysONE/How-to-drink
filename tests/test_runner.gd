@@ -31,6 +31,7 @@ func _ready() -> void:
 	tests.append(test_lot34) # darts banter, card room duels, saloon life situations (tests/test_lot34.gd)
 	tests.append(test_lot57) # talk camera in small rooms, interruptions, footsteps by surface, ambience zones (tests/test_lot57.gd)
 	tests.append(test_lot1) # lasso: bank method, led creatures and walls, rope release; hygiene inspection (tests/test_lot1.gd)
+	tests.append(test_lot8) # concept-sheet buildings walked in and lit, no chips, ending illustrations and screen (tests/test_lot8.gd)
 	if OS.get_environment("TEST_ONLY") != "": # TEST_ONLY=test_props,test_mine runs just those
 		var only := OS.get_environment("TEST_ONLY").split(",")
 		tests = tests.filter(func(t: Callable) -> bool: return String(t.get_method()) in only)
@@ -3322,6 +3323,11 @@ func test_throwing() -> void:
 ## LOT 1 (lasso outcome method, led creatures vs walls, the hygiene inspection from the real saloon): tests/test_lot1.gd.
 func test_lot1() -> void:
 	await load("res://tests/test_lot1.gd").new().run(self)
+
+
+## LOT 8 (concept sheets integration, ending illustrations and the full-screen ending): tests/test_lot8.gd.
+func test_lot8() -> void:
+	await load("res://tests/test_lot8.gd").new().run(self)
 
 
 ## Lot 34 (game feel: darts, card room, spontaneous situations): tests/test_lot34.gd.

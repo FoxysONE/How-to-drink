@@ -1,3 +1,11 @@
+## 2026-12-14 - Lot 8: art finishing, eight ending illustrations, ending screen
+
+- Concept sheets audited in game (bank, barber, hotel, gunsmith, cellar + card room, mine, houses): facades and interiors match, the real player walks every door; no building redone. test_lot8.
+- Card-room table without poker chips; the lot1 lasso capture reframed; stone-brick plinth for the ending statue.
+- Eight final ending illustrations staged in town with the game's characters (tests/capture_endings.gd -> assets/ui/endings/*.jpg).
+- Ending screen to the 15_ending mockup (`EndingScreen`): framed photo, epilogue, stat tags, 8 ending slots, keep open / main menu.
+- Not done: final confrontation (16) and journal ledger (14) mockups.
+
 ## 2026-12-14 - The veiny forearm on the reins (owner request)
 
 - At a gallop (sprint on horseback) a huge veiny right forearm swings up into view, fist clenched on the reins, the "veiny forearm while driving" meme; it drops away at a trot or when dismounting (`RideArm`, scripts/player/ride_arm.gd, on the camera via `Player._ride_arm`).

@@ -1,3 +1,7 @@
+## 2026-12-14 - Lot 8
+
+- Full suite (lot8 agent, lock held): **1868 passed, 0 failed**. Ending screen and illustrations seen in captures only.
+
 ## 2026-12-14 - Veiny forearm on the reins
 
 - Headless suite: **1843 passed, 0 failed** (exit 0). test_horse: 4 new checks (a gallop calls for the arm, it comes up, a trot lets go, it leaves the view).

@@ -97,15 +97,30 @@ func _plinth(statue: bool) -> void:
 	bm.size = box.size
 	mi.mesh = bm
 	mi.position.y = 0.55
-	mi.material_override = Visuals.material(Color("9a8f80"))
+	mi.material_override = Visuals.textured("stone_bricks", Color("b8a990"), 0.9)
 	body.add_child(mi)
+	for k: Array in [[0.06, 1.3], [1.13, 1.24]]: # base and cap slabs: a monument, not a crate
+		var slab := MeshInstance3D.new()
+		var sb := BoxMesh.new()
+		sb.size = Vector3(k[1], 0.12, k[1])
+		slab.mesh = sb
+		slab.position.y = k[0]
+		slab.material_override = Visuals.material(Color("8f8574"))
+		body.add_child(slab)
+	var brass := MeshInstance3D.new()
+	var pm := BoxMesh.new()
+	pm.size = Vector3(0.9, 0.42, 0.03)
+	brass.mesh = pm
+	brass.position = Vector3(0, 0.62, 0.555)
+	brass.material_override = Visuals.material(Color("6b4a22"))
+	body.add_child(brass)
 	add_child(body)
 	body.global_position = at
 	var plate := StoryDirector._label3d("%s\n%s" % [tr("ENDING_%s_TITLE" % ending.to_upper()), tr("MARK_PLATE") % int(Game.story.get("ending_day", 0))], body, 0.62)
 	plate.font_size = 22
 	plate.pixel_size = 0.004
 	plate.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-	plate.position.z = 0.57
+	plate.position.z = 0.59
 	plate.modulate = Color("f0d9a0")
 	plate.outline_size = 6
 	if statue:
@@ -117,7 +132,7 @@ func _plinth(statue: bool) -> void:
 			lk.colors[k] = BRONZE
 		v.apply_look(lk)
 		add_child(v)
-		v.global_position = at + Vector3(0, 1.1, 0)
+		v.global_position = at + Vector3(0, 1.19, 0)
 		v.pose = CharacterVisual.Pose.CHEER
 		v.process_mode = Node.PROCESS_MODE_DISABLED # a statue: frozen mid-cheer
 

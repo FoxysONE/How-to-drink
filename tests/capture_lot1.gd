@@ -63,10 +63,11 @@ func run(c: Node) -> void:
 	await cap._wait(0.2)
 	var l := p._held_visual as Lasso
 	var g := b.gent
+	g.global_position = Town.at(Vector3(-18.0, 0, 8.6)) # out in the open street (at 1.2 s he is still at the saloon door)
 	p.global_position = g.global_position + Vector3(0, 0.05, 6.0)
 	if l:
 		l.state = Lasso.State.FLY
 		l.loop_pos = Lasso.catch_point(g)
 		l._catch(g)
 	await cap._wait(1.0)
-	await cap._shot("bank_lasso_amos", g.global_position + Vector3(4.0, 0, 4.5), g.global_position + Vector3(0.8, 0.5, 0.6))
+	await cap._shot("bank_lasso_amos", g.global_position + Vector3(5.5, 0, 1.2), g.global_position + Vector3(-0.6, 0.9, 0.0)) # along the street

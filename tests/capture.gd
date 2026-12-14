@@ -161,6 +161,10 @@ func _ready() -> void:
 		await load("res://tests/capture_lot1.gd").new().run(self)
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "lot8": # LOT 8: concept-sheet buildings, facade vs interior (tests/capture_lot8.gd)
+		await load("res://tests/capture_lot8.gd").new().run(self)
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "art": # owner playtest 1 art pass (tests/capture_art.gd)
 		await load("res://tests/capture_art.gd").new().run(self)
 		get_tree().quit()
@@ -169,8 +173,8 @@ func _ready() -> void:
 		await _church()
 		get_tree().quit()
 		return
-	if OS.get_environment("CAPTURE_ONLY") == "endings": # slice 8: the ending illustrations (assets/ui/endings/)
-		await _endings()
+	if OS.get_environment("CAPTURE_ONLY") == "endings": # the ending illustrations (assets/ui/endings/): the staged tableaux
+		await load("res://tests/capture_endings.gd").new().run(self)
 		get_tree().quit()
 		return
 	if OS.get_environment("CAPTURE_ONLY") == "fair": # slice 8: the runaway train switch and the ending screen
@@ -527,28 +531,6 @@ func _buildings() -> void:
 	await _cam_shot("undertaker_back", ut.to_global(Vector3(8, 4.0, 10)), ut.to_global(Vector3(0, 2.6, 0)))
 	await _cam_shot("undertaker_in", ut.to_global(ut.at(-0.4, ut.depth() - 0.3, 1.7)), ut.to_global(ut.at(0.3, 0.0, 1.0)))
 	await _cam_shot("undertaker_in_side", ut.to_global(ut.at(-2.0, 3.3, 1.6)), ut.to_global(ut.at(ut.half_width(), 1.2, 1.0)))
-
-
-## Free camera shot (elevated views the walking player cannot reach).
-func _endings() -> void:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/ui/endings/"))
-	Game.day = 31
-	Game.set_story_flag("sheriff_visit")
-	Game.story.ending_day = 30
-	for id: String in Story.ENDINGS:
-		Game.story.ending = id
-		world.story.sync_fair()
-		await _wait(1.2)
-		var v: Array = EndingMarks.view(id)
-		_aim_player(v[0] - Vector3(0, 1.6, 0), v[1])
-		world.ui.visible = false
-		await _wait(0.8)
-		await RenderingServer.frame_post_draw
-		var img := get_viewport().get_texture().get_image()
-		img.resize(768, 432, Image.INTERPOLATE_LANCZOS)
-		img.save_jpg(ProjectSettings.globalize_path("res://assets/ui/endings/%s.jpg" % id), 0.86)
-		print("SHOT ending ", id)
-	world.ui.visible = true
 
 
 func _fair() -> void:

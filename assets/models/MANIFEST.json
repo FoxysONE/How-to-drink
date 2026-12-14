@@ -1021,7 +1021,7 @@
  },
  "cellar_card_table": {
   "family": "props",
-  "tris": 1336,
+  "tris": 632,
   "budget": 1500,
   "size_m": [
    1.32,
@@ -1030,10 +1030,8 @@
   ],
   "materials": [
    "charcoal",
-   "cl_chip_b",
    "cl_felt",
    "cloth_red",
-   "cream",
    "glass_amber",
    "glass_clear",
    "leather",

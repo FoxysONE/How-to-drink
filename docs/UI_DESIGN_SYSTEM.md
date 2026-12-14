@@ -60,11 +60,11 @@ In-engine mockups with the real skin, fonts and strings (`tests/ui_mockups.tscn`
 |---|---|---|---|
 | Town map | `docs/ui_figma/13_map.png` | 760 px modal, unnamed brown boxes, blue arrow, help sentence | Paper sheet drawn from `Town.LOTS`, paper name tags, red X "you are here", horse dot, growth lots dashed, legend + filters + "mark on the map" on a plank, key bar |
 | Journal | `14_journal.png` | One column on a plank | Ledger: left page = act, objective card with progress, signature stamps; right page = tabs (objective, evidence, townsfolk, Ezra) and installments with paid / due stamps |
-| Ending | `15_ending.png` | Modal with picture and three grey lines | Full screen letterbox: framed photo, title plank, epilogue on paper, run numbers as tags, the 8 endings as slots, "keep the saloon open" (red) / main menu (ghost) + what free play means |
+| Ending | `15_ending.png` | DONE (lot 8): `scripts/ui/ending_screen.gd` (EndingScreen), staged illustrations from `tests/capture_endings.gd` | Full screen letterbox: framed photo, title plank, epilogue on paper, run numbers as tags, the 8 endings as slots, "keep the saloon open" / main menu + what free play means |
 | Final confrontation | `16_confrontation.png` | Modal with buttons | Kit dialog box over the scene: baron's portrait, numbered replies = open endings, locked ones greyed with what was missing (needs a `Story` lock-reason helper), crowd meter, HUD hidden, toasts held |
 
 ## Consistency review (2026-12-13)
 - Fixed: the white focus rectangle around the default button (generic Godot look) -> gold rule.
 - To fix with the refit: screen titles are Bitter gold on wood, the kit puts display type in cream on a title plank; "Escape" key caps should read "Esc"; modal widths vary (480-760 px) without a rule, use 3 sizes (S 480, M 760, L full); help sentences in gold body text should become a key bar.
 - Toasts: several stacked during the Fair scenes in older captures; since P0 ordinary notes wait for the end of cutscenes, to verify in the confrontation by a human.
-- The ending pictures (`assets/ui/endings/*.jpg`) show a grey placeholder plaque in the middle of the street: recompose with a real sign model before the alpha.
+- Done (lot 8): the ending pictures are staged tableaux (CAPTURE_ONLY=endings, `tests/capture_endings.gd`); the commemorative plinth is stone with a brass plate.
