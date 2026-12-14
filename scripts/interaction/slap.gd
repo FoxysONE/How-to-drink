@@ -73,7 +73,9 @@ func land() -> Node3D:
 	var who := target_in_reach()
 	if who == null:
 		return null
-	hit(who, -player.global_transform.basis.z)
+	var dir := -player.global_transform.basis.z
+	hit(who, dir)
+	Net.slap(who, dir) # co-op: the same slap on every machine's copy of that customer
 	player.set("_kick", 0.6)
 	return who
 
@@ -114,6 +116,8 @@ static func hits(n: Node) -> int:
 
 ## One slap on `n`, coming along `dir` (the slapper's forward).
 static func hit(n: Node3D, dir: Vector3) -> void:
+	# the hand sweeps right to left: the spurt flies off to the slapper's left, from just in front of the mouth
+	FX.blood(n.get_tree(), DartThrow.mouth_point(n) - dir * 0.12, -dir.cross(Vector3.UP), 0.6)
 	if is_out(n):
 		Game.sfx("slap_%d" % (randi() % 3 + 1), n.global_position + Vector3.UP * 1.5, -6.0, 0.1)
 		return

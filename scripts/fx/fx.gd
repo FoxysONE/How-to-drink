@@ -12,6 +12,8 @@ const KINDS := {
 	"sweep": {"tex": "dust_cloud", "amount": 5, "life": 0.6, "speed": [0.3, 0.7], "size": [0.15, 0.3], "color": Color(0.78, 0.66, 0.5, 0.7), "gravity": Vector3(0, 0.1, 0), "spread": 60.0, "grow": 1.8},
 	"sparkle": {"tex": "sparkles", "amount": 7, "life": 0.9, "speed": [0.6, 1.3], "size": [0.1, 0.22], "color": Color(1.0, 0.9, 0.5, 1.0), "gravity": Vector3(0, -0.6, 0), "spread": 180.0, "grow": 0.4},
 	"exhale": {"tex": "smoke_puffs", "amount": 4, "life": 1.5, "speed": [0.5, 0.8], "size": [0.025, 0.045], "color": Color(0.9, 0.88, 0.85, 0.4), "gravity": Vector3(0, 0.12, 0), "spread": 14.0, "grow": 2.2},
+	"blood": {"tex": "liquid_splash", "amount": 6, "life": 0.55, "speed": [1.2, 2.4], "size": [0.12, 0.26], "quad": 0.28, "color": Color(0.62, 0.04, 0.03, 0.95), "gravity": Vector3(0, -7.0, 0), "spread": 35.0, "grow": 1.4},
+	"blood_drops": {"tex": "liquid_splash", "amount": 10, "life": 0.7, "speed": [1.6, 3.4], "size": [0.04, 0.09], "quad": 0.09, "color": Color(0.55, 0.02, 0.02, 0.95), "gravity": Vector3(0, -9.8, 0), "spread": 50.0, "grow": 0.8},
 	"wind": {"tex": "wind_gust", "amount": 3, "life": 2.5, "speed": [1.5, 2.5], "size": [1.0, 1.6], "color": Color(1, 0.95, 0.85, 0.35), "gravity": Vector3(0.5, 0, 0), "spread": 8.0, "grow": 1.0},
 }
 
@@ -66,6 +68,17 @@ static func emitter(kind: String, continuous := false) -> CPUParticles3D:
 	p.scale_amount_curve = curve
 	p.color_ramp = ramp(kind)
 	p.mesh = quad(kind)
+	if d.has("quad"): # sized by the mesh: the billboard draw showed every particle 1 m wide (scale_amount unused)
+		(p.mesh as QuadMesh).size = Vector2.ONE * float(d.quad)
+		p.scale_amount_min = 1.0
+		p.scale_amount_max = 1.0
+		p.scale_amount_curve = null
+		# flat colour on the material: through the vertex colour ramp newborn drops drew black for a few frames.
+		# shortcut: no fade-out (the drops fall and vanish at the end of their life); a ramp needs that fixed first
+		var m := (p.mesh as QuadMesh).material as StandardMaterial3D
+		m.vertex_color_use_as_albedo = false
+		m.albedo_color = d.color
+		p.color_ramp = null
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return p
 
@@ -129,14 +142,25 @@ static func motes(extents: Vector3, amount := 260) -> GPUParticles3D:
 
 
 ## Fire-and-forget burst at a world position (no-op in headless runs and on Low for ambient kinds).
-static func burst(tree: SceneTree, kind: String, pos: Vector3) -> void:
+## `dir`: where the particles fly (world space, the emitter is not rotated).
+static func burst(tree: SceneTree, kind: String, pos: Vector3, dir := Vector3.UP) -> void:
 	if DisplayServer.get_name() == "headless" or tree == null or tree.current_scene == null:
 		return
 	var p := emitter(kind)
+	p.direction = dir.normalized() if dir != Vector3.ZERO else Vector3.UP
 	tree.current_scene.add_child(p)
 	p.global_position = pos
 	p.emitting = true
 	tree.create_timer(float(KINDS[kind].life) + 0.5).timeout.connect(p.queue_free)
+
+
+## A spurt of blood at `pos` flying along `dir` (the blow's direction, tipped up a little): a red splash and drops
+## falling under gravity. Darts, slaps, gunfights. Every machine in co-op runs it from its own copy of the hit.
+static func blood(tree: SceneTree, pos: Vector3, dir: Vector3, amount := 1.0) -> void:
+	var d := Vector3(dir.x, 0.0, dir.z).normalized() * 0.8 + Vector3.UP * 0.6
+	burst(tree, "blood", pos, d)
+	for i in maxi(1, roundi(amount)):
+		burst(tree, "blood_drops", pos, d)
 
 
 ## Floating "+$12"-style text that rises half a metre and fades (reward feedback; no-op headless).

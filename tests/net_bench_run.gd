@@ -59,6 +59,7 @@ func _host() -> void:
 	c.order = "cactus_fizz"
 	c.state = Customer.State.ORDERING
 	check(await _until(func() -> bool: return c.state == Customer.State.CONSUMING, 25.0), "the client's serve reached the customer")
+	check(await _until(func() -> bool: return Slap.hits(c) > 0 or Slap.is_out(c), 25.0), "the client's slap landed on the real customer")
 	check(await _until(func() -> bool: return Net.remote.has(2) or Net.remote.size() > 0, 5.0), "the client is shown here")
 	var rp: RemotePlayer = Net.remote.values()[0] if Net.remote.size() > 0 else null
 	check(rp != null and await _until(func() -> bool: return rp.down, 25.0), "the client lies dead drunk here")
@@ -97,6 +98,13 @@ func _client() -> void:
 		cust.interact(w.player)
 		check(w.player.held == "", "the drink left the hand")
 		check(await _until(func() -> bool: return Game.money > money, 6.0), "the drink paid on the host (%d -> %d)" % [money, Game.money])
+		var dir := -w.player.global_transform.basis.z
+		Slap.hit(cust, dir) # what Slap.land does on a customer in reach
+		Net.slap(cust, dir)
+		check(Slap.hits(cust) == 1, "the slap shows here")
+	var gold := Game.money
+	check(Game.mine_gold() == Game.MINE_NUGGET, "a nugget picked here")
+	check(await _until(func() -> bool: return Game.money >= gold + Game.MINE_NUGGET, 6.0), "the nugget paid on the host (%d -> %d)" % [gold, Game.money])
 	w.player.blackout.pass_out()
 	check(await _until(func() -> bool: return not w.player.blackout.down, 30.0), "brought round by the host's mouth-to-mouth")
 	await _wait(1.0)

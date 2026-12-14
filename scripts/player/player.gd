@@ -443,6 +443,8 @@ func _step_up(delta: float) -> float:
 	var hit := KinematicCollision3D.new()
 	if not test_move(global_transform, motion, hit):
 		return 0.0 # free (a tiny lip still blocks: trimesh edges stop move_and_slide, so it is stepped too)
+	if hit.get_normal().angle_to(Vector3.UP) <= floor_max_angle:
+		return 0.0 # a walkable slope (stair ramps): move_and_slide climbs it; stepping here hopped every frame
 	var up := Vector3.UP * STEP_MAX
 	if test_move(global_transform, up):
 		return 0.0 # no headroom

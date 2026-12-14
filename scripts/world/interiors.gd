@@ -128,23 +128,36 @@ static func _lining(b: Building, st: Dictionary) -> void:
 ## openings (Rect2: x = start along the wall, y = bottom; size = width, height).
 static func _wall(body: StaticBody3D, mat: Material, along_x: bool, fixed: float, s0: float, s1: float,
 		y0: float, y1: float, holes: Array, thick := LINING, collide := true) -> void:
-	holes.sort_custom(func(p: Rect2, q: Rect2) -> bool: return p.position.x < q.position.x)
-	var pieces := [] # [s0, s1, y0, y1]
-	var s := s0
+	# columns between every hole edge, each one solid between the holes it crosses: stacked windows (a
+	# ground-floor one under an upstairs one, a little offset) both stay open. The old one-hole-per-column
+	# walk let the lower window's lintel wall the upper one up, leaving a 5 cm slit (hotel upstairs).
+	var cuts := [s0, s1]
 	for r: Rect2 in holes:
-		var h0 := clampf(r.position.x, s0, s1)
-		var h1 := clampf(r.end.x, s0, s1)
-		if h1 <= s:
+		cuts.append(clampf(r.position.x, s0, s1))
+		cuts.append(clampf(r.end.x, s0, s1))
+	cuts.sort()
+	var pieces := [] # [s0, s1, y0, y1]
+	for i in cuts.size() - 1:
+		var a: float = cuts[i]
+		var e: float = cuts[i + 1]
+		if e - a < 0.001:
 			continue
-		if h0 > s:
-			pieces.append([s, h0, y0, y1])
-		# sill and lintel clamped to the band: a band above (or below) the hole stays one full piece
-		# (the old max/min let a crown moulding band at 3.9-4.0 grow down to a window top: a dark panel)
-		pieces.append([maxf(h0, s), h1, y0, clampf(r.position.y, y0, y1)]) # sill
-		pieces.append([maxf(h0, s), h1, clampf(r.end.y, y0, y1), y1])      # lintel
-		s = h1
-	if s < s1:
-		pieces.append([s, s1, y0, y1])
+		var mid := (a + e) / 2
+		var spans := [] # holes crossing this column, clamped to the band (a band above a hole stays one piece)
+		for r: Rect2 in holes:
+			if r.position.x < mid and r.end.x > mid:
+				spans.append(Vector2(clampf(r.position.y, y0, y1), clampf(r.end.y, y0, y1)))
+		spans.sort()
+		var y := y0
+		for sp: Vector2 in spans:
+			if sp.x > y:
+				pieces.append([a, e, y, sp.x])
+			y = maxf(y, sp.y)
+		if y < y1:
+			if not pieces.is_empty() and spans.is_empty() and pieces[-1][1] == a and pieces[-1][2] == y0 and pieces[-1][3] == y1:
+				pieces[-1][1] = e # plain wall after plain wall: one piece
+			else:
+				pieces.append([a, e, y, y1])
 	for pc: Array in pieces:
 		var len: float = pc[1] - pc[0]
 		var h: float = pc[3] - pc[2]
@@ -722,6 +735,13 @@ static func _slab(b: Building, lo: Vector3, hi: Vector3, mat: Material) -> void:
 	m.mesh = bm
 	m.material_override = mat
 	body.add_child(m)
+	var under := MeshInstance3D.new() # the lobby sees a plank ceiling, not the parquet of the floor above
+	var um := BoxMesh.new()
+	um.size = Vector3(box.size.x, 0.02, box.size.z) - Vector3(0.002, 0, 0.002)
+	under.mesh = um
+	under.position.y = -0.08
+	under.material_override = Visuals.textured("wood_dark", Color("6b4226"), 0.5)
+	body.add_child(under)
 	b.interior_root.add_child(body)
 
 

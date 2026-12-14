@@ -141,6 +141,7 @@ func _resolve(result: String) -> void:
 	if result == "win":
 		_gun.create_tween().tween_property(_gun, "rotation:x", 0.25, 0.08) # recoil
 		FX.burst(get_tree(), "dust", O_SPOT + Vector3(0, 1.2, 0))
+		FX.blood(get_tree(), O_SPOT + Vector3(0, 1.3, 0), O_SPOT - P_SPOT, 2.0) # out of his back, away from the player
 		opponent.pose = CharacterVisual.Pose.STAND
 		var fall := opponent.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		fall.tween_interval(0.15)
@@ -160,6 +161,7 @@ func _resolve(result: String) -> void:
 		flash.set_anchors_preset(Control.PRESET_FULL_RECT)
 		_layer.add_child(flash)
 		flash.create_tween().tween_property(flash, "color:a", 0.0, 1.2)
+		FX.blood(get_tree(), cam.global_position - cam.global_basis.z * 0.7, cam.global_basis.z, 1.0) # onto the lens
 		var down := cam.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		down.tween_property(cam, "position:y", 0.35, 0.7)
 		down.parallel().tween_property(cam, "rotation:z", 0.5, 0.7)

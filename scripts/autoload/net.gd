@@ -30,7 +30,7 @@ const FORWARDED := [
 	&"book_event", &"buy_upgrade", &"buy_servings", &"buy_ingredient", &"buy_container", &"start_mix", &"take_serving",
 	&"order_crate", &"collect_parcels", &"buy_license", &"deposit", &"withdraw", &"borrow", &"repay", &"rest", &"donate",
 	&"open_saloon", &"last_call", &"next_day", &"set_saloon_name", &"add_stain", &"scrub_stain", &"pay_installment",
-	&"repair_table", &"courier", &"record_arrival", &"pact_offer", &"pact_choice", &"gamble",
+	&"repair_table", &"courier", &"record_arrival", &"pact_offer", &"pact_choice", &"mine_gold", &"gamble",
 ]
 
 var my_name := "Cowboy"
@@ -343,6 +343,21 @@ func _dart(from: Vector3, vel: Vector3) -> void:
 	if world == null or not is_instance_valid(world) or id == my_id():
 		return
 	DartThrow.remote_throw(world, from, vel, String(names.get(id, "Cowboy")), remote.get(id))
+
+
+## A slap I landed on a customer: the others replay it on their copy (same hit count, same knock-out).
+func slap(c: Node, dir: Vector3) -> void:
+	if active() and c is Customer:
+		_slap.rpc(String(c.name), dir)
+
+
+@rpc("any_peer", "reliable")
+func _slap(cname: String, dir: Vector3) -> void:
+	if world == null or not is_instance_valid(world) or multiplayer.get_remote_sender_id() == my_id():
+		return
+	var c := world.customers.get_node_or_null(NodePath(cname)) as Node3D
+	if c:
+		Slap.hit(c, dir)
 
 
 # ---------------------------------------------------------------- customers

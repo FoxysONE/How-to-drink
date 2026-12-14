@@ -99,6 +99,17 @@ func _wall_bands() -> void:
 		tallest = maxf(tallest, (m.mesh as BoxMesh).size.y)
 	check(tallest <= 0.101, "a band above a window stays a band (tallest piece %.2f m)" % tallest)
 	body.free()
+	# hotel upstairs: a ground-floor window under an upstairs one, 5 cm apart along the wall: both stay open
+	body = StaticBody3D.new()
+	Interiors._wall(body, null, true, 0.0, -3.5, 3.5, 0.46, 6.45, [Rect2(-3.325, 1.3, 0.85, 1.4), Rect2(-3.275, 4.425, 0.85, 1.25)], 0.05, false)
+	var covered := []
+	for m: MeshInstance3D in body.get_children():
+		var sz := (m.mesh as BoxMesh).size
+		for c: Vector2 in [Vector2(-2.9, 2.0), Vector2(-2.85, 5.05)]:
+			if absf(c.x - m.position.x) < sz.x / 2 and absf(c.y - m.position.y) < sz.y / 2:
+				covered.append(c)
+	check(covered.is_empty(), "stacked windows both stay open in the lining (covered: %s)" % [covered])
+	body.free()
 
 
 func _stove_flue() -> void:

@@ -1,3 +1,12 @@
+## Owner request (2026-12-14): co-op check, upper floors, blood
+
+- [x] Co-op: net bench passes; slap and mine nugget now synced (new checks in tests/net_bench_run.gd).
+- [x] Saloon and hotel upstairs walked by a real player (`CAPTURE_ONLY=climb`): stair hop fixed, hotel windows reopened, lobby ceiling.
+- [x] Blood particles on darts, slaps and the duel.
+- [ ] Owner: climb both stairs in game and say if anything still looks wrong (give a screenshot or the spot).
+- [ ] Owner: is the blood amount right (it is quite generous on a slap)? A fade-out needs the vertex-colour issue below solved.
+- [ ] Not synced in co-op yet: slaps on townsfolk and staff (only customers), blood stains on the floor (not done).
+
 ## Owner request (2026-12-14): a real casino downstairs
 
 - [x] Sam the dice player in the cellar (replaces the Memory chair), real-money bets with ALL IN at any time.

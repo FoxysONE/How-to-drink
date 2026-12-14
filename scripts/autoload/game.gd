@@ -558,7 +558,9 @@ func mine_gold() -> int:
 	if mine_day != day:
 		mine_day = day
 		mine_taken = 0
-	mine_taken += 1
+	mine_taken += 1 # a co-op client counts it too until the host's state (NET_KEYS) comes back
+	if Net.forward(&"mine_gold", []): # co-op client: the host pays it
+		return MINE_NUGGET
 	money += MINE_NUGGET
 	money_changed.emit(money)
 	return MINE_NUGGET
@@ -1978,7 +1980,7 @@ func cleanliness() -> float:
 const NET_KEYS := ["money", "reputation", "day", "phase", "day_time", "prep_time", "inventory", "pantry", "brewing",
 	"upgrades", "staff", "stats", "reserved", "event", "containers", "licenses", "furniture", "placed", "stains", "xp",
 	"skills", "spent_points", "total_stats", "collection", "arsenal", "gear", "bank", "loan", "orders", "parcels",
-	"saloon_name", "tutorial", "clock_hold", "story", "buffs", "votes", "leaked"]
+	"saloon_name", "tutorial", "clock_hold", "story", "buffs", "votes", "leaked", "mine_day", "mine_taken"]
 
 
 func net_state() -> Dictionary:

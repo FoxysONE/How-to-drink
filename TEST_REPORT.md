@@ -1,3 +1,11 @@
+## 2026-12-14 (7) - Upstairs, co-op, blood
+
+- Full suite: **2087 passed, 0 failed** (exit 0). A run just before gave 2086 passed, 1 failed; that run happened while another session was adding casino tests to the same tree, and the failure was not identified. tests/test_art.gd: new check "stacked windows both stay open in the lining".
+- `tools/run_net_test.ps1`: NET TEST PASSED, with new checks: the client's slap lands on the host's real customer, the slap shows on the client, a nugget picked on the client is paid on the host (512 -> 516).
+- New `CAPTURE_ONLY=climb` (tests/capture_climb.gd): the player holds "forward" up the saloon and hotel stairs, with a POS line every 0.5 s. Before the fix: "floor false" all the way up the saloon stair. After: "floor true" on every step. Hotel shots (h_*) looked at before and after: the walled-up windows (slits) are open, the ceiling is planks. The saloon upstairs captures (`CAPTURE_ONLY=upstairs`) were rerun and looked at; nothing else was found.
+- Blood looked at in docs/look/slap/slap_hand.png: red spurt off the face. The darts capture was rerun, but its shots are taken after the spurt is over, so the dart blood was not seen in a capture (it uses the same `FX.blood` call).
+- Not tested by a human: the climb feel, the blood amount, and co-op on two real PCs.
+
 ## 2026-12-14 (6) - Cellar casino
 
 - Full suite: **2087 passed, 0 failed** (exit 0). tests/test_lot34.gd has new checks. `_gamble`: wheel and colours, every roulette bet, dice win/push/loss, blackjack natural / bust / dealer bust / push, round-down payouts, each die face lands on top. `_casino`: the three spots, the dealer, croupier and Sam; each table takes the camera, ALL IN stakes the whole cash, the bet is settled at once, leaving gives the eye back, and with no cash there is no bet.

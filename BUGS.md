@@ -1,3 +1,12 @@
+## Upstairs / co-op / blood (2026-12-14, 7)
+
+- FIXED: the player was airborne all the way up every stair (`_step_up` stepped on the ramp collider every frame).
+- FIXED: hotel upstairs windows walled up with a slit (lining holes, one per column); any building with stacked windows.
+- FIXED (co-op): a slap on a customer was only seen by the slapper; a client's mine nugget was erased by the host's state.
+- Known: FX particles' `scale_amount` has no effect on screen (every FX quad draws about 1 m wide). The blood kinds size the quad itself (`"quad"` key). The older kinds (dust, splash...) were left as they are, because they have always looked that way.
+- Known: through the vertex-colour ramp, newborn blood particles drew black for a few frames in captures. Blood uses a flat material colour instead, so it does not fade out.
+- Known: the saloon corridor upstairs has a small white square floating near the trusses (seen in docs/look/climb/saloon_corridor_02.png); not investigated.
+
 ## Cellar casino (2026-12-14)
 
 - Known (by design): leaving a blackjack hand before it is played out forfeits the stake on the felt. Leaving mid-roll or mid-spin loses nothing, because the bet is settled when it is placed.

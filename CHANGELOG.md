@@ -1,3 +1,10 @@
+## 2026-12-14 (7) - Upstairs fixed, co-op holes closed, blood (owner request)
+
+- Upper floors: walking up a stair no longer hops every frame. `Player._step_up` treated the stair ramps (saloon, hotel, cellar) as a step, lifted the body, so the player was airborne all the way up (camera dips, no footsteps). Walkable slopes are now left to `move_and_slide`.
+- Hotel upstairs: the windows were walled up, with only a 5 cm slit open. The interior lining (`Interiors._wall`) cut one hole per column, so a ground-floor window under an upstairs one closed the upper one. Every building with stacked windows is fixed. The hotel lobby ceiling now shows planks instead of the parquet of the floor above.
+- Co-op: a slap on a customer is replayed on every machine (`Net.slap`), so the knock-out is seen by everyone. A gold nugget picked by a client in the mine is paid on the host (`Game.mine_gold` is forwarded; the vein count is shared).
+- Blood: a red spurt of particles (`FX.blood`, kinds "blood" and "blood_drops") on a slap (it flies off with the hand), on a dart hit (out towards the thrower), and in the duel (out of the loser's back, or onto your lens when you lose). In co-op, each machine plays it from its own copy of the hit.
+
 ## 2026-12-14 (6) - The cellar casino: bet it all on dice, roulette and blackjack (owner request)
 
 - The card room is now a real gambling den. Every game is played for the owner's own cash, with chips (+5, +25, +100), Clear, and ALL IN at any time. The last stake is kept for the next round. Rules and payouts are in `Gamble` (scripts/data/gamble.gd); money goes through `Game.gamble` (not takings, not expenses).

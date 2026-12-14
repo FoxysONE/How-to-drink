@@ -254,6 +254,7 @@ static func _hit_person(dart: Dart, who: Node3D, at: Vector3, dir: Vector3, by: 
 	_carry(dart, who, part != "body")
 	_fade_later(dart, STAY)
 	var head := head_xform(who).origin
+	FX.blood(who.get_tree(), tip, -d, 1.0 if part != "body" else 0.6) # it spurts back out towards the thrower
 	match part:
 		"mouth":
 			Game.sfx("slap_%d" % (randi() % 3 + 1), head, -2.0, 0.25)
