@@ -1,3 +1,8 @@
+## 2026-12-14 - The slap
+
+- Full suite: **1953 passed, 0 failed** (exit 0). New tests/test_slap.gd (17 checks): rebindable key, no slap with a tool, reach, one hit, KO after 3 in a row, stops moving, lies flat, stars at the head, overhead icons hidden then back, slapping a KO'd person does not count, gets up, a slow chain restarts the count, animals excluded.
+- Captures looked at: docs/look/slap/ (hand mid-swing, angry reaction, KO from the owner and from the side). Not played by a human.
+
 ## 2026-12-14 - Hotbar icons, gunsmith catalogue
 
 - Full suite: **1936 passed, 0 failed** (exit 0). test_gunsmith: every piece has its icon and model, one card per revolver with its picture, the 3D preview exists and turns, clicking a card shows that piece, the long-guns tab, buying from the panel's button, an owned gun cannot be bought twice.

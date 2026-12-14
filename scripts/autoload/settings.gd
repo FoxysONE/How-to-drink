@@ -17,6 +17,7 @@ const DEFAULT_KEYS := {
 	"interact": [KEY_E],
 	"drop": [KEY_G],
 	"drink": [KEY_H],
+	"slap": [KEY_F],
 	"map": [KEY_M],
 	"inventory": [KEY_I],
 	"progress": [KEY_P],
@@ -26,12 +27,12 @@ const DEFAULT_KEYS := {
 	"build_grab": [KEY_Q], "build_store": [KEY_X], "build_undo": [KEY_Z], "build_redo": [KEY_Y],
 	"pause": [KEY_ESCAPE],
 }
-const REBINDABLE := ["move_forward", "move_back", "move_left", "move_right", "jump", "sprint", "crouch", "interact", "drop", "map", "inventory", "progress", "layout", "journal",
+const REBINDABLE := ["move_forward", "move_back", "move_left", "move_right", "jump", "sprint", "crouch", "interact", "drop", "slap", "map", "inventory", "progress", "layout", "journal",
 	"build_rotate", "build_snap", "build_variant", "build_next", "build_grab", "build_store", "build_undo", "build_redo"]
 const ACTION_LABELS := {
 	"move_forward": "ACT_MOVE_FORWARD", "move_back": "ACT_MOVE_BACK", "move_left": "ACT_MOVE_LEFT",
 	"move_right": "ACT_MOVE_RIGHT", "jump": "ACT_JUMP", "sprint": "ACT_SPRINT", "crouch": "ACT_CROUCH",
-	"interact": "ACT_INTERACT", "drop": "ACT_DROP", "drink": "ACT_DRINK", "map": "ACT_MAP", "inventory": "ACT_INVENTORY", "progress": "ACT_PROGRESS", "layout": "ACT_LAYOUT", "journal": "ACT_JOURNAL",
+	"interact": "ACT_INTERACT", "drop": "ACT_DROP", "drink": "ACT_DRINK", "slap": "ACT_SLAP", "map": "ACT_MAP", "inventory": "ACT_INVENTORY", "progress": "ACT_PROGRESS", "layout": "ACT_LAYOUT", "journal": "ACT_JOURNAL",
 	"build_rotate": "ACT_BUILD_ROTATE", "build_snap": "ACT_BUILD_SNAP", "build_variant": "ACT_BUILD_VARIANT", "build_next": "ACT_BUILD_NEXT",
 	"build_grab": "ACT_BUILD_GRAB", "build_store": "ACT_BUILD_STORE", "build_undo": "ACT_BUILD_UNDO", "build_redo": "ACT_BUILD_REDO",
 }
@@ -54,7 +55,7 @@ const BUSES := ["Music", "SFX", "Ambience"]
 ## Gamepad layout: action -> list of JOY_BUTTON_* (axes are handled in setup_inputs and Player).
 const PAD_BUTTONS := {"jump": [JOY_BUTTON_A], "drop": [JOY_BUTTON_B], "interact": [JOY_BUTTON_X], "map": [JOY_BUTTON_Y],
 	"inventory": [JOY_BUTTON_LEFT_SHOULDER], "progress": [JOY_BUTTON_RIGHT_SHOULDER], "layout": [JOY_BUTTON_DPAD_UP],
-	"build_rotate": [JOY_BUTTON_DPAD_DOWN], "build_snap": [JOY_BUTTON_RIGHT_STICK], "build_variant": [JOY_BUTTON_DPAD_RIGHT], "build_next": [JOY_BUTTON_RIGHT_SHOULDER],
+	"slap": [JOY_BUTTON_DPAD_RIGHT], "build_rotate": [JOY_BUTTON_DPAD_DOWN], "build_snap": [JOY_BUTTON_RIGHT_STICK], "build_variant": [JOY_BUTTON_DPAD_RIGHT], "build_next": [JOY_BUTTON_RIGHT_SHOULDER],
 	"build_grab": [JOY_BUTTON_Y], "build_store": [JOY_BUTTON_B], "build_undo": [JOY_BUTTON_DPAD_LEFT],
 	"sprint": [JOY_BUTTON_LEFT_STICK], "crouch": [JOY_BUTTON_RIGHT_STICK], "pause": [JOY_BUTTON_START]}
 var fullscreen := false

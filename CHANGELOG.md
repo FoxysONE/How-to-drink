@@ -1,3 +1,10 @@
+## 2026-12-14 - The slap (owner request)
+
+- With the hand empty, the slap key (F, rebindable; pad d-pad right) swings a cartoon open hand across the view (`Slap`, scripts/interaction/slap.gd, on the Player's camera). A customer, resident or staff member in reach takes it: slap sound, a jolt, an annoyed face, a line ("Aie !"...).
+- `Slap.HITS_TO_KO` (3) slaps in a row, each within `CHAIN` (4 s) of the last, knock them flat on their back with yellow stars turning round the head (`KoStars`, scripts/fx/ko_stars.gd) and a dizzy chirp; they stop (no walking, no patience), their overhead icons and captions are hidden, and they get up after `KO_TIME` (5 s) with a groggy line and carry on.
+- New sounds slap_1..3, body_fall, ko_tweet (tools/audio/generate_feel_sfx.py, which now takes sound names to write only those). Strings ACT_SLAP, SLAP_OUCH_1..5, SLAP_GETUP_1..3.
+- No reputation or story effect for now.
+
 ## 2026-12-14 - Item icons in the hotbar, the gunsmith's catalogue (owner request)
 
 - Item icons rendered from the real models (`tests/item_icon_bench.gd`, `tools/render_item_icons.ps1` -> assets/ui/items/<id>.png), with a dark sticker rim so they read on parchment: tray, broom, lasso, dirty mugs, and every gunsmith piece. The hotbar shows the icon alone when there is one (`Hotbar.item_icon`); drinks keep their own icons.

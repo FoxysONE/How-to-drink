@@ -7,16 +7,21 @@ the other (some owner-imported) sounds. Run: python tools/audio/generate_feel_sf
   select_hand, select_tray, select_broom, select_lasso          hotbar: one recognisable sound per tool
   wood_clatter, scrape, barrel_rumble                            chairs knocked over, crates and barrels pushed
   piano_note (C4, pitched in Godot), lantern_click               the saloon piano, lamps switched on / off
+  slap_1..3, body_fall, ko_tweet                                 the owner's slap, a knocked-out fall, the stars
+Extra arguments after the folder write only those sounds: python tools/audio/generate_feel_sfx.py assets/audio slap_1
 """
 import math, os, random, struct, sys, wave
 
 SR = 22050
 OUT = sys.argv[1] if len(sys.argv) > 1 else "assets/audio"
+ONLY = set(sys.argv[2:])
 rnd = random.Random(2626)
 TAU = 2 * math.pi
 
 
 def write(name, samples):
+    if ONLY and name not in ONLY:
+        return
     peak = max(1e-6, max(abs(s) for s in samples))
     with wave.open(os.path.join(OUT, name + ".wav"), "wb") as w:
         w.setnchannels(1)
@@ -209,6 +214,45 @@ def lantern_click():
     return mix(tick, [s * 3.0 for s in whoomp], at=[0, int(SR * 0.05)])
 
 
+def slap(seed):
+    """An open hand on a cheek: a sharp bright crack of skin (highpassed noise, a few ms) over a short fleshy thump."""
+    rnd.seed(1300 + seed)
+    n = int(SR * 0.09)
+    raw = noise(n)
+    low = lowpass(raw, 0.25)
+    crack = [(x - l) * math.exp(-i / (SR * (0.006 + seed * 0.0015))) for i, (x, l) in enumerate(zip(raw, low))]
+    thump = modes(0.12, [(140 + seed * 18, 0.7, 0.03), (310 + seed * 25, 0.35, 0.018)], attack=0.001)
+    tail = [x * 0.25 * math.exp(-i / (SR * 0.03)) for i, x in enumerate(noise(int(SR * 0.1), 0.35))]
+    return mix([c * 2.2 for c in crack], thump, tail, at=[0, 0, int(SR * 0.004)])
+
+
+def body_fall():
+    """A body hitting the planks flat: a deep boom, the boards' knock and a rattle of the floor settling."""
+    rnd.seed(1400)
+    boom = modes(0.5, [(62, 1.0, 0.14), (95, 0.6, 0.09), (180, 0.3, 0.05)], attack=0.004)
+    knock = [s * 0.6 for s in tap_wood(7)]
+    rattle = [x * 0.18 * math.exp(-i / (SR * 0.12)) for i, x in enumerate(noise(int(SR * 0.4), 0.2))]
+    return mix(boom, knock, rattle, at=[0, 0, int(SR * 0.03)])
+
+
+def ko_tweet():
+    """Cartoon dizziness: three quick rising whistles, like little birds round the head."""
+    rnd.seed(1500)
+    out = []
+    for k in range(3):
+        n = int(SR * 0.16)
+        f0 = 1900 + k * 220
+        ph = 0.0
+        chirp = []
+        for i in range(n):
+            t = i / n
+            f = f0 + 900 * t + 120 * math.sin(TAU * 28 * t)
+            ph += TAU * f / SR
+            chirp.append(math.sin(ph) * math.sin(math.pi * t) * 0.5)
+        out = mix(out, chirp, at=[0, int(SR * 0.13 * k)])
+    return out
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for i in range(3):
@@ -227,3 +271,7 @@ if __name__ == "__main__":
     write("barrel_rumble", barrel_rumble())
     write("piano_note", piano_note())
     write("lantern_click", lantern_click())
+    for i in range(3):
+        write("slap_%d" % (i + 1), slap(i))
+    write("body_fall", body_fall())
+    write("ko_tweet", ko_tweet())

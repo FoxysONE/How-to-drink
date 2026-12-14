@@ -153,6 +153,10 @@ func _ready() -> void:
 		await load("res://tests/capture_dialogue.gd").new().run(self)
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "slap": # the owner's slap and knock-out (tests/capture_slap.gd)
+		await load("res://tests/capture_slap.gd").new().run(self)
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "props": # owner playtest 1: hotbar, broom over a stain, customers sipping (tests/capture_props.gd)
 		await load("res://tests/capture_props.gd").new().run(self)
 		get_tree().quit()

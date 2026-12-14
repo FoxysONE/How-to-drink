@@ -33,6 +33,7 @@ func _ready() -> void:
 	tests.append(test_lot1) # lasso: bank method, led creatures and walls, rope release; hygiene inspection (tests/test_lot1.gd)
 	tests.append(test_lot8) # concept-sheet buildings walked in and lit, no chips, ending illustrations and screen (tests/test_lot8.gd)
 	tests.append(test_lot9) # old saves load, new fields round-trip, the playtest quickstart / tp (tests/test_lot9.gd)
+	tests.append(test_slap) # the owner's slap and knock-out (tests/test_slap.gd)
 	if OS.get_environment("TEST_ONLY") != "": # TEST_ONLY=test_props,test_mine runs just those
 		var only := OS.get_environment("TEST_ONLY").split(",")
 		tests = tests.filter(func(t: Callable) -> bool: return String(t.get_method()) in only)
@@ -3367,6 +3368,11 @@ func test_lot1() -> void:
 ## LOT 8 (concept sheets integration, ending illustrations and the full-screen ending): tests/test_lot8.gd.
 func test_lot8() -> void:
 	await load("res://tests/test_lot8.gd").new().run(self)
+
+
+## The owner's slap: tests/test_slap.gd.
+func test_slap() -> void:
+	await load("res://tests/test_slap.gd").new().run(self)
 
 
 ## LOT 9 (alpha stabilisation: save compatibility, playtest quick route): tests/test_lot9.gd.

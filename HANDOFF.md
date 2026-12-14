@@ -4,6 +4,8 @@
 
 **Veiny forearm (2026-12-14):** `RideArm` (scripts/player/ride_arm.gd) on the camera, `Player._ride_arm.step(delta, RideArm.wants(p), horse._phase)`; pose by ELBOW / FIST / KNUCKLES constants, `TAN` tint. Model `ride_arm` in generate_assets.py. Capture `CAPTURE_ONLY=ride_arm`.
 
+**Slap (2026-12-14):** `Player.slap` (Slap, on the camera), input action "slap" (Settings, F). NPC state is metas on the body: `slap_hits`, `slap_at`, `slap_ko`; `Slap.knock_out` disables the body's physics process and tweens `visual.rotation.x` to PI/2, `KoStars` follows the head. Slappable: Customer, Resident, Staff only (`Slap.slappable`). Test tests/test_slap.gd, capture `CAPTURE_ONLY=slap`.
+
 **Item icons / gunsmith catalogue (2026-12-14):** icons from models: `tools/render_item_icons.ps1` (bench `tests/item_icon_bench.gd`: list of pieces, pose via `_posed`, wide 352x200 for gunsmith goods, `zoom` for the broom head, `_outlined` rim). `Hotbar.item_icon(id)` looks for assets/ui/items/<id>.png. `GunsmithShop.build(ui, box, again, tab)`: cards `Card_<id>`, `Detail` panel with a `Preview` SubViewport (`Turntable`), `Buy` button; `_sel` keeps the selection. New goods models in gunsmith.py (`gun_*`, `ammo_*`). Capture: `CAPTURE_ONLY=gunsmith` (shop_panel, _long, _ammo).
 
 **Hotbar skin (2026-12-14):** `HotbarUI` draws each slot with a StyleBoxTexture of assets/ui/skin/hotbar_slot(_on).png; regenerate with `python tools/textures/make_hotbar_slot.py` (Pillow) from art_src/ui/hotbar_slot_source.png. Children of a turned node (e.g. `_piano`) take positions in the parent's space.

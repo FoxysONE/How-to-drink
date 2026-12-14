@@ -60,6 +60,7 @@ var _last_prompt := ""
 var mount: Horse = null ## riding (mount_horse / dismount)
 var _ride_box: CollisionShape3D
 var _ride_arm: RideArm ## the veiny forearm on the reins at a gallop (scripts/player/ride_arm.gd)
+var slap: Slap ## the empty hand's slap (slap key, scripts/interaction/slap.gd)
 const RIDE_EYE := 2.5
 const RIDE_HEIGHT := 2.7
 const RIDE_ACCEL := 3.2 ## a horse picks up speed and stops with some weight
@@ -91,6 +92,8 @@ func _ready() -> void:
 	camera.add_child(_hand)
 	_ride_arm = RideArm.new()
 	camera.add_child(_ride_arm)
+	slap = Slap.new(self)
+	camera.add_child(slap)
 	camera.make_current()
 	hotbar = Hotbar.new()
 	hotbar.name = "Hotbar"
@@ -124,6 +127,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		throw_held()
 	elif event.is_action_pressed("drink"):
 		drink()
+	elif event.is_action_pressed("slap"):
+		slap.swing()
 
 
 func _physics_process(delta: float) -> void:

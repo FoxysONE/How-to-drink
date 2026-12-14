@@ -1,3 +1,8 @@
+## Owner request (2026-12-14): the slap
+
+- [x] Slap people with the empty hand; knocked out with stars after 3 in a row, up again after a few seconds.
+- [ ] Owner: try it (hit count, KO time, hand size, sounds); decide if slapping customers should cost reputation or calm a troublemaker.
+
 ## Owner request (2026-12-14): hotbar icons, gunsmith GUI
 
 - [x] An icon for every hotbar item (rendered from the models).
