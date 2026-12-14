@@ -7,9 +7,10 @@ extends Node3D
 ## now and then. While lit, a thin wisp rises from the ember. It is the Player's held visual (Player.set_held);
 ## the puffs left live on the Player (puffs_left) so putting it away in the hotbar keeps it half-smoked.
 
+## price: what a customer pays for one (Customer.sell_smoke; the "tobacco" upgrade puts the boxes on the bar).
 const ITEMS := {
-	"cigar": {"name": "ITEM_CIGAR", "puffs": 10, "len": 0.14, "cough": 0.3, "scale": 1.5},
-	"cigarette": {"name": "ITEM_CIGARETTE", "puffs": 6, "len": 0.085, "cough": 0.08, "scale": 1.8},
+	"cigar": {"name": "ITEM_CIGAR", "puffs": 10, "len": 0.14, "cough": 0.3, "scale": 1.5, "price": 8},
+	"cigarette": {"name": "ITEM_CIGARETTE", "puffs": 6, "len": 0.085, "cough": 0.08, "scale": 1.8, "price": 4},
 }
 const MOUTH := Vector3(-0.34, 0.25, 0.36) ## hand space: just under the eyes
 const BURN := 0.65 ## the share of its length a whole smoke burns away
@@ -25,11 +26,7 @@ var _model: Node3D
 var _tip: Node3D       ## the burning end (ember sphere + light + wisp), moves back as it burns
 var _ember_mat: StandardMaterial3D
 var _light: OmniLight3D
-var _wisp: Array[MeshInstance3D] = [] ## a thin rising thread of smoke: a few small soft sprites (world space)
-var _wisp_on := false
-var _wisp_age: Array[float] = []
-var _wisp_from: Array[Vector3] = []
-const WISP_LIFE := 1.6
+var _wisp: SmokeWisp   ## the thin thread rising from the ember while lit
 
 
 static func is_smoke(item: String) -> bool:
@@ -80,28 +77,9 @@ func _ready() -> void:
 	_light.light_energy = 0.0
 	_light.shadow_enabled = false
 	_tip.add_child(_light)
-	if DisplayServer.get_name() != "headless":
-		var q := QuadMesh.new()
-		q.size = Vector2(0.018, 0.018)
-		var m := StandardMaterial3D.new()
-		m.albedo_texture = Icons.tex("res://assets/ui/fx/smoke_puffs.png")
-		m.albedo_color = Color(0.93, 0.91, 0.88, 0.4)
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		q.material = m
-		for i in 4:
-			var w := MeshInstance3D.new()
-			w.mesh = q
-			w.top_level = true
-			w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			w.visible = false
-			add_child(w)
-			_wisp.append(w)
-			_wisp_age.append(WISP_LIFE * i / 4.0)
-			_wisp_from.append(Vector3.ZERO)
-		_wisp_on = lit
+	_wisp = SmokeWisp.new()
+	_wisp.on = lit
+	_tip.add_child(_wisp)
 	_burn_to(1.0 - float(left) / float(total))
 	_glow(0.6 if lit else 0.0)
 
@@ -111,7 +89,7 @@ func puff(p: Player) -> bool:
 	if busy or left <= 0:
 		return false
 	busy = true
-	_wisp_on = false # no wisp from the ember while it is at the lips: it would rise right in front of the eyes
+	_wisp.on = false # no wisp from the ember while it is at the lips: it would rise right in front of the eyes
 	var tw := create_tween()
 	tw.tween_property(_carry, "position", MOUTH, 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(_carry, "rotation", Vector3(0.15, 0.65, 0.0), 0.28)
@@ -131,7 +109,7 @@ func puff(p: Player) -> bool:
 	tw.parallel().tween_property(_carry, "rotation", Vector3.ZERO, 0.3)
 	tw.tween_callback(func() -> void:
 		_exhale(p)
-		_wisp_on = lit)
+		_wisp.on = lit)
 	tw.tween_interval(0.25)
 	tw.tween_callback(func() -> void:
 		busy = false
@@ -159,20 +137,6 @@ func _exhale(p: Player) -> void:
 	e.global_transform = Transform3D(cam.global_basis, cam.global_position + cam.global_basis * Vector3(0, -0.14, -0.6))
 	e.emitting = true
 	get_tree().create_timer(float(FX.KINDS.exhale.life) + 0.5).timeout.connect(e.queue_free)
-
-
-func _process(delta: float) -> void:
-	for i in _wisp.size():
-		_wisp_age[i] += delta
-		if _wisp_age[i] >= WISP_LIFE: # a new puff of the thread leaves the ember
-			_wisp_age[i] -= WISP_LIFE
-			_wisp_from[i] = _tip.global_position
-			_wisp[i].visible = _wisp_on and _tip.is_visible_in_tree()
-		var k := _wisp_age[i] / WISP_LIFE
-		var drift := Vector3(sin(k * 6.0 + i) * 0.012, k * 0.16, cos(k * 5.0 + i) * 0.008)
-		_wisp[i].global_position = _wisp_from[i] + drift
-		_wisp[i].scale = Vector3.ONE * (0.6 + k * 2.2)
-		_wisp[i].transparency = clampf(0.25 + k * 0.75, 0.0, 1.0)
 
 
 ## Burnt share `k` (0 new .. 1 done): the model shortens from the lit end, the ember follows it back.

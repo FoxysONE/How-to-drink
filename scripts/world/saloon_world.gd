@@ -729,7 +729,8 @@ func _build_bar() -> void:
 
 
 ## The cigar box and the cigarette tin on the counter between the last tap and the till (owner request
-## 2026-12-14): E takes one into the free hand (Player.take_smoke); the drink key smokes it (Smoking).
+## 2026-12-14), there once the "tobacco" upgrade is bought (_apply_upgrades): E takes one into the free hand
+## (Player.take_smoke), to smoke (Smoking, drink key) or to sell to a customer who asks (Customer.sell_smoke).
 const TOBACCO := {"cigar": [Vector3(-4.22, 1.1, -8.05), "cigar_box"], "cigarette": [Vector3(-4.22, 1.1, -8.38), "cigarette_tin"]}
 
 
@@ -1321,6 +1322,12 @@ func _apply_upgrades(rebake: bool) -> void:
 	while tables.size() < want:
 		_add_table(TABLE_SLOTS[tables.size()])
 		changed = true
+	var has_tobacco := Game.upgrade_level("tobacco") > 0 # the boxes on the bar come with the upgrade
+	for id: String in TOBACCO:
+		var box := level.get_node_or_null("Tobacco_" + id) as Interactable
+		if box:
+			box.visible = has_tobacco
+			box.collision_layer = 8 if has_tobacco else 0
 	var has_piano := Game.upgrade_level("piano") > 0
 	_piano.visible = has_piano
 	_piano.process_mode = Node.PROCESS_MODE_INHERIT if has_piano else Node.PROCESS_MODE_DISABLED

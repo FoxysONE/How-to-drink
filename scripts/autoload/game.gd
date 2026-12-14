@@ -39,6 +39,7 @@ const UPGRADES := {
 	"rooms": {"name": "UPG_ROOMS", "desc": "UPG_ROOMS_DESC", "costs": [260, 380, 520]}, ## one more upstairs room let per level
 	"brass_taps": {"name": "UPG_TAPS", "desc": "UPG_TAPS_DESC", "costs": [300, 560]},   ## mixing time x0.8, then x0.65
 	"icebox": {"name": "UPG_ICEBOX", "desc": "UPG_ICEBOX_DESC", "costs": [340]},        ## cold drinks: +0.08 satisfaction
+	"tobacco": {"name": "UPG_TOBACCO", "desc": "UPG_TOBACCO_DESC", "costs": [180]},     ## cigars and cigarettes on the bar, sold to customers (Customer.sell_smoke)
 	"homestead": {"name": "UPG_HOMESTEAD", "desc": "UPG_HOMESTEAD_DESC", "costs": [450, 650, 850, 1050, 1250], "free_play": true}, ## fund a family: one growth step sooner
 }
 const ROOM_RENT := 16        ## a night upstairs (+ 2 $ per reputation star)

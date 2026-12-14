@@ -2003,3 +2003,16 @@ ITEM_CIGAR,Cigar,Cigare
 ITEM_CIGARETTE,Cigarette,Cigarette
 NOTE_SMOKED,Down to the stub.,Il ne reste que le mégot.
 ACT_PUFF,Puff,Tirer une bouffée
+UPG_TOBACCO,Tobacco counter,Comptoir à tabac
+UPG_TOBACCO_DESC,Cigars and cigarettes on the bar: customers ask for one over their drink and pay for it.,Cigares et cigarettes sur le bar : les clients en demandent un avec leur verre et le paient.
+PROMPT_SELL_SMOKE,Sell %s (%d $),Vendre : %s (%d $)
+PROMPT_CPR,Mouth-to-mouth,Bouche-à-bouche
+NOTE_PASSED_OUT,You passed out.,Vous êtes tombé dans les pommes.
+NOTE_WOKE,You come round on the floor...,Vous vous réveillez par terre...
+NOTE_WOKE_CPR,Your partner brought you round!,Votre partenaire vous a ranimé !
+BLACKOUT_ALONE,Dead drunk...,Ivre mort...
+BLACKOUT_COOP,Dead drunk... a partner can bring you round with mouth-to-mouth.,Ivre mort... un partenaire peut vous ranimer par un bouche-à-bouche.
+LEDGER_TAB_UPGRADES,Upgrades,Améliorations
+LEDGER_TAB_STAFF,Staff,Personnel
+LEDGER_LOCKED,Later,Plus tard
+STAFF_HIRED,Hired,Embauché

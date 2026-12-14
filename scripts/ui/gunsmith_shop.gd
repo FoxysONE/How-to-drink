@@ -137,77 +137,10 @@ static func _detail(panel: PanelContainer, id: String, again: Callable) -> void:
 	v.add_child(buy)
 
 
-## A small 3D stage: the piece on the gunsmith's red velvet, lit warm, turning slowly.
+## The piece on the gunsmith's red velvet, turning slowly (Showcase).
 static func _preview(id: String) -> SubViewportContainer:
-	var box := SubViewportContainer.new()
-	box.name = "Preview"
-	box.stretch = true
-	box.custom_minimum_size = Vector2(0, 230)
-	var vp := SubViewport.new()
-	vp.own_world_3d = true
-	vp.msaa_3d = Viewport.MSAA_4X
-	box.add_child(vp)
-	var env := WorldEnvironment.new()
-	env.environment = Environment.new()
-	env.environment.background_mode = Environment.BG_COLOR
-	env.environment.background_color = VELVET.darkened(0.55) # the far velvet fades into it
-	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.environment.ambient_light_color = Color("e8d2b4")
-	env.environment.ambient_light_energy = 0.55
-	env.environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	vp.add_child(env)
-	var key := DirectionalLight3D.new()
-	key.rotation_degrees = Vector3(-45, -35, 0)
-	key.light_color = Color("ffe6c4")
-	key.light_energy = 1.2
-	key.shadow_enabled = true
-	vp.add_child(key)
-	var rim := DirectionalLight3D.new()
-	rim.rotation_degrees = Vector3(-15, 160, 0)
-	rim.light_color = Color("ffc98a")
-	rim.light_energy = 0.7
-	vp.add_child(rim)
-	var turn := Node3D.new()
-	turn.name = "Turntable"
-	vp.add_child(turn)
 	var m: Node3D = (load("res://assets/models/%s.glb" % GunStock.ITEMS[id].model) as PackedScene).instantiate()
-	var lay := Node3D.new() # the forge pieces lie along +x; the owner's revolvers point along z (a quarter turn)
-	lay.add_child(m)
-	turn.add_child(lay)
 	Visuals.texture(m)
-	if GunStock.ITEMS[id].kind == "revolver":
+	if GunStock.ITEMS[id].kind == "revolver": # the forge pieces lie along +x; the owner's revolvers point along z
 		m.rotation.y = -PI / 2
-	var box3 := AABB()
-	var first := true
-	for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
-		var b := (lay.transform * m.transform * _rel(mi, m)) * mi.get_aabb()
-		box3 = b if first else box3.merge(b)
-		first = false
-	lay.position = -box3.get_center()
-	var cloth := MeshInstance3D.new() # the velvet the piece lies on, so it casts a shadow and reads in depth
-	var pm := PlaneMesh.new()
-	pm.size = Vector2.ONE * box3.size.length() * 6.0
-	cloth.mesh = pm
-	cloth.material_override = Visuals.material(VELVET.darkened(0.4))
-	cloth.position.y = -box3.size.y * 0.5 - 0.004
-	vp.add_child(cloth)
-	var cam := Camera3D.new()
-	cam.fov = 30.0
-	var reach := box3.size.length()
-	cam.position = Vector3(0, reach * 0.8, reach * 1.7)
-	vp.add_child(cam)
-	cam.look_at_from_position(cam.position, Vector3.ZERO)
-	turn.rotation.y = -0.6
-	turn.tree_entered.connect(func() -> void:
-		turn.create_tween().set_loops().tween_property(turn, "rotation:y", TAU - 0.6, 9.0).from(-0.6), CONNECT_ONE_SHOT)
-	return box
-
-
-## `mi`'s transform relative to `root` (works before the nodes are in the tree).
-static func _rel(mi: Node3D, root: Node3D) -> Transform3D:
-	var t := Transform3D.IDENTITY
-	var n: Node = mi
-	while n != root and n is Node3D:
-		t = (n as Node3D).transform * t
-		n = n.get_parent()
-	return t
+	return Showcase.stage(m, VELVET)

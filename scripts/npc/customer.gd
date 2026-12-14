@@ -54,6 +54,10 @@ var arch_override := ""        # residents keep their own look
 var resident: Resident
 var display_name := ""
 var _tipsy := false # happy customers sometimes stagger out
+var smoke_want := "" ## "cigar" / "cigarette" asked for over the drink ("tobacco" upgrade, sell_smoke), "" = none
+var smoking: NpcSmoke ## the one they bought, at the mouth
+const SMOKE_CHANCE := 0.4 ## share of served customers who then ask for a smoke (tobacco upgrade bought)
+const SMOKE_STAY := 10.0  ## seconds a smoke keeps them at the table
 var _closing := false ## last call seen: the evening is cut short (closing_time)
 ## Last call: whoever still waits for a seat goes home, an unserved order waits at most this long, a drink in hand is finished this fast.
 const CLOSING_ORDER_WAIT := 25.0
@@ -372,6 +376,7 @@ func leave(happy: bool, penalize := true) -> void:
 	if state == State.LEAVING:
 		return
 	_clear_sip()
+	smoke_want = ""
 	var was_seated := table != null
 	if not happy and penalize:
 		Game.record_unhappy()
@@ -402,6 +407,10 @@ func get_prompt(player: Player) -> String:
 		State.WAITING_SEAT:
 			return "%s — %s" % [who, tr("PROMPT_WAITING_SEAT")]
 		State.CONSUMING:
+			if smoke_want != "":
+				if player.held == smoke_want:
+					return "%s — %s" % [who, tr("PROMPT_SELL_SMOKE") % [Smoking.item_name(smoke_want), int(Smoking.ITEMS[smoke_want].price)]]
+				return "%s — %s" % [who, tr("PROMPT_WANTS") % Smoking.item_name(smoke_want)]
 			return "%s — %s" % [who, tr("PROMPT_ENJOYING")]
 		State.ROWDY:
 			if player.held == "broom": # the broom settles it the hard way (Broom.use)
@@ -413,6 +422,8 @@ func get_prompt(player: Player) -> String:
 func interact(player: Player) -> void:
 	if state == State.ORDERING and player.has_drink():
 		serve(player)
+	elif state == State.CONSUMING and smoke_want != "" and player.held == smoke_want:
+		sell_smoke(player)
 	elif state == State.ROWDY:
 		world.open_incident(self)
 
@@ -427,6 +438,35 @@ func serve(player: Player) -> void:
 		return
 	player.give(order)
 	deliver(order, 1.0)
+
+
+## Over their drink, a customer may ask for a cigar or a cigarette once the saloon sells tobacco (the "tobacco"
+## upgrade): "" when not, or by chance (SMOKE_CHANCE), a cigar a little less often than a cigarette.
+static func roll_smoke(r: RandomNumberGenerator) -> String:
+	if Game.upgrade_level("tobacco") <= 0 or r.randf() >= SMOKE_CHANCE:
+		return ""
+	return "cigar" if r.randf() < 0.45 else "cigarette"
+
+
+## The owner hands over the smoke asked for: paid (Smoking.ITEMS price, a small tip on top), lit at once and
+## smoked at the table, which keeps them seated a little longer.
+func sell_smoke(player: Player) -> void:
+	var item := smoke_want
+	smoke_want = ""
+	player.puffs_left = 0
+	player.set_held("")
+	var price: int = int(Smoking.ITEMS[item].price)
+	var tip := roundi(price * 0.4 * satisfaction * float(data.get("tip", 1.0)) * Game.tip_mult())
+	Game.earn(price, tip)
+	Game.notify_minor(tr("NOTE_SERVED") % [price + tip, Smoking.item_name(item)])
+	Game.sfx("coin", global_position)
+	Game.sfx("match_strike", global_position, -8.0)
+	FX.float_text(get_tree(), "+$%d" % (price + tip), global_position + Vector3(0, 1.55, 0), Color("efe3c8"))
+	react("emote_heart", 1.4)
+	timer += SMOKE_STAY
+	if is_instance_valid(smoking):
+		smoking.queue_free()
+	smoking = NpcSmoke.give(self, item)
 
 
 ## The ordered drink arrives (from the player, or a waiter with `tip_share` < 1: the owner's own touch tips best).
@@ -454,6 +494,7 @@ func deliver(drink: String, tip_share := 1.0) -> void:
 		Game.notify(tr("NOTE_MYSTERY"))
 	state = State.CONSUMING
 	timer = rng.randf_range(9.0, 14.0)
+	smoke_want = roll_smoke(rng)
 	_served_glass = CustomerGlass.serve(self, drink) # on the table, lifted to the mouth on each sip
 
 
@@ -520,6 +561,11 @@ func _update_bubble() -> void:
 			_bar.visible = true
 			_bar.scale.x = maxf(r, 0.02)
 			_bar_mat.albedo_color = Color("a4452c").lerp(Color("8fa37e"), r)
+		State.CONSUMING when smoke_want != "": # asking for a smoke over the drink
+			bubble.text = Smoking.item_name(smoke_want)
+			_emote.texture = Icons.tex(Hotbar.item_icon(smoke_want))
+			bubble.modulate = Color("efe3c8")
+			_bar.visible = false
 		State.ROWDY:
 			bubble.text = "!! %s !!" % tr("CUST_TROUBLE")
 			_emote.texture = load("res://assets/ui/icons/emote_anger.png")

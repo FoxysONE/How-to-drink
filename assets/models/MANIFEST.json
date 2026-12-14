@@ -2100,6 +2100,22 @@
   ],
   "within_budget": true
  },
+ "gold_sign": {
+  "family": "tobacco",
+  "tris": 316,
+  "budget": 600,
+  "size_m": [
+   1.1,
+   0.72,
+   0.066
+  ],
+  "materials": [
+   "gold",
+   "iron",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
  "gstore_apple_crate": {
   "family": "building_kit",
   "tris": 176,

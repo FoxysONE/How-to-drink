@@ -1,3 +1,8 @@
+## 2026-12-14 (2) - Tobacco sales, blackout, ledger
+
+- Full suite: **2019 passed, 0 failed** (exit 0). tests/test_smoking.gd now 66 checks: boxes hidden until the upgrade, ask rate, wrong smoke refused, sale paid and the cigar at their mouth, request dropped on leaving; passing out at 3.0, no moving / drinking while down, view on the floor, waking alone still tipsy, co-op mouth-to-mouth by a second Player; ledger cards, pictures, buy keeps it open, pips, staff tab.
+- Captures looked at (docs/look/smoke/): customer asking and smoking, a side close-up of the cigar in the mouth, the fall with stars, the black screen, waking, the ledger (upgrades, piano selected, staff). Fixed from them: previews and icons showed the models from the back; a customer's blown smoke was added among the customers (typed list, script errors). Not played by a human.
+
 ## 2026-12-14 - Tobacco, drunk view
 
 - Full suite: **1984 passed, 0 failed** (exit 0). New tests/test_smoking.gd (31 checks): boxes on the bar, hands full, take, unlit then lit, one puff at a time, burns shorter, kept in the hotbar, smoked to the stub, thrown without breaking, HUD key hint, drunk view off when sober and strong after five shots.

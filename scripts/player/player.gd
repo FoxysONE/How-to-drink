@@ -62,6 +62,7 @@ var _ride_box: CollisionShape3D
 var _ride_arm: RideArm ## the veiny forearm on the reins at a gallop (scripts/player/ride_arm.gd)
 var slap: Slap ## the empty hand's slap (slap key, scripts/interaction/slap.gd)
 var drunk_view: DrunkView ## the swimming double image when drunk (scripts/fx/drunk_view.gd)
+var blackout: Blackout ## dead drunk: passed out on the floor (scripts/player/blackout.gd)
 var puffs_left := 0 ## the cigar / cigarette in hand (Smoking): puffs left, kept while it is put away in the hotbar
 const RIDE_EYE := 2.5
 const RIDE_HEIGHT := 2.7
@@ -98,6 +99,8 @@ func _ready() -> void:
 	camera.add_child(slap)
 	drunk_view = DrunkView.new(self)
 	add_child(drunk_view)
+	blackout = Blackout.new(self)
+	add_child(blackout)
 	camera.make_current()
 	hotbar = Hotbar.new()
 	hotbar.name = "Hotbar"
@@ -105,7 +108,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Game.ui_blocking or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if Game.ui_blocking or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or blackout.down:
 		return
 	if event is InputEventMouseMotion:
 		var s := Settings.mouse_sensitivity * 0.01
@@ -136,6 +139,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if blackout.down: # lying on the floor: no legs, no hands, the camera is Blackout's
+		velocity.x = 0.0
+		velocity.z = 0.0
+		velocity.y = 0.0 if is_on_floor() else velocity.y - gravity * delta
+		move_and_slide()
+		return
 	var active := not Game.ui_blocking and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if not is_on_floor():
 		velocity.y -= gravity * delta
@@ -288,6 +297,17 @@ func set_held(item: String) -> void:
 	_refresh_prompt(true)
 
 
+## Co-op: a partner looking at the owner lying dead drunk gives mouth-to-mouth (Blackout.revive). Nothing
+## otherwise: the Player is not an interactable for itself.
+func get_prompt(other: Player) -> String:
+	return tr("PROMPT_CPR") if blackout and blackout.down and other != self and blackout.reviving == null else ""
+
+
+func interact(other: Player) -> void:
+	if blackout and other != self:
+		blackout.revive(other)
+
+
 ## A fresh cigar or cigarette from the bar's box into the hand (Smoking).
 func take_smoke(id: String) -> void:
 	puffs_left = int(Smoking.ITEMS[id].puffs)
@@ -338,6 +358,8 @@ func drink() -> bool:
 	drunk = minf(DRUNK_MAX, drunk + (0.55 if d.get("container", "") == "shot" else 0.3))
 	Game.sfx("pour", global_position, -10.0, 0.7)
 	Game.notify_minor(tr("NOTE_DRANK") % tr(d.name))
+	if drunk >= Blackout.PASS_OUT:
+		blackout.pass_out.call_deferred() # after the glass is gone from the hand
 	if held == "tray":
 		tray.take(id)
 		held_changed.emit(held)

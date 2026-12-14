@@ -10,6 +10,7 @@ the other (some owner-imported) sounds. Run: python tools/audio/generate_feel_sf
   slap_1..3, body_fall, ko_tweet                                 the owner's slap, a knocked-out fall, the stars
   match_strike, smoke_inhale, smoke_exhale, smoke_cough          a cigar or a cigarette (Smoking)
   hiccup                                                         the drunk owner (DrunkView)
+  cpr_breath, wake_gasp                                          dead drunk: mouth-to-mouth, coming round (Blackout)
 Extra arguments after the folder write only those sounds: python tools/audio/generate_feel_sfx.py assets/audio slap_1
 """
 import math, os, random, struct, sys, wave
@@ -323,6 +324,33 @@ def hiccup():
     return mix(click(160, 0.8, 0.9), out, at=[0, int(SR * 0.006)])
 
 
+def cpr_breath():
+    """Mouth-to-mouth: two long blown breaths, a soft puff of cheeks at each start."""
+    rnd.seed(2100)
+    out = []
+    for k in range(2):
+        n = int(SR * 0.55)
+        b = [x * math.sin(math.pi * i / n) ** 0.8 * 2.2 for i, x in enumerate(noise(n, 0.06))]
+        out = mix(out, click(200, 0.5, 0.4), b, at=[0, int(SR * 0.75 * k), int(SR * (0.75 * k + 0.01))])
+    return out
+
+
+def wake_gasp():
+    """Coming round: a sharp rising gasp of air, voiced at the end."""
+    rnd.seed(2200)
+    n = int(SR * 0.42)
+    ph = 0.0
+    out = []
+    nz = noise(n, 0.1)
+    for i in range(n):
+        t = i / n
+        ph += TAU * (180 + 220 * t) / SR
+        env = min(1.0, i / (SR * 0.03)) * (1.0 - t) ** 0.6
+        voice = math.sin(ph) * 0.25 * t * t
+        out.append((nz[i] * 2.4 + voice) * env)
+    return out
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for i in range(3):
@@ -350,3 +378,5 @@ if __name__ == "__main__":
     write("smoke_exhale", smoke_exhale())
     write("smoke_cough", smoke_cough())
     write("hiccup", hiccup())
+    write("cpr_breath", cpr_breath())
+    write("wake_gasp", wake_gasp())

@@ -480,58 +480,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		open_pause()
 
 
-func open_ledger() -> void:
-	var box := _open_modal("ledger")
-	var head := UITheme.header(box, tr("LEDGER_TITLE"), tr("LEDGER_REP") % Game.reputation)
-	head.add_child(UITheme.chip(tr("LEDGER_MONEY") % Game.money, UITheme.GOLD))
-	box.add_child(UITheme.overline(tr("LEDGER_UPGRADES"), UITheme.GOLD))
-	for id: String in Game.UPGRADES:
-		var u: Dictionary = Game.UPGRADES[id]
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 16)
-		var text := VBoxContainer.new()
-		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var lvl := Game.upgrade_level(id)
-		var name_text := tr(u.name) + ("" if u.costs.size() == 1 else "  (%d/%d)" % [lvl, u.costs.size()])
-		text.add_child(UITheme.heading(name_text, UITheme.FS_BODY))
-		text.add_child(UITheme.muted(tr(u.desc)))
-		row.add_child(text)
-		var cost := Game.next_upgrade_cost(id)
-		var b := UITheme.button(tr("LEDGER_MAXED") if cost < 0 else tr("LEDGER_BUY") % cost, func() -> void:
-			if Game.buy_upgrade(id):
-				Game.sfx("coin")
-			open_ledger())
-		b.custom_minimum_size = Vector2(170, 44)
-		b.disabled = cost < 0 or cost > Game.money
-		row.add_child(b)
-		box.add_child(row)
-	box.add_child(UITheme.overline(tr("LEDGER_STAFF"), UITheme.GOLD))
-	for role: String in Game.STAFF:
-		var st: Dictionary = Game.STAFF[role]
-		if st.get("story", false) and not Game.staff.has(role):
-			continue
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 16)
-		var text := VBoxContainer.new()
-		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		text.add_child(UITheme.heading(tr(st.name) + "  -  " + tr("STAFF_WAGE") % int(st.wage), UITheme.FS_BODY))
-		text.add_child(UITheme.muted(tr(st.desc) if not st.get("story", false) else tr("STAFF_DISHWASHER_DESC") % int(Game.story.quack_days)))
-		row.add_child(text)
-		var hired := Game.staff.has(role)
-		var locked := Game.level() < int(st.level)
-		var label := tr("STAFF_DISMISS") if hired else (tr("FUR_LOCKED") % int(st.level) if locked else tr("STAFF_HIRE") % int(st.wage))
-		var b := UITheme.button(label, func() -> void:
-			if Game.staff.has(role):
-				Game.dismiss(role)
-			elif Game.hire(role):
-				Game.sfx("coin")
-			open_ledger(), "secondary" if hired else "primary")
-		b.custom_minimum_size = Vector2(170, 44)
-		b.disabled = not hired and (locked or Game.money < int(st.wage))
-		row.add_child(b)
-		box.add_child(row)
-	box.add_child(HSeparator.new())
-	box.add_child(UITheme.button(tr("LEDGER_CLOSE"), close_modal, "ghost"))
+## The saloon ledger on the office desk: upgrades and staff, a catalogue (scripts/ui/ledger_panel.gd).
+func open_ledger(tab := "") -> void:
+	var box := _open_modal("ledger", _modal_kind != "ledger")
+	box.get_parent().custom_minimum_size.x = LedgerPanel.WIDTH
+	LedgerPanel.build(self, box, func(t := tab) -> void: open_ledger(t), tab)
 
 
 ## Conversation with a resident, in the world (TalkView): the camera frames them, the lines are subtitles.

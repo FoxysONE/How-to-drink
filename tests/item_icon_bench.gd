@@ -1,4 +1,4 @@
-extends Node3D
+﻿extends Node3D
 ## Renders the item icons from the real models (tools/render_item_icons.ps1) into assets/ui/items/<id>.png:
 ## 256 px square (hotbar tools) or 352 x 200 (gunsmith goods), transparent, one warm 3/4 light. The gunsmith's goods (GunStock.ITEMS[id].model, lying along +x, seen
 ## from the side and tilted like a catalogue plate) and the hotbar tools (tray, broom, lasso, dirty mugs, cigar, cigarette).
@@ -76,7 +76,9 @@ func _ready() -> void:
 	await _shot(vp, cam, mugs, "dirty_mugs", Vector3(-0.5, 0.6, 1), false)
 	for smoke: String in Smoking.ITEMS: # the cigar and the cigarette lie along +x, lit end +x
 		await _shot(vp, cam, _posed(vp, _glb(smoke), 0.0, 0.55), smoke, Vector3(0, 0.35, 1))
-	print("ICONS %d" % (n + 4 + Smoking.ITEMS.size()))
+	for upg: String in LedgerPanel.MODELS: # the saloon ledger's upgrade cards: upg_<id>, seen from the front 3/4
+		await _shot(vp, cam, _posed(vp, _glb(LedgerPanel.MODELS[upg]), PI - 0.5, 0.0), "upg_" + upg, Vector3(0.25, 0.45, 1))
+	print("ICONS %d" % (n + 4 + Smoking.ITEMS.size() + LedgerPanel.MODELS.size()))
 	get_tree().quit()
 
 

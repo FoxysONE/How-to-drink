@@ -2,7 +2,10 @@
 
 - [x] Cigars and cigarettes to take at the bar and smoke.
 - [x] Drunkenness you can see (swimming double view, hiccups), slower to wear off.
-- [ ] Owner: judge the smoke, the drunk view strength, decide if tobacco should cost money / be sold to customers, and if being very drunk should have a consequence (passing out?).
+- [x] Owner decisions: tobacco is an upgrade sold to customers; dead drunk = passing out (mouth-to-mouth in co-op); slapping customers costs nothing.
+- [x] Ledger redone as a catalogue.
+- [ ] Co-op (not built): set `Blackout.coop_partners`, let a partner's interact ray reach the player layer (2) so the mouth-to-mouth prompt shows, sync `Blackout` state.
+- [ ] Owner: judge tobacco prices (8 / 4 $), the 40 % ask rate, the 9 s blackout.
 
 ## Owner request (2026-12-14): the slap
 

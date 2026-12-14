@@ -82,3 +82,26 @@ def cigarette_tin():
     p.add("box", "tin_red", (0, -D / 2 - 0.004, H + D / 2 - 0.004), (W, 0.003, D), rot=(-0.35, 0, 0))
     p.add("box", "cream", (0, -D / 2 - 0.002, H + D / 2 - 0.004), (W * 0.6, 0.002, D * 0.5), rot=(-0.35, 0, 0), bevel=-1)
     p.build()
+
+
+@asset(family="tobacco", budget=600)
+def gold_sign():
+    """The gold sign upgrade's card in the saloon ledger: a hanging board with a gilt frame and gilt bars of
+    lettering on dark paint, two chains up to a bracket. Front +Y. Origin: the bottom centre of the board."""
+    p = Part("gold_sign")
+    W, H, T = 1.1, 0.42, 0.05
+    p.add("box", "wood_dark", (0, 0, H / 2), (W, T, H), bevel=0.01)
+    for sz in (0.03, H - 0.03):
+        p.add("box", "gold", (0, T / 2 + 0.006, sz), (W - 0.02, 0.014, 0.035))
+    for sx in (-1, 1):
+        p.add("box", "gold", (sx * (W / 2 - 0.03), T / 2 + 0.006, H / 2), (0.035, 0.014, H - 0.02))
+    # lettering: a row of gilt strokes (no real text: the saloon's name changes)
+    for i, w in enumerate((0.09, 0.07, 0.1, 0.08, 0.09, 0.07)):
+        x = -0.34 + i * 0.135
+        p.add("box", "gold", (x, T / 2 + 0.01, H * 0.56), (w, 0.012, 0.13))
+    p.add("box", "gold", (0, T / 2 + 0.01, H * 0.24), (0.6, 0.012, 0.03))
+    for sx in (-1, 1):
+        for k in range(4):  # chain links up to the bracket
+            p.add("box", "iron", (sx * 0.38, 0, H + 0.04 + k * 0.06), (0.018, 0.018, 0.045))
+    p.add("box", "iron", (0, 0, H + 0.28), (W * 0.9, 0.04, 0.04))
+    p.build()
