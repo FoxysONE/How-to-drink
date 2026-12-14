@@ -686,6 +686,7 @@ func _build_bar() -> void:
 				keg.scale = Vector3(1.03, 0.94, 1.03) # the tap gives a little as it is pulled
 				keg.create_tween().tween_property(keg, "scale", Vector3.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
 	_tray_stand(Vector3(-4.0, 1.1, -4.6))
+	_tobacco()
 	var menu := Interactable.make(Vector3(0.5, 0.5, 0.7), Vector3(0, 0.25, 0))
 	menu.position = Vector3(-3.85, 1.1, -2.2)
 	menu.collision_layer = 8
@@ -725,6 +726,31 @@ func _build_bar() -> void:
 	# the stool is the piano's child: in the piano's own space (turned PI), 0.85 m in front of the keys; the hall
 	# position written here put it at (0, 0.6, -0.85), right in the doorway, once the piano was bought (owner playtest)
 	_inst("piano_stool", Vector3(0, 0, -0.85), 0.0, _piano)
+
+
+## The cigar box and the cigarette tin on the counter between the last tap and the till (owner request
+## 2026-12-14): E takes one into the free hand (Player.take_smoke); the drink key smokes it (Smoking).
+const TOBACCO := {"cigar": [Vector3(-4.22, 1.1, -8.05), "cigar_box"], "cigarette": [Vector3(-4.22, 1.1, -8.38), "cigarette_tin"]}
+
+
+func _tobacco() -> void:
+	for id: String in TOBACCO:
+		var spot: Array = TOBACCO[id]
+		var box := Interactable.make(Vector3(0.18, 0.16, 0.26), Vector3(0, 0.08, 0))
+		box.name = "Tobacco_" + id
+		box.position = spot[0]
+		box.rotation.y = -PI / 2 # the open side and the label toward the hall
+		box.collision_layer = 8
+		level.add_child(box)
+		_inst(spot[1], Vector3.ZERO, 0.0, box)
+		box.prompt_fn = func(p: Player) -> String:
+			if p.held != "" and not (Hotbar.has_tool(p.held) and p.held != "tray"):
+				return tr("PROMPT_HANDS_FULL")
+			return tr("PROMPT_TAKE") % Smoking.item_name(id)
+		box.interacted.connect(func(p: Player) -> void:
+			if p.held == "" or (Hotbar.has_tool(p.held) and p.held != "tray"):
+				p.take_smoke(id)
+				Game.sfx("select_hand", box.global_position, -8.0))
 
 
 ## Bottles on the two back bars: one MultiMesh per bottle style, tinted with the drink colours.

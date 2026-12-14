@@ -1507,6 +1507,76 @@
   ],
   "within_budget": true
  },
+ "cigar": {
+  "family": "tobacco",
+  "tris": 98,
+  "budget": 200,
+  "size_m": [
+   0.144,
+   0.02,
+   0.02
+  ],
+  "materials": [
+   "ash",
+   "gold",
+   "tobacco",
+   "tobacco_d"
+  ],
+  "within_budget": true
+ },
+ "cigar_box": {
+  "family": "tobacco",
+  "tris": 696,
+  "budget": 1200,
+  "size_m": [
+   0.22,
+   0.179,
+   0.175
+  ],
+  "materials": [
+   "ash",
+   "cedar",
+   "cream",
+   "gold",
+   "tin_red",
+   "tobacco",
+   "tobacco_d"
+  ],
+  "within_budget": true
+ },
+ "cigarette": {
+  "family": "tobacco",
+  "tris": 40,
+  "budget": 120,
+  "size_m": [
+   0.083,
+   0.007,
+   0.008
+  ],
+  "materials": [
+   "paper",
+   "tobacco"
+  ],
+  "within_budget": true
+ },
+ "cigarette_tin": {
+  "family": "tobacco",
+  "tris": 324,
+  "budget": 700,
+  "size_m": [
+   0.1,
+   0.078,
+   0.082
+  ],
+  "materials": [
+   "cream",
+   "paper",
+   "tin",
+   "tin_red",
+   "tobacco"
+  ],
+  "within_budget": true
+ },
  "coat_hooks": {
   "family": "decor",
   "tris": 216,

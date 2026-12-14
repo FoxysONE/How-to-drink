@@ -34,6 +34,7 @@ func _ready() -> void:
 	tests.append(test_lot8) # concept-sheet buildings walked in and lit, no chips, ending illustrations and screen (tests/test_lot8.gd)
 	tests.append(test_lot9) # old saves load, new fields round-trip, the playtest quickstart / tp (tests/test_lot9.gd)
 	tests.append(test_slap) # the owner's slap and knock-out (tests/test_slap.gd)
+	tests.append(test_smoking) # cigars and cigarettes (tests/test_smoking.gd)
 	if OS.get_environment("TEST_ONLY") != "": # TEST_ONLY=test_props,test_mine runs just those
 		var only := OS.get_environment("TEST_ONLY").split(",")
 		tests = tests.filter(func(t: Callable) -> bool: return String(t.get_method()) in only)
@@ -3368,6 +3369,11 @@ func test_lot1() -> void:
 ## LOT 8 (concept sheets integration, ending illustrations and the full-screen ending): tests/test_lot8.gd.
 func test_lot8() -> void:
 	await load("res://tests/test_lot8.gd").new().run(self)
+
+
+## Cigars and cigarettes: tests/test_smoking.gd.
+func test_smoking() -> void:
+	await load("res://tests/test_smoking.gd").new().run(self)
 
 
 ## The owner's slap: tests/test_slap.gd.

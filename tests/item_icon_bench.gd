@@ -1,7 +1,7 @@
 extends Node3D
 ## Renders the item icons from the real models (tools/render_item_icons.ps1) into assets/ui/items/<id>.png:
 ## 256 px square (hotbar tools) or 352 x 200 (gunsmith goods), transparent, one warm 3/4 light. The gunsmith's goods (GunStock.ITEMS[id].model, lying along +x, seen
-## from the side and tilted like a catalogue plate) and the hotbar tools (tray, broom, lasso, dirty mugs).
+## from the side and tilted like a catalogue plate) and the hotbar tools (tray, broom, lasso, dirty mugs, cigar, cigarette).
 ## Prints "AABB <id> <size>" for each so a new model with another orientation shows up.
 
 const OUT := "res://assets/ui/items/"
@@ -74,7 +74,9 @@ func _ready() -> void:
 		m.rotation.y = i * 0.6
 		Visuals.tint(m, {"liquid": Color("6b5a3a")})
 	await _shot(vp, cam, mugs, "dirty_mugs", Vector3(-0.5, 0.6, 1), false)
-	print("ICONS %d" % (n + 4))
+	for smoke: String in Smoking.ITEMS: # the cigar and the cigarette lie along +x, lit end +x
+		await _shot(vp, cam, _posed(vp, _glb(smoke), 0.0, 0.55), smoke, Vector3(0, 0.35, 1))
+	print("ICONS %d" % (n + 4 + Smoking.ITEMS.size()))
 	get_tree().quit()
 
 

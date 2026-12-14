@@ -1999,3 +1999,7 @@ SLAP_OUCH_5,My cheek!,Ma joue !
 SLAP_GETUP_1,Where... where am I?,Où... où suis-je ?
 SLAP_GETUP_2,Who let the mule in?,Qui a lâché la mule ?
 SLAP_GETUP_3,I saw the stars of Texas...,J'ai vu les étoiles du Texas...
+ITEM_CIGAR,Cigar,Cigare
+ITEM_CIGARETTE,Cigarette,Cigarette
+NOTE_SMOKED,Down to the stub.,Il ne reste que le mégot.
+ACT_PUFF,Puff,Tirer une bouffée

@@ -1,3 +1,10 @@
+## 2026-12-14 - Cigars and cigarettes, a drunk you can see (owner request)
+
+- Cigar box and cigarette tin on the bar between the last tap and the till (`SaloonWorld._tobacco`): E takes one into the free hand (`Player.take_smoke`). The drink key (H / right click) takes a puff (`Smoking`, scripts/player/smoking.gd): the hand goes to the mouth, a match lights it on the first puff, the ember glows, the smoke is blown out ahead, it burns shorter; 10 puffs for a cigar (a greenhorn coughs now and then), 6 for a cigarette, then the hand is free. A thin thread of smoke rises from the ember. Kept half-smoked when put away in the hotbar (`Player.puffs_left`); thrown, it lands softly (counts as litter).
+- New models cigar, cigarette, cigar_box, cigarette_tin (tools/forge/families/tobacco.py); hotbar icons; sounds match_strike, smoke_inhale, smoke_exhale, smoke_cough, hiccup.
+- Drunk: `DrunkView` (scripts/fx/drunk_view.gd) makes the view swim, double and darken at the edges from about two glasses on, growing to very drunk around 8 glasses or 5 shots, with hiccups past 1.2. `Player.DRUNK_DECAY` halved (0.012 -> 0.006/s): a glass wears off in about 50 s.
+- The HUD's "Holding" line now names the key: "[H] Drink" / "[H] Puff".
+
 ## 2026-12-14 - The slap (owner request)
 
 - With the hand empty, the slap key (F, rebindable; pad d-pad right) swings a cartoon open hand across the view (`Slap`, scripts/interaction/slap.gd, on the Player's camera). A customer, resident or staff member in reach takes it: slap sound, a jolt, an annoyed face, a line ("Aie !"...).

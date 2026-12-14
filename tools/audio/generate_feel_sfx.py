@@ -8,6 +8,8 @@ the other (some owner-imported) sounds. Run: python tools/audio/generate_feel_sf
   wood_clatter, scrape, barrel_rumble                            chairs knocked over, crates and barrels pushed
   piano_note (C4, pitched in Godot), lantern_click               the saloon piano, lamps switched on / off
   slap_1..3, body_fall, ko_tweet                                 the owner's slap, a knocked-out fall, the stars
+  match_strike, smoke_inhale, smoke_exhale, smoke_cough          a cigar or a cigarette (Smoking)
+  hiccup                                                         the drunk owner (DrunkView)
 Extra arguments after the folder write only those sounds: python tools/audio/generate_feel_sfx.py assets/audio slap_1
 """
 import math, os, random, struct, sys, wave
@@ -253,6 +255,74 @@ def ko_tweet():
     return out
 
 
+def match_strike():
+    """A match struck on a boot: a rough scratch, the flare's whoosh, a soft crackle."""
+    rnd.seed(1600)
+    n = int(SR * 0.12)
+    scratch = [x * (0.6 + 0.4 * math.sin(i / n * 40)) * math.exp(-i / (SR * 0.05)) for i, x in enumerate(noise(n, 0.7))]
+    m = int(SR * 0.5)
+    flare = [x * min(1.0, i / (SR * 0.02)) * math.exp(-i / (SR * 0.18)) * 0.8 for i, x in enumerate(noise(m, 0.12))]
+    crackle = [0.0] * int(SR * 0.6)
+    for _ in range(14):
+        at = rnd.randrange(int(SR * 0.08), len(crackle) - 200)
+        for i, c in enumerate(click(120, 0.8, rnd.uniform(0.15, 0.4))):
+            crackle[at + i] += c
+    return mix(scratch, flare, crackle, at=[0, int(SR * 0.08), int(SR * 0.1)])
+
+
+def smoke_inhale():
+    """Drawing on a cigar: a soft rising breath and the tobacco crackling."""
+    rnd.seed(1700)
+    n = int(SR * 0.55)
+    breath = [x * math.sin(math.pi * i / n) ** 1.5 * (0.5 + 0.5 * i / n) for i, x in enumerate(noise(n, 0.08))]
+    crackle = [0.0] * n
+    for _ in range(18):
+        at = rnd.randrange(0, n - 150)
+        for i, c in enumerate(click(90, 0.9, rnd.uniform(0.05, 0.2))):
+            crackle[at + i] += c
+    return mix([b * 2.5 for b in breath], crackle)
+
+
+def smoke_exhale():
+    """Blowing the smoke out: a long airy falling breath."""
+    rnd.seed(1800)
+    n = int(SR * 0.9)
+    return [x * min(1.0, i / (SR * 0.05)) * math.exp(-i / (SR * 0.35)) * 2.5 for i, x in enumerate(noise(n, 0.05))]
+
+
+def smoke_cough():
+    """A greenhorn's cough: three hacking bursts, voiced and rough."""
+    rnd.seed(1900)
+    out = []
+    for k, (f, d) in enumerate(((170, 0.16), (150, 0.13), (140, 0.18))):
+        n = int(SR * d)
+        burst = []
+        ph = 0.0
+        nz = noise(n, 0.4)
+        for i in range(n):
+            t = i / n
+            ph += TAU * f * (1.0 - 0.2 * t) / SR
+            voice = (math.sin(ph) + 0.5 * math.sin(2 * ph) + 0.3 * math.sin(3 * ph)) * 0.35
+            env = min(1.0, i / (SR * 0.006)) * math.exp(-t * 3.0)
+            burst.append((voice + nz[i] * 1.4) * env)
+        out = mix(out, burst, at=[0, int(SR * (0.0, 0.2, 0.38)[k])])
+    return out
+
+
+def hiccup():
+    """A drunk hiccup: a sharp throat click and a short squeaky voiced 'hic' sliding up."""
+    rnd.seed(2000)
+    n = int(SR * 0.16)
+    ph = 0.0
+    out = []
+    for i in range(n):
+        t = i / n
+        ph += TAU * (330 + 260 * t) / SR
+        env = min(1.0, i / (SR * 0.004)) * math.exp(-t * 5.0)
+        out.append((math.sin(ph) + 0.35 * math.sin(2 * ph)) * env * 0.6)
+    return mix(click(160, 0.8, 0.9), out, at=[0, int(SR * 0.006)])
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for i in range(3):
@@ -275,3 +345,8 @@ if __name__ == "__main__":
         write("slap_%d" % (i + 1), slap(i))
     write("body_fall", body_fall())
     write("ko_tweet", ko_tweet())
+    write("match_strike", match_strike())
+    write("smoke_inhale", smoke_inhale())
+    write("smoke_exhale", smoke_exhale())
+    write("smoke_cough", smoke_cough())
+    write("hiccup", hiccup())

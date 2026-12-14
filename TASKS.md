@@ -1,3 +1,9 @@
+## Owner request (2026-12-14): tobacco, getting drunk
+
+- [x] Cigars and cigarettes to take at the bar and smoke.
+- [x] Drunkenness you can see (swimming double view, hiccups), slower to wear off.
+- [ ] Owner: judge the smoke, the drunk view strength, decide if tobacco should cost money / be sold to customers, and if being very drunk should have a consequence (passing out?).
+
 ## Owner request (2026-12-14): the slap
 
 - [x] Slap people with the empty hand; knocked out with stars after 3 in a row, up again after a few seconds.

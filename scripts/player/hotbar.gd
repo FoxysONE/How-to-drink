@@ -80,6 +80,9 @@ func slots() -> Array:
 	elif hand == "dirty_mugs":
 		hand_label = tr("ITEM_DIRTY")
 		icon = item_icon(hand)
+	elif Smoking.is_smoke(hand):
+		hand_label = Smoking.item_name(hand)
+		icon = item_icon(hand)
 	out.append({"id": hand, "label": hand_label, "count": 0, "icon": icon})
 	for id: String in order:
 		var n := 0

@@ -1,3 +1,8 @@
+## 2026-12-14 - Tobacco, drunk view
+
+- Full suite: **1984 passed, 0 failed** (exit 0). New tests/test_smoking.gd (31 checks): boxes on the bar, hands full, take, unlit then lit, one puff at a time, burns shorter, kept in the hotbar, smoked to the stub, thrown without breaking, HUD key hint, drunk view off when sober and strong after five shots.
+- Captures looked at: docs/look/smoke/ (boxes on the bar, cigar in hand, puff, exhale, cigarette, tipsy and very drunk). The first versions drew the ember's smoke as big black shapes right in front of the eyes (particles under the scaled hand, dark texture): replaced by a few hand-driven sprites. Not played by a human.
+
 ## 2026-12-14 - The slap
 
 - Full suite: **1953 passed, 0 failed** (exit 0). New tests/test_slap.gd (17 checks): rebindable key, no slap with a tool, reach, one hit, KO after 3 in a row, stops moving, lies flat, stars at the head, overhead icons hidden then back, slapping a KO'd person does not count, gets up, a slow chain restarts the count, animals excluded.

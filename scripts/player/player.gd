@@ -29,7 +29,7 @@ var hotbar: Hotbar ## slots 1-6 / mouse wheel: the hand, the tray, the broom, re
 var activity: Node = null ## a first-person activity holding the feet (Darts on the oche): the view still turns
 ## Owner playtest 2026-12-13: the owner can drink. 0 sober .. 3 legless; each drink adds, it wears off with time.
 var drunk := 0.0
-const DRUNK_DECAY := 0.012 ## per second
+const DRUNK_DECAY := 0.006 ## per second: a glass (0.3) wears off in about 50 s (0.012 before: the owner never felt drunk)
 const DRUNK_MAX := 3.0
 var target: Node = null
 var crouching := false
@@ -61,6 +61,8 @@ var mount: Horse = null ## riding (mount_horse / dismount)
 var _ride_box: CollisionShape3D
 var _ride_arm: RideArm ## the veiny forearm on the reins at a gallop (scripts/player/ride_arm.gd)
 var slap: Slap ## the empty hand's slap (slap key, scripts/interaction/slap.gd)
+var drunk_view: DrunkView ## the swimming double image when drunk (scripts/fx/drunk_view.gd)
+var puffs_left := 0 ## the cigar / cigarette in hand (Smoking): puffs left, kept while it is put away in the hotbar
 const RIDE_EYE := 2.5
 const RIDE_HEIGHT := 2.7
 const RIDE_ACCEL := 3.2 ## a horse picks up speed and stops with some weight
@@ -94,6 +96,8 @@ func _ready() -> void:
 	camera.add_child(_ride_arm)
 	slap = Slap.new(self)
 	camera.add_child(slap)
+	drunk_view = DrunkView.new(self)
+	add_child(drunk_view)
 	camera.make_current()
 	hotbar = Hotbar.new()
 	hotbar.name = "Hotbar"
@@ -266,6 +270,8 @@ func set_held(item: String) -> void:
 		_held_visual = tray
 	elif Hotbar.has_tool(item) and item != "tray": # the broom, registered tools (Hotbar.make_visual)
 		_held_visual = Hotbar.make_visual(item)
+	elif Smoking.is_smoke(item):
+		_held_visual = Smoking.new(item, puffs_left)
 	elif item == "dirty_mugs":
 		_held_visual = Node3D.new()
 		for i in 2:
@@ -280,6 +286,12 @@ func set_held(item: String) -> void:
 			_held_visual.create_tween().tween_property(_held_visual, "rotation", rest, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	held_changed.emit(item)
 	_refresh_prompt(true)
+
+
+## A fresh cigar or cigarette from the bar's box into the hand (Smoking).
+func take_smoke(id: String) -> void:
+	puffs_left = int(Smoking.ITEMS[id].puffs)
+	set_held(id)
 
 
 ## A drink from the bar, taps or menu: onto the tray when carrying it, else into the hand.
@@ -317,6 +329,8 @@ func give(id: String) -> bool:
 
 ## Drink key: the owner drinks the glass in hand (or the top one of the tray). Strong drinks hit harder.
 func drink() -> bool:
+	if Smoking.is_smoke(held): # the same key takes a puff
+		return _held_visual is Smoking and (_held_visual as Smoking).puff(self)
 	var id := held if held in Game.DRINKS else (tray.top() if held == "tray" and tray else "")
 	if id == "":
 		return false
@@ -351,7 +365,7 @@ func throw_held() -> ThrownItem:
 		var vis := _held_visual
 		_held_visual = null # set_held must not tween it away: it is the thrown body's mesh now
 		var vel := -camera.global_basis.z * ThrownItem.THROW_SPEED + Vector3.UP * ThrownItem.LOFT + Vector3(velocity.x, 0, velocity.z)
-		t = ThrownItem.launch(vis, get_parent(), vel, true, Contact.item_kind(held))
+		t = ThrownItem.launch(vis, get_parent(), vel, not Smoking.is_smoke(held), Contact.item_kind(held))
 	set_held("")
 	return t
 
@@ -361,6 +375,8 @@ func held_name() -> String:
 		return tr(Game.DRINKS[held].name)
 	if held == "dirty_mugs":
 		return tr("ITEM_DIRTY")
+	if Smoking.is_smoke(held):
+		return Smoking.item_name(held)
 	if held == "tray":
 		return tr("ITEM_TRAY") % (tray.count() if tray else 0)
 	if Hotbar.has_tool(held):

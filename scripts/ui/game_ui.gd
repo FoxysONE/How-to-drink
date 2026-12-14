@@ -55,7 +55,7 @@ func _ready() -> void:
 		_refresh())
 	world.player.held_changed.connect(func(_i: String) -> void:
 		_held_chip.visible = world.player.held != ""
-		_held.text = "" if world.player.held == "" else tr("HUD_HOLDING") % world.player.held_name())
+		_held.text = "" if world.player.held == "" else tr("HUD_HOLDING") % world.player.held_name() + _held_key_hint(world.player.held))
 	_refresh()
 	_capture(true)
 	_fade_in()
@@ -921,3 +921,9 @@ func open_pause() -> void:
 		Game.autosave()
 		get_tree().change_scene_to_file("res://scenes/main_menu.tscn"), "secondary"))
 	box.add_child(UITheme.confirm_button(tr("MENU_QUIT"), Game.request_quit))
+
+
+## After "Holding: X", the key that drinks it or takes a puff ("[H] Drink"), so the owner knows they can.
+func _held_key_hint(item: String) -> String:
+	var act := "ACT_PUFF" if Smoking.is_smoke(item) else ("ACT_DRINK" if item in Game.DRINKS else "")
+	return "" if act == "" else "   [%s] %s" % [Settings.key_label("drink"), tr(act)]

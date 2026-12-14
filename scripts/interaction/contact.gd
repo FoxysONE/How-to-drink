@@ -36,6 +36,8 @@ static func surface_of(body: Node, at: Vector3) -> String:
 static func item_kind(item: String) -> String:
 	if item == "dirty_mugs":
 		return "wood"
+	if Smoking.is_smoke(item):
+		return "dirt" # a soft little thud, nothing to break
 	if item in Game.DRINKS:
 		var d: Dictionary = Game.DRINKS[item]
 		if not d.get("infinite", false) and String(d.get("container", "")) == "flask":
