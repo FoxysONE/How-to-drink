@@ -1,9 +1,17 @@
 class_name HotbarUI
 extends HBoxContainer
 ## The hotbar strip at the bottom centre of the HUD (owner playtest B8): six slots with their key (1-6), a drink's
-## icon or the tool's name, the tray's glass count; the slot in hand is framed in gold. Reads Hotbar.slots().
+## icon or the tool's name, the tray's glass count; the slot in hand gets a gold halo. Reads Hotbar.slots().
+## Each slot is the owner's parchment medallion (assets/ui/skin/hotbar_slot*.png, tools/textures/make_hotbar_slot.py),
+## so its text is dark ink rather than the HUD's cream.
 
-const SLOT := Vector2(78, 66)
+const SLOT := Vector2(84, 84)
+const TEXT := Color("3a2416")      ## ink on parchment
+const TEXT_ON := Color("7a2a17")   ## the slot in hand: oxblood ink
+const MARGIN := 15.0               ## inside the medallion's printed frame
+
+var _box := _skin("hotbar_slot")
+var _box_on := _skin("hotbar_slot_on")
 
 var hotbar: Hotbar
 var _cells: Array[PanelContainer] = []
@@ -34,33 +42,35 @@ func _ready() -> void:
 		var stack := Control.new()
 		stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cell.add_child(stack)
-		var key := UITheme.label("", UITheme.FS_CAPTION, UITheme.FAINT)
+		var key := UITheme.label("", UITheme.FS_CAPTION, UITheme.CREAM) # on the medallion's dark rim: inked outline
 		key.add_theme_font_override("font", UITheme.body_font(700))
-		key.position = Vector2(-4, -8)
+		_outline(key)
+		key.position = Vector2(-9, -12)
 		stack.add_child(key)
 		var icon := TextureRect.new()
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.set_anchors_preset(Control.PRESET_FULL_RECT)
 		icon.offset_top = 2
-		icon.offset_bottom = -14
+		icon.offset_bottom = -12
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		stack.add_child(icon)
-		var text := UITheme.label("", UITheme.FS_CAPTION, UITheme.CREAM)
+		var text := UITheme.label("", UITheme.FS_CAPTION - 1, TEXT)
 		text.add_theme_font_override("font", UITheme.body_font(600))
 		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		text.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		text.clip_text = true
 		text.set_anchors_preset(Control.PRESET_FULL_RECT)
-		text.offset_left = -6
-		text.offset_right = 6
-		text.offset_bottom = 6
+		text.offset_left = -3
+		text.offset_right = 3
+		text.offset_bottom = 3
 		stack.add_child(text)
-		var count := UITheme.label("", UITheme.FS_CAPTION, UITheme.GOLD)
+		var count := UITheme.label("", UITheme.FS_CAPTION, UITheme.GOLD_HI)
 		count.add_theme_font_override("font", UITheme.body_font(700))
+		_outline(count)
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		count.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-		count.position = Vector2(-24, -8)
+		count.position = Vector2(-18, -12)
 		count.size = Vector2(28, 18)
 		stack.add_child(count)
 		add_child(cell)
@@ -79,9 +89,9 @@ func refresh() -> void:
 		var cell := _cells[i]
 		var on := i == hotbar.selected
 		var empty := String(s.id) == "" and i > 0
-		var sb := UITheme._box(Color(UITheme.INK, 0.78 if on else 0.55), UITheme.GOLD if on else Color(UITheme.CREAM, 0.18), UITheme.R_M, 8.0, 3 if on else 1)
-		cell.add_theme_stylebox_override("panel", sb)
-		cell.modulate = Color(1, 1, 1, 0.45 if empty else 1.0)
+		cell.add_theme_stylebox_override("panel", _box_on if on else _box)
+		cell.modulate = Color(1, 1, 1, 0.55 if empty else 1.0)
+		cell.self_modulate = Color.WHITE if on else Color(0.86, 0.82, 0.78)
 		var stack := cell.get_child(0)
 		(stack.get_child(0) as Label).text = String(s.key)
 		var icon := stack.get_child(1) as TextureRect
@@ -89,7 +99,8 @@ func refresh() -> void:
 		var text := stack.get_child(2) as Label
 		text.text = String(s.label)
 		text.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM if icon.texture else VERTICAL_ALIGNMENT_CENTER
-		text.add_theme_color_override("font_color", UITheme.GOLD if on else UITheme.CREAM)
+		text.add_theme_font_size_override("font_size", UITheme.FS_CAPTION - (3 if icon.texture and text.text.length() > 9 else 1))
+		text.add_theme_color_override("font_color", TEXT_ON if on else TEXT)
 		(stack.get_child(3) as Label).text = "x%d" % s.count if int(s.count) > 0 else ""
 		if on and _last_sel != i and is_inside_tree(): # a small pop on the newly selected slot
 			cell.pivot_offset = SLOT * 0.5
@@ -97,3 +108,16 @@ func refresh() -> void:
 			tw.tween_property(cell, "scale", Vector2(1.08, 1.08), 0.06)
 			tw.tween_property(cell, "scale", Vector2.ONE, 0.12)
 	_last_sel = hotbar.selected
+
+
+## The medallion stretched whole over the slot (no 9-slice: it is a round badge, not a plank).
+static func _skin(name: String) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = load("res://assets/ui/skin/%s.png" % name)
+	sb.set_content_margin_all(MARGIN)
+	return sb
+
+
+static func _outline(l: Label) -> void:
+	l.add_theme_color_override("font_outline_color", UITheme.INK)
+	l.add_theme_constant_override("outline_size", 5)

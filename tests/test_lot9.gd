@@ -117,6 +117,15 @@ func _walkways(w: SaloonWorld) -> void:
 	check(hit == "", "cellar: from the stair foot to the arch, nothing in the way (%s)" % hit)
 	hit = _blocked(w, Vector3(-0.3, f, -7.8), Vector3(1.0, f, -7.8))
 	check(hit == "", "cellar: through the arch into the card room (%s)" % hit)
+	hit = _blocked(w, Vector3(-3.9, f, -7.0), Vector3(-1.2, f, -6.0))
+	check(hit == "", "cellar: off the stair foot toward the stock shelf, the barrel table clear (%s)" % hit)
+	# the piano stool is the piano's child: it sat in the doorway (0, 0.6, -0.85) once the piano was bought
+	var stool: Node3D = null
+	for c: Node in w._piano.get_children():
+		if c is Node3D and String(c.scene_file_path).ends_with("piano_stool.glb"):
+			stool = c
+	check(stool != null and stool.global_position.distance_to(Vector3(4.0, 0.3, -14.6)) < 0.05,
+		"the piano stool stands at the keys, not in the doorway (%s)" % (stool.global_position if stool else "none"))
 
 
 ## A shoved cellar barrel takes its collider along (it used to leave an invisible wall where it stood).
@@ -124,7 +133,7 @@ func _pushed_cellar_barrel(w: SaloonWorld) -> void:
 	var cel := w.get_node("SaloonCellar") as SaloonCellar
 	var pr: PropReact = null
 	for n: Node in cel.find_children("PropReact", "PropReact", true, false):
-		if (n as PropReact).model == "barrel_v2" and (n as PropReact).host.global_position.distance_to(Vector3(-2.6, SaloonCellar.FLOOR_Y, -5.7)) < 0.1:
+		if (n as PropReact).model == "barrel_v2" and (n as PropReact).host.global_position.distance_to(Vector3(-2.2, SaloonCellar.FLOOR_Y, -4.95)) < 0.1:
 			pr = n # the barrel table: open floor on its -z side
 	check(pr != null and pr.host is StaticBody3D, "a cellar barrel is reactive and moves with its own body")
 	if pr == null:

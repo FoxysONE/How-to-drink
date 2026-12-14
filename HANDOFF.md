@@ -1,6 +1,10 @@
 **Concept buildings (2026-12-13):** bank/barber/hotel/houses rebuilt from assets/concepts/ville/ (families bank.py, barber.py, hotel.py, houses.py). Old models town_bank / town_hotel / town_store stay in the repo, unused by those lots. Capture: `CAPTURE_ONLY=concepts2`.
 
+**Tray glass to sweep (2026-12-14):** `ThrownItem.fragile` (set by Tray), lasting shards in `Stains.SHARDS_GROUP` with meta `stain_at`, pruned in `Stains._sync`; broom FX `sweep`. Test in tests/test_props.gd.
+
 **Veiny forearm (2026-12-14):** `RideArm` (scripts/player/ride_arm.gd) on the camera, `Player._ride_arm.step(delta, RideArm.wants(p), horse._phase)`; pose by ELBOW / FIST / KNUCKLES constants, `TAN` tint. Model `ride_arm` in generate_assets.py. Capture `CAPTURE_ONLY=ride_arm`.
+
+**Hotbar skin (2026-12-14):** `HotbarUI` draws each slot with a StyleBoxTexture of assets/ui/skin/hotbar_slot(_on).png; regenerate with `python tools/textures/make_hotbar_slot.py` (Pillow) from art_src/ui/hotbar_slot_source.png. Children of a turned node (e.g. `_piano`) take positions in the parent's space.
 
 **Blocked walks (2026-12-14):** hall tables at x -1.55 / 1.75 (aisle centred on the door, tests aim at x 0.1); `SaloonCellar._prop` gives each solid prop its own StaticBody so PropReact moves the collider with it. Walk checks: test_lot9 `_walkways` / `_pushed_cellar_barrel`.
 

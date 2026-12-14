@@ -1,3 +1,13 @@
+## Owner playtest round 2 (2026-12-14)
+
+- FIXED: a bar-style stool stood in the saloon doorway after buying the piano (piano stool placed in hall coordinates under the turned piano node).
+- FIXED: cellar barrel table still in the way off the stair foot.
+
+## Broom and tray (2026-12-14)
+
+- Fixed: sweeping showed beer-mug icons (the "foam" FX texture beer_foam.png is a mug icon; the beer taps and the fair still use it on purpose).
+- Known: shards are not saved (the stain is): after a reload the stain is there without its broken glass. Outside the saloon hall a broken glass leaves no stain and its shards fade.
+
 ## Blocked walks (2026-12-14)
 
 - FIXED: chair in the saloon doorway line; cellar barrel blocking the way (barrel table on the walk + pushed props left their collider behind + handrail end and cask pinching the stair foot).

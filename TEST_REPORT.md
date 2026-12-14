@@ -1,3 +1,8 @@
+## 2026-12-14 - Doorway stool, parchment hotbar, cellar barrel
+
+- test_lot9 alone: 40 passed, 0 failed (new: piano stool at the keys; stair foot -> stock shelf walk clear of the barrel table). Full suite: **1915 passed, 0 failed** (exit 0).
+- Captures looked at: docs/look/props/hotbar_*.png (parchment slots, gold halo, readable keys), docs/look/cellar/cellar_stair_foot.png, docs/look/cellar/door_inside.png. Not played by a human.
+
 ## 2026-12-14 - Blocked walks
 
 - Full suite: **1913 passed, 0 failed**. test_lot9: door aisle, cellar stair foot -> arch -> card room swept with a player-sized sphere; a shoved cellar barrel slides with its collider. test_props: aisle positions follow the new tables; the "clean floor" check now expects 0 stains (the shards step sweeps the last one). Not walked by a human yet.

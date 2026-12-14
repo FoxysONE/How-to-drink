@@ -722,7 +722,9 @@ func _build_bar() -> void:
 	# stage + piano (piano visible with its upgrade)
 	_prop("stage", Vector3(4, 0, -14.75), PI, Vector3(4, 0.3, 2.5))
 	_piano = _prop("piano", Vector3(4.0, 0.3, -15.45), PI, Vector3(1.5, 1.45, 0.6))
-	_inst("piano_stool", Vector3(4.0, 0.3, -14.6), 0.0, _piano)
+	# the stool is the piano's child: in the piano's own space (turned PI), 0.85 m in front of the keys; the hall
+	# position written here put it at (0, 0.6, -0.85), right in the doorway, once the piano was bought (owner playtest)
+	_inst("piano_stool", Vector3(0, 0, -0.85), 0.0, _piano)
 
 
 ## Bottles on the two back bars: one MultiMesh per bottle style, tinted with the drink colours.

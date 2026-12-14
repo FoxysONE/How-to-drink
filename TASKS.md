@@ -1,7 +1,15 @@
+## Owner playtest (2026-12-14, round 2)
+
+- [x] Remove the stool at the saloon entrance (piano stool offset bug).
+- [x] Hotbar slots with the owner's parchment texture.
+- [x] Cellar barrel off the stair.
+- [ ] Owner: check the hotbar readability and the cellar walk in game.
+
 ## Owner requests (2026-12-14)
 
 - [x] Veiny forearm gripping the reins at a gallop (meme).
 - [ ] Owner: judge the forearm in game (size, pose, swing timing).
+- [x] Glasses off the tray break and must be swept (shards stay until then); broom dust instead of beer icons.
 
 ## Owner playtest 1 (2026-12-13), full list in docs/PLAYTEST_1.md
 

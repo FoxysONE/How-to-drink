@@ -1,3 +1,15 @@
+## 2026-12-14 - Doorway stool, parchment hotbar, cellar barrel (owner playtest)
+
+- The stool in the saloon doorway was the piano stool: added as the piano's child with a hall position, it landed at (0, 0.6, -0.85) once the piano was bought. It now sits at the keys (`SaloonWorld`, piano block).
+- Hotbar slots use the owner's parchment medallion (`assets/ui/skin/hotbar_slot.png`, `hotbar_slot_on.png` with a gold halo for the slot in hand), made from art_src/ui/hotbar_slot_source.png by tools/textures/make_hotbar_slot.py. Square 84 px slots, dark ink text, keys and counts outlined on the rim.
+- Cellar: the barrel table, its bottles and stool move further toward the shelf corner, away from the stair foot.
+
+## 2026-12-14 - Broken glass to sweep, no more beer mugs from the broom (owner request)
+
+- Glasses falling off the tray (a swaying stack or the tray thrown) are fragile (`ThrownItem.fragile`, FRAGILE_SPEED): they always break on the floor and leave a stain.
+- In the saloon the shards of a broken glass stay on the planks (group `Stains.SHARDS_GROUP`, frozen once settled) until the stain under them is swept; `Stains._sync` clears them.
+- The broom's puff used the "foam" FX, whose texture is a beer-mug icon: it now kicks up dust (`FX.KINDS.sweep`).
+
 ## 2026-12-14 - Blocked walks fixed (owner playtest)
 
 - Hall: the two table columns move to x -1.55 / 1.75 so the 1.1 m aisle is centred on the door; the front table's chair stood in the doorway line (`SaloonWorld.TABLE_SLOTS`).

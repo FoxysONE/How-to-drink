@@ -201,6 +201,7 @@ func _ready() -> void:
 		cellar.refresh_stock(true)
 		if world.ui is CanvasLayer: (world.ui as CanvasLayer).visible = false
 		await _wait(1.0)
+		await _shot("door_inside", Vector3(0.6, 0, -3.6), Vector3(0.0, 1.0, 0.0)) # the door aisle stays clear
 		await _shot("hatch_closed", Vector3(-4.86, 0, -1.4), Vector3(-4.86, 0.0, -4.6))
 		cellar.set_hatch(true, null, false)
 		await _shot("hatch_open", Vector3(-4.86, 0, -1.4), Vector3(-4.86, -0.6, -4.8))

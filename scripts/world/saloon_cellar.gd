@@ -367,11 +367,12 @@ func _storage() -> void:
 	_prop("cellar_wine_rack", Vector3(-5.18, f, -9.9), -PI / 2, Vector3(0.4, 1.8, 1.2))
 	_prop("keg_rack", Vector3(-2.8, f, -9.9), PI, Vector3(1.8, 0.7, 0.6))
 	# an upturned barrel used as a table, with a bottle and a stool; off the stair-foot -> arch walk (z -7..-8.5),
-	# it stood right across it (owner playtest 2026-12-14)
-	_prop("barrel_v2", Vector3(-2.6, f, -5.7), 0.0, Vector3(0.65, 0.95, 0.65))
-	_prop("bottle_wine", Vector3(-2.68, f + 0.95, -5.75), 0.0)
-	_prop("bottle_whiskey", Vector3(-2.5, f + 0.95, -5.62), 0.0)
-	_prop("stool", Vector3(-1.95, f, -5.35), 0.5, Vector3(0.36, 0.5, 0.36))
+	# it stood right across it (owner playtest 2026-12-14); then further toward the shelf corner, still in the way
+	# coming off the stair (owner playtest 2026-12-14, round 2)
+	_prop("barrel_v2", Vector3(-2.2, f, -4.95), 0.0, Vector3(0.65, 0.95, 0.65))
+	_prop("bottle_wine", Vector3(-2.28, f + 0.95, -5.0), 0.0)
+	_prop("bottle_whiskey", Vector3(-2.1, f + 0.95, -4.87), 0.0)
+	_prop("stool", Vector3(-1.6, f, -5.25), 0.5, Vector3(0.36, 0.5, 0.36))
 	for s: Array in SHELVES:
 		var it := Interactable.make(Vector3(1.6, 2.1, 0.42), Vector3(0, 1.05, 0))
 		it.name = "StockShelf"
