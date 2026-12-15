@@ -58,6 +58,18 @@ func _ready() -> void:
 				await _cam_shot(tag + "_diag", Vector3(10, 12, 62), Vector3(-70, 22, -18)) # azimuth 45 deg: cubemap face edge
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_SUNSET") != "": # sunset pass: looking west at the sun going down -> docs/look/<label>/
+		OUT = "res://docs/look/%s/" % OS.get_environment("CAPTURE_SUNSET")
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+		for h: float in [16.5, 17.5, 18.2, 18.6, 19.0, 19.5, 20.2]:
+			Game.forced_hour = h
+			await _wait(1.0)
+			var tag := "%02d%02d" % [int(h), int(fmod(h, 1.0) * 60)]
+			var sd := DayNight.sun_dir(h)
+			await _cam_shot(tag + "_west", Vector3(8, 5, 8), Vector3(8, 5, 8) + Vector3(sd.x, 0.12, sd.z).normalized() * 50.0)
+			await _shot(tag + "_street", Vector3(-15, 0, 6), Vector3(8, 2, 12))
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_LIGHT") != "": # lighting pass (tools/capture_light.ps1): profiles x hours x views
 		OUT = "res://asset_review/light/"
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))

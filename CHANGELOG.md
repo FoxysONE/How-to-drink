@@ -1,3 +1,9 @@
+## 2026-12-15 (5) - A real sunset
+
+- The sun now sets for real: a huge yellow poster sun hangs low over the west end of Main Street from about 16:45, sinks behind the mesas and the horizon (it is cut, it no longer fades), and leaves a band of fire on the horizon into dusk.
+- The sun stays low longer (elevation curve to the power 1.6): the big sun lasts most of the first hours of the evening instead of 15 real seconds.
+- Golden hour and sunset sky keys are a deeper orange so the yellow disc stands out.
+
 ## 2026-12-15 (4) - Slap on left click, the new train
 
 - Slap: with the empty hand, a left click on a person slaps them (E still talks and serves). The slap key (F) now works with a tool out: it puts the tool away first. A glass in hand still blocks it.

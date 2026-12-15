@@ -1,3 +1,9 @@
+## 2026-12-15 (5) - A real sunset
+
+- Full suite: **2156 passed, 0 failed** (exit 0). New checks in test_runner: noon sun high, 17:30 sun low, sun set by 18:48. The test_raid_world till check passed in this run.
+- Captures looked at: docs/look/sunset_before/ and docs/look/sunset_after/ (`CAPTURE_SUNSET=<label>`, looking west 16:30 -> 20:11).
+- Not tested by a human: the look in motion, Low quality (no glow).
+
 ## 2026-12-15 (4) - Slap on left click, the new train
 
 - Full suite: **2152 passed, 1 failed** (exit 1). The failure is `test_raid_world` "the clock runs out: the till is robbed" (money 200, raid not done: `Game.ui_blocking` is on, so the raid clock never ticks). It fails the same way with the old train.gd restored, so it is not from this change; see BUGS.

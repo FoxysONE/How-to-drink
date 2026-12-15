@@ -68,7 +68,28 @@ void sky() {
 	} else {
 		col = mix(horizon_color, ground_color, smoothstep(0.0, 0.06, -d.y));
 	}
-	col += sun_color * (pow(sd, 8.0) * 0.28 + pow(sd, 90.0) * 0.45) * sun_glow;
-	col = mix(col, sun_color * 1.6 + vec3(0.25), smoothstep(0.99955, 0.9997, sd) * sun_glow);
+	// low sun: 1 on the horizon, 0 once it is 17 deg up or down (sunset drama, afterglow)
+	float low = 1.0 - smoothstep(0.0, 0.3, abs(sd_n.y));
+	// a band of fire along the horizon under the sun, lasting into dusk after the disc has gone
+	vec2 az = normalize(d.xz + vec2(1e-5)) ;
+	float face = max(dot(az, normalize(sd_n.xz + vec2(1e-5))), 0.0);
+	// low-sun light is tinted deep orange: adding plain sun colour washed the sky to cream under the filmic tonemap
+	vec3 fire = mix(sun_color, sun_color * vec3(1.0, 0.55, 0.18), low);
+	col = mix(col, col * vec3(1.08, 0.78, 0.5), low * 0.55 * (1.0 - smoothstep(0.0, 0.7, d.y)) * sun_glow);
+	col += fire * pow(face, 6.0) * (1.0 - smoothstep(0.0, 0.22, abs(d.y))) * low * 0.5 * sun_glow;
+	col += fire * (pow(sd, 8.0) * (0.28 - 0.18 * low) + pow(sd, 90.0) * 0.45) * sun_glow;
+	// the disc: a huge poster sun when low (western sunset down Main Street), small at noon; the horizon
+	// and the mesas cut it, so it sinks instead of fading
+	float r = mix(0.03, 0.21, low * low);
+	float ang = acos(clamp(dot(d, sd_n), -1.0, 1.0));
+	col += fire * (1.0 - smoothstep(r, r * 2.2, ang)) * 0.35 * low * sun_glow; // corona hugging the rim
+	float disc = 1.0 - smoothstep(r * 0.985, r, ang);
+	disc *= smoothstep(-0.002, 0.002, d.y);
+	// flat yellow core, warming to orange at the rim and at the bottom (poster look). HDR values: the
+	// filmic tonemap (white 2.6) turns a plain 1.0 yellow into pale cream
+	vec3 core = mix(sun_color * 1.5 + vec3(0.25), vec3(2.3, 1.75, 0.22), low);
+	vec3 rim = mix(core, vec3(2.3, 0.95, 0.12), low);
+	vec3 disc_col = mix(core, rim, smoothstep(0.55, 1.0, ang / r) * 0.6 + clamp((sd_n.y - d.y) / r, 0.0, 1.0) * 0.4);
+	col = mix(col, disc_col, disc * min(sun_glow * 2.0, 1.0));
 	COLOR = col;
 }

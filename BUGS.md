@@ -1,3 +1,8 @@
+## A real sunset (2026-12-15, 5)
+
+- Known: the sun sets along -x (west end of Main Street); looking east down the street you only see the long shadows, not the disc.
+- Known: the morning sun also rises lower and slower (same curve).
+
 ## Slap on left click, the new train (2026-12-15, 4)
 
 - Known: the train's collision moves through its parent, so riders are carried by `Train._carry` (local player only, on the floor). A rider in mid-jump is not carried and lands behind.

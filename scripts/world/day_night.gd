@@ -28,8 +28,8 @@ const WARM_KEYS := [
 	[8.0, "7aa6c8", "e2cfb2", "f8dcb0", "e0bf92", "ffe2bc", 1.05, "e2d6c4", 0.40, "f0dcbc", 0.0018, 0.0, 0.0, "fff2de", "d8c0aa", 0.45],
 	[12.5, "6e9fc4", "d6d4c4", "f2dcb6", "dcc29a", "fff0d8", 1.0, "e2dccf", 0.38, "efdcbe", 0.0016, 0.0, 0.0, "fff8ec", "e0d0bc", 0.35],
 	[15.5, "8aa2b8", "eec698", "f8c88a", "e2b07a", "ffdcae", 1.12, "e8d2b8", 0.40, "f0cfa4", 0.0016, 0.0, 0.0, "fff0d0", "e8b888", 0.5],
-	[17.6, "e07a30", "f2a040", "ffcc6a", "e8a868", "ffc888", 1.3, "e6c2a8", 0.42, "f0b882", 0.0015, 0.15, 0.0, "ffd27a", "d0622a", 0.6],
-	[18.6, "b04c2c", "e4743a", "ff9c4e", "c07048", "ff9a60", 0.75, "d09a8c", 0.38, "e09470", 0.0018, 0.6, 0.0, "ffb060", "a0443a", 0.6],
+	[17.6, "d86a2a", "ee8a36", "ffaa52", "e8a868", "ffc888", 1.3, "e6c2a8", 0.42, "f0b882", 0.0015, 0.15, 0.0, "ffd27a", "d0622a", 0.6],
+	[18.6, "a8402a", "e06632", "ff8a3e", "c07048", "ff9a60", 0.75, "d09a8c", 0.38, "e09470", 0.0018, 0.6, 0.0, "ffb060", "a0443a", 0.6],
 	[19.5, "363670", "84486a", "dc765a", "7a4a50", "d0766a", 0.12, "8a70a0", 0.32, "9a5e70", 0.0026, 0.9, 0.3, "f0906a", "5a3a5a", 0.5],
 	[20.6, "101a3e", "1e2a56", "34386a", "1e2240", "8aa0e0", 0.0, "4a5a94", 0.30, "26305a", 0.0022, 1.0, 0.9, "3a4070", "1a2040", 0.4],
 	[24.0, "0c1434", "1a2650", "303466", "1c2040", "8aa0e0", 0.0, "48588f", 0.30, "222c54", 0.0022, 1.0, 1.0, "3a4070", "1a2040", 0.35],
@@ -260,7 +260,9 @@ static func _sample(keys: Array, names: Array, h: float) -> Dictionary:
 ## Sun direction (unit vector towards the sun) for an hour; elevation < 0 below the horizon.
 static func sun_dir(h: float) -> Vector3:
 	var t := (h - 6.0) / 12.5
-	var el := sin(clampf(t, -0.2, 1.2) * PI) * deg_to_rad(66.0)
+	var s := sin(clampf(t, -0.2, 1.2) * PI)
+	# pow 1.6: the sun lingers low (the big sunset sun is up from ~16:45, not for 15 real seconds)
+	var el := signf(s) * pow(absf(s), 1.6) * deg_to_rad(66.0)
 	return Vector3(cos(t * PI) * cos(absf(el)), sin(el), -0.35).normalized()
 
 
@@ -328,7 +330,8 @@ func _apply(h: float) -> void:
 		_sky.set_shader_parameter("ground_color", s.ghor)
 		_sky.set_shader_parameter("sun_color", s.sun)
 		_sky.set_shader_parameter("sun_dir", dir)
-		_sky.set_shader_parameter("sun_glow", clampf(sun_e / 0.6, 0.0, 1.0) * clampf(dir.y * 8.0 + 0.6, 0.0, 1.0))
+		# the horizon cuts the disc in the shader: no fade by height, the glow lingers while the sun is just under
+		_sky.set_shader_parameter("sun_glow", clampf(sun_e / 0.6, 0.0, 1.0) * clampf(dir.y * 4.0 + 1.0, 0.0, 1.0))
 		_sky.set_shader_parameter("cloud_lit", s.cl_lit)
 		_sky.set_shader_parameter("cloud_shade", s.cl_shade)
 		_sky.set_shader_parameter("cloud_amount", s.clouds)

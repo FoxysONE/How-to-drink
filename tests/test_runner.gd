@@ -2089,6 +2089,11 @@ func test_warm_look() -> void:
 	check(sun.r > sun.b and g.sun_e > 1.0, "golden hour sun is warm and strong")
 	var n := DayNight._sample(DayNight.WARM_KEYS, DayNight.WARM_NAMES, 23.0)
 	check(n.sun_e == 0.0 and n.stars > 0.9, "night: no sun, stars out")
+	# the sun really sets: high at noon, low (big disc) through the opening hours, under the horizon after 18:30
+	check(DayNight.sun_dir(12.25).y > 0.8, "noon sun is high")
+	var low_y := DayNight.sun_dir(17.5).y
+	check(low_y > 0.0 and low_y < 0.2, "17:30 sun hangs low over the horizon (%.2f)" % low_y)
+	check(DayNight.sun_dir(18.8).y < 0.0, "sun has set by 18:48")
 	# clouds move with the wind and the 3D ones share the sky's colours
 	var w: SaloonWorld = load("res://scenes/game.tscn").instantiate()
 	add_child(w)

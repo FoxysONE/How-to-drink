@@ -1,3 +1,9 @@
+## Owner request (2026-12-15, 5): art direction, a sun that really sets
+
+- [x] Big sunset sun (reference: poster western sun over the street), cut by the horizon and the mesas, lingering low.
+- [ ] Owner: look at it in game around 17:00-18:30 and say if the size / colour are right.
+- [ ] Next art-direction ideas to pick from (owner's choice).
+
 ## Owner request (2026-12-15, 4): slap on left click, remodel the train and give it a use
 
 - [x] Left click with the empty hand on a person slaps; F puts a tool away and slaps.
