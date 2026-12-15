@@ -40,6 +40,7 @@ const UPGRADES := {
 	"brass_taps": {"name": "UPG_TAPS", "desc": "UPG_TAPS_DESC", "costs": [300, 560]},   ## mixing time x0.8, then x0.65
 	"icebox": {"name": "UPG_ICEBOX", "desc": "UPG_ICEBOX_DESC", "costs": [340]},        ## cold drinks: +0.08 satisfaction
 	"tobacco": {"name": "UPG_TOBACCO", "desc": "UPG_TOBACCO_DESC", "costs": [180]},     ## cigars and cigarettes on the bar, sold to customers (Customer.sell_smoke)
+	"garden": {"name": "UPG_GARDEN", "desc": "UPG_GARDEN_DESC", "costs": [150, 230, 340]}, ## 4 weed beds a level behind the saloon (GardenYard)
 	"homestead": {"name": "UPG_HOMESTEAD", "desc": "UPG_HOMESTEAD_DESC", "costs": [450, 650, 850, 1050, 1250], "free_play": true}, ## fund a family: one growth step sooner
 }
 const ROOM_RENT := 16        ## a night upstairs (+ 2 $ per reputation star)
@@ -277,6 +278,9 @@ func reset_new_game() -> void:
 	bank = 0
 	loan = 0
 	mine_day = 0
+	garden = []
+	weed_wet = 0
+	weed = 0
 	story = Story.fresh()
 	brewing = {}
 	orders = []
@@ -377,6 +381,7 @@ func next_day(slot := "slot1") -> void:
 		return
 	day += 1
 	stains = Stains.overnight(stains) # spills dry out a little every night: no endless chore
+	garden_overnight()
 	stains_changed.emit()
 	_story_morning()
 	_begin_prep()
@@ -567,6 +572,121 @@ func mine_gold() -> int:
 	money += MINE_NUGGET
 	money_changed.emit(money)
 	return MINE_NUGGET
+
+
+## The weed garden behind the saloon (scripts/world/garden_yard.gd, owner request 2026-12-15): the "garden" upgrade
+## opens GARDEN_PER_LEVEL beds a level. A seed bought at a sack is planted in an empty bed, watered once a day with
+## the trough bucket; overnight a watered plant grows a day, a thirsty one dries out (dead after GARDEN_DRY_DEATH
+## dry nights). A ripe plant is harvested onto the drying rack (weed_wet), dry by the morning (weed), and rolled
+## into joints at the rolling table (Smoking "joint": smoked or sold to the customers who ask).
+const WEED_STRAINS := {
+	"desert": {"name": "STRAIN_DESERT", "days": 2, "yield": 2, "seed": 6},   ## Poussiere du Desert: quick, small
+	"cactus": {"name": "STRAIN_CACTUS", "days": 3, "yield": 4, "seed": 10},  ## Vieux Cactus: the middle road
+	"sheriff": {"name": "STRAIN_SHERIFF", "days": 4, "yield": 7, "seed": 18}, ## Kush du Sherif: slow, big harvest
+}
+const GARDEN_PER_LEVEL := 4
+const GARDEN_DRY_DEATH := 2
+var garden: Array = [] ## per bed: {"s": strain ("" = empty), "g": days grown, "w": watered today, "dry": dry nights}
+var weed_wet := 0      ## harvested buds hanging on the rack, dry tomorrow
+var weed := 0          ## dried weed, one joint each
+
+
+func garden_beds() -> int:
+	return upgrade_level("garden") * GARDEN_PER_LEVEL
+
+
+func garden_plot(i: int) -> Dictionary:
+	return garden[i] if i >= 0 and i < garden.size() and garden[i] is Dictionary else {}
+
+
+## "" empty bed, "dead", "ready", "young" (half grown) or "sprout".
+static func plot_stage(plot: Dictionary) -> String:
+	var s := str(plot.get("s", ""))
+	if not WEED_STRAINS.has(s):
+		return ""
+	if int(plot.get("dry", 0)) >= GARDEN_DRY_DEATH:
+		return "dead"
+	var g := int(plot.get("g", 0))
+	var days: int = WEED_STRAINS[s].days
+	if g >= days:
+		return "ready"
+	return "young" if g * 2 >= days else "sprout"
+
+
+func _garden_size() -> void:
+	while garden.size() < 3 * GARDEN_PER_LEVEL:
+		garden.append({})
+
+
+## Pays a seed of `strain` (the packet goes into the owner's hand: GardenYard).
+func buy_seed(strain: String) -> bool:
+	if Net.forward(&"buy_seed", [strain]): # co-op client: the host does it
+		return true
+	if not WEED_STRAINS.has(strain):
+		return false
+	if not spend(int(WEED_STRAINS[strain].seed)):
+		notify_minor(tr("NOTE_NO_MONEY"))
+		return false
+	return true
+
+
+func garden_plant(i: int, strain: String) -> bool:
+	if Net.forward(&"garden_plant", [i, strain]): # co-op client: the host does it
+		return true
+	if i < 0 or i >= garden_beds() or not WEED_STRAINS.has(strain) or plot_stage(garden_plot(i)) != "":
+		return false
+	_garden_size()
+	garden[i] = {"s": strain, "g": 0, "w": false, "dry": 0}
+	return true
+
+
+func garden_water(i: int) -> bool:
+	if Net.forward(&"garden_water", [i]): # co-op client: the host does it
+		return true
+	var st := plot_stage(garden_plot(i))
+	if st in ["", "dead", "ready"] or bool(garden[i].get("w", false)):
+		return false
+	garden[i].w = true
+	return true
+
+
+## Ripe: the buds go onto the rack (returns how many). Dead: the bed is cleared (0).
+func garden_harvest(i: int) -> int:
+	if Net.forward(&"garden_harvest", [i]): # co-op client: the host does it
+		return 0
+	var st := plot_stage(garden_plot(i))
+	if st != "ready" and st != "dead":
+		return 0
+	var got: int = WEED_STRAINS[garden[i].s].yield if st == "ready" else 0
+	weed_wet += got
+	garden[i] = {}
+	return got
+
+
+func roll_joint() -> bool:
+	if Net.forward(&"roll_joint", []): # co-op client: the host does it
+		return true
+	if weed <= 0:
+		return false
+	weed -= 1
+	return true
+
+
+## Every night (next_day): watered plants grow a day, thirsty ones dry out, the rack's harvest is dry.
+func garden_overnight() -> void:
+	for i in garden.size():
+		var st := plot_stage(garden_plot(i))
+		if st == "" or st == "dead":
+			continue
+		var plot: Dictionary = garden[i]
+		if bool(plot.get("w", false)):
+			plot.g = int(plot.g) + 1
+			plot.dry = 0
+		elif st != "ready": # a ripe plant waits for the harvest without water
+			plot.dry = int(plot.get("dry", 0)) + 1
+		plot.w = false
+	weed += weed_wet
+	weed_wet = 0
 
 
 const SHAVE_PRICE := 3
@@ -2015,6 +2135,21 @@ func scrub_stain(i: int, amount: float) -> bool:
 	return gone
 
 
+## A saved garden, checked field by field (a hand-edited or old save never breaks the yard).
+static func sanitize_garden(v: Variant) -> Array:
+	var out: Array = []
+	if not v is Array:
+		return out
+	for p: Variant in (v as Array).slice(0, 3 * GARDEN_PER_LEVEL):
+		var d: Dictionary = p if p is Dictionary else {}
+		if WEED_STRAINS.has(str(d.get("s", ""))):
+			out.append({"s": str(d.s), "g": clampi(int(d.get("g", 0)), 0, 9), "w": bool(d.get("w", false)),
+				"dry": clampi(int(d.get("dry", 0)), 0, GARDEN_DRY_DEATH)})
+		else:
+			out.append({})
+	return out
+
+
 ## 1 = spotless saloon floor; stains lower it (customers' satisfaction, Customer.deliver).
 func cleanliness() -> float:
 	return Stains.cleanliness_of(stains)
@@ -2024,7 +2159,8 @@ func cleanliness() -> float:
 const NET_KEYS := ["money", "reputation", "day", "phase", "day_time", "prep_time", "inventory", "pantry", "brewing",
 	"upgrades", "staff", "stats", "reserved", "event", "containers", "licenses", "furniture", "placed", "stains", "xp",
 	"skills", "spent_points", "total_stats", "collection", "arsenal", "gear", "bank", "loan", "orders", "parcels",
-	"saloon_name", "tutorial", "clock_hold", "story", "buffs", "votes", "leaked", "mine_day", "mine_taken"]
+	"saloon_name", "tutorial", "clock_hold", "story", "buffs", "votes", "leaked", "mine_day", "mine_taken", "garden", "weed_wet",
+	"weed"]
 
 
 func net_state() -> Dictionary:
@@ -2071,7 +2207,7 @@ func to_dict() -> Dictionary:
 		"upgrades": upgrades, "total_stats": total_stats, "friendship": friendship,
 		"inventory": inventory, "pantry": pantry, "containers": containers, "licenses": licenses, "bank": bank, "loan": loan,
 		"brewing": brewing, "orders": orders, "parcels": parcels,
-		"furniture": furniture, "staff": staff, "event": event, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "horse": horse, "arsenal": arsenal, "gear": gear, "stains": stains.duplicate(true), "saloon_name": saloon_name, "story": story, "mine": [mine_day, mine_taken], "saved_at": Time.get_datetime_string_from_system()}
+		"furniture": furniture, "staff": staff, "event": event, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "horse": horse, "arsenal": arsenal, "gear": gear, "stains": stains.duplicate(true), "saloon_name": saloon_name, "story": story, "mine": [mine_day, mine_taken], "garden": garden.duplicate(true), "weed": [weed_wet, weed], "saved_at": Time.get_datetime_string_from_system()}
 
 
 func from_dict(d: Dictionary) -> bool:
@@ -2131,6 +2267,10 @@ func from_dict(d: Dictionary) -> bool:
 	var mine: Array = d.get("mine") if d.get("mine") is Array and d.get("mine").size() == 2 else [0, 0]
 	mine_day = int(mine[0])
 	mine_taken = clampi(int(mine[1]), 0, MINE_DAILY)
+	garden = sanitize_garden(d.get("garden"))
+	var wd: Array = d.get("weed") if d.get("weed") is Array and d.get("weed").size() == 2 else [0, 0]
+	weed_wet = clampi(int(wd[0]), 0, 999)
+	weed = clampi(int(wd[1]), 0, 999)
 	loan = clampi(int(d.get("loan", 0)), 0, 10000)
 	furniture = _ids(d.get("furniture"), Furniture.ITEMS)
 	staff = _ids(d.get("staff"), STAFF)

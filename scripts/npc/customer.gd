@@ -62,6 +62,9 @@ var smoke_want := "" ## "cigar" / "cigarette" asked for over the drink ("tobacco
 var smoking: NpcSmoke ## the one they bought, at the mouth
 const SMOKE_CHANCE := 0.4 ## share of served customers who then ask for a smoke (tobacco upgrade bought)
 const SMOKE_STAY := 10.0  ## seconds a smoke keeps them at the table
+const WEED_CHANCE := 0.2  ## share of served customers who ask for a joint once the garden is open ("garden" upgrade)
+var stoned := false       ## smoked a joint here: red eyes, calm (no trouble), and the munchies (one more order)
+var _munched := false
 var _closing := false ## last call seen: the evening is cut short (closing_time)
 ## Last call: whoever still waits for a seat goes home, an unserved order waits at most this long, a drink in hand is finished this fast.
 const CLOSING_ORDER_WAIT := 25.0
@@ -241,7 +244,10 @@ func _physics_process(delta: float) -> void:
 			if trouble_at > 0.0 and seated_time > trouble_at:
 				_go_rowdy()
 			elif timer <= 0.0:
-				leave(true)
+				if stoned and not _munched:
+					_munchies()
+				else:
+					leave(true)
 		State.ROWDY:
 			rowdy_time += delta
 			if rowdy_time > ROWDY_LIMIT:
@@ -312,6 +318,19 @@ func _sit() -> void:
 			_reserved = true
 			Game.reserve(order, 1)
 		Game.sfx("whoosh", global_position, -14.0)
+
+
+## The munchies: a stoned customer orders again instead of leaving (once), with fresh patience.
+func _munchies() -> void:
+	_munched = true
+	_clear_sip()
+	state = State.ORDERING
+	order = Catalog.pick(String(data.get("arch", "")), rng)
+	patience = patience_max
+	if not Game.DRINKS[order].infinite and not _reserved:
+		_reserved = true
+		Game.reserve(order, 1)
+	say(tr("SAY_MUNCHIES"), 3.0)
 
 
 func _release() -> void:
@@ -459,7 +478,7 @@ func serve(player: Player) -> void:
 ## The host's view of this customer for the clients' puppets.
 func net_snap() -> Array:
 	return [String(name), global_position, rotation.y, state, order, clampf(patience / patience_max, 0.0, 1.0),
-		visual.pose if visual else 0, smoke_want, smoking.id if is_instance_valid(smoking) else "", display_name]
+		visual.pose if visual else 0, smoke_want, smoking.id if is_instance_valid(smoking) else "", display_name, stoned]
 
 
 ## Client: the host's latest view of this customer.
@@ -474,6 +493,10 @@ func net_apply(s: Array) -> void:
 	if visual and visual.pose != int(s[6]):
 		visual.pose = s[6] as CharacterVisual.Pose
 	smoke_want = s[7]
+	if s.size() > 10 and bool(s[10]) != stoned:
+		stoned = bool(s[10])
+		if visual:
+			visual.set_red_eyes(1.0 if stoned else 0.0)
 	if state == State.CONSUMING and was != State.CONSUMING and order != "":
 		_served_glass = CustomerGlass.serve(self, order)
 		react("emote_heart", 1.2)
@@ -530,6 +553,8 @@ func _puppet_interact(player: Player) -> void:
 ## Over their drink, a customer may ask for a cigar or a cigarette once the saloon sells tobacco (the "tobacco"
 ## upgrade): "" when not, or by chance (SMOKE_CHANCE), a cigar a little less often than a cigarette.
 static func roll_smoke(r: RandomNumberGenerator) -> String:
+	if Game.upgrade_level("garden") > 0 and r.randf() < WEED_CHANCE:
+		return "joint"
 	if Game.upgrade_level("tobacco") <= 0 or r.randf() >= SMOKE_CHANCE:
 		return ""
 	return "cigar" if r.randf() < 0.45 else "cigarette"
@@ -559,6 +584,18 @@ func smoke_sold(item: String) -> void:
 	if is_instance_valid(smoking):
 		smoking.queue_free()
 	smoking = NpcSmoke.give(self, item)
+	if item == "joint":
+		get_stoned()
+
+
+## A joint at the table: bloodshot eyes, peace and love (no trouble tonight), a longer sit, then the munchies.
+func get_stoned() -> void:
+	stoned = true
+	trouble_at = 0.0
+	timer += SMOKE_STAY
+	if visual:
+		visual.set_red_eyes(1.0)
+	say(tr("SAY_STONED_%d" % (1 + rng.randi() % 3)), 3.5)
 
 
 func has_moustache() -> bool:

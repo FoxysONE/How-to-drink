@@ -10,6 +10,7 @@ shader_type canvas_item;
 uniform sampler2D screen : hint_screen_texture, filter_linear_mipmap;
 uniform float amount = 0.0;  // 0 sober .. 1 very drunk
 uniform float wobble = 1.0;  // Settings.motion
+uniform float high = 0.0;    // 0 straight .. 1 very high (a joint)
 void fragment() {
 	vec2 uv = SCREEN_UV;
 	float a = amount;
@@ -21,6 +22,12 @@ void fragment() {
 	float d = distance(SCREEN_UV, vec2(0.5));
 	c *= 1.0 - smoothstep(0.3, 0.85, d) * 0.55 * a;
 	c = mix(c, c * vec3(1.06, 1.0, 0.9), a * 0.5); // a warm whisky tint
+	// high: colours swell and slowly breathe, the edges of the view go bloodshot red
+	float l = dot(c, vec3(0.3, 0.59, 0.11));
+	c = mix(vec3(l), c, 1.0 + 0.6 * high);
+	c *= 1.0 + 0.05 * high * sin(TIME * 0.7);
+	float rim = smoothstep(0.32, 0.8, d) * high;
+	c = mix(c, c * vec3(1.25, 0.45, 0.42), rim * 0.7);
 	COLOR = vec4(c, 1.0);
 }
 """
@@ -62,9 +69,11 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	amount = strength(player.drunk)
-	visible = amount > 0.005
+	var h := clampf(player.high / 1.4, 0.0, 1.0)
+	visible = amount > 0.005 or h > 0.02
 	if visible:
 		_mat.set_shader_parameter("amount", amount)
+		_mat.set_shader_parameter("high", h)
 		_mat.set_shader_parameter("wobble", Settings.motion)
 	if player.drunk >= HICCUP_FROM:
 		_hiccup_t -= delta

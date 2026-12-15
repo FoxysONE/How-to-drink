@@ -1,3 +1,12 @@
+## 2026-12-15 (7) - The weed garden (lot A + B)
+
+- New upgrade "Weed garden" (150 / 230 / 340 $): a fenced yard behind the saloon, open at both front corners, with 4 raised beds per level (12 max), three seed sacks, the trough and its bucket, a drying rack and a rolling table.
+- Three strains of beuh: Desert Dust (2 days, 2 joints, 6 $ a seed), Old Cactus (3 days, 4 joints, 10 $), Sheriff Kush (4 days, 7 joints, 18 $, grows tallest).
+- Loop: buy a seed packet, plant it, water it once a day with the bucket. Overnight a watered plant grows; two dry nights kill it. Harvest onto the rack, dry by morning, roll joints at the table.
+- Joints: smoke them like a cigarette. Every puff gets you high: colours swell, you walk a little slower, and past about 4 puffs your eyes go red (the edges of the view go bloodshot, co-op partners see your red eyes).
+- Customers ask for joints (1 in 5 once the garden is open, 16 $ + tip). A stoned customer gets red eyes, makes no trouble that night, stays longer and gets the munchies: one more order instead of leaving.
+- Fixed: the French text of the gun perk (duel draw time) was cut off at an unquoted comma in strings.csv.
+
 ## 2026-12-15 (6) - Art direction pass: poster western
 
 - The sun rises and sets right down the axis of Main Street: from the east end you watch it sink between the mesas at the end of the street.

@@ -1,3 +1,10 @@
+## 2026-12-15 (7) - The weed garden
+
+- Full suite: **2196 passed, 0 failed** (exit 0). New tests/test_garden.gd (36 checks: beds per level, plant / water / overnight growth / dry death / harvest / rack / roll, save sanitizing, the yard in the world, a joint smoked to red eyes, a customer sold a joint then the munchies, the share of customers asking). test_smoking now loops over the bar tobacco only.
+- `tools/run_net_test.ps1`: NET TEST PASSED (pose RPC now carries the high level). The garden RPCs have no check of their own in the net test.
+- Captures looked at: docs/look/garden/ (top, yard, plants).
+- Not tested by a human: the feel of the loop, the high effect on screen, red eyes on a co-op partner.
+
 ## 2026-12-15 (6) - Art direction pass
 
 - Full suite: **2159 passed, 0 failed** (exit 0). New checks: sun sets along -x, contre-jour only with a low sun, first-launch quality per GPU type.

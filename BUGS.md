@@ -1,3 +1,9 @@
+## The weed garden (2026-12-15, 7)
+
+- Known: no back door: the yard is reached by walking around the saloon (open front corners).
+- Known: the watering bucket never empties (one trip waters every bed).
+- Known: red eyes rebuild a character's merged mesh (one-off, like the tonic cure): a small hitch when a customer lights a joint.
+
 ## Art direction pass (2026-12-15, 6)
 
 - Known: the heat haze is a screen-space band around the horizon (no depth): a near character crossing the horizon line wobbles a little too.

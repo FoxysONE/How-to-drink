@@ -31,6 +31,12 @@ var activity: Node = null ## a first-person activity holding the feet (Darts on 
 var drunk := 0.0
 const DRUNK_DECAY := 0.006 ## per second: a glass (0.3) wears off in about 50 s (0.012 before: the owner never felt drunk)
 const DRUNK_MAX := 3.0
+## A joint's puffs (Smoking "high"): 0 straight .. 2 very high. Colours swell, the pace slows a little, and from
+## RED_EYES_FROM the owner's eyes go bloodshot (seen by co-op partners; HighView reddens the edges of the view).
+var high := 0.0
+const HIGH_DECAY := 0.004 ## per second: a whole joint (~1.3) wears off in about five minutes
+const HIGH_MAX := 2.0
+const RED_EYES_FROM := 0.8
 var target: Node = null
 var crouching := false
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
@@ -169,7 +175,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y = JUMP
 		_jump_buf = 0.0
 		_air_t = COYOTE # no second jump from the coyote window
-	var speed := (CROUCH if crouching else (RUN if active and Input.is_action_pressed("sprint") else WALK)) * Game.skill_mult("speed")
+	var speed := (CROUCH if crouching else (RUN if active and Input.is_action_pressed("sprint") else WALK)) * Game.skill_mult("speed") \
+		* (1.0 - 0.12 * minf(high, 1.0)) # stoned: no hurry
 	if mount: # crouch = walk, default = trot, sprint = gallop; no strafing gallop
 		speed = Horse.WALK if active and Input.is_action_pressed("crouch") else (Horse.GALLOP if active and Input.is_action_pressed("sprint") else Horse.TROT)
 		input.x *= 0.4
@@ -202,6 +209,7 @@ func _physics_process(delta: float) -> void:
 	_dip = lerpf(_dip, 0.0, 1.0 - exp(-7.0 * delta))
 	_roll = lerpf(_roll, -input.x * 0.022 * m, 1.0 - exp(-6.0 * delta))
 	drunk = maxf(0.0, drunk - DRUNK_DECAY * delta)
+	high = maxf(0.0, high - HIGH_DECAY * delta)
 	var tipsy_roll := sin(Time.get_ticks_msec() * 0.0008) * 0.045 * drunk * m
 	camera.rotation.z = _roll + tilt + tipsy_roll
 	if tray:
@@ -301,6 +309,12 @@ static func make_item_visual(item: String, puffs := 0) -> Node3D:
 		return Hotbar.make_visual(item)
 	if Smoking.is_smoke(item):
 		return Smoking.new(item, puffs)
+	if item.begins_with("seed_") or item == "water_bucket": # the garden (GardenYard): a seed packet, the trough bucket
+		var g: Node3D = load("res://assets/models/%s.glb" % ("seed_packet" if item != "water_bucket" else "bucket")).instantiate()
+		g.scale = Vector3.ONE * (1.4 if item != "water_bucket" else 0.45)
+		if item == "water_bucket":
+			g.position = Vector3(0.05, -0.18, 0)
+		return g
 	if item == "dirty_mugs":
 		var mugs := Node3D.new()
 		for i in 2:

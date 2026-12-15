@@ -11,3 +11,4 @@ from . import throwing  # noqa: F401  (dartboard_20, dart, oche: owner playtest 
 from . import stove  # noqa: F401  (cast-iron pot-belly stoves: owner playtest C6)
 from . import snake  # noqa: F401  (desert snakes in several colours: owner playtest D3)
 from . import tobacco  # noqa: F401  (cigars and cigarettes: owner request 2026-12-14)
+from . import garden  # noqa: F401  (weed garden behind the saloon: owner request 2026-12-15)

@@ -14,7 +14,7 @@ const TABS := ["upgrades", "staff"]
 ## The model shown for each upgrade (card icon and 3D preview).
 const MODELS := {
 	"extra_table": "table_round", "lanterns": "lantern", "piano": "piano", "gold_sign": "gold_sign",
-	"rooms": "bed", "brass_taps": "keg_tap", "icebox": "ice_box", "tobacco": "cigar_box", "homestead": "house_family",
+	"rooms": "bed", "brass_taps": "keg_tap", "icebox": "ice_box", "tobacco": "cigar_box", "garden": "weed_mature", "homestead": "house_family",
 }
 
 static var _sel := {"upgrades": "", "staff": ""} ## the selected card per tab, kept across refreshes

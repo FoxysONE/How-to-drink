@@ -11,6 +11,8 @@ extends Node3D
 const ITEMS := {
 	"cigar": {"name": "ITEM_CIGAR", "puffs": 10, "len": 0.14, "cough": 0.3, "scale": 1.5, "price": 8},
 	"cigarette": {"name": "ITEM_CIGARETTE", "puffs": 6, "len": 0.085, "cough": 0.08, "scale": 1.8, "price": 4},
+	# rolled from the garden's weed (Game.roll_joint); every puff gets the smoker high (Player.high: red eyes)
+	"joint": {"name": "ITEM_JOINT", "puffs": 6, "len": 0.09, "cough": 0.35, "scale": 1.8, "price": 16, "high": 0.22},
 }
 const MOUTH := Vector3(-0.34, 0.25, 0.36) ## hand space: just under the eyes
 const BURN := 0.65 ## the share of its length a whole smoke burns away
@@ -103,6 +105,10 @@ func puff(p: Player) -> bool:
 	tw.tween_callback(func() -> void:
 		left -= 1
 		p.puffs_left = left
+		var was_high := p.high
+		p.high = minf(Player.HIGH_MAX, p.high + float(ITEMS[id].get("high", 0.0)))
+		if was_high < Player.RED_EYES_FROM and p.high >= Player.RED_EYES_FROM:
+			Game.notify_minor(TranslationServer.translate("NOTE_RED_EYES"))
 		_burn_to(1.0 - float(left) / float(total))
 		_glow(0.6))
 	tw.tween_property(_carry, "position", Vector3.ZERO, 0.3).set_trans(Tween.TRANS_SINE)

@@ -105,3 +105,14 @@ def gold_sign():
             p.add("box", "iron", (sx * 0.38, 0, H + 0.04 + k * 0.06), (0.018, 0.018, 0.045))
     p.add("box", "iron", (0, 0, H + 0.28), (W * 0.9, 0.04, 0.04))
     p.build()
+
+
+@asset(family="tobacco", budget=200)
+def joint():
+    """A hand-rolled joint 0.09 m along +X, lit end +X: a cone of paper with a twist at the tip, a card filter."""
+    p = Part("joint")
+    L = 0.09
+    p.add("cyl", "paper", (0, 0, 0), (0.011, 0.011, L * 0.9), rot=(0, math.pi / 2, 0), seg=6, taper=1.5)  # wider at the lit end
+    p.add("cone", "paper", (L * 0.49, 0, 0), (0.008, 0.008, 0.014), rot=(0, math.pi / 2, 0), seg=5)
+    p.add("cyl", "cream", (-L * 0.43, 0, 0), (0.0068, 0.0068, L * 0.12), rot=(0, math.pi / 2, 0), seg=6)
+    p.build()

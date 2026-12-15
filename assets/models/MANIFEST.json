@@ -1859,6 +1859,23 @@
   ],
   "within_budget": true
  },
+ "drying_rack": {
+  "family": "garden",
+  "tris": 442,
+  "budget": 1500,
+  "size_m": [
+   1.75,
+   1.732,
+   1.037
+  ],
+  "materials": [
+   "bud",
+   "rope",
+   "weed_d",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
  "fair_cake": {
   "family": "building_kit",
   "tris": 344,
@@ -1973,6 +1990,21 @@
   "materials": [
    "wood",
    "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "garden_bed": {
+  "family": "garden",
+  "tris": 208,
+  "budget": 500,
+  "size_m": [
+   1.2,
+   0.24,
+   1.2
+  ],
+  "materials": [
+   "soil",
    "wood_pale"
   ],
   "within_budget": true
@@ -3160,6 +3192,21 @@
   ],
   "within_budget": true
  },
+ "joint": {
+  "family": "tobacco",
+  "tris": 48,
+  "budget": 200,
+  "size_m": [
+   0.095,
+   0.014,
+   0.016
+  ],
+  "materials": [
+   "cream",
+   "paper"
+  ],
+  "within_budget": true
+ },
  "keg_rack": {
   "family": "saloon",
   "tris": 764,
@@ -4321,6 +4368,37 @@
   "materials": [
    "wood",
    "wood_light"
+  ],
+  "within_budget": true
+ },
+ "seed_packet": {
+  "family": "garden",
+  "tris": 36,
+  "budget": 150,
+  "size_m": [
+   0.07,
+   0.116,
+   0.019
+  ],
+  "materials": [
+   "paper",
+   "weed"
+  ],
+  "within_budget": true
+ },
+ "seed_sack": {
+  "family": "garden",
+  "tris": 130,
+  "budget": 700,
+  "size_m": [
+   0.47,
+   0.485,
+   0.47
+  ],
+  "materials": [
+   "burlap",
+   "label",
+   "seed"
   ],
   "within_budget": true
  },
@@ -5634,6 +5712,67 @@
    "metal",
    "water",
    "wood"
+  ],
+  "within_budget": true
+ },
+ "weed_mature": {
+  "family": "garden",
+  "tris": 2184,
+  "budget": 3000,
+  "size_m": [
+   0.832,
+   1.275,
+   0.863
+  ],
+  "materials": [
+   "bud",
+   "bud_hair",
+   "weed",
+   "weed_d"
+  ],
+  "within_budget": true
+ },
+ "weed_sprout": {
+  "family": "garden",
+  "tris": 416,
+  "budget": 500,
+  "size_m": [
+   0.243,
+   0.237,
+   0.241
+  ],
+  "materials": [
+   "weed",
+   "weed_d"
+  ],
+  "within_budget": true
+ },
+ "weed_wilted": {
+  "family": "garden",
+  "tris": 1088,
+  "budget": 1500,
+  "size_m": [
+   0.536,
+   0.522,
+   0.525
+  ],
+  "materials": [
+   "wilt"
+  ],
+  "within_budget": true
+ },
+ "weed_young": {
+  "family": "garden",
+  "tris": 1088,
+  "budget": 1500,
+  "size_m": [
+   0.607,
+   0.69,
+   0.574
+  ],
+  "materials": [
+   "weed",
+   "weed_d"
   ],
   "within_budget": true
  },

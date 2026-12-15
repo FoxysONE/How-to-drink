@@ -31,7 +31,8 @@ const FORWARDED := [
 	&"order_crate", &"collect_parcels", &"buy_license", &"deposit", &"withdraw", &"borrow", &"repay", &"rest", &"donate",
 	&"open_saloon", &"last_call", &"next_day", &"set_saloon_name", &"add_stain", &"scrub_stain", &"pay_installment",
 	&"repair_table", &"courier", &"record_arrival", &"pact_offer", &"pact_choice", &"mine_gold", &"gamble",
-	&"iduna_start", &"iduna_recruit", &"iduna_finish",
+	&"iduna_start", &"iduna_recruit", &"iduna_finish", &"buy_seed", &"garden_plant", &"garden_water", &"garden_harvest",
+	&"roll_joint",
 ]
 
 var my_name := "Cowboy"
@@ -286,7 +287,7 @@ func _process(delta: float) -> void:
 		var p: Player = world.get("player")
 		if p:
 			_pose.rpc(p.global_position, p.rotation.y, p.held, p.mount != null, p.crouching, p.blackout.down if p.blackout else false,
-				Vector2(p.velocity.x, p.velocity.z).length())
+				Vector2(p.velocity.x, p.velocity.z).length(), p.high)
 	if is_host():
 		_snap_t += delta
 		if _snap_t >= SNAP_EVERY:
@@ -306,7 +307,7 @@ func day_ended(report: Dictionary) -> void:
 
 # ---------------------------------------------------------------- players
 @rpc("any_peer", "unreliable_ordered")
-func _pose(pos: Vector3, yaw: float, held: String, mounted: bool, crouch: bool, down: bool, speed: float) -> void:
+func _pose(pos: Vector3, yaw: float, held: String, mounted: bool, crouch: bool, down: bool, speed: float, high := 0.0) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if world == null or not is_instance_valid(world) or id == my_id():
 		return
@@ -317,6 +318,7 @@ func _pose(pos: Vector3, yaw: float, held: String, mounted: bool, crouch: bool, 
 		rp.global_position = pos
 		remote[id] = rp
 	rp.apply(pos, yaw, held, mounted, crouch, down, speed)
+	rp.visual.set_red_eyes(clampf((high - Player.RED_EYES_FROM + 0.4) / 0.8, 0.0, 1.0) if high >= Player.RED_EYES_FROM else 0.0)
 
 
 ## Mouth-to-mouth on a remote player lying dead drunk (RemotePlayer's prompt): their machine brings them round.

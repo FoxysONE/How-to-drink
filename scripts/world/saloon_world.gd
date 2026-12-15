@@ -54,6 +54,7 @@ var _title_font: Font
 var sim: TownSim
 var _train: Train
 var day_night: DayNight
+var garden: GardenYard ## the weed yard behind the saloon (built when the "garden" upgrade is bought)
 var sky_clouds: Array[Node3D] = [] ## 3D clouds; DayNight drifts and tints them
 var _street_lamps: Array[OmniLight3D] = []
 var buildings := {} ## kind -> Building (enterable town buildings)
@@ -1047,6 +1048,8 @@ func _build_exterior() -> void:
 	_build_animals()
 	if not menu_mode and not Town.compact():
 		Mine.build(self) # La Mine de Dusty Spur, south-east cliff (scripts/world/mine.gd)
+	if not menu_mode:
+		garden = GardenYard.build(self) # the weed garden behind the saloon ("garden" upgrade, scripts/world/garden_yard.gd)
 	_train = Train.new()
 	_train.name = "Train"
 	add_child(_train)

@@ -2160,7 +2160,7 @@ NOTE_IDUNA_DONE,Iduna refused every man you sent. Adaeze is delighted: +$%d.,Idu
 IDUNA_TITLE,Iduna's recruitment,Le recrutement d'Iduna
 IDUNA_STEP_MEN,Tell men Iduna has chosen them (%d/%d),Dire à des hommes qu'Iduna les a choisis (%d/%d)
 IDUNA_STEP_BACK,Go back to Sister Adaeze by the church,Retourner voir Sœur Adaeze près de l'église
-GUN_PERK_DRAW,Duels: draws in %.2f s (the borrowed gun: 0.20 s). Your fastest revolver is the one you use.,Duels : dégaine en %.2f s (l'arme prêtée : 0,20 s). Vous utilisez votre revolver le plus rapide.
+GUN_PERK_DRAW,Duels: draws in %.2f s (the borrowed gun: 0.20 s). Your fastest revolver is the one you use.,"Duels : dégaine en %.2f s (l'arme prêtée : 0,20 s). Vous utilisez votre revolver le plus rapide."
 GUN_PERK_RAID,"Monday raiders: on the bar, it makes the gang dither (+%d s on the clock).","Braqueurs du lundi : posée sur le comptoir, elle fait hésiter la bande (+%d s au chrono)."
 EVT_TRAIN_PARTY,"Today: the first Sunday train party! Three times the travellers, and they tip.","Aujourd'hui : la fête du premier train du dimanche ! Trois fois plus de voyageurs, et ils laissent des pourboires."
 EVTS_TRAIN_PARTY,Today: Sunday train party,Aujourd'hui : fête du train du dimanche
@@ -2196,3 +2196,30 @@ TRAIN_THIRSTY_WANTS,Wants: %s,Commande : %s
 TRAIN_THIRSTY_SERVE,Hand up: %s ($%d),Tendre : %s (%d $)
 TRAIN_THIRSTY_THANKS,Much obliged!,Bien aimable !
 NOTE_TRAIN_JUMP_OFF,"End of the line for you: you jump off before leaving town.","Terminus pour vous : vous sautez du train avant de quitter la ville."
+ITEM_JOINT,Joint,Joint
+UPG_GARDEN,Weed garden,Jardin de beuh
+UPG_GARDEN_DESC,"Four raised beds of weed behind the saloon per level, seed sacks, a drying rack and a rolling table. Customers start asking for joints.","Quatre bacs de weed derrière le saloon par niveau, des sacs de graines, un séchoir et une table à rouler. Les clients se mettent à demander des joints."
+STRAIN_DESERT,Desert Dust,Poussière du Désert
+STRAIN_CACTUS,Old Cactus,Vieux Cactus
+STRAIN_SHERIFF,Sheriff Kush,Kush du Shérif
+PROMPT_BUY_SEED,"Buy seeds: %s (%d $, %d days, %d joints)","Acheter des graines : %s (%d $, %d jours, %d joints)"
+PROMPT_PLANT,Plant %s,Planter : %s
+PROMPT_BED_EMPTY,Empty bed: take seeds from a sack,Bac vide : prends des graines dans un sac
+PROMPT_BED_DEAD,%s is dead: pull it out,%s est mort : arracher
+PROMPT_HARVEST,Harvest %s,Récolter : %s
+PROMPT_BED_WATERED,"%s, watered (day %s)","%s, arrosé (jour %s)"
+PROMPT_BED_THIRSTY,"%s is thirsty! (day %s) Fetch the bucket","%s a soif ! (jour %s) Va chercher le seau"
+PROMPT_WATER,Water %s,Arroser : %s
+PROMPT_TAKE_BUCKET,Take the bucket,Prendre le seau
+PROMPT_PUT_BUCKET,Put the bucket back,Reposer le seau
+PROMPT_RACK,"Drying rack: %d drying, %d dry weed","Séchoir : %d en train de sécher, %d de beuh sèche"
+PROMPT_ROLL,Roll a joint (%d left),Rouler un joint (reste %d)
+PROMPT_ROLL_NONE,No dry weed: harvest and wait a night,Pas de beuh sèche : récolte et attends une nuit
+NOTE_WATERED,Watered. It will grow tonight.,Arrosé. Ça poussera cette nuit.
+NOTE_HARVEST,%d buds on the rack. Dry by morning.,%d têtes sur le séchoir. Sèches demain matin.
+NOTE_ROLLED,One joint rolled. Neat.,Un joint roulé. Propre.
+NOTE_RED_EYES,Your eyes are as red as embers.,Tes yeux sont rouges comme des braises.
+SAY_STONED_1,"Whoa. The bar is breathing.","Ouah. Le bar respire."
+SAY_STONED_2,"I love this saloon. I love you all.","J'adore ce saloon. Je vous aime tous."
+SAY_STONED_3,"What if horses... drank us?","Et si les chevaux... nous buvaient ?"
+SAY_MUNCHIES,"Say... one more. And something to chew.","Dis... encore un. Et un truc à grignoter."

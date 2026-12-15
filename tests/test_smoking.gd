@@ -24,7 +24,7 @@ func run(runner: Node) -> void:
 	check(box0 != null and not box0.visible and box0.collision_layer == 0, "no tobacco on the bar before the upgrade")
 	Game.money = 1000
 	check(Game.buy_upgrade("tobacco") and box0.visible and box0.collision_layer == 8, "the tobacco upgrade puts the boxes on the bar")
-	for id: String in Smoking.ITEMS:
+	for id: String in SaloonWorld.TOBACCO: # the bar boxes (the joint comes from the garden: test_garden)
 		var box := w.level.get_node_or_null("Tobacco_" + id) as Interactable
 		check(box != null and box.find_children("*", "MeshInstance3D", true, false).size() > 0, "the %s box stands on the bar" % id)
 		check(ResourceLoader.exists("res://assets/ui/items/%s.png" % id) and tr(Smoking.ITEMS[id].name) != Smoking.ITEMS[id].name, "%s has its icon and name" % id)

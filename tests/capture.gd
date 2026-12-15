@@ -95,6 +95,17 @@ func _ready() -> void:
 		await _png("43_confrontation")
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "garden": # the weed garden behind the saloon -> docs/look/garden/
+		OUT = "res://docs/look/garden/"
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+		Game.forced_hour = 10.0
+		GardenYard.debug_fill(world)
+		await _wait(1.0)
+		await _cam_shot("top", Vector3(0, 30, -14), Vector3(0, 0, -26))
+		await _cam_shot("yard", Vector3(7, 3.2, -18.5), Vector3(-1, 0.5, -26))
+		await _cam_shot("plants", Vector3(-2, 1.7, -20.5), Vector3(0, 0.4, -24))
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "journal": # the journal ledger (scripts/ui/journal.gd) with quests running
 		Game.story = Story.fresh()
 		Game.story.merge({"signatures": ["ambrose", "hattie"], "evidence": ["map"], "flags": {"bessie": true, "inspection": true, "iduna_quest": true,

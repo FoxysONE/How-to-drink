@@ -37,6 +37,7 @@ func _ready() -> void:
 	tests.append(test_train) # thirsty window passengers, riding the train (tests/test_train.gd)
 	tests.append(test_dart_throw) # free darts in people's mouths (tests/test_dart_throw.gd)
 	tests.append(test_smoking) # cigars and cigarettes (tests/test_smoking.gd)
+	tests.append(test_garden) # the weed garden, joints, stoned customers (tests/test_garden.gd)
 	tests.append(test_coop) # co-op without a network, the arrival on horseback (tests/test_coop.gd)
 	if OS.get_environment("TEST_ONLY") != "": # TEST_ONLY=test_props,test_mine runs just those
 		var only := OS.get_environment("TEST_ONLY").split(",")
@@ -3451,6 +3452,11 @@ func test_coop() -> void:
 ## Cigars and cigarettes: tests/test_smoking.gd.
 func test_smoking() -> void:
 	await load("res://tests/test_smoking.gd").new().run(self)
+
+
+## The weed garden: tests/test_garden.gd.
+func test_garden() -> void:
+	await load("res://tests/test_garden.gd").new().run(self)
 
 
 ## The train: tests/test_train.gd.

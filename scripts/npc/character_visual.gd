@@ -34,6 +34,8 @@ var face: FaceRig
 var suspend_gaze := false
 var _glance: Node3D ## a short look at something else than the player (glance)
 var _glance_until := 0
+var red_eyes := 0.0 ## 0..1 bloodshot eyeballs (a joint: Customer.get_stoned, co-op partners via Player.high)
+const RED_EYE := Color("e2685e")
 var _idle_anim := "idle" ## one of three idle stances, fixed per person so a crowd does not move in step
 
 
@@ -68,6 +70,16 @@ func apply_look(l: Dictionary) -> void:
 	_play()
 
 
+## Bloodshot eyes (0 clear .. 1 red). Rebuilds the merged mesh when it changes (a one-off, like cure()).
+func set_red_eyes(k: float) -> void:
+	k = clampf(snappedf(k, 0.25), 0.0, 1.0)
+	if k == red_eyes:
+		return
+	red_eyes = k
+	if not look.is_empty():
+		apply_look(look)
+
+
 ## Joins every kept part into one skinned mesh. Plain matte colours are baked into vertex colours and
 ## share one material, so a person is one surface (~3 draws with shadows instead of ~45, see PERFORMANCE.md);
 ## only special materials (emissive, transparent) keep their own surface.
@@ -87,11 +99,14 @@ func _merge() -> void:
 				var cols := PackedColorArray()
 				cols.resize(n)
 				var src: Variant = a[Mesh.ARRAY_COLOR]
+				var albedo := bm.albedo_color
+				if red_eyes > 0.0 and mi.name.begins_with("Eye") and bm.resource_name == "white":
+					albedo = albedo.lerp(RED_EYE, red_eyes) # baked like every plain colour: no extra draw
 				if src == null:
-					cols.fill(bm.albedo_color) # native: the per-vertex loop cost ~2 ms per character (BUGS #26)
+					cols.fill(albedo) # native: the per-vertex loop cost ~2 ms per character (BUGS #26)
 				else:
 					for j in n:
-						cols[j] = bm.albedo_color * (src[j] as Color).linear_to_srgb() # glTF colours are linear, BODY_MAT reads sRGB
+						cols[j] = albedo * (src[j] as Color).linear_to_srgb() # glTF colours are linear, BODY_MAT reads sRGB
 				a[Mesh.ARRAY_COLOR] = cols
 				mat = BODY_MAT
 			if not groups.has(mat):
