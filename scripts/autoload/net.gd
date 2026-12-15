@@ -362,6 +362,19 @@ func _slap(path: String, dir: Vector3) -> void:
 		Slap.hit(c, dir)
 
 
+## A thirsty train passenger (Train.WindowPassenger) was served here: the others mark the same one.
+func train_served(i: int) -> void:
+	if active():
+		_train_served.rpc(i)
+
+
+@rpc("any_peer", "reliable")
+func _train_served(i: int) -> void:
+	var t: Train = world.get_node_or_null("Train") as Train if world != null and is_instance_valid(world) else null
+	if t and multiplayer.get_remote_sender_id() != my_id():
+		t.served_remote(i)
+
+
 # ---------------------------------------------------------------- customers
 ## Host: a unique name for a new customer, the same node name on every machine.
 func name_customer(c: Node) -> void:

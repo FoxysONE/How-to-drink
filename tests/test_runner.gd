@@ -34,6 +34,7 @@ func _ready() -> void:
 	tests.append(test_lot8) # concept-sheet buildings walked in and lit, no chips, ending illustrations and screen (tests/test_lot8.gd)
 	tests.append(test_lot9) # old saves load, new fields round-trip, the playtest quickstart / tp (tests/test_lot9.gd)
 	tests.append(test_slap) # the owner's slap and knock-out (tests/test_slap.gd)
+	tests.append(test_train) # thirsty window passengers, riding the train (tests/test_train.gd)
 	tests.append(test_dart_throw) # free darts in people's mouths (tests/test_dart_throw.gd)
 	tests.append(test_smoking) # cigars and cigarettes (tests/test_smoking.gd)
 	tests.append(test_coop) # co-op without a network, the arrival on horseback (tests/test_coop.gd)
@@ -1253,7 +1254,7 @@ func test_raid_world() -> void:
 	r = d.start_raid(false)
 	r.time_left = 0.01
 	await _frames(3)
-	check(r.done and Game.money == 150 and Game.story.raids_won == 3, "the clock runs out: the till is robbed")
+	check(r.done and Game.money == 150 and Game.story.raids_won == 3, "the clock runs out: the till is robbed (money %d, won %d, done %s)" % [Game.money, Game.story.raids_won, r.done])
 	r.queue_free()
 	await _frames(2)
 	check(not world.sim.hiding, "the raid is over: residents come out")
@@ -3438,6 +3439,11 @@ func test_coop() -> void:
 ## Cigars and cigarettes: tests/test_smoking.gd.
 func test_smoking() -> void:
 	await load("res://tests/test_smoking.gd").new().run(self)
+
+
+## The train: tests/test_train.gd.
+func test_train() -> void:
+	await load("res://tests/test_train.gd").new().run(self)
 
 
 ## The owner's slap: tests/test_slap.gd.

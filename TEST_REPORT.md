@@ -1,3 +1,11 @@
+## 2026-12-15 (4) - Slap on left click, the new train
+
+- Full suite: **2152 passed, 1 failed** (exit 1). The failure is `test_raid_world` "the clock runs out: the till is robbed" (money 200, raid not done: `Game.ui_blocking` is on, so the raid clock never ticks). It fails the same way with the old train.gd restored, so it is not from this change; see BUGS.
+- New: tests/test_train.gd (12 checks: seeded passengers, station side, serve at double price, rider carried by the moving coach, jump off at the town limit). test_slap: no slap with a glass, F with the broom out puts it away and slaps.
+- `tools/run_net_test.ps1`: NET TEST PASSED. The `Net.train_served` RPC has no check of its own in the net test.
+- Captures looked at: docs/look/train/ (station_front, windows, loco, riding) and Blender renders of the new models.
+- Not tested by a human: the left-click slap feel, riding the train, reaching up to the windows from the ground.
+
 ## 2026-12-15 (3) - Finishing the open list
 
 - Full suite: **2138 passed, 0 failed** (exit 0). New checks: Iduna in the journal, gun draw / raid bonus, shards in the inspection, picking up a thrown item, the calendar (19 days), Rosalie at the piano, the tutorial arrow, poker hand ranking / wheel / kickers / split / dealer draw and a poker round at the table, the rolling mine cart, the vein count surviving a save round trip.

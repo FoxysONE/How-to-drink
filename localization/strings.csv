@@ -2191,3 +2191,8 @@ POKER_FLUSH,Flush,Couleur
 POKER_FULL_HOUSE,Full house,Full
 POKER_FOUR,Four of a kind,Carré
 POKER_STRAIGHT_FLUSH,Straight flush,Quinte flush
+NOTE_TRAIN_THIRSTY,%d passengers lean out of the train windows: they are parched and pay double.,%d voyageurs se penchent aux fenêtres du train : ils meurent de soif et paient double.
+TRAIN_THIRSTY_WANTS,Wants: %s,Commande : %s
+TRAIN_THIRSTY_SERVE,Hand up: %s ($%d),Tendre : %s (%d $)
+TRAIN_THIRSTY_THANKS,Much obliged!,Bien aimable !
+NOTE_TRAIN_JUMP_OFF,"End of the line for you: you jump off before leaving town.","Terminus pour vous : vous sautez du train avant de quitter la ville."

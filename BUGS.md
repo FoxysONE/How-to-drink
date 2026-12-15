@@ -1,3 +1,10 @@
+## Slap on left click, the new train (2026-12-15, 4)
+
+- Known: the train's collision moves through its parent, so riders are carried by `Train._carry` (local player only, on the floor). A rider in mid-jump is not carried and lands behind.
+- Known: a player standing on the rails is shoved aside by the moving cars (depenetration), not knocked down.
+- OPEN (pre-existing, not from this change): `test_raid_world` "the clock runs out: the till is robbed" fails every run: during the fourth raid `Game.ui_blocking` is on (a modal is open), so `Raid._process` never counts down. Same result with the previous train.gd. To investigate: which panel opens around day 35 in that test (the uncommitted UPnP work in net.gd is a suspect).
+- Known: other models that reuse train_loco (fair, Vandermolen, ending marks, story director) still place their smoke at the old stack height.
+
 ## Finishing the open list (2026-12-15, 3)
 
 - FIXED: `test_raid_world` till check passes again.

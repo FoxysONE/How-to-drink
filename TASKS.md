@@ -1,3 +1,11 @@
+## Owner request (2026-12-15, 4): slap on left click, remodel the train and give it a use
+
+- [x] Left click with the empty hand on a person slaps; F puts a tool away and slaps.
+- [x] New train models (loco, coaches, boxcar, wheels) in tools/forge/families/vehicles.py.
+- [x] Ride the train (solid cars, side steps, jump off at the town limit); thirsty passengers in the windows pay double.
+- [ ] Owner: try it in game with friends (are double prices worth the walk to the station, is the ride fun, window reach).
+- [ ] Ideas not done: a prompt hint "left click: slap" on people; ride to another place (the line leaves the play area); passengers who get off and come to the saloon after being served.
+
 ## "Finish everything" (2026-12-15, 3)
 
 - [x] Iduna quest in the journal; bought guns useful (duel draw time, raid time); glass shards in the inspection; thrown items picked up again and synced in co-op; co-op slaps on townsfolk and staff.

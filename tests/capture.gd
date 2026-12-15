@@ -197,6 +197,10 @@ func _ready() -> void:
 		await load("res://tests/capture_climb.gd").new().run(self)
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "train": # the new train, thirsty passengers, riding (tests/capture_train.gd)
+		await load("res://tests/capture_train.gd").new().run(self)
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "slap": # the owner's slap and knock-out (tests/capture_slap.gd)
 		await load("res://tests/capture_slap.gd").new().run(self)
 		get_tree().quit()

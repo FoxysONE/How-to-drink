@@ -1,3 +1,10 @@
+## 2026-12-15 (4) - Slap on left click, the new train
+
+- Slap: with the empty hand, a left click on a person slaps them (E still talks and serves). The slap key (F) now works with a tool out: it puts the tool away first. A glass in hand still blocks it.
+- Train remodelled: green 1870s locomotive with a balloon stack, box headlamp, bell, brass domes, slatted red cowcatcher and a red cab; yellow coaches with open windows, benches inside, a clerestory roof and end platforms with railings and side steps; a red boxcar with a sliding door and a ladder; red-spoked wheels with counterweights.
+- The train is solid: jump on a coach platform (side steps) and ride it out of the station. Near the town's east limit you jump off beside the track.
+- Thirsty passengers: while the train stands in the station, 2 passengers (3 with a good reputation) lean out of the coach windows on the station side and call for a drink. Hand it up for double the menu price. In co-op a served passenger is served for everyone.
+
 ## 2026-12-15 (3) - Finishing the open list (owner: "finish ALL of that")
 
 - Journal: the Iduna quest has its own section. Later rewritten as two paper pages from the mockup (act and objective on the left, evidence, plans and payments with stamps on the right).
