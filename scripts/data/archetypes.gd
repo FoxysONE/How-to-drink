@@ -100,7 +100,7 @@ const TYPES := {
 		"mustache": [["", 1]], "beard": [["Chops", 1], ["Goatee", 1]],
 		"shirt": ["f4f1ea"], "pants": ["2b2724"], "jacket": 1.0, "jacket_col": ["2b2724"], "vest": 0.0, "acc": ["Bowtie"], "acc_all": true, "acc_col": ["2b2724"]},
 	"iduna_sister": {"name": "ARCH_IDUNA_SISTER", "height": [0.96, 1.0], "morph": [["Slim", 1]], "skin": ["4a2c1e", "5a3524"],
-		"hat": [["Headband", 1]], "hat_col": ["2b2724"], "hair": [["Bun", 1]], "hair_col": ["1e1a18"],
+		"hat": [["Headband", 1]], "hat_col": ["2b2724"], "hair": [["Bun", 1]], "hair_col": ["5a1a2e"],
 		"mustache": [["", 1]], "beard": [["", 1]],
 		"shirt": ["2b2724"], "pants": ["2b2724"], "skirt": 1.0, "acc": ["Collar"], "acc_all": true},
 	"stranger": {"name": "ARCH_STRANGER", "height": [1.04, 1.1], "morph": [["Slim", 1]],

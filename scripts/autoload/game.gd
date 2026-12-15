@@ -1410,6 +1410,47 @@ func deliver_letter(id: String) -> bool:
 	return true
 
 
+## Iduna's recruitment (Sister Adaeze): tell IDUNA_MEN men they were chosen, so she can refuse them all.
+const IDUNA_MEN := 3
+const IDUNA_REWARD := 30
+
+
+func iduna_start() -> void:
+	if Net.forward(&"iduna_start"): # co-op client: the host does it
+		return
+	set_story_flag("iduna_quest")
+
+
+func iduna_count() -> int:
+	return story.flags.keys().filter(func(k: String) -> bool: return k.begins_with("iduna_m_")).size()
+
+
+## A man told he was chosen. False if the quest is not running, he is not a man of the roster, or already told.
+func iduna_recruit(id: String) -> bool:
+	if Net.forward(&"iduna_recruit", [id]): # co-op client: the host does it
+		return true
+	if not story_flag("iduna_quest") or story_flag("iduna_done") or story_flag("iduna_m_" + id) \
+			or id in Residents.WOMEN or Residents.get_data(id).is_empty() or iduna_count() >= IDUNA_MEN:
+		return false
+	set_story_flag("iduna_m_" + id)
+	return true
+
+
+## Back to Adaeze with enough believers: she refuses them, the owner is paid.
+func iduna_finish() -> bool:
+	if Net.forward(&"iduna_finish"): # co-op client: the host does it
+		return true
+	if story_flag("iduna_done") or iduna_count() < IDUNA_MEN:
+		return false
+	set_story_flag("iduna_done")
+	money += IDUNA_REWARD # a gift, not takings
+	money_changed.emit(money)
+	change_reputation(0.1)
+	friendship["adaeze"] = minf(1.0, float(friendship.get("adaeze", 0.0)) + 0.3)
+	notify(tr("NOTE_IDUNA_DONE") % IDUNA_REWARD)
+	return true
+
+
 ## The photographer's verdict (StoryDirector): a sharp photo is hung in the saloon for good.
 func photo_result(sharp: bool) -> void:
 	set_story_flag("photo_%d" % day)

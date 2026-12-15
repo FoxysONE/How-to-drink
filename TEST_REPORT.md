@@ -1,3 +1,9 @@
+## 2026-12-15 (2) - Iduna's recruitment
+
+- Full suite: **2113 passed, 0 failed** (exit 0). New checks in test_dialogue: no recruiting before the quest, women and unknown ids refused, a man counted once, finish needs 3, paid once, all quest strings exist.
+- `CAPTURE_ONLY=iduna` rerun: the bun shows dark pink bordeaux (docs/look/iduna/iduna_face.png).
+- The talk options themselves (game_ui.gd `_iduna_options`) were not clicked through in a capture or by a human.
+
 ## 2026-12-15 - Woman of Iduna
 
 - Full suite: **2096 passed, 0 failed** (exit 0). New checks in test_town_sim: she reaches a spot outside, within 3.5 m of the church door, and her look has the headband and the collar. Her dialogue lines are covered by test_dialogue.

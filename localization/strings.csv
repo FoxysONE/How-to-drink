@@ -2143,3 +2143,17 @@ DLG_ADAEZE_1,"I am a woman of Iduna. You would not understand. You are not a wom
 DLG_ADAEZE_2,"The Reverend has his church. I have the pavement beside it. Iduna is patient.","Le révérend a son église. Moi j'ai le trottoir d'à côté. Iduna est patiente."
 DLG_ADAEZE_3,"Iduna forbids nothing. She just looks at you until you stop.","Iduna n'interdit rien. Elle vous regarde jusqu'à ce que vous arrêtiez."
 DLG_ADAEZE_F,"If your saloon ever opens a ladies' night, Iduna will send me. Officially.","Si votre saloon fait un jour une soirée dames, Iduna m'enverra. Officiellement."
+DLG_IDUNA_ASK,Does Iduna need anything?,Iduna a besoin de quelque chose ?
+DLG_IDUNA_REPORT,About the men...,"Au sujet des hommes..."
+DLG_IDUNA_CHOSEN,Iduna has chosen you.,Iduna vous a choisi.
+IDUNA_QUEST_START,"Iduna needs men. To refuse them. Go and tell %d men they have been chosen by Iduna. Then they come to me, and I say no. Personally.","Iduna a besoin d'hommes. Pour les refuser. Allez dire à %d hommes qu'Iduna les a choisis. Ensuite ils viennent me voir, et je dis non. Personnellement."
+IDUNA_PROGRESS,"%d out of %d. Iduna is waiting. Iduna is very good at waiting.","%d sur %d. Iduna attend. Iduna est très douée pour attendre."
+IDUNA_DONE,"Three men came. One brought flowers. One had shaved his moustache. I refused them all. Best day of my year. This is for you.","Trois hommes sont venus. Un avait des fleurs. Un s'était rasé la moustache. Je les ai tous refusés. Le plus beau jour de mon année. C'est pour vous."
+IDUNA_MAN_1,"Me? I always knew I was special. Do I need a dress?","Moi ? J'ai toujours su que j'étais spécial. Il me faut une robe ?"
+IDUNA_MAN_2,"Finally. I will go and see her right after my bath. My first bath.","Enfin. J'irai la voir juste après mon bain. Mon premier bain."
+IDUNA_MAN_3,"Chosen... Like a melon at the market. I accept.","Choisi... Comme un melon au marché. J'accepte."
+IDUNA_MAN_4,"Don't tell my wife. Actually, do tell her. She never believes I'm chosen for anything.","Ne le dites pas à ma femme. Si, dites-le-lui. Elle ne croit jamais que je suis choisi pour quoi que ce soit."
+IDUNA_MAN_5,"I have been practising a curtsy for years in secret. This is my moment.","Je m'entraîne à la révérence en secret depuis des années. C'est mon heure."
+IDUNA_MAN_AMBROSE,"...Iduna. Chose. Me. ...Do not tell the Lord. I will just go and look. From the pavement.","...Iduna. M'a. Choisi. ...Ne le dites pas au Seigneur. Je vais juste aller voir. Depuis le trottoir."
+NOTE_IDUNA_COUNT,%s believes Iduna has chosen him (%d/%d).,%s croit qu'Iduna l'a choisi (%d/%d).
+NOTE_IDUNA_DONE,Iduna refused every man you sent. Adaeze is delighted: +$%d.,Iduna a refusé tous les hommes envoyés. Adaeze est ravie : +%d $.

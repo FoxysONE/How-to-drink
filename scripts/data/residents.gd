@@ -31,6 +31,10 @@ const ROSTER := [
 ]
 
 
+## Not men, for Iduna's recruitment (Game.iduna_recruit).
+const WOMEN := ["hattie", "mabel", "rosalie", "nora", "adaeze"]
+
+
 ## Who knows whom (V0.8): friends seek each other out in the street and have their own exchanges
 ## (strings REL_<a>_<b>_<n>_A / _B, 2 per pair); rivals bicker.
 const RELATIONS := [

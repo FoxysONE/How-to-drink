@@ -424,6 +424,19 @@ func test_dialogue() -> void:
 	check(seen.size() >= 2, "greeting varies with the day and context")
 	for k in seen:
 		check(tr(k) != k, "greeting text exists: " + k)
+	# Iduna's recruitment: 3 men told, women and repeats refused, paid once
+	Game.reset_new_game()
+	check(not Game.iduna_recruit("amos"), "no recruiting before Adaeze asks")
+	Game.iduna_start()
+	var cash := Game.money
+	check(not Game.iduna_recruit("mabel") and not Game.iduna_recruit("nobody"), "women and strangers cannot be chosen")
+	check(Game.iduna_recruit("amos") and not Game.iduna_recruit("amos"), "a man is told once")
+	check(not Game.iduna_finish(), "Adaeze waits for three men")
+	check(Game.iduna_recruit("ambrose") and Game.iduna_recruit("gus") and not Game.iduna_recruit("billy"), "three men, no more")
+	check(Game.iduna_finish() and Game.money == cash + Game.IDUNA_REWARD and not Game.iduna_finish(), "refused all three, paid once")
+	for k in ["DLG_IDUNA_ASK", "DLG_IDUNA_REPORT", "DLG_IDUNA_CHOSEN", "IDUNA_QUEST_START", "IDUNA_PROGRESS", "IDUNA_DONE", "IDUNA_MAN_1",
+			"IDUNA_MAN_5", "IDUNA_MAN_AMBROSE", "NOTE_IDUNA_COUNT", "NOTE_IDUNA_DONE"]:
+		check(tr(k) != k, "Iduna text exists: " + k)
 
 
 func test_settings_and_input() -> void:

@@ -522,8 +522,32 @@ func open_dialogue(r: Resident, on_close: Callable) -> void:
 			t.say(tr("LETTER_YES") if ok else tr("LETTER_NO"))
 			if ok:
 				t.drop_choice(tr("DLG_LETTER"))})
+	if not visitor:
+		_iduna_options(t, d, opts)
 	opts.append({"text": tr("DLG_BYE"), "call": close_modal, "tone": "ghost"})
 	t.set_choices(opts)
+
+
+## Iduna's recruitment (Game.iduna_*): Sister Adaeze gives and closes it, the town's men get told they were chosen.
+func _iduna_options(t: TalkView, d: Dictionary, opts: Array) -> void:
+	if d.id == "adaeze" and not Game.story_flag("iduna_done"):
+		var label := tr("DLG_IDUNA_REPORT" if Game.story_flag("iduna_quest") else "DLG_IDUNA_ASK")
+		opts.append({"text": label, "call": func() -> void:
+			if not Game.story_flag("iduna_quest"):
+				Game.iduna_start()
+				t.say(tr("IDUNA_QUEST_START") % Game.IDUNA_MEN)
+			elif Game.iduna_finish():
+				t.say(tr("IDUNA_DONE"))
+				t.drop_choice(label)
+			else:
+				t.say(tr("IDUNA_PROGRESS") % [Game.iduna_count(), Game.IDUNA_MEN])})
+	elif Game.story_flag("iduna_quest") and not Game.story_flag("iduna_done") and not d.id in Residents.WOMEN \
+			and not Game.story_flag("iduna_m_" + d.id) and Game.iduna_count() < Game.IDUNA_MEN:
+		opts.append({"text": tr("DLG_IDUNA_CHOSEN"), "call": func() -> void:
+			if Game.iduna_recruit(d.id):
+				t.say(tr("IDUNA_MAN_AMBROSE") if d.id == "ambrose" else tr("IDUNA_MAN_%d" % (1 + absi(hash(d.id)) % 5)))
+				Game.notify(tr("NOTE_IDUNA_COUNT") % [d.name, mini(Game.iduna_count(), Game.IDUNA_MEN), Game.IDUNA_MEN])
+			t.drop_choice(tr("DLG_IDUNA_CHOSEN"))})
 
 
 func open_incident(c: Customer) -> void:

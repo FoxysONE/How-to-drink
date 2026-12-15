@@ -1,3 +1,9 @@
+## 2026-12-15 (2) - Iduna's recruitment, a troll quest (owner request)
+
+- Sister Adaeze's bun is now a dark pinkish bordeaux (`5a1a2e`).
+- New quest from her ("Does Iduna need anything?"): Iduna needs men... to refuse them. Go and tell 3 men in town that Iduna has chosen them (new talk option "Iduna has chosen you." on every man of the roster). Each one falls for it with his own line (the Reverend too). Come back: she refuses all three, best day of her year, +$30, a bit of reputation and her friendship.
+- Logic in `Game.iduna_start / iduna_recruit / iduna_finish` (story flags, saved, forwarded in co-op); `Residents.WOMEN` lists who cannot be chosen.
+
 ## 2026-12-15 - A woman of Iduna beside the church (owner request)
 
 - New resident Sister Adaeze (`Residents.ROSTER`, id "adaeze"), a woman of Iduna, a made-up religion for women only. From 08:00 to 18:00 she stands in the street beside the church door, facing passers-by; she has no building of her own (new optional `post` key, handled in `TownSim._go_work`).

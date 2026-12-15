@@ -31,6 +31,7 @@ const FORWARDED := [
 	&"order_crate", &"collect_parcels", &"buy_license", &"deposit", &"withdraw", &"borrow", &"repay", &"rest", &"donate",
 	&"open_saloon", &"last_call", &"next_day", &"set_saloon_name", &"add_stain", &"scrub_stain", &"pay_installment",
 	&"repair_table", &"courier", &"record_arrival", &"pact_offer", &"pact_choice", &"mine_gold", &"gamble",
+	&"iduna_start", &"iduna_recruit", &"iduna_finish",
 ]
 
 var my_name := "Cowboy"

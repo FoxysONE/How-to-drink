@@ -1,3 +1,10 @@
+## Owner request (2026-12-15, 2): pink bun and a funny quest with Adaeze
+
+- [x] Bun in dark pink bordeaux.
+- [x] Quest "Iduna's recruitment": 3 men told they are chosen, Adaeze refuses them, $30 reward (test in test_dialogue).
+- [ ] Owner: play it through (are 3 men the right number, is $30 right, are the lines funny in French).
+- [ ] Ideas not done: the chosen men really walk to the church and get turned away in front of the player; a quest journal entry.
+
 ## Owner request (2026-12-15): a woman of Iduna beside the church
 
 - [x] Sister Adaeze at her post beside the church door, 08:00-18:00, own look and lines (`CAPTURE_ONLY=iduna` -> docs/look/iduna/).
