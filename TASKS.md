@@ -1,3 +1,9 @@
+## Owner request (2026-12-15): a woman of Iduna beside the church
+
+- [x] Sister Adaeze at her post beside the church door, 08:00-18:00, own look and lines (`CAPTURE_ONLY=iduna` -> docs/look/iduna/).
+- [ ] Owner: check the look in game (headband reads like a small cap from the front?) and the name / lines.
+- [ ] Ideas not done: Iduna lore or quests, a reaction from Reverend Ambrose, a portrait for the talk view.
+
 ## Owner request (2026-12-14): dropping things on the floor
 
 - [x] Drop key on the tray: one glass at a time, an empty tray is put away (tests/test_props.gd `_drop_from_tray`).

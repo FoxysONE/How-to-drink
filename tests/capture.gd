@@ -149,6 +149,10 @@ func _ready() -> void:
 		await _shot("shop_panel_ammo", gs.to_global(gs.at(-1.4, 4.4)), gs.to_global(gs.at(-1.4, 2.4, 1.2)))
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "iduna": # the woman of Iduna beside the church (tests/capture_iduna.gd)
+		await load("res://tests/capture_iduna.gd").new().run(self)
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "lot57": # talks in small spaces (tests/capture_lot57.gd)
 		await load("res://tests/capture_lot57.gd").new().run(self)
 		get_tree().quit()

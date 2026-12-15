@@ -301,16 +301,19 @@ func _go_leave(r: Resident) -> void:
 
 
 func _go_work(r: Resident) -> void:
-	var b: Building = world.buildings.get(r.data.job)
+	var post: String = r.data.get("post", "")
+	var b: Building = world.buildings.get(post if post != "" else r.data.job)
 	if b == null:
 		_go_stroll(r)
 		return
 	var door_out := b.entrance(false)
 	var spot := b.to_global(b.work_spot)
+	if post != "": # works in the street: beside the door, facing the passers-by
+		spot = b.to_global(b.to_local(door_out) + Vector3(2.2, 0, -0.4))
 	var ok := r.go_to(door_out, func() -> void:
 		r.go_to(spot, func() -> void:
-			r.rotation.y = b.rotation.y + b.work_yaw
-			r.visual.pose = CharacterVisual.Pose.WORK if rng.randf() < 0.5 else CharacterVisual.Pose.STAND
+			r.rotation.y = b.rotation.y + (0.0 if post != "" else b.work_yaw) # street posts face away from the door
+			r.visual.pose = CharacterVisual.Pose.WORK if post == "" and rng.randf() < 0.5 else CharacterVisual.Pose.STAND
 			r.dwell = rng.randf_range(6.0, 14.0), 0.3))
 	if not ok:
 		_fail(r)

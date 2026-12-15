@@ -1,3 +1,9 @@
+## 2026-12-15 - Woman of Iduna
+
+- Full suite: **2096 passed, 0 failed** (exit 0). New checks in test_town_sim: she reaches a spot outside, within 3.5 m of the church door, and her look has the headband and the collar. Her dialogue lines are covered by test_dialogue.
+- `CAPTURE_ONLY=iduna` (tests/capture_iduna.gd): docs/look/iduna/iduna_post.png and iduna_face.png looked at; the running town sim put her beside the door at 11:00, facing the street.
+- Not looked at in a capture: the earrings (too small at this distance). Not played by a human.
+
 ## 2026-12-14 (8) - Dropping off the tray
 
 - Full suite: **2092 passed, 0 failed** (exit 0). New tests/test_props.gd `_drop_from_tray` (4 checks): a drink in hand is thrown; with 2 glasses on the tray, the drop throws only the top one (fragile) and the count goes 2 -> 1 on the tray, the hotbar and the held name; the last glass goes and the tray stays; dropping the empty tray gives back the drink waiting in slot 1. The temporary tests/probe_drop.gd left by the previous session was turned into these checks and removed.

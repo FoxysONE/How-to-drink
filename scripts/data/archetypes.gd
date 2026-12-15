@@ -5,7 +5,7 @@ class_name Archetypes
 ##
 ## Entries: name (tr key), portrait (assets/ui/portraits, V6 GPT pack, only where the model matches),
 ## morph / hair / beard / mustache / hat / acc: weighted option lists [[value, weight], ...] ("" = none),
-## colours as hex lists, vest / jacket / apron / overalls / skirt / poncho: probability.
+## colours as hex lists (optional skin overrides SKIN), vest / jacket / apron / overalls / skirt / poncho: probability.
 
 const SKIN := ["f1c9a5", "e0b08a", "c98f66", "a86b4c", "7a4a30"]
 const HAIR := ["4a3426", "2b2724", "6b4226", "b88a5a", "8a8a86", "d8d4cc", "8a3a22"]
@@ -99,6 +99,10 @@ const TYPES := {
 		"hat": [["Bowler", 1], ["", 1]], "hat_col": ["2b2724"], "hair": [["Short", 1]], "hair_col": ["d8d4cc", "8a8a86"],
 		"mustache": [["", 1]], "beard": [["Chops", 1], ["Goatee", 1]],
 		"shirt": ["f4f1ea"], "pants": ["2b2724"], "jacket": 1.0, "jacket_col": ["2b2724"], "vest": 0.0, "acc": ["Bowtie"], "acc_all": true, "acc_col": ["2b2724"]},
+	"iduna_sister": {"name": "ARCH_IDUNA_SISTER", "height": [0.96, 1.0], "morph": [["Slim", 1]], "skin": ["4a2c1e", "5a3524"],
+		"hat": [["Headband", 1]], "hat_col": ["2b2724"], "hair": [["Bun", 1]], "hair_col": ["1e1a18"],
+		"mustache": [["", 1]], "beard": [["", 1]],
+		"shirt": ["2b2724"], "pants": ["2b2724"], "skirt": 1.0, "acc": ["Collar"], "acc_all": true},
 	"stranger": {"name": "ARCH_STRANGER", "height": [1.04, 1.1], "morph": [["Slim", 1]],
 		"hat": [["Top", 1]], "hat_col": ["2b2724"], "hair": [["Long", 1]], "hair_col": ["d8d4cc", "2b2724"],
 		"mustache": [["", 1]], "beard": [["Full", 1]],
@@ -120,7 +124,7 @@ static func roll(id: String, rng: RandomNumberGenerator) -> Dictionary:
 	for l: String in ["Arm", "Hand", "Leg", "Boot", "Foot"]:
 		parts.append(l + "_L")
 		parts.append(l + "_R")
-	var cols := {"skin": Color(SKIN[rng.randi() % SKIN.size()]), "boots": Color(WARM_DARK[rng.randi() % WARM_DARK.size()]),
+	var cols := {"skin": Color(_color(a.get("skin", SKIN), rng)), "boots": Color(WARM_DARK[rng.randi() % WARM_DARK.size()]),
 		"shirt": Color(_color(a.shirt, rng)), "pants": Color(_color(a.pants, rng))}
 	cols.sleeve = cols.shirt
 	var hair_col := Color(_color(a.hair_col, rng))

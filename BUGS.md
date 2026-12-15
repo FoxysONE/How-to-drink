@@ -1,3 +1,7 @@
+## Woman of Iduna (2026-12-15)
+
+- Known: from the front, the black headband over the black bun reads more like a small cap than a band.
+
 ## Dropping things (2026-12-14, 8)
 
 - FIXED: the drop key on the tray threw every glass at once ("it goes to 0").

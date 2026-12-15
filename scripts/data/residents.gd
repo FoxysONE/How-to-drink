@@ -3,7 +3,8 @@ class_name Residents
 ## in one enterable building (kind) with working hours, a home gate, a personality and a routine
 ## driven by TownSim. `friendship` (0..1) is kept in the save through Game.
 ##
-## shift: [start, end) in town hours; "" job = no job. home: "west" | "east" | "hotel".
+## shift: [start, end) in town hours; "" job = no job. post: building kind she stands outside of
+## while working (no building of her own). home: "west" | "east" | "hotel".
 ## sociable: 0..1 chance to stop and chat; drinker: spends the evening in the saloon; prefs: favourite
 ## drink ids (Catalog) used when they order.
 
@@ -19,6 +20,7 @@ const ROSTER := [
 	{"id": "tobias", "name": "Tobias Reed", "arch": "farmer", "job": "stable", "shift": [6.0, 21.0], "home": "east", "sociable": 0.5, "drinker": true, "prefs": ["sarsaparilla"], "seed": 19},
 	{"id": "hank", "name": "Hank Rourke", "arch": "cowboy", "job": "ranch_stable", "shift": [6.0, 20.0], "home": "west", "sociable": 0.5, "drinker": true, "prefs": ["sarsaparilla"], "seed": 28},
 	{"id": "ambrose", "name": "Reverend Ambrose Hale", "arch": "preacher", "job": "church", "shift": [7.0, 19.0], "home": "west", "sociable": 0.7, "drinker": false, "prefs": ["cactus_fizz"], "seed": 20},
+	{"id": "adaeze", "name": "Sister Adaeze", "arch": "iduna_sister", "job": "iduna", "post": "church", "shift": [8.0, 18.0], "home": "east", "sociable": 0.4, "drinker": false, "prefs": ["cactus_fizz"], "seed": 29},
 	{"id": "lucas", "name": "Lucas Brandt", "arch": "merchant", "job": "offices", "shift": [9.0, 18.0], "home": "east", "sociable": 0.5, "drinker": true, "prefs": ["golden_dust"], "seed": 21},
 	{"id": "rosalie", "name": "Rosalie Vance", "arch": "musician", "job": "", "shift": [0.0, 0.0], "home": "hotel", "sociable": 0.9, "drinker": true, "prefs": ["cactus_fizz"], "seed": 22},
 	{"id": "gus", "name": "Old Gus", "arch": "miner", "job": "", "shift": [0.0, 0.0], "home": "west", "sociable": 0.6, "drinker": true, "prefs": ["sarsaparilla"], "seed": 23},

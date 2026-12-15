@@ -1696,6 +1696,14 @@ func test_town_sim() -> void:
 		Game.prep_time = minf(Game.prep_time, 100.0)
 		return hank.is_inside_tree() and not hank.at_home and hank.global_position.distance_to(hank_spot) < 1.5, 4000)
 	check(ok, "Hank walks to his post in the ranch stables (%s at %s)" % [hank.activity, hank.global_position])
+	var sister: Resident = sim.residents.filter(func(x: Resident) -> bool: return x.data.id == "adaeze")[0]
+	var church: Building = world.buildings.church
+	ok = await _until(func() -> bool:
+		Game.prep_time = minf(Game.prep_time, 100.0)
+		return sister.is_inside_tree() and not sister.at_home and sister.global_position.distance_to(church.entrance(false)) < 3.5 \
+			and church.interior_distance(sister.global_position) > 0.5, 4000)
+	check(ok, "the woman of Iduna stands outside, beside the church door (%s at %s)" % [sister.activity, sister.global_position])
+	check(sister.visual.look.parts.has("Hat_Headband") and sister.visual.look.parts.has("Acc_Collar"), "Iduna headband and collar")
 	var present := sim.residents.filter(func(r: Resident) -> bool: return not r.at_home).size()
 	check(present >= 8, "most residents are out at 10:00 (%d)" % present)
 	var in_town := sim.residents.filter(func(r: Resident) -> bool:

@@ -10,8 +10,8 @@ Parts (Godot node names):
   always   Head Jaw Eye_L/R Lid_L/R Arm_L/R Hand_L/R Leg_L/R Boot_L/R Foot_L/R, Nose_<Round|Long|Big>
   body     Torso_<Slim|Medium|Large> (shirt, pants, belt), Vest_<m>, Jacket_<m>, Apron_<m>, Overalls_<m>, Skirt, Poncho
   head     Hair_<Short|Long|Bun|Slick>, Beard_<Full|Goatee|Chops>, Mustache_<Walrus|Handlebar|Thin>,
-           Hat_<Cowboy|Sheriff|Bowler|Top|Straw|Cap|Miner|Bonnet>
-  acc      Acc_<Star|Glasses|Bowtie|Scarf|Satchel|Watch|Holster>
+           Hat_<Cowboy|Sheriff|Bowler|Top|Straw|Cap|Miner|Bonnet|Headband>
+  acc      Acc_<Star|Glasses|Bowtie|Scarf|Satchel|Watch|Holster|Collar>
   special  Hair_Crop, Acc_Lapels (satin peak lapels for Jacket_Slim), Acc_Horns: Mr. Brimstone (_brimstone)
 Material keys (tinted per look): skin shirt sleeve pants boots vest jacket hat hair beard accent poncho poncho_band,
 plus fixed white eyes mouth leather brass gold iron cream hay cloth_red lamp_glow.
@@ -273,6 +273,14 @@ def _hats(arm, rng):
     shell(p, "white", rs, closed=False, rng=rng, jit=0.02)
     shell(p, "white", rs, closed=False, flip=True)
     skin(p, arm, HEAD_W)
+    # headband: a flat hat-coloured band across the crown, gold stud earrings below it (Iduna sisters)
+    p = Part("Hat_Headband")
+    shell(p, "hat", [sec(1.865, 0.129, 0.127, 0.127, n=14, cy=0.03), sec(1.895, 0.124, 0.122, 0.122, n=14, cy=0.03)],
+          cap0=False, cap1=False)
+    for sx in (-1, 1):
+        hull(p, "gold", [(sx * 0.128, 0.02, 1.715), (sx * 0.14, 0.02, 1.715), (sx * 0.128, 0.035, 1.715), (sx * 0.14, 0.035, 1.715),
+                         (sx * 0.13, 0.027, 1.73), (sx * 0.13, 0.027, 1.70)])
+    skin(p, arm, "head")
 
 
 def _ring_part(p, mat, c, r, w=0.009, depth=0.006, n=10):
@@ -311,6 +319,10 @@ def _accessories(arm, rng):
     hull(p, "accent", [(-0.075, 0.07, 1.43), (0.075, 0.07, 1.43), (0.0, 0.135, 1.3), (-0.06, 0.092, 1.42), (0.06, 0.092, 1.42),
                        (0.005, 0.145, 1.31)], rng, 0.003)
     skin(p, arm, "chest")
+    p = Part("Acc_Collar")  # high white clerical collar standing round the neck
+    shell(p, "white", [sec(1.40, 0.092, 0.094, 0.088, n=12), sec(1.47, 0.082, 0.084, 0.08, n=12), sec(1.53, 0.07, 0.072, 0.068, n=12)],
+          cap0=False, cap1=False, rng=rng, jit=0.02)
+    skin(p, arm, HEAD_W)
     p = Part("Acc_Satchel")  # bag on the right hip, strap across the chest from the left shoulder
     hull(p, "leather", [(-0.2, -0.04, 0.84), (-0.2, 0.1, 0.84), (-0.27, -0.04, 0.84), (-0.27, 0.1, 0.84),
                         (-0.2, -0.04, 1.02), (-0.2, 0.1, 1.02), (-0.27, -0.04, 1.0), (-0.27, 0.1, 1.0)], rng, 0.004)

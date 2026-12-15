@@ -1,3 +1,9 @@
+## 2026-12-15 - A woman of Iduna beside the church (owner request)
+
+- New resident Sister Adaeze (`Residents.ROSTER`, id "adaeze"), a woman of Iduna, a made-up religion for women only. From 08:00 to 18:00 she stands in the street beside the church door, facing passers-by; she has no building of her own (new optional `post` key, handled in `TownSim._go_work`).
+- Her look: new archetype `iduna_sister` (black dress and top, black bun, dark skin). New townsfolk parts generated in tools/forge/families/townsfolk.py: `Hat_Headband` (flat band with gold stud earrings) and `Acc_Collar` (high white collar). Archetypes can now set their own `skin` list.
+- Lines in English and French (JOB_IDUNA, HINT_IDUNA, DLG_ADAEZE_1-3 and _F).
+
 ## 2026-12-14 (8) - Dropping things off the tray, one glass at a time (owner request)
 
 - The drop key with the tray in hand used to throw every glass at once, so the tray went to 0. Now it throws only the top glass (`Tray.throw_top`), as a fragile glass that breaks on the floor. The tray and the rest stay in hand, and the hotbar count goes down one by one.

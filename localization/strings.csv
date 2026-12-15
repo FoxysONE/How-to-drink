@@ -2136,3 +2136,10 @@ GB_TAG_BJ,BLACKJACK,BLACKJACK
 GB_TAG_WIN,WIN,GAGNE
 GB_TAG_LOSE,LOSE,PERD
 GB_TAG_PUSH,PUSH,EGALITE
+JOB_IDUNA,Woman of Iduna,Femme d'Iduna
+HINT_IDUNA,"Iduna is for women only. Men may stand nearby and look respectful.","Iduna est réservée aux femmes. Les hommes peuvent rester à côté, l'air respectueux."
+ARCH_IDUNA_SISTER,Woman of Iduna,Femme d'Iduna
+DLG_ADAEZE_1,"I am a woman of Iduna. You would not understand. You are not a woman.","Je suis une femme d'Iduna. Vous ne comprendriez pas. Vous n'êtes pas une femme."
+DLG_ADAEZE_2,"The Reverend has his church. I have the pavement beside it. Iduna is patient.","Le révérend a son église. Moi j'ai le trottoir d'à côté. Iduna est patiente."
+DLG_ADAEZE_3,"Iduna forbids nothing. She just looks at you until you stop.","Iduna n'interdit rien. Elle vous regarde jusqu'à ce que vous arrêtiez."
+DLG_ADAEZE_F,"If your saloon ever opens a ladies' night, Iduna will send me. Officially.","Si votre saloon fait un jour une soirée dames, Iduna m'enverra. Officiellement."
