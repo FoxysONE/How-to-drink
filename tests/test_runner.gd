@@ -3162,6 +3162,10 @@ func test_mine() -> void:
 	if mine == null:
 		w.queue_free()
 		return
+	var cart := mine.get_node_or_null("RollingCart") as Node3D
+	var cart_was := cart.position if cart else Vector3.ZERO
+	await _frames(40)
+	check(cart != null and cart.position.distance_to(cart_was) > 0.05, "a mine cart rolls on the rails")
 	var space := w.get_world_3d().direct_space_state
 	var floor_ok := true
 	var roof_ok := true

@@ -145,13 +145,25 @@ func _carts() -> void:
 	var path := rail_path()
 	_cart("mine_cart_gold", Vector3(0, 0, -3.4), 0.0)
 	_cart("mine_cart_gold", Vector3(0, 0, 8.9), 0.0) # in the chamber, under the lanterns
-	var curve: Transform3D = path[path.size() - 3]
-	_cart("mine_cart_coal", curve.origin, curve.basis.get_euler().y)
+	_roll(_cart("mine_cart_coal", path[path.size() - 1].origin, path[path.size() - 1].basis.get_euler().y), path.slice(path.size() - 9))
 	_cart("mine_cart", Vector3(5.2, -0.12, -9.6), 0.5) # off the rails by the shack
 
 
-func _cart(model: String, p: Vector3, yaw: float) -> void:
-	world._prop(model, p, yaw, Vector3(1.1, 1.15, 1.5), self)
+func _cart(model: String, p: Vector3, yaw: float) -> StaticBody3D:
+	return world._prop(model, p, yaw, Vector3(1.1, 1.15, 1.5), self)
+
+
+## The coal cart rolls out along the curve to the sorting shelter, waits, rolls back, forever (owner: "moving mine carts").
+func _roll(cart: StaticBody3D, track: Array[Transform3D]) -> void:
+	cart.name = "RollingCart"
+	var tw := cart.create_tween().set_loops()
+	var back := track.duplicate()
+	back.reverse()
+	for leg: Array in [track, back]:
+		for t: Transform3D in leg:
+			tw.tween_property(cart, "position", t.origin, 0.9)
+			tw.parallel().tween_property(cart, "rotation:y", t.basis.get_euler().y, 0.9)
+		tw.tween_interval(3.0)
 
 
 func _props() -> void:
