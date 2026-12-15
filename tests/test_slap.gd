@@ -30,9 +30,9 @@ func run(runner: Node) -> void:
 	c.global_position = Vector3(0.3, 0.0, -3.3)
 	c.state = Customer.State.WAITING_SEAT
 	await r._frames(2)
-	# the hand must be free
-	p.set_held("broom")
-	check(not p.slap.swing(), "no slap with a tool in hand")
+	# a glass in hand: no slap
+	p.set_held("sarsaparilla")
+	check(not p.slap.swing(), "no slap with a glass in hand")
 	p.set_held("")
 	await r._frames(2)
 	check(p.slap.target_in_reach() == c, "the person in front is in reach")
@@ -66,6 +66,17 @@ func run(runner: Node) -> void:
 	Slap.hit(c, Vector3.FORWARD)
 	check(Slap.hits(c) == 1 and not Slap.is_out(c), "a slap long after the last one starts the count again")
 	check(not Slap.slappable(w.horse) if w.horse else true, "animals are not slapped")
+	# a tool out: the slap key puts it away and slaps (owner 2026-12-15)
+	await r._until(func() -> bool: return p.slap._cool <= 0.0, 120)
+	c.set_physics_process(false) # got up and would wander off
+	c.global_position = Vector3(0.3, 0.0, -3.3)
+	var before := Slap.hits(c)
+	await r._frames(2)
+	p.hotbar.select(p.hotbar.order.find("broom") + 1)
+	check(p.held == "broom", "the broom is out")
+	check(p.slap.swing() and p.held == "", "with a tool out, the slap key puts it away and swings")
+	await r._until(func() -> bool: return p.slap._t < 0.0, 120)
+	check(Slap.hits(c) == before + 1, "and that slap lands too")
 	w.queue_free()
 	await r._frames(2)
 	Game.reset_new_game()

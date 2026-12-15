@@ -40,7 +40,11 @@ func _ready() -> void:
 
 ## The slap key: starts a swing when the hand is free. Returns true when a swing started.
 func swing() -> bool:
-	if _cool > 0.0 or player.held != "" or player.mount or player.activity != null:
+	if _cool > 0.0 or player.mount or player.activity != null:
+		return false
+	if Hotbar.has_tool(player.held) and player.hotbar: # a tool out (owner 2026-12-15): put it away, then slap
+		player.hotbar.select(0)
+	if player.held != "": # a glass in hand: no
 		return false
 	_t = 0.0
 	_cool = COOLDOWN

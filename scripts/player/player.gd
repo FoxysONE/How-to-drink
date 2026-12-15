@@ -118,6 +118,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		camera.rotation.x = _pitch
 	elif Game.build_active:
 		return
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT \
+			and event.is_pressed() and held == "" and slap.target_in_reach() != null:
+		slap.swing() # owner 2026-12-15: empty hand + left click on a person slaps (E still talks / serves)
 	elif event.is_action_pressed("interact"):
 		_kick = 1.0
 		if target and target.has_method("interact") and target.get_prompt(self) != "":
