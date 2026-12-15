@@ -39,6 +39,12 @@ static func open(ui: GameUI) -> void:
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			l.custom_minimum_size.x = 480
 			box.add_child(l)
+	if Game.story_flag("iduna_quest"): # Sister Adaeze's recruitment
+		box.add_child(UITheme.overline(_t("IDUNA_TITLE"), UITheme.GOLD))
+		var n := mini(Game.iduna_count(), Game.IDUNA_MEN)
+		var done := Game.story_flag("iduna_done")
+		_line(box, ("[x] " if n >= Game.IDUNA_MEN else "[ ] ") + _t("IDUNA_STEP_MEN") % [n, Game.IDUNA_MEN], UITheme.SAGE if n >= Game.IDUNA_MEN else UITheme.CREAM)
+		_line(box, ("[x] " if done else "[ ] ") + _t("IDUNA_STEP_BACK"), UITheme.SAGE if done else UITheme.CREAM)
 	if not Game.story.payments.is_empty():
 		box.add_child(UITheme.overline(_t("JOURNAL_PAYMENTS"), UITheme.GOLD))
 		add_payments(box)

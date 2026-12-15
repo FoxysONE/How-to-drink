@@ -1782,6 +1782,13 @@ func test_duel() -> void:
 	check(Duel.outcome(4.0 + 0.5 + d, 4.0, 4.0 + 0.45) == "lose", "duel: slower than the challenger loses")
 	check(Duel.outcome(3.5 + d, 4.0, 4.6) == "foul", "duel: drawing before the signal is a foul")
 	check(Duel.outcome(-1.0, 4.0, 4.6) == "lose", "duel: never drawing loses")
+	var kept := Game.arsenal
+	Game.arsenal = {}
+	check(GunStock.draw_time() == Duel.DRAW_TIME and GunStock.raid_bonus() == 0.0, "no gun of your own: borrowed draw, no raid bonus")
+	Game.arsenal = {"schofield": 1, "redhawk": 1, "coach_gun": 1}
+	check(GunStock.best_revolver() == "redhawk" and GunStock.draw_time() < Duel.DRAW_TIME and GunStock.raid_bonus() > 0.0, "bought guns: fastest revolver in duels, long gun buys raid time")
+	check(Duel.outcome(4.05 + 0.13, 4.0, 4.6, 0.13) == "win" and Duel.outcome(3.95 + 0.13, 4.0, 4.6, 0.13) == "foul", "a faster draw still fouls before the signal")
+	Game.arsenal = kept
 	for k: String in ["OPT_DUEL", "DUEL_DRAW", "INTRO_1", "PROMPT_LASSO"]:
 		check(TranslationServer.translate(k) != k, "string %s exists" % k)
 	for snd: String in ["music_lonely_cowboy", "music_duel", "music_intro", "voice_best_shot", "gun_unholster", "gunshot", "lasso", "boot_1", "boot_6"]:

@@ -24,6 +24,7 @@ var _draw_at := 0.0 ## seconds since the standoff began
 var _t := 0.0
 var _music: AudioStreamPlayer
 var _gun: Node3D ## player's view model
+var _draw_time := GunStock.draw_time() ## the best revolver owned draws faster
 var _player_fires_at := -1.0
 
 
@@ -38,8 +39,8 @@ static func start(w: SaloonWorld, c: Node3D) -> Duel:
 
 ## Pure duel rule, kept testable: who fires first, and a draw before the signal is a foul.
 ## Returns "win", "lose" or "foul".
-static func outcome(player_shot: float, draw_at: float, opponent_shot: float) -> String:
-	if player_shot >= 0.0 and player_shot - DRAW_TIME < draw_at:
+static func outcome(player_shot: float, draw_at: float, opponent_shot: float, draw := DRAW_TIME) -> String:
+	if player_shot >= 0.0 and player_shot - draw < draw_at:
 		return "foul"
 	if player_shot >= 0.0 and player_shot <= opponent_shot:
 		return "win"
@@ -85,7 +86,7 @@ func run() -> void:
 	say("")
 	_aim(P_SPOT + Vector3(0, EYE, 0), O_SPOT + Vector3(0, 1.3, 0))
 	cam.fov = 48.0
-	_gun = load("res://assets/models/%s.glb" % PLAYER_WEAPON).instantiate()
+	_gun = load("res://assets/models/%s.glb" % GunStock.duel_model()).instantiate()
 	cam.add_child(_gun)
 	_gun.position = Vector3(0.2, -0.7, -0.62) # below the frame until drawn
 	_gun.rotation = Vector3(-0.12, 0.08, 0.0) # barrel towards the centre of the frame
@@ -112,7 +113,7 @@ func _process(delta: float) -> void:
 		shout(tr("DUEL_DRAW"), UITheme.GOLD)
 	var opp_shot := _draw_at + reaction
 	if _player_fires_at >= 0.0 and _t >= _player_fires_at:
-		_resolve(outcome(_player_fires_at, _draw_at, opp_shot))
+		_resolve(outcome(_player_fires_at, _draw_at, opp_shot, _draw_time))
 	elif phase == Phase.DRAW:
 		var gun: Node3D = opponent.find_child("Gun", true, false)
 		if _t >= opp_shot - 0.25 and not gun.visible:
@@ -126,10 +127,10 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if phase in [Phase.STANDOFF, Phase.DRAW] and _player_fires_at < 0.0 and event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
-		_player_fires_at = _t + DRAW_TIME
+		_player_fires_at = _t + _draw_time
 		Game.sfx("gun_unholster", null, -2.0)
 		var tw := _gun.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.tween_property(_gun, "position", Vector3(0.18, -0.2, -0.66), DRAW_TIME * 0.9)
+		tw.tween_property(_gun, "position", Vector3(0.18, -0.2, -0.66), _draw_time * 0.9)
 
 
 func _resolve(result: String) -> void:

@@ -13,7 +13,7 @@ const OUT_TAGS := {"served": "RAID_TAG_BREAK", "roped": "RAID_TAG_ROPED", "faint
 
 var world: SaloonWorld
 var raiders: Array[Raider] = []
-var time_left := Story.RAID_TIME
+var time_left := Story.RAID_TIME + GunStock.raid_bonus() ## a long gun owned buys time
 var dog_used := false
 var sheriff_in := -1.0 ## seconds until Amos shows up, < 0 = not called
 var done := false

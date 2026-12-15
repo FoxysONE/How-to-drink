@@ -2157,3 +2157,8 @@ IDUNA_MAN_5,"I have been practising a curtsy for years in secret. This is my mom
 IDUNA_MAN_AMBROSE,"...Iduna. Chose. Me. ...Do not tell the Lord. I will just go and look. From the pavement.","...Iduna. M'a. Choisi. ...Ne le dites pas au Seigneur. Je vais juste aller voir. Depuis le trottoir."
 NOTE_IDUNA_COUNT,%s believes Iduna has chosen him (%d/%d).,%s croit qu'Iduna l'a choisi (%d/%d).
 NOTE_IDUNA_DONE,Iduna refused every man you sent. Adaeze is delighted: +$%d.,Iduna a refusé tous les hommes envoyés. Adaeze est ravie : +%d $.
+IDUNA_TITLE,Iduna's recruitment,Le recrutement d'Iduna
+IDUNA_STEP_MEN,Tell men Iduna has chosen them (%d/%d),Dire à des hommes qu'Iduna les a choisis (%d/%d)
+IDUNA_STEP_BACK,Go back to Sister Adaeze by the church,Retourner voir Sœur Adaeze près de l'église
+GUN_PERK_DRAW,Duels: draws in %.2f s (the borrowed gun: 0.20 s). Your fastest revolver is the one you use.,Duels : dégaine en %.2f s (l'arme prêtée : 0,20 s). Vous utilisez votre revolver le plus rapide.
+GUN_PERK_RAID,"Monday raiders: on the bar, it makes the gang dither (+%d s on the clock).","Braqueurs du lundi : posée sur le comptoir, elle fait hésiter la bande (+%d s au chrono)."

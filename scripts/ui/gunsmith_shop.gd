@@ -118,6 +118,11 @@ static func _detail(panel: PanelContainer, id: String, again: Callable) -> void:
 	v.add_child(UITheme.heading(Services._t("GUN_" + id.to_upper())))
 	var desc := UITheme.muted(Services._t("GUN_%s_DESC" % id.to_upper()), UITheme.FS_SMALL)
 	v.add_child(desc)
+	var kind: String = GunStock.ITEMS[id].kind
+	if kind != "ammo": # what it does for the owner (GunStock.draw_time / raid_bonus)
+		var perk := Services._t("GUN_PERK_DRAW") % float(GunStock.ITEMS[id].draw) if kind == "revolver" \
+			else Services._t("GUN_PERK_RAID") % int(GunStock.RAID_LONG_GUN_BONUS)
+		v.add_child(UITheme.label(perk, UITheme.FS_SMALL, UITheme.SAGE))
 	var have := int(Game.arsenal.get(id, 0))
 	var ammo := GunStock.is_ammo(id)
 	if ammo and have > 0:
