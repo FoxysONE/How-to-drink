@@ -13,6 +13,7 @@ var _guide: Label
 var _guide_card: Control
 var _phase: Label
 var _phase_chip: PanelContainer
+var _smell_chip: PanelContainer ## the weed garden's smell (Game.smell), shown once the garden is bought
 var _goals: VBoxContainer
 var _event_label: Label
 var _prompt: HBoxContainer
@@ -101,6 +102,11 @@ func _process(_delta: float) -> void:
 	_guide.text = g_text
 	_day.text = "%s %s  -  %s" % [tr("WEEKDAY_%d" % Story.weekday(Game.day)), tr("HUD_DAY") % Game.day, Game.clock_text()]
 	_level.text = tr("PROG_LEVEL") % Game.level()
+	_smell_chip.visible = Game.upgrade_level("garden") > 0
+	if _smell_chip.visible:
+		var sl := _smell_chip.get_child(0) as Label
+		sl.text = tr("HUD_SMELL") % int(Game.smell)
+		sl.add_theme_color_override("font_color", UITheme.BRICK if Game.smell >= Game.SMELL_CHECK else UITheme.SAGE)
 	var goals := Game.day_goals()
 	for i in 4:
 		_goals.get_child(i + 1).visible = i < goals.size()
@@ -170,6 +176,8 @@ func _build_hud() -> void:
 	_phase_chip = UITheme.chip("", UITheme.SAGE)
 	_phase = _phase_chip.get_child(0)
 	info.add_child(_phase_chip)
+	_smell_chip = UITheme.chip("", UITheme.SAGE)
+	info.add_child(_smell_chip)
 
 	var goals_card := PanelContainer.new()
 	goals_card.theme_type_variation = &"HudPanel"

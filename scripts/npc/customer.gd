@@ -585,6 +585,7 @@ func smoke_sold(item: String) -> void:
 		smoking.queue_free()
 	smoking = NpcSmoke.give(self, item)
 	if item == "joint":
+		Game.joint_sold(price + tip)
 		get_stoned()
 
 

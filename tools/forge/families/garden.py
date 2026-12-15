@@ -129,3 +129,41 @@ def seed_packet():
     p.add("box", "weed", (0, 0.007, 0.015), (0.06, 0.002, 0.03), bevel=-1)
     p.add("box", "paper", (0, -0.004, 0.056), (0.07, 0.006, 0.02), rot=(0.4, 0, 0), bevel=-1)
     p.build()
+
+
+@asset(family="garden", budget=900)
+def palisade():
+    """Tall stake palisade panel 2.12 m wide, 2.4 m high (the garden_hide upgrade, level 1): sharpened stakes
+    bound by two rails on the inside (-Y). Origin: bottom centre, panel in the XZ plane like the fence."""
+    p = Part("palisade")
+    r = random.Random(12)
+    n = 9
+    for i in range(n):
+        x = -1.06 + (i + 0.5) * 2.12 / n
+        h = 2.25 + r.uniform(-0.08, 0.1)
+        p.add("cyl", "wood_dark" if i % 3 == 1 else "wood_pale", (x, 0, h / 2), (0.23, 0.2, h), seg=6)
+        p.add("cone", "wood_pale", (x, 0, h + 0.1), (0.23, 0.2, 0.22), seg=6)
+    for z in (0.5, 1.8):
+        p.add("box", "wood_dark", (0, -0.14, z), (2.12, 0.06, 0.12))
+    p.build()
+
+
+@asset(family="garden", budget=700)
+def corn_stalk():
+    """A corn stalk 2.1 m: a segmented stem, long arching leaves, a cob in its husk, a tassel on top."""
+    p = Part("corn_stalk")
+    r = random.Random(21)
+    p.add("cyl", "cactus", (0, 0, 1.0), (0.05, 0.05, 2.0), seg=5, taper=0.6)
+    for k in range(7):
+        z = 0.3 + k * 0.24
+        yaw = k * 2.4 + r.uniform(-0.3, 0.3)
+        L = 0.75 - k * 0.05
+        t = 1.0 + r.uniform(-0.15, 0.2)
+        d = (math.sin(t) * math.cos(yaw), math.sin(t) * math.sin(yaw), math.cos(t))
+        p.add("box", "leaf", (d[0] * L / 2, d[1] * L / 2, z + d[2] * L / 2), (0.004, 0.07, L), rot=(0, t, yaw), bevel=-1)
+    p.add("sphere", "hay", (0.08, 0, 1.15), (0.08, 0.08, 0.26), rot=(0, 0.35, 0), sub=1)
+    p.add("cone", "leaf", (0.08, 0, 1.0), (0.1, 0.1, 0.2), rot=(0, 0.35, 0), seg=5)
+    for k in range(5):
+        a = k * math.tau / 5
+        p.add("box", "dry", (math.cos(a) * 0.05, math.sin(a) * 0.05, 2.08), (0.008, 0.008, 0.22), rot=(math.cos(a) * 0.5, math.sin(a) * 0.5, 0), bevel=-1)
+    p.build()

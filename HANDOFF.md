@@ -72,6 +72,13 @@
 
 **Saloon exterior (2026-12-11):** `saloon_exterior` (`tools/forge/families/saloon_exterior.py`), placed by `SaloonWorld._build_saloon` like the old facade (origin, rot PI, Godot x = -Blender x). Its ground-floor holes copy SALOON_WINDOWS and the door: change both together. Step 2 done 2026-12-13: `SaloonUpstairs` (rooms in `SaloonUpstairs.ROOMS`, `STAIR_BLOCK`, `VOID`; old layouts fitted by `Game.fit_layout_to_upstairs`).
 
+## 2026-12-15 (8) - Weed garden lot C
+
+- Game: DOC_DAY, smell / joints_sold / weed_deal / amos_day / amos_report / doc_gift; smell_night, amos_due (static), amos_search, joint_sold (called by Customer on a joint sale), weed_answer, take_doc_gift. Saved as "weed_town", in NET_KEYS.
+- GardenYard: _fences (child 0 fence, 1 palisade, 2 collision), _corn multimesh, doc / amos / vander Interactables shown by _process; talk_doc / talk_amos / talk_vander use TalkView.
+- Upgrade "garden_hide" (2 levels); "garden" locked until day 3 (UPG_AFTER_DOC).
+- Next: back door, playtest the balance (smell numbers in Game constants).
+
 ## World visibility by distance
 
 - Floating world text uses `Visuals.fade_at_distance`. `Interiors.furnish` keeps room structure visible and applies the distance fade to furnishings. The `OmniLight3D` distance fade handles the interior lights.

@@ -2212,7 +2212,7 @@ PROMPT_BED_THIRSTY,"%s is thirsty! (day %s) Fetch the bucket","%s a soif ! (jour
 PROMPT_WATER,Water %s,Arroser : %s
 PROMPT_TAKE_BUCKET,Take the bucket,Prendre le seau
 PROMPT_PUT_BUCKET,Put the bucket back,Reposer le seau
-PROMPT_RACK,"Drying rack: %d drying, %d dry weed","Séchoir : %d en train de sécher, %d de beuh sèche"
+PROMPT_RACK,"Drying rack: %d drying, %d dry weed. Smell: %d %%","Séchoir : %d en train de sécher, %d de beuh sèche. Odeur : %d %%"
 PROMPT_ROLL,Roll a joint (%d left),Rouler un joint (reste %d)
 PROMPT_ROLL_NONE,No dry weed: harvest and wait a night,Pas de beuh sèche : récolte et attends une nuit
 NOTE_WATERED,Watered. It will grow tonight.,Arrosé. Ça poussera cette nuit.
@@ -2223,3 +2223,33 @@ SAY_STONED_1,"Whoa. The bar is breathing.","Ouah. Le bar respire."
 SAY_STONED_2,"I love this saloon. I love you all.","J'adore ce saloon. Je vous aime tous."
 SAY_STONED_3,"What if horses... drank us?","Et si les chevaux... nous buvaient ?"
 SAY_MUNCHIES,"Say... one more. And something to chew.","Dis... encore un. Et un truc à grignoter."
+UPG_HIDE,Hide the garden,Cacher le jardin
+UPG_HIDE_DESC,"Level 1: a tall stake palisade around the yard. Level 2: rows of corn. The garden smells less and Amos finds less.","Niveau 1 : une haute palissade autour de la cour. Niveau 2 : des rangées de maïs. Le jardin sent moins fort et Amos trouve moins de plants."
+UPG_AFTER_DOC,When Doc Hempley comes (day 3),À l'arrivée de Doc Hempley (jour 3)
+UPG_NEED_GARDEN,Needs the weed garden,Il faut le jardin de beuh
+HUD_SMELL,SMELL %d%%,ODEUR %d%%
+DOC_NAME,Doc Hempley,Doc Hempley
+DOC_ROLE,Travelling remedy man,Marchand de remèdes ambulant
+DOC_HELLO_1,"Doc Hempley, purveyor of remedies. My wagon smells of the future, friend.","Doc Hempley, marchand de remèdes. Mon chariot sent l'avenir, l'ami."
+DOC_HELLO_2,"Grow my herb behind your saloon. It soothes the nerves and empties the purse. Ask your ledger for a garden.","Fais pousser mon herbe derrière ton saloon. Ça calme les nerfs et ça vide les bourses. Demande un jardin à ton registre."
+DOC_TIP_1,"Water once a day. Twice is vanity.","Arrose une fois par jour. Deux fois, c'est de la vanité."
+DOC_TIP_2,"Sheriff Kush is slow, but she pays for the wait.","La Kush du Shérif est lente, mais elle paie l'attente."
+DOC_TIP_3,"Smell is the enemy. A palisade, some corn, and the law sees nothing.","L'odeur, c'est l'ennemi. Une palissade, un peu de maïs, et la loi ne voit rien."
+DOC_TIP_4,"A man who smokes forgets to fight. A man who smokes remembers he is hungry.","Un homme qui fume oublie de se battre. Un homme qui fume se souvient qu'il a faim."
+DOC_TIP_5,"Two dry nights and a plant gives up. Like a husband.","Deux nuits sans eau et le plant abandonne. Comme un mari."
+OPT_DOC_GIFT,Your free packet?,Ton sachet gratuit ?
+OPT_DOC_BYE,Goodbye,Au revoir
+AMOS_NAME,Amos Calloway,Amos Calloway
+AMOS_ROLE,Sheriff,Shérif
+AMOS_GARDEN_1,"Folks say it smells funny back here. I'm not saying it's illegal. I'm saying it smells.","Les gens disent que ça sent bizarre par ici. Je ne dis pas que c'est illégal. Je dis que ça sent."
+AMOS_GARDEN_2,"I took %d plants for analysis. And %d $ for the nuisance. Analysis may take a while.","J'ai pris %d plants pour analyse. Et %d $ pour la nuisance. L'analyse risque de prendre du temps."
+NOTE_AMOS_SEARCH,"Amos searched the garden this morning: %d plants taken, %d $ fine.","Amos a fouillé le jardin ce matin : %d plants saisis, %d $ d'amende."
+VANDER_WEED_ROLE,The mayor,Le maire
+NOTE_VANDER_WEED,Mayor Vandermolen is waiting for you behind the saloon.,Le maire Vandermolen t'attend derrière le saloon.
+VANDER_WEED_1,"A remedy, they tell me. Every remedy in Dusty Spur is a little bit mine.","Un remède, paraît-il. Chaque remède de Dusty Spur m'appartient un petit peu."
+VANDER_WEED_2,"%d percent of every joint, and our good sheriff will have a cold. A long one.","%d pour cent de chaque joint, et notre bon shérif sera enrhumé. Longtemps."
+OPT_WEED_PAY,Pay him (%d%% of every joint),Le payer (%d %% de chaque joint)
+OPT_WEED_REFUSE,Refuse,Refuser
+NOTE_WEED_PAID,Vandermolen takes his cut. Amos will not come sniffing any more.,Vandermolen prend sa part. Amos ne viendra plus renifler.
+NOTE_WEED_REFUSED,"Vandermolen smiles. Amos will come by more often.","Vandermolen sourit. Amos passera plus souvent."
+NOTE_DOC_ARRIVED,Doc Hempley parked his wagon of remedies behind the saloon.,Doc Hempley a garé son chariot de remèdes derrière le saloon.

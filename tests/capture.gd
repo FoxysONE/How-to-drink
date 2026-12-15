@@ -104,6 +104,20 @@ func _ready() -> void:
 		await _cam_shot("top", Vector3(0, 30, -14), Vector3(0, 0, -26))
 		await _cam_shot("yard", Vector3(7, 3.2, -18.5), Vector3(-1, 0.5, -26))
 		await _cam_shot("plants", Vector3(-2, 1.7, -20.5), Vector3(0, 0.4, -24))
+		world.ui.close_modal() # a lost window focus opens the pause menu
+		get_tree().paused = false
+		Game.day = Game.DOC_DAY
+		Game.amos_day = Game.day
+		Game.weed_deal = "offer"
+		Game.upgrades["garden_hide"] = 1
+		Game.upgrades_changed.emit()
+		await _wait(1.0)
+		await _cam_shot("palisade", Vector3(14, 4.5, -14), Vector3(0, 1, -24))
+		await _cam_shot("people", Vector3(-1.5, 1.8, -24.5), Vector3(-3.5, 1.2, -18.5))
+		Game.upgrades["garden_hide"] = 2
+		Game.upgrades_changed.emit()
+		await _wait(1.0)
+		await _cam_shot("corn", Vector3(7, 3.2, -18.5), Vector3(-1, 0.5, -26))
 		get_tree().quit()
 		return
 	if OS.get_environment("CAPTURE_ONLY") == "journal": # the journal ledger (scripts/ui/journal.gd) with quests running

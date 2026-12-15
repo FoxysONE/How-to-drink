@@ -1,3 +1,10 @@
+## 2026-12-15 (8) - Weed garden lot C
+
+- `tools/run_tests.ps1`: 2216 passed, 0 failed (exit 0). A first run had 1 failure in test_raid_world ("the clock runs out", raid not done after 3 frames); it passed on the rerun with no change, so it is a timing flake.
+- test_garden: 55 checks (19 new: Doc's day and free packet, smell by stage and hiding level, palisade/corn shown, Amos due rules, search fine and seizure, Vandermolen offer and cut, save round trip and clamping).
+- `tools/run_net_test.ps1`: NET TEST PASSED (weed_answer / take_doc_gift not covered by it).
+- Captures docs/look/garden/palisade.png, people.png, corn.png looked at. Not played by hand.
+
 ## 2026-12-15 (7) - The weed garden
 
 - Full suite: **2196 passed, 0 failed** (exit 0). New tests/test_garden.gd (36 checks: beds per level, plant / water / overnight growth / dry death / harvest / rack / roll, save sanitizing, the yard in the world, a joint smoked to red eyes, a customer sold a joint then the munchies, the share of customers asking). test_smoking now loops over the bar tobacco only.

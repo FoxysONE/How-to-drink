@@ -1627,6 +1627,23 @@
   ],
   "within_budget": true
  },
+ "corn_stalk": {
+  "family": "garden",
+  "tris": 188,
+  "budget": 700,
+  "size_m": [
+   1.153,
+   2.179,
+   1.064
+  ],
+  "materials": [
+   "cactus",
+   "dry",
+   "hay",
+   "leaf"
+  ],
+  "within_budget": true
+ },
  "counter": {
   "family": "legacy",
   "tris": 216,
@@ -3817,6 +3834,21 @@
   "materials": [
    "brass",
    "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "palisade": {
+  "family": "garden",
+  "tris": 358,
+  "budget": 900,
+  "size_m": [
+   2.12,
+   2.526,
+   0.27
+  ],
+  "materials": [
+   "wood_dark",
+   "wood_pale"
   ],
   "within_budget": true
  },

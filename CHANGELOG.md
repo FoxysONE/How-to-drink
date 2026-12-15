@@ -1,3 +1,12 @@
+## 2026-12-15 (8) - The weed garden, lot C: the town notices
+
+- Doc Hempley, a travelling remedy man, parks his wagon behind the saloon on day 3: the garden upgrade opens then, and his first seed packet is free. Talk to him again for growing tips.
+- Smell gauge (HUD chip "ODEUR %", also on the drying rack): growing plants add to it every night (sprout 1, young 3, ripe 5), each joint sold adds 2; 60 % of it is still there the next morning.
+- Sheriff Amos: from 35 % smell he may search the yard in the morning (30 % chance, more with a stronger smell): 25 $ fine and the ripest plants "taken for analysis". He stays in the yard that day to explain himself.
+- New upgrade "Hide the garden" (120 / 200 $): level 1 a tall stake palisade (smell x0.6, Amos takes a third), level 2 rows of corn (smell x0.3, Amos finds nothing to take). New models palisade and corn_stalk.
+- After 6 joints sold, Mayor Vandermolen waits in the yard: pay him 30 % of every joint and Amos never comes; refuse and Amos comes half again as often.
+- Saved (weed_town) and synced in co-op; weed_answer and take_doc_gift go through the host.
+
 ## 2026-12-15 (7) - The weed garden (lot A + B)
 
 - New upgrade "Weed garden" (150 / 230 / 340 $): a fenced yard behind the saloon, open at both front corners, with 4 raised beds per level (12 max), three seed sacks, the trough and its bucket, a drying rack and a rolling table.

@@ -21,6 +21,10 @@ const RACK := Vector3(4.2, 0, -28.6)
 const TABLE := Vector3(-4.2, 0, -28.6)
 const STAGE_MODEL := {"sprout": "weed_sprout", "young": "weed_young", "ready": "weed_mature", "dead": "weed_wilted"}
 const STRAIN_SCALE := {"desert": 1.1, "cactus": 1.3, "sheriff": 1.55} ## the Kush grows tallest
+const DOC_SPOT := Vector3(-8.9, 0, -18.2)   ## outside the fence, front-left corner, by his wagon
+const DOC_WAGON := Vector3(-11.6, 0, -21.0)
+const AMOS_SPOT := Vector3(0.0, 0, -18.9)    ## in the front path of the yard, sniffing
+const VANDER_SPOT := Vector3(2.4, 0, -18.7)
 const SOIL_DRY := Color("8a6448")
 const SOIL_WET := Color("4a3022")
 
@@ -31,6 +35,12 @@ var _plants: Array = [] ## the plant model on each bed (or null)
 var _bundles: Node3D
 var _last := ""
 var _poll := 0.0
+var _fences: Array[StaticBody3D] = []
+var _corn: MultiMeshInstance3D
+var doc: Interactable      ## Doc Hempley by his wagon (from Game.DOC_DAY)
+var amos: Interactable     ## Sheriff Amos, the morning he searched the yard
+var vander: Interactable   ## Mayor Vandermolen while his offer waits (Game.weed_deal "offer")
+var _doc_line := 0
 
 
 static func build(w: SaloonWorld) -> GardenYard:
@@ -38,6 +48,7 @@ static func build(w: SaloonWorld) -> GardenYard:
 	y.name = "GardenYard"
 	y.world = w
 	w.add_child(y)
+	y._people()
 	y.refresh()
 	Game.upgrades_changed.connect(y.refresh)
 	return y
@@ -54,16 +65,25 @@ func refresh() -> void:
 		var on := i < n
 		_beds[i].visible = on
 		_beds[i].collision_layer = 1 | 8 if on else 0
+	var hide := Game.upgrade_level("garden_hide")
+	for f in _fences: # level 1: the low rail fence becomes a tall stake palisade
+		f.get_child(0).visible = hide < 1
+		f.get_child(1).visible = hide >= 1
+		(f.get_child(2).shape as BoxShape3D).size.y = 2.5 if hide >= 1 else 1.2
+		f.get_child(2).position.y = 1.25 if hide >= 1 else 0.6
+	_corn.visible = hide >= 2
 	_sync()
 
 
 func _process(delta: float) -> void:
-	if not built:
-		return
 	_poll -= delta
 	if _poll <= 0.0: # the garden changes a few times a minute at most: a cheap look twice a second
 		_poll = 0.5
-		_sync()
+		_show(doc, Game.day >= Game.DOC_DAY)
+		_show(amos, Game.amos_day == Game.day and Game.amos_day > 0)
+		_show(vander, Game.weed_deal == "offer")
+		if built:
+			_sync()
 
 
 ## Plants, soil and rack follow Game's state (any change, from this machine or the co-op host).
@@ -103,6 +123,7 @@ func _build() -> void:
 	_trough()
 	_rack()
 	_table()
+	_corn_rows()
 
 
 func _fence() -> void:
@@ -118,7 +139,9 @@ func _fence_piece(p: Vector3, yaw: float) -> void:
 	body.position = p
 	body.rotation.y = yaw
 	add_child(body)
-	world._inst("fence", Vector3.ZERO, 0.0, body)
+	world._inst("fence", Vector3.ZERO, 0.0, body) # child 0: the low fence
+	world._inst("palisade", Vector3.ZERO, 0.0, body).visible = false # child 1: the garden_hide palisade
+	_fences.append(body)
 	var cs := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = Vector3(2.12, 1.2, 0.2)
@@ -193,7 +216,7 @@ func _rack() -> void:
 	if _bundles == null: # glTF may rename the part: fall back to an empty marker
 		_bundles = Node3D.new()
 		m.add_child(_bundles)
-	r.prompt_fn = func(_p: Player) -> String: return tr("PROMPT_RACK") % [Game.weed_wet, Game.weed]
+	r.prompt_fn = func(_p: Player) -> String: return tr("PROMPT_RACK") % [Game.weed_wet, Game.weed, int(Game.smell)]
 
 
 func _table() -> void:
@@ -223,6 +246,102 @@ static func debug_fill(w: SaloonWorld) -> void:
 	Game.upgrades_changed.emit()
 	if w.garden:
 		w.garden.refresh()
+
+
+## garden_hide level 2: rows of corn along the inside of the fence (sides and back), the beds hidden from the street.
+func _corn_rows() -> void:
+	var xf: Array[Transform3D] = []
+	var r := RandomNumberGenerator.new()
+	r.seed = 77
+	var spots: Array[Vector3] = []
+	for k in 16:
+		spots.append(Vector3(-6.85, 0, -19.0 - k * 0.68))
+		spots.append(Vector3(6.85, 0, -19.0 - k * 0.68))
+	for k in 20:
+		spots.append(Vector3(-6.5 + k * 0.68, 0, -29.75))
+	for s in spots:
+		var b := Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3.ONE * r.randf_range(0.85, 1.15))
+		xf.append(Transform3D(b, s + Vector3(r.randf_range(-0.12, 0.12), 0, r.randf_range(-0.12, 0.12))))
+	_corn = Visuals.multimesh("corn_stalk", xf)
+	_corn.visible = false
+	add_child(_corn)
+
+
+# ---------------------------------------------------------------- people
+func _people() -> void:
+	var doc_v := CharacterVisual.make("traveler", 1872)
+	doc = _npc(doc_v, DOC_SPOT, PI / 2, "DOC_NAME", func(p: Player) -> void: talk_doc(p))
+	world._inst("town_wagon", DOC_WAGON, 0.4, self)
+	var amos_v := CharacterVisual.make("sheriff", int(Residents.get_data("amos").seed))
+	amos = _npc(amos_v, AMOS_SPOT, 0.0, "AMOS_NAME", func(_p: Player) -> void: talk_amos())
+	var v := CharacterVisual.new()
+	v.apply_look(Vandermolen.look())
+	vander = _npc(v, VANDER_SPOT, 0.0, "VANDER_NAME", func(_p: Player) -> void: talk_vander())
+	_show(doc, Game.day >= Game.DOC_DAY)
+	_show(amos, false)
+	_show(vander, false)
+
+
+func _npc(v: CharacterVisual, at: Vector3, yaw: float, name_key: String, talk: Callable) -> Interactable:
+	var it := Interactable.make(Vector3(0.8, 1.9, 0.8), Vector3(0, 0.95, 0))
+	it.position = at
+	it.rotation.y = yaw
+	add_child(it)
+	it.add_child(v)
+	it.set_meta("visual", v)
+	StoryDirector._label3d(tr(name_key), v, 2.45)
+	it.prompt_fn = func(_p: Node) -> String: return tr("PROMPT_TALK") % tr(name_key)
+	it.interacted.connect(talk)
+	return it
+
+
+static func _show(n: Interactable, on: bool) -> void:
+	if n == null or n.visible == on:
+		return
+	n.visible = on
+	n.collision_layer = 1 | 8 if on else 0
+
+
+func talk_doc(p: Player) -> void:
+	var t := TalkView.open(world.ui, doc.get_meta("visual"), tr("DOC_NAME"), tr("DOC_ROLE"), "dialogue", UITheme.SAGE)
+	if Game.upgrade_level("garden") <= 0:
+		t.lines([tr("DOC_HELLO_1"), tr("DOC_HELLO_2")])
+	else:
+		t.say(tr("DOC_TIP_%d" % (1 + _doc_line % 5)))
+		_doc_line += 1
+	var opts := []
+	if not Game.doc_gift:
+		opts.append({"text": tr("OPT_DOC_GIFT"), "call": func() -> void:
+			if _hands_free(p) and Game.take_doc_gift():
+				p.set_held("seed_desert")
+				world.ui.close_modal()
+			else:
+				t.say(tr("PROMPT_HANDS_FULL"))})
+	opts.append({"text": tr("OPT_DOC_BYE"), "call": world.ui.close_modal, "tone": "ghost"})
+	t.set_choices(opts)
+
+
+func talk_amos() -> void:
+	var t := TalkView.open(world.ui, amos.get_meta("visual"), tr("AMOS_NAME"), tr("AMOS_ROLE"), "dialogue", UITheme.AMBER)
+	var rep := Game.amos_report
+	t.lines([tr("AMOS_GARDEN_1"), tr("AMOS_GARDEN_2") % [int(rep.get("seized", 0)), int(rep.get("fine", Game.AMOS_FINE))]])
+	t.set_choices([{"text": tr("OPT_DOC_BYE"), "call": world.ui.close_modal, "tone": "ghost"}])
+
+
+func talk_vander() -> void:
+	var t := TalkView.open(world.ui, vander.get_meta("visual"), tr("VANDER_NAME"), tr("VANDER_WEED_ROLE"), "incident", UITheme.BRICK)
+	t.lines([tr("VANDER_WEED_1"), tr("VANDER_WEED_2") % int(Game.VANDER_CUT * 100)])
+	t.set_choices([
+		{"text": tr("OPT_WEED_PAY") % int(Game.VANDER_CUT * 100), "call": func() -> void:
+			Game.weed_answer("paid")
+			Game.notify(tr("NOTE_WEED_PAID"))
+			world.ui.close_modal()},
+		{"text": tr("OPT_WEED_REFUSE"), "tone": "danger", "call": func() -> void:
+			Game.weed_answer("refused")
+			Game.notify(tr("NOTE_WEED_REFUSED"))
+			world.ui.close_modal()},
+		{"text": tr("OPT_TONIC_LATER"), "call": world.ui.close_modal, "tone": "ghost"},
+	])
 
 
 # ---------------------------------------------------------------- actions (also used by the tests)

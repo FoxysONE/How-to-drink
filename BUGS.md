@@ -1,3 +1,10 @@
+## 2026-12-15 (8) - Weed garden lot C
+
+- Still no back door to the yard (see TASKS).
+- test_raid_world "the clock runs out" failed once (3 frames may be short); passed on rerun.
+- Doc Hempley stands outside the fence: behind the palisade he is only reachable from the outside corner.
+- Co-op client: Doc's gift is forwarded, but the packet appears in the client's hand only if the host still had it to give (no reply RPC).
+
 ## The weed garden (2026-12-15, 7)
 
 - Known: no back door: the yard is reached by walking around the saloon (open front corners).

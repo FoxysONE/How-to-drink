@@ -56,6 +56,7 @@ func run(runner: Node) -> void:
 	var y := w.garden
 	check(y != null and not y.built, "no yard before the upgrade")
 	Game.money = 1000
+	Game.day = Game.DOC_DAY # Doc Hempley brings the seeds on day 3 (lot C)
 	check(Game.buy_upgrade("garden") and y.built and y._beds[3].visible and not y._beds[4].visible, "the upgrade builds the yard, 4 beds open")
 	var p := w.player
 	var sack := y.get_node("Seeds_cactus") as Interactable
@@ -109,5 +110,80 @@ func run(runner: Node) -> void:
 		if Customer.roll_smoke(rr) == "joint":
 			joints += 1
 	check(joints > 30 and joints < 95, "about one customer in five asks for a joint (%d / 300)" % joints)
+	await _lot_c(w)
 	w.queue_free()
 	await r._frames(2)
+
+
+## Lot C: Doc Hempley, the smell, Amos's search, the palisade and corn, Vandermolen's cut.
+func _lot_c(w: SaloonWorld) -> void:
+	var y := w.garden
+	var p := w.player
+	Game.day = 2
+	check(Game.upgrade_lock("garden") == "UPG_AFTER_DOC", "no garden before Doc Hempley")
+	await r._frames(40)
+	check(not y.doc.visible, "no Doc before day 3")
+	Game.day = Game.DOC_DAY
+	await r._frames(40)
+	check(Game.upgrade_lock("garden") == "" and y.doc.visible, "day 3: Doc by his wagon, the garden opens")
+	p.set_held("")
+	Game.doc_gift = false
+	check(Game.take_doc_gift() and not Game.take_doc_gift(), "Doc's free packet, once")
+	# smell: plants by stage, less behind the palisade and the corn
+	Game.garden = []
+	Game.upgrades["garden"] = 3
+	for i in 4:
+		Game.garden.append({"s": "cactus", "g": 3, "w": false, "dry": 0}) # ripe: 5 each
+	Game.smell = 0.0
+	Game.upgrades.erase("garden_hide")
+	Game.smell_night()
+	check(is_equal_approx(Game.smell, 20.0), "four ripe plants: smell 20 (%.1f)" % Game.smell)
+	Game.smell = 0.0
+	Game.upgrades["garden_hide"] = 2
+	Game.smell_night()
+	check(Game.smell < 7.0, "behind the corn the garden smells much less (%.1f)" % Game.smell)
+	Game.upgrades_changed.emit()
+	await r._frames(2)
+	check(y._corn.visible and y._fences[0].get_child(1).visible and not y._fences[0].get_child(0).visible, "palisade and corn shown")
+	# Amos
+	check(not Game.amos_due(Game.SMELL_CHECK - 1.0, "", 0.0), "under the threshold Amos stays home")
+	check(Game.amos_due(60.0, "", 0.5) and not Game.amos_due(60.0, "paid", 0.0), "a strong smell brings Amos, unless the mayor is paid")
+	check(Game.amos_due(40.0, "refused", 0.6) and not Game.amos_due(40.0, "", 0.6), "refusing the mayor brings Amos more often")
+	Game.upgrades.erase("garden_hide")
+	var money := Game.money
+	Game.smell = 70.0
+	Game.amos_search()
+	var left := 0
+	for i in Game.garden.size():
+		if Game.plot_stage(Game.garden_plot(i)) != "":
+			left += 1
+	check(left == 2 and Game.money == money - Game.AMOS_FINE and Game.smell == Game.SMELL_AFTER_SEARCH, "Amos takes half the plants and fines 25 $")
+	await r._frames(40)
+	check(y.amos.visible, "Amos stands in the yard that day")
+	Game.upgrades["garden_hide"] = 2
+	Game.amos_search()
+	check(int(Game.amos_report.seized) == 0, "behind the corn Amos finds nothing to take")
+	# Vandermolen's cut
+	Game.joints_sold = Game.VANDER_SALES - 1
+	Game.weed_deal = ""
+	Game.joint_sold(16)
+	check(Game.weed_deal == "offer", "after %d joints the mayor wants his cut" % Game.VANDER_SALES)
+	await r._frames(40)
+	check(y.vander.visible, "Vandermolen waits in the yard")
+	Game.weed_answer("paid")
+	money = Game.money
+	Game.joint_sold(20)
+	check(Game.weed_deal == "paid" and Game.money == money - 6, "paid: 30 % of each joint goes to him")
+	await r._frames(40)
+	check(not y.vander.visible, "he leaves once answered")
+	# save round trip
+	Game.smell = 55.0
+	Game.weed_deal = "refused"
+	var d := Game.to_dict()
+	Game.smell = 0.0
+	Game.weed_deal = ""
+	Game.from_dict(d)
+	check(Game.smell == 55.0 and Game.weed_deal == "refused" and Game.doc_gift, "smell, deal and Doc's gift survive a save")
+	d.weed_town = {"smell": 900, "deal": "hacked"}
+	Game.from_dict(d)
+	check(Game.smell == 100.0 and Game.weed_deal == "", "a broken save is clamped")

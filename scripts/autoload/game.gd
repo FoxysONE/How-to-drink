@@ -41,6 +41,7 @@ const UPGRADES := {
 	"icebox": {"name": "UPG_ICEBOX", "desc": "UPG_ICEBOX_DESC", "costs": [340]},        ## cold drinks: +0.08 satisfaction
 	"tobacco": {"name": "UPG_TOBACCO", "desc": "UPG_TOBACCO_DESC", "costs": [180]},     ## cigars and cigarettes on the bar, sold to customers (Customer.sell_smoke)
 	"garden": {"name": "UPG_GARDEN", "desc": "UPG_GARDEN_DESC", "costs": [150, 230, 340]}, ## 4 weed beds a level behind the saloon (GardenYard)
+	"garden_hide": {"name": "UPG_HIDE", "desc": "UPG_HIDE_DESC", "costs": [120, 200]}, ## 1 tall palisade, 2 corn rows: less smell, Amos finds less
 	"homestead": {"name": "UPG_HOMESTEAD", "desc": "UPG_HOMESTEAD_DESC", "costs": [450, 650, 850, 1050, 1250], "free_play": true}, ## fund a family: one growth step sooner
 }
 const ROOM_RENT := 16        ## a night upstairs (+ 2 $ per reputation star)
@@ -281,6 +282,12 @@ func reset_new_game() -> void:
 	garden = []
 	weed_wet = 0
 	weed = 0
+	smell = 0.0
+	joints_sold = 0
+	weed_deal = ""
+	amos_day = 0
+	amos_report = {}
+	doc_gift = false
 	story = Story.fresh()
 	brewing = {}
 	orders = []
@@ -687,6 +694,103 @@ func garden_overnight() -> void:
 		plot.w = false
 	weed += weed_wet
 	weed_wet = 0
+	smell_night()
+	if day == DOC_DAY:
+		notify(tr("NOTE_DOC_ARRIVED"))
+	if amos_due(smell, weed_deal, _day_roll(7919)):
+		amos_search()
+
+
+# ---------------------------------------------------------------- lot C: the town notices
+## Doc Hempley (a charlatan with a wagon of "remedies") parks behind the saloon on DOC_DAY: the garden upgrade opens
+## and his first packet is free. The garden smells (smell, 0..100): growing plants every night (less behind the
+## garden_hide palisade and corn), every joint sold. Past SMELL_CHECK, Sheriff Amos may come and sniff around in the
+## morning: a nuisance fine and plants "taken for analysis". After VANDER_SALES joints sold, Mayor Vandermolen wants
+## his cut of the "remedy": pay (VANDER_CUT of each joint, Amos looks the other way) or refuse (Amos comes more).
+const DOC_DAY := 3
+const SMELL_STAGE := {"sprout": 1.0, "young": 3.0, "ready": 5.0}
+const SMELL_SALE := 2.0
+const SMELL_NIGHT_KEEP := 0.6 ## the share of yesterday's smell still in the air in the morning
+const SMELL_CHECK := 35.0
+const SMELL_AFTER_SEARCH := 10.0
+const AMOS_FINE := 25
+const HIDE_SMELL := [1.0, 0.6, 0.3]  ## plant smell factor per garden_hide level
+const HIDE_SEIZE := [0.5, 0.34, 0.0] ## share of the living plants Amos takes per garden_hide level
+const VANDER_SALES := 6
+const VANDER_CUT := 0.3
+var smell := 0.0
+var joints_sold := 0
+var weed_deal := "" ## "" not yet, "offer" (Vandermolen waits in the yard), "paid", "refused"
+var amos_day := 0       ## the morning Amos last searched the yard (he stands there that day)
+var amos_report := {}   ## that search: {"seized": plants, "fine": $}
+var doc_gift := false   ## Doc Hempley's free packet already given
+
+
+func _day_roll(salt: int) -> float:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash(day * salt) # the same on every machine and every reload
+	return r.randf()
+
+
+func smell_night() -> void:
+	var add := 0.0
+	for i in garden.size():
+		add += float(SMELL_STAGE.get(plot_stage(garden_plot(i)), 0.0))
+	add *= HIDE_SMELL[clampi(upgrade_level("garden_hide"), 0, 2)]
+	smell = clampf(smell * SMELL_NIGHT_KEEP + add, 0.0, 100.0)
+
+
+## Whether Amos searches the yard this morning (`roll` 0..1): never with Vandermolen's protection.
+static func amos_due(s: float, deal: String, roll: float) -> bool:
+	if deal == "paid" or s < SMELL_CHECK:
+		return false
+	var chance := clampf(0.3 + (s - SMELL_CHECK) / 40.0, 0.0, 1.0) * (1.5 if deal == "refused" else 1.0)
+	return roll < chance
+
+
+## Amos's morning search: a fine for the smell, the ripest plants taken "for analysis" (none behind the corn).
+func amos_search() -> void:
+	var living: Array = []
+	for i in garden.size():
+		var st := plot_stage(garden_plot(i))
+		if st in ["sprout", "young", "ready"]:
+			living.append(i)
+	living.sort_custom(func(a: int, b: int) -> bool: return int(garden[a].g) > int(garden[b].g))
+	var take := ceili(living.size() * float(HIDE_SEIZE[clampi(upgrade_level("garden_hide"), 0, 2)]))
+	for k in take:
+		garden[living[k]] = {}
+	pay(AMOS_FINE)
+	smell = SMELL_AFTER_SEARCH
+	amos_day = day
+	amos_report = {"seized": take, "fine": AMOS_FINE}
+	notify(tr("NOTE_AMOS_SEARCH") % [take, AMOS_FINE])
+
+
+## A joint sold at a table (Customer.smoke_sold, on the host): the saloon smells, the mayor counts, takes his cut.
+func joint_sold(paid: int) -> void:
+	joints_sold += 1
+	smell = minf(100.0, smell + SMELL_SALE)
+	if weed_deal == "paid":
+		pay(roundi(paid * VANDER_CUT))
+	elif weed_deal == "" and joints_sold >= VANDER_SALES:
+		weed_deal = "offer"
+		notify(tr("NOTE_VANDER_WEED"))
+
+
+func weed_answer(choice: String) -> void:
+	if Net.forward(&"weed_answer", [choice]): # co-op client: the host does it
+		return
+	if weed_deal == "offer" and choice in ["paid", "refused"]:
+		weed_deal = choice
+
+
+func take_doc_gift() -> bool:
+	if Net.forward(&"take_doc_gift", []): # co-op client: the host does it
+		return not doc_gift
+	if doc_gift or day < DOC_DAY:
+		return false
+	doc_gift = true
+	return true
 
 
 const SHAVE_PRICE := 3
@@ -1100,6 +1204,10 @@ func book_event(id: String) -> bool:
 
 ## Why an upgrade cannot be bought yet ("" = it can): the homestead fund waits for free play.
 func upgrade_lock(id: String) -> String:
+	if id == "garden" and day < DOC_DAY:
+		return "UPG_AFTER_DOC" # Doc Hempley brings the seeds
+	if id == "garden_hide" and upgrade_level("garden") <= 0:
+		return "UPG_NEED_GARDEN"
 	if UPGRADES[id].get("free_play", false) and String(story.get("ending", "")) == "":
 		return "UPG_AFTER_FAIR"
 	return ""
@@ -2160,7 +2268,7 @@ const NET_KEYS := ["money", "reputation", "day", "phase", "day_time", "prep_time
 	"upgrades", "staff", "stats", "reserved", "event", "containers", "licenses", "furniture", "placed", "stains", "xp",
 	"skills", "spent_points", "total_stats", "collection", "arsenal", "gear", "bank", "loan", "orders", "parcels",
 	"saloon_name", "tutorial", "clock_hold", "story", "buffs", "votes", "leaked", "mine_day", "mine_taken", "garden", "weed_wet",
-	"weed"]
+	"weed", "smell", "joints_sold", "weed_deal", "amos_day", "amos_report", "doc_gift"]
 
 
 func net_state() -> Dictionary:
@@ -2207,7 +2315,8 @@ func to_dict() -> Dictionary:
 		"upgrades": upgrades, "total_stats": total_stats, "friendship": friendship,
 		"inventory": inventory, "pantry": pantry, "containers": containers, "licenses": licenses, "bank": bank, "loan": loan,
 		"brewing": brewing, "orders": orders, "parcels": parcels,
-		"furniture": furniture, "staff": staff, "event": event, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "horse": horse, "arsenal": arsenal, "gear": gear, "stains": stains.duplicate(true), "saloon_name": saloon_name, "story": story, "mine": [mine_day, mine_taken], "garden": garden.duplicate(true), "weed": [weed_wet, weed], "saved_at": Time.get_datetime_string_from_system()}
+		"furniture": furniture, "staff": staff, "event": event, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "horse": horse, "arsenal": arsenal, "gear": gear, "stains": stains.duplicate(true), "saloon_name": saloon_name, "story": story, "mine": [mine_day, mine_taken], "garden": garden.duplicate(true), "weed": [weed_wet, weed],
+		"weed_town": {"smell": smell, "sold": joints_sold, "deal": weed_deal, "amos_day": amos_day, "doc_gift": doc_gift}, "saved_at": Time.get_datetime_string_from_system()}
 
 
 func from_dict(d: Dictionary) -> bool:
@@ -2271,6 +2380,13 @@ func from_dict(d: Dictionary) -> bool:
 	var wd: Array = d.get("weed") if d.get("weed") is Array and d.get("weed").size() == 2 else [0, 0]
 	weed_wet = clampi(int(wd[0]), 0, 999)
 	weed = clampi(int(wd[1]), 0, 999)
+	var wt: Dictionary = d.get("weed_town") if d.get("weed_town") is Dictionary else {}
+	smell = clampf(float(wt.get("smell", 0.0)), 0.0, 100.0)
+	joints_sold = maxi(0, int(wt.get("sold", 0)))
+	weed_deal = str(wt.get("deal", "")) if str(wt.get("deal", "")) in ["", "offer", "paid", "refused"] else ""
+	amos_day = maxi(0, int(wt.get("amos_day", 0)))
+	amos_report = {}
+	doc_gift = bool(wt.get("doc_gift", false))
 	loan = clampi(int(d.get("loan", 0)), 0, 10000)
 	furniture = _ids(d.get("furniture"), Furniture.ITEMS)
 	staff = _ids(d.get("staff"), STAFF)

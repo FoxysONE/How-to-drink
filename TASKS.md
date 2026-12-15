@@ -3,7 +3,8 @@
 Decisions: legal 1870 "remedy" with pressure from the mayor and Amos; the player smokes (red eyes when it's a lot); names "beuh" and "weed".
 - [x] Lot A: the yard, strains, plant / water / grow / harvest / dry / roll, save, co-op, models (tools/forge/families/garden.py).
 - [x] Lot B: joints smoked (high, red eyes) and sold (stoned customers: red eyes, calm, munchies).
-- [ ] Lot C: Doc Hempley (charlatan who brings the seeds, day 3), the "Smell" gauge and Amos's checks (fine / seized plants), high fence and corn rows, Vandermolen wants the monopoly; a back door in the saloon.
+- [x] Lot C: Doc Hempley (day 3), the Smell gauge, Amos's searches, palisade and corn, Vandermolen's cut.
+- [ ] Garden: a back door from the saloon to the yard (back wall is crowded: keg rack, crate, stage, desk; needs the exterior model's G_BACK too).
 - [ ] Owner: playtest the loop (is 2-4 days of watering fun, prices, how often customers ask).
 
 ## Owner request (2026-12-15, 6): apply the 5 art-direction ideas, Ultra by default with a graphics card

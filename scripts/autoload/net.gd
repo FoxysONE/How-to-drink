@@ -32,7 +32,7 @@ const FORWARDED := [
 	&"open_saloon", &"last_call", &"next_day", &"set_saloon_name", &"add_stain", &"scrub_stain", &"pay_installment",
 	&"repair_table", &"courier", &"record_arrival", &"pact_offer", &"pact_choice", &"mine_gold", &"gamble",
 	&"iduna_start", &"iduna_recruit", &"iduna_finish", &"buy_seed", &"garden_plant", &"garden_water", &"garden_harvest",
-	&"roll_joint",
+	&"roll_joint", &"weed_answer", &"take_doc_gift",
 ]
 
 var my_name := "Cowboy"
