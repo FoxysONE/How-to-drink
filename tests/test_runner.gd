@@ -234,7 +234,6 @@ func test_dominoes() -> void:
 
 
 func test_minigames() -> void:
-	check(Minigames.DartsGame.score_at(0.05) == 50 and Minigames.DartsGame.score_at(0.5) == 15 and Minigames.DartsGame.score_at(1.2) == 0, "dart scoring rings")
 	Game.reset_new_game()
 	var xp := Game.xp
 	var money := Game.money

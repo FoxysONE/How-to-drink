@@ -14,6 +14,11 @@ static func state(world: SaloonWorld) -> Dictionary:
 	var carrying: bool = (is_instance_valid(world.player) and world.player.held == "dirty_mugs") \
 		or (world.staff_root != null and world.staff_root.get_children().any(func(n: Node) -> bool: return n is Staff and n.carry == "dirty_mugs"))
 	var litter := 0
+	var glasses := {} # unswept shards count once per broken glass (where it broke)
+	for n: Node in world.get_tree().get_nodes_in_group(Stains.SHARDS_GROUP):
+		if n is Node3D and not n.is_queued_for_deletion() and Stains.inside((n as Node3D).global_position):
+			glasses[n.get_meta("stain_at", Vector3.ZERO)] = true
+	litter += glasses.size()
 	for n: Node in world.get_tree().get_nodes_in_group("litter"):
 		if n is Node3D and n.is_inside_tree() and not n.is_queued_for_deletion() and Stains.inside((n as Node3D).global_position):
 			litter += 1

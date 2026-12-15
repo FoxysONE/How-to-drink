@@ -251,6 +251,17 @@ func _inspection(w: SaloonWorld) -> void:
 	var rep := Inspection.report(w)
 	check(st.tables == 1 and is_equal_approx(float(st.floor), 6.0) and st.litter == 1 and rep.score == 100 - 25 - 30 - 8 and not rep.passed,
 		"the inspection reads the real saloon: a dirty table, six stains, a mug on the floor (%s -> %d)" % [st, rep.score])
+	var shards: Array[Node3D] = []
+	for i in 3: # one broken glass, three unswept shards: one more thing on the floor
+		var s := Node3D.new()
+		s.add_to_group(Stains.SHARDS_GROUP)
+		s.set_meta("stain_at", Vector3(1.0, 0.0, -7.0))
+		w.add_child(s)
+		s.global_position = Vector3(1.0 + i * 0.1, 0.02, -7.0)
+		shards.append(s)
+	check(Inspection.state(w).litter == 2, "unswept glass counts once per broken glass (%s)" % [Inspection.state(w)])
+	for s in shards:
+		s.free()
 	var list := Inspection.checklist(rep)
 	check(list.contains("[ ] ") and list.contains("[x] ") and list.contains(tr("INSPECT_OK_MUGS")), "his checklist: what is wrong, what is fine")
 	check(Inspection.tag_text(30, rep).contains(Inspection.issue_text(rep.issues[0])), "his tag names the worst item")
