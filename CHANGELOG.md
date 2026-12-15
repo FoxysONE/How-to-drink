@@ -1,3 +1,17 @@
+## 2026-12-15 (3) - Finishing the open list (owner: "finish ALL of that")
+
+- Journal: the Iduna quest has its own section. Later rewritten as two paper pages from the mockup (act and objective on the left, evidence, plans and payments with stamps on the right).
+- Confrontation with Vandermolen: letterbox bars, his portrait on paper (rendered from his 3D look), the endings as planks. Every portrait is now a live 3D bust, and the old painted portraits are no longer used.
+- Guns: each revolver has its own draw time in duels (best owned revolver used), and a long gun adds 15 s to the raid clock. The gunsmith shows the perk.
+- Hygiene inspection: unswept glass shards count against you.
+- Thrown items can be picked up again (E with an empty hand), and in co-op they fly and land on every machine.
+- Co-op: slaps on townsfolk and staff are seen by everyone.
+- Act II: Rosalie arrives on day 4 and plays the piano in the evening (customers wait longer); Sunday train party on day 6 (more customers, bigger tips); moustache contest (moustached customers pay double).
+- Tutorial: a bouncing arrow over the keg, the sign, then the first ordering customer.
+- Real poker in the card room (talk to a regular, "Poker for money"): five-card draw against the dealer, mark cards to swap, one draw, best hand wins even money.
+- Mine: the coal cart rolls along the rails to the sorting shelter and back. The vein count is saved, so a reload no longer refills it.
+- The Windows exe has the game icon. Removed the dead 2D DartsGame.
+
 ## 2026-12-15 (2) - Iduna's recruitment, a troll quest (owner request)
 
 - Sister Adaeze's bun is now a dark pinkish bordeaux (`5a1a2e`).

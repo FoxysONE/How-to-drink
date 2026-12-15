@@ -1,3 +1,12 @@
+## "Finish everything" (2026-12-15, 3)
+
+- [x] Iduna quest in the journal; bought guns useful (duel draw time, raid time); glass shards in the inspection; thrown items picked up again and synced in co-op; co-op slaps on townsfolk and staff.
+- [x] Act II: Rosalie arrives day 4 and plays the piano in the evening (patience bonus), Sunday train party (day 6), moustache contest (double price for moustaches).
+- [x] Tutorial arrow over the keg / sign / first ordering customer; exe icon (export checked).
+- [x] Journal and confrontation refits from the mockups; portraits always from the 3D look.
+- [x] Real poker (five-card draw against the dealer); a rolling mine cart; mine vein count saved.
+- [ ] Owner: playtest all of the above, then merge story/act1.
+
 ## Owner request (2026-12-15, 2): pink bun and a funny quest with Adaeze
 
 - [x] Bun in dark pink bordeaux.
@@ -15,7 +24,7 @@
 
 - [x] Drop key on the tray: one glass at a time, an empty tray is put away (tests/test_props.gd `_drop_from_tray`).
 - [ ] Owner: try it in game (throwing speed, the "poured" note on each glass).
-- [ ] Not done: picking up a thrown item from the floor; thrown items are not synced in co-op (each machine sees only its own).
+- [x] Picking up a thrown item from the floor; thrown items fly on every co-op machine (2026-12-15, 3).
 
 ## Owner request (2026-12-14): co-op check, upper floors, blood
 
@@ -24,7 +33,8 @@
 - [x] Blood particles on darts, slaps and the duel.
 - [ ] Owner: climb both stairs in game and say if anything still looks wrong (give a screenshot or the spot).
 - [ ] Owner: is the blood amount right (it is quite generous on a slap)? A fade-out needs the vertex-colour issue below solved.
-- [ ] Not synced in co-op yet: slaps on townsfolk and staff (only customers), blood stains on the floor (not done).
+- [x] Slaps on townsfolk and staff synced in co-op (2026-12-15, 3).
+- [ ] Not done: blood stains on the floor.
 
 ## Owner request (2026-12-14): a real casino downstairs
 
@@ -86,7 +96,8 @@
 - [x] Dominoes table, hitch rope, drinking, tray.
 - [x] Gunsmith, saloon cellar + secret card room, mine (from the owner's sheets).
 - [x] Round 2: hotbar, broom/stains, sipping, darts, lasso, in-world talk, map, bunting/saloon fixes, arch, stove, tumbleweed, snakes.
-- [ ] Follow-ups: stains in the day-5 hygiene inspection; led animals ignore walls; old 2D DartsGame to delete; furniture icon for the new stove; flaky test_raid_world till check; a use for bought guns (duels/raids), a real poker game for the card room, moving mine carts, save the mine vein count.
+- [x] Follow-ups (2026-12-15, 3): glass shards in the day-5 inspection (stains were already there); led animals already slide along walls; old 2D DartsGame deleted; test_raid_world till check passes again; bought guns draw faster in duels and add raid time; real poker in the card room; a rolling mine cart; mine vein count saved.
+- [ ] Furniture icon for the new stove.
 - [ ] New content after the go: gunsmith, lasso with physics, coloured snakes, liquor cellar, mine.
 
 ## Alpha 1.0 finalisation (2026-12-13)
@@ -100,8 +111,8 @@
 - [x] Playtest build (`tools/export_playtest.ps1`) and real-window check (69/69).
 - [x] Bank, barber, hotel, six houses rebuilt from the concept sheets; growth cabins swapped.
 - [ ] Owner: judge the new buildings in game (proportions of the hotel, sign colours).
-- [ ] UI refit of map, journal, ending, confrontation from the mockups.
-- [ ] Recompose the ending pictures (grey placeholder plaque in the street).
+- [x] UI refit of map, journal, ending, confrontation from the mockups (journal and confrontation 2026-12-15).
+- [x] Recompose the ending pictures (done in 8e18586, 2026-12-14).
 - [ ] Owner: first human playtest with builds/playtest/ and PLAYTEST_CHECKLIST.md; send the exported report.
 
 ## LOT 7 playtest prep (2026-12-13)
@@ -220,18 +231,18 @@
 - [x] Slice 1 "Act I playable" built on branch story/act1 (story core, director, days 1/2/3/5, Cornelius gag, Ezra's 3 payments, journal J). Free loan kept (owner decision).
 - [ ] Owner: playtest days 1-5 on story/act1 (checklist in HANDOFF.md) and judge the loan grant (150 $) vs payments; then merge.
 - [x] Slice 2: loan calibrated (150 $ + 150/450/900 $), SEIZED tables, save migration, evidence in journal, Bessie encores, navmesh for Cornelius/inspector, weekdays, weighted roll per act + catch-up, 3 comic events (gold rush, photographer, love letter), Amos's excuses.
-- [ ] Owner: playtest slice 2 (checklist in HANDOFF.md). Still open: Rosalie day 4, Act II content (tonic quest, Monday raiders, moustache contest).
+- [ ] Owner: playtest slice 2 (checklist in HANDOFF.md). Rosalie day 4 and the moustache contest are in (2026-12-15, 3).
 - [x] Slice 3: Monday Raiders (5 counters, bounty, till loss, WANTED poster), ambushes on post office orders, `--force-event` debug flag, love letter button fix.
 - [ ] Owner: playtest slice 3 (checklist in HANDOFF.md): raid fun and clock length (75 s), whether 25 % of the cash is fair, the ambush walk to the west road.
 - [x] Slice 4: Dr Quackenbush's Miracle Tonic (green customers, guided walk, crate behind the stable, 3-way dilemma, chase, cure, free dishwasher, Honest Tonic, Hattie's signature, `--force-event=tonic`).
-- [ ] Owner: playtest slice 4 (checklist in HANDOFF.md): green customer readability, guide pace, 200 $ vs the 3-day penalty, chase length. Still open in Act II: moustache contest, Sunday train party, Rosalie day 4.
+- [ ] Owner: playtest slice 4 (checklist in HANDOFF.md): green customer readability, guide pace, 200 $ vs the 3-day penalty, chase length. Moustache contest, Sunday train party and Rosalie day 4 are in (2026-12-15, 3).
 - [x] Slice 5: the Tornado (day 14 + weighted Acts III/IV/free, Tobias's warning, green sky, 2-minute prep checklist, funnel passage, flying props, broken tables, debris to sell/keep for 3 days, running gags, `--force-event=tornado`).
 - [x] Tornado visual overhaul: faceted low-poly funnel (TornadoFX), cloud ceiling, dust skirt, mesh-particle debris helix, wind sheet, debris rain, orbiting prop pool, lightning, gusts/shake/slow-mo; prep toasts cleared, Silas toast, no tutorial hint, solid barrels, single Ezra, passage waits for an audience.
 - [ ] Owner: playtest slice 5 (checklist in HANDOFF.md): prep length (120 s), damage vs 15 $ repairs, funnel look, shake strength.
 - [x] Slice 6: the train robbery (day 16 + weighted, fake ladies on the 15:30 platform, tells, accusation, evidence 1, stolen locomotive, retry) and the bank robbery (day 23 + weighted, the Gentleman, 3 drinks and the notebook, traps / flour / Amos / duel, evidence 3, Ezra's signature and -30 % payment), `--force-event=train_robbery|bank_robbery`.
 - [ ] Owner: playtest slice 6 (checklist in HANDOFF.md): are the tells readable, 90 s on the platform, 3 drinks pace in the morning, the 17:00 sequence, bounties 60 / 100 / 80 / 50 $.
 - [ ] Owner: play a duel (troublemaker incident -> duel) and a new game (intro); check audio levels; confirm the licences of the sounds and the weapon/cloud packs (ASSET_LICENSES.md).
-- [ ] Owner: review the D-style townsfolk in game (docs/compare/models/cast_v11_*.png, docs/characters_proto/anim_sheet.png) and the new animations; UI portraits (`assets/ui/portraits/`) still show the old faces.
+- [ ] Owner: review the D-style townsfolk in game (docs/compare/models/cast_v11_*.png, docs/characters_proto/anim_sheet.png) and the new animations; UI portraits are now always rendered from the 3D look (2026-12-15, 3).
 - [ ] Owner review of the deadpan character style (docs/compare/models/cast_v10_*.png); then seated customers at every table type in game and the UI portraits (`assets/ui/portraits/` still show the old faces).
 
 ## Backlog

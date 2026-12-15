@@ -1,3 +1,12 @@
+## Finishing the open list (2026-12-15, 3)
+
+- FIXED: `test_raid_world` till check passes again.
+- FIXED: a reload refilled the day's mine nuggets (the count was not saved).
+- FIXED: thrown items could not be picked up and were local only in co-op.
+- Known: the rolling mine cart is a moving StaticBody (tweened). A player standing on its track gets pushed through, not shoved aside smoothly.
+- Known: in co-op, a partner's thrown item cannot be picked up on my machine (only the thrower's copy can be).
+- Known: poker is against the dealer only; the regulars do not play poker hands.
+
 ## Woman of Iduna (2026-12-15)
 
 - Known: from the front, the black headband over the black bun reads more like a small cap than a band.
@@ -5,7 +14,7 @@
 ## Dropping things (2026-12-14, 8)
 
 - FIXED: the drop key on the tray threw every glass at once ("it goes to 0").
-- Known: thrown items are local only in co-op, and they cannot be picked up again (they break or vanish after `ThrownItem.LIFETIME`).
+- FIXED 2026-12-15 (was known): thrown items are local only in co-op, and they cannot be picked up again (they break or vanish after `ThrownItem.LIFETIME`).
 
 ## Upstairs / co-op / blood (2026-12-14, 7)
 
@@ -24,7 +33,7 @@
 
 ## Free darts (2026-12-14)
 
-- Open (pre-existing, not from the darts): `test_raid_world` "the clock runs out: the till is robbed" now fails every run (was flaky before); reproduced without the darts change.
+- FIXED 2026-12-15 (was open, pre-existing): `test_raid_world` "the clock runs out: the till is robbed" now fails every run (was flaky before); reproduced without the darts change.
 - Known: on a co-op client, reactions of the host's customers to a dart are played on the local puppet only (each machine flies the dart and reacts on its own; nothing goes through Game).
 
 ## Owner playtest round 2 (2026-12-14)

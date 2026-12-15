@@ -1,3 +1,13 @@
+## 2026-12-15 (3) - Finishing the open list
+
+- Full suite: **2138 passed, 0 failed** (exit 0). New checks: Iduna in the journal, gun draw / raid bonus, shards in the inspection, picking up a thrown item, the calendar (19 days), Rosalie at the piano, the tutorial arrow, poker hand ranking / wheel / kickers / split / dealer draw and a poker round at the table, the rolling mine cart, the vein count surviving a save round trip.
+- The test_raid_world till check ("the clock runs out: the till is robbed") passes again.
+- `tools/run_net_test.ps1`: NET TEST PASSED (after the slap sync, and again after the thrown-item sync). The thrown-item RPC has no check of its own in the net test.
+- Captures looked at: docs/screenshots/42_journal.png, 43_confrontation.png, docs/look/casino/poker_dealt.png and poker_result.png.
+- `tools/export.ps1` built builds/windows/HowToDrink.exe; the icon extracted from the exe is the game's mug. `tools/smoke_exe.ps1`: exit code 0.
+- `tools/perf_lab.ps1` on this PC: 104 to 209 fps average depending on the profile and the view; worst 1% low 73 fps (50 NPCs, street, quality 2). The owner's other hardware was not measured.
+- Not played by a human: the poker pace, Rosalie, the events, the arrow, the rolling cart.
+
 ## 2026-12-15 (2) - Iduna's recruitment
 
 - Full suite: **2113 passed, 0 failed** (exit 0). New checks in test_dialogue: no recruiting before the quest, women and unknown ids refused, a man counted once, finish needs 3, paid once, all quest strings exist.
