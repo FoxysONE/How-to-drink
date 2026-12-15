@@ -6,7 +6,7 @@ static var _cache := {}
 
 
 static func texture_for(host: Node, data: Dictionary) -> Texture2D:
-	var key: String = data.arch + str(data.seed)
+	var key: String = String(data.get("key", data.get("arch", ""))) + str(data.get("seed", 0)) # "look": a ready-made look (Vandermolen)
 	if _cache.has(key):
 		return _cache[key]
 	var vp := SubViewport.new()
@@ -29,7 +29,7 @@ static func texture_for(host: Node, data: Dictionary) -> Texture2D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = data.seed
 	var v := CharacterVisual.new()
-	v.apply_look(Archetypes.roll(data.arch, rng))
+	v.apply_look(data.look if data.has("look") else Archetypes.roll(data.arch, rng))
 	vp.add_child(v)
 	var cam := Camera3D.new()
 	cam.fov = 24.0

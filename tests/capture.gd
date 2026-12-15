@@ -77,6 +77,12 @@ func _ready() -> void:
 		await _ride_arm()
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "confront": # the final confrontation screen (GameUI.open_confrontation)
+		world.ui.open_confrontation(["unmasked", "mayor", "holds"], func(_id: String) -> void: pass)
+		await _wait(1.0)
+		await _png("43_confrontation")
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "journal": # the journal ledger (scripts/ui/journal.gd) with quests running
 		Game.story = Story.fresh()
 		Game.story.merge({"signatures": ["ambrose", "hattie"], "evidence": ["map"], "flags": {"bessie": true, "inspection": true, "iduna_quest": true,

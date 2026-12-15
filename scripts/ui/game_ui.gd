@@ -751,19 +751,50 @@ func open_confrontation(options: Array, pick: Callable) -> void:
 		pick.call(String(options[0]) if options else "")
 		return
 	var box := _open_modal("incident")
+	box.get_parent().custom_minimum_size.x = 1100
+	for top: bool in [true, false]: # letterbox (mockup docs/ui_figma/16_confrontation.png)
+		var bar := ColorRect.new()
+		bar.color = UITheme.INK
+		bar.set_anchors_preset(Control.PRESET_TOP_WIDE if top else Control.PRESET_BOTTOM_WIDE)
+		bar.custom_minimum_size.y = 60
+		if not top:
+			bar.offset_top = -60
+		_modal.add_child(bar)
 	box.add_child(UITheme.overline(tr("ENDING_OVERLINE"), UITheme.GOLD))
 	box.add_child(UITheme.title(tr("CONFRONT_TITLE"), UITheme.FS_H2))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 26)
+	box.add_child(h)
+	var paper := PanelContainer.new() # Vandermolen on a scrap of paper, from his own 3D look
+	paper.add_theme_stylebox_override("panel", UITheme._tex("paper", 20, 10.0))
+	paper.rotation_degrees = -2.0
+	var pv := VBoxContainer.new()
+	paper.add_child(pv)
+	var face := TextureRect.new()
+	face.texture = Portrait.texture_for(self, {"key": "vandermolen", "seed": 1899, "look": Vandermolen.look()})
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	face.custom_minimum_size = Vector2(206, 220)
+	pv.add_child(face)
+	var nm := UITheme.label(tr("VANDER_NAME").to_upper(), UITheme.FS_SMALL, Journal.INK)
+	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pv.add_child(nm)
+	h.add_child(paper)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(v)
 	var line := UITheme.label(tr("CONFRONT_LINE"), UITheme.FS_LEAD)
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD
-	line.custom_minimum_size.x = 520
-	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(line)
-	box.add_child(HSeparator.new())
+	line.custom_minimum_size.x = 760
+	v.add_child(line)
 	for id: String in options:
-		box.add_child(_wide(UITheme.button(tr("ENDING_%s_CHOICE" % id.to_upper()), func() -> void:
+		var b := UITheme.button(tr("ENDING_%s_CHOICE" % id.to_upper()), func() -> void:
 			_on_close = Callable()
 			close_modal()
-			pick.call(id), "primary" if id == options[0] else "secondary")))
+			pick.call(id), "primary" if id == options[0] else "secondary")
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		v.add_child(b)
 
 
 ## The end of the Fair: the ending earned (Story.ENDINGS), its illustration, the run's numbers, then free play
