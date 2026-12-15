@@ -543,7 +543,7 @@ func pay(amount: int) -> void:
 
 
 ## The mine (scripts/world/mine.gd): a few gold nuggets a day picked at the vein, pocket money
-## (not saloon takings: today's report stays honest). Not saved: the vein refills every morning.
+## (not saloon takings: today's report stays honest). Saved, so a reload never refills it; it refills every morning.
 const MINE_NUGGET := 4
 const MINE_DAILY := 3
 var mine_day := 0
@@ -2071,7 +2071,7 @@ func to_dict() -> Dictionary:
 		"upgrades": upgrades, "total_stats": total_stats, "friendship": friendship,
 		"inventory": inventory, "pantry": pantry, "containers": containers, "licenses": licenses, "bank": bank, "loan": loan,
 		"brewing": brewing, "orders": orders, "parcels": parcels,
-		"furniture": furniture, "staff": staff, "event": event, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "horse": horse, "arsenal": arsenal, "gear": gear, "stains": stains.duplicate(true), "saloon_name": saloon_name, "story": story, "saved_at": Time.get_datetime_string_from_system()}
+		"furniture": furniture, "staff": staff, "event": event, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "horse": horse, "arsenal": arsenal, "gear": gear, "stains": stains.duplicate(true), "saloon_name": saloon_name, "story": story, "mine": [mine_day, mine_taken], "saved_at": Time.get_datetime_string_from_system()}
 
 
 func from_dict(d: Dictionary) -> bool:
@@ -2128,6 +2128,9 @@ func from_dict(d: Dictionary) -> bool:
 			if LICENSES.has(str(k)) and not licenses.has(str(k)):
 				licenses.append(str(k))
 	bank = maxi(0, int(d.get("bank", 0)))
+	var mine: Array = d.get("mine") if d.get("mine") is Array and d.get("mine").size() == 2 else [0, 0]
+	mine_day = int(mine[0])
+	mine_taken = clampi(int(mine[1]), 0, MINE_DAILY)
 	loan = clampi(int(d.get("loan", 0)), 0, 10000)
 	furniture = _ids(d.get("furniture"), Furniture.ITEMS)
 	staff = _ids(d.get("staff"), STAFF)

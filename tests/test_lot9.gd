@@ -48,6 +48,12 @@ func _old_save() -> void:
 	check(Game.stains.is_empty() and Game.cleanliness() >= 0.99, "old save: a clean floor")
 	check(Game.saloon_name == "" and Game.saloon_display_name() != "", "old save: unnamed saloon still has a sign")
 	check(Game.mine_left() == Game.MINE_DAILY, "old save: the mine vein starts fresh")
+	Game.mine_day = Game.day
+	Game.mine_taken = 2
+	var again: Dictionary = JSON.parse_string(JSON.stringify(Game.to_dict()))
+	Game.mine_taken = 0
+	Game.from_dict(again)
+	check(Game.mine_left() == Game.MINE_DAILY - 2, "the vein count is saved: a reload never refills it")
 	check(Game.story.flags.has("bessie") and Game.story.payments == [1, 0, 0] and Game.story.signatures == ["ambrose"], "old save: story kept")
 	check(not Game.story_flag("bank_by_lasso") and Game.story.has("bank_prep"), "old save: no bank method flag")
 	check(Game.horse.get("at", "") == "Hitch_saloon" and Game.minigame_best.get("darts", 0) == 120, "old save: horse and darts best kept")
