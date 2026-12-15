@@ -25,6 +25,30 @@ var _tap_at := -1.0
 var _prev_v := Vector3.ZERO
 var _age := 0.0
 var _broken := false
+var item := ""             ## what the owner threw (Player.held id): while whole it can be picked up again
+
+
+## The owner threw `id`: an empty hand picks it up again (the player's ray sees the interact-only layer).
+func make_pickable(id: String) -> void:
+	item = id
+	collision_layer = 8
+
+
+func get_prompt(player: Node) -> String:
+	if item == "" or _broken or not player is Player or (player as Player).held != "":
+		return ""
+	var n: String = tr(Game.DRINKS[item].name) if item in Game.DRINKS else (tr("ITEM_DIRTY") if item == "dirty_mugs" \
+		else (Smoking.item_name(item) if Smoking.is_smoke(item) else item))
+	return tr("PROMPT_TAKE") % n
+
+
+func interact(player: Node) -> void:
+	if get_prompt(player) == "":
+		return
+	(player as Player).set_held(item)
+	Game.sfx("glass_clink", global_position, -8.0)
+	item = ""
+	queue_free()
 
 
 ## Takes over `visual` (already in the scene, e.g. the hand model): it keeps its world pose and scale.

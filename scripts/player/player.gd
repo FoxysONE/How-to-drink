@@ -397,6 +397,7 @@ func throw_held() -> ThrownItem:
 		_held_visual = null # set_held must not tween it away: it is the thrown body's mesh now
 		var vel := -camera.global_basis.z * ThrownItem.THROW_SPEED + Vector3.UP * ThrownItem.LOFT + Vector3(velocity.x, 0, velocity.z)
 		t = ThrownItem.launch(vis, get_parent(), vel, not Smoking.is_smoke(held), Contact.item_kind(held))
+		t.make_pickable(held)
 	set_held("")
 	return t
 
