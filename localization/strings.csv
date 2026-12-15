@@ -2175,3 +2175,19 @@ CONVO_EVENT_MOUSTACHE_B,The dog has been waxing his since birth.,Le chien cire l
 NOTE_ROSALIE,"Rosalie Vance, a musician, stepped off the morning train. She says she plays the piano, if this town ever buys one.","Rosalie Vance, musicienne, est descendue du train du matin. Elle joue du piano, dit-elle, si la ville en achète un jour."
 NOTE_ROSALIE_PIANO,"Rosalie Vance, a musician, stepped off the morning train. She saw your piano: she will play it tonight.","Rosalie Vance, musicienne, est descendue du train du matin. Elle a vu votre piano : elle en jouera ce soir."
 JOURNAL_DAY,Day %d,Jour %d
+GB_POKER,Poker,Poker
+GB_POKER_HINT,"Five-card draw against the dealer: mark the cards to swap, draw once, best hand takes the pot.","Poker à cinq cartes contre le croupier : marquez les cartes à changer, un seul échange, la meilleure main ramasse le pot."
+CARDS_POKER,Poker for money,Poker pour de l'argent
+POKER_KEEP,Card %d: keep,Carte %d : garder
+POKER_SWAP,Card %d: swap,Carte %d : changer
+POKER_DRAW,Draw (%d),Échanger (%d)
+POKER_PICK,Mark the cards to swap.,Marquez les cartes à changer.
+POKER_HIGH,High card,Carte haute
+POKER_PAIR,Pair,Paire
+POKER_TWO_PAIR,Two pair,Double paire
+POKER_THREE,Three of a kind,Brelan
+POKER_STRAIGHT,Straight,Quinte
+POKER_FLUSH,Flush,Couleur
+POKER_FULL_HOUSE,Full house,Full
+POKER_FOUR,Four of a kind,Carré
+POKER_STRAIGHT_FLUSH,Straight flush,Quinte flush

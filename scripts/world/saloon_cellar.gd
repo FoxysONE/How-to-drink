@@ -712,6 +712,8 @@ func talk_regular(id: String) -> TalkView:
 	tv.set_choices([
 		{"text": tr("CARDS_BLACKJACK"), "tone": "primary", "call": func() -> void:
 			GambleTable.open(world.ui, self, "blackjack")},
+		{"text": tr("CARDS_POKER"), "call": func() -> void:
+			GambleTable.open(world.ui, self, "poker")},
 		{"text": tr("CARDS_PLAY"), "call": func() -> void:
 			CardDuelUI.open(world.ui, id, func(_r: String, _w: bool) -> void: refresh_slate())},
 		{"text": tr("CARDS_ASK"), "call": func() -> void:

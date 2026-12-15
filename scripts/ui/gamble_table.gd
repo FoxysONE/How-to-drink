@@ -22,7 +22,7 @@ const PAD_COLOR := {"red": Color("9b2a22"), "black": Color("1d1a18"), "green": C
 
 var ui: GameUI
 var cellar: SaloonCellar
-var kind := ""            ## dice | roulette | blackjack
+var kind := ""            ## dice | roulette | blackjack | poker (five-card draw against the dealer)
 var cam: Camera3D
 var stake := 25           ## what the next round puts on the table (kept between rounds, clamped to the cash)
 var busy := false         ## an animation is running: no button
@@ -44,6 +44,7 @@ var phase := "bet"        ## blackjack: bet | play
 var _on_felt := 0         ## blackjack stake of the hand being played
 var _cards := {}          ## seat -> Array of Sprite3D shown
 var _tags := {}           ## seat -> Label3D over the hand
+var _swap := []           ## poker: indices of the owner's cards to throw away at the draw
 
 
 static func open(u: GameUI, c: SaloonCellar, table_kind: String) -> GambleTable:
@@ -63,7 +64,7 @@ func _build() -> void:
 	_props.name = "GambleProps"
 	cellar.add_child(_props)
 	cam = Camera3D.new()
-	cam.fov = 70.0 if kind == "blackjack" else 55.0 # wide at the felt: the own cards and the faces around
+	cam.fov = 70.0 if kind in ["blackjack", "poker"] else 55.0 # wide at the felt: the own cards and the faces around
 	cam.near = 0.03
 	cellar.add_child(cam)
 	cam.transform = _view()
@@ -81,7 +82,7 @@ func _process(_delta: float) -> void:
 
 
 func _exit_tree() -> void:
-	if kind == "blackjack" and cellar:
+	if kind in ["blackjack", "poker"] and cellar:
 		cellar.show_felt_cards(true)
 	if is_instance_valid(_props):
 		_props.queue_free()
@@ -162,7 +163,7 @@ func _title() -> String:
 
 
 func _refresh() -> void:
-	var can_bet := not busy and (kind != "blackjack" or phase == "bet")
+	var can_bet := not busy and (kind not in ["blackjack", "poker"] or phase == "bet")
 	if can_bet: # not while the stake is on the table: the cash is down by it, the next round keeps it
 		stake = clampi(stake, 0, maxi(Game.money, 0))
 	if not busy: # mid-round the cash shows the stake gone, not yet the outcome
@@ -188,6 +189,14 @@ func _refresh() -> void:
 			_actions.add_child(_btn(tr("GB_ROLL"), roll, "primary", busy, 220.0))
 		"roulette":
 			_actions.add_child(_btn(tr("GB_SPIN"), spin, "primary", busy, 220.0))
+		"poker":
+			if phase == "play":
+				for i in 5: # one toggle per card, left to right as dealt
+					var swap: bool = i in _swap
+					_bets.add_child(_btn(tr("POKER_SWAP" if swap else "POKER_KEEP") % (i + 1), toggle_swap.bind(i), "danger" if swap else "secondary", busy, 120.0))
+				_actions.add_child(_btn(tr("POKER_DRAW") % _swap.size(), poker_draw, "primary", busy, 220.0))
+			else:
+				_actions.add_child(_btn(tr("GB_DEAL"), poker_deal, "primary", busy, 220.0))
 		_:
 			if phase == "play":
 				_actions.add_child(_btn(tr("CARDS_HIT"), hit, "primary", busy, 220.0))
@@ -477,7 +486,7 @@ func _chips_on(at: Vector2, amount: int) -> void:
 
 # ------------------------------------------------------------------ blackjack (the dealer, the three regulars and you)
 func _seats() -> Array:
-	return ["you"] + CardDuel.ORDER + ["dealer"]
+	return ["you", "dealer"] if kind == "poker" else ["you"] + CardDuel.ORDER + ["dealer"]
 
 
 func _seat_dir(seat: String) -> Vector3:
@@ -583,6 +592,78 @@ func _finish() -> void:
 	_refresh()
 
 
+# ------------------------------------------------------------------ poker (Gamble.poker_*)
+func poker_deal() -> void:
+	if busy or phase != "bet" or not _take_stake():
+		return
+	_on_felt = stake
+	cellar.show_felt_cards(false)
+	busy = true
+	_status.text = ""
+	_clear(_props)
+	_cards.clear()
+	_tags.clear()
+	hands = {"you": [], "dealer": []}
+	_swap = []
+	if shoe.deck.size() < 20:
+		shoe._shuffle()
+	phase = "play"
+	_refresh()
+	for r in 5:
+		for s: String in _seats():
+			hands[s].append(shoe.draw())
+			await _show_hand(s)
+			if not is_inside_tree():
+				return
+	_tag("you", _poker_name(hands.you))
+	busy = false
+	_status.text = tr("POKER_PICK")
+	_refresh()
+
+
+func toggle_swap(i: int) -> void:
+	if busy or phase != "play":
+		return
+	if i in _swap:
+		_swap.erase(i)
+	else:
+		_swap.append(i)
+	_refresh()
+
+
+## The draw: the owner's marked cards are replaced, the dealer draws (Gamble.dealer_discards), then both show.
+func poker_draw() -> void:
+	if busy or phase != "play":
+		return
+	busy = true
+	_refresh()
+	for i: int in _swap:
+		hands.you[i] = shoe.draw()
+	for i: int in Gamble.dealer_discards(hands.dealer):
+		hands.dealer[i] = shoe.draw()
+	_swap = []
+	_settle(_on_felt, Gamble.poker_return(hands.you, hands.dealer))
+	phase = "bet"
+	_on_felt = 0
+	for s: String in _seats(): # the table again, face up
+		for n: Node in _cards.get(s, []):
+			n.queue_free()
+		_cards.erase(s)
+		await _show_hand(s)
+		if not is_inside_tree():
+			return
+	var cmp := Gamble.poker_compare(hands.you, hands.dealer)
+	_tag("you", "%s  %s" % [_poker_name(hands.you), tr(["GB_TAG_LOSE", "GB_TAG_PUSH", "GB_TAG_WIN"][cmp + 1])])
+	_tag("dealer", _poker_name(hands.dealer))
+	busy = false
+	_say_result()
+	_refresh()
+
+
+func _poker_name(hand: Array) -> String:
+	return tr("POKER_" + String(Gamble.POKER_HANDS[int(Gamble.poker_score(hand)[0])]).to_upper())
+
+
 ## Deals the cards of `seat` not yet on the felt (the dealer's second one face down until _finish).
 func _show_hand(seat: String) -> void:
 	var shown: Array = _cards.get_or_add(seat, [])
@@ -592,7 +673,7 @@ func _show_hand(seat: String) -> void:
 	var deck := SaloonCellar.CARD_TABLE + SaloonCellar.seat_dir(SaloonCellar.DEALER_SEAT) * 0.3 + Vector3(0, 0.86, 0)
 	while shown.size() < hand.size():
 		var k := shown.size()
-		var hidden := seat == "dealer" and k == 1 and phase == "play"
+		var hidden := seat == "dealer" and phase == "play" and (k == 1 or kind == "poker")
 		var s := Sprite3D.new()
 		s.texture = load("res://assets/ui/cards/%s.png" % ("back" if hidden else String(hand[k])))
 		s.pixel_size = CARD_W / maxf(1.0, float(s.texture.get_width()))

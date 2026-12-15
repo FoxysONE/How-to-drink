@@ -66,3 +66,82 @@ static func blackjack_return(you: Array, dealer: Array) -> float:
 ## What comes back for `stake` (rounded down: the house keeps the odd cent).
 static func payout(stake: int, ret: float) -> int:
 	return floori(stake * ret)
+
+
+# ------------------------------------------------------------------ five-card draw against the dealer
+## Hand categories, weakest first (POKER_<NAME> strings).
+const POKER_HANDS := ["high", "pair", "two_pair", "three", "straight", "flush", "full_house", "four", "straight_flush"]
+
+
+static func poker_rank_value(card: String) -> int:
+	var r := CardDuel.rank_of(card)
+	return {"a": 14, "k": 13, "q": 12, "j": 11}.get(r, int(r))
+
+
+## [category index, tie-breaker ranks...]: compare two of them with poker_compare. A wheel (A-2-3-4-5) counts 5 high.
+static func poker_score(hand: Array) -> Array:
+	var counts := {}
+	var suits := {}
+	for c: String in hand:
+		var v := poker_rank_value(c)
+		counts[v] = int(counts.get(v, 0)) + 1
+		suits[c.get_slice("_", 0)] = true
+	var ranks: Array = counts.keys()
+	ranks.sort_custom(func(a: int, b: int) -> bool: return counts[a] > counts[b] or (counts[a] == counts[b] and a > b))
+	var flush := suits.size() == 1 and hand.size() == 5
+	var high: int = ranks[0]
+	var straight := counts.size() == 5 and (int(ranks.max()) - int(ranks.min()) == 4)
+	if counts.size() == 5 and ranks.has(14) and ranks.has(2) and ranks.has(3) and ranks.has(4) and ranks.has(5):
+		straight = true
+		high = 5
+	var cat := 0
+	if straight and flush:
+		cat = 8
+	elif counts[ranks[0]] == 4:
+		cat = 7
+	elif counts[ranks[0]] == 3 and counts.size() == 2:
+		cat = 6
+	elif flush:
+		cat = 5
+	elif straight:
+		cat = 4
+	elif counts[ranks[0]] == 3:
+		cat = 3
+	elif counts[ranks[0]] == 2 and counts.size() == 3:
+		cat = 2
+	elif counts[ranks[0]] == 2:
+		cat = 1
+	return [cat, high] if straight else [cat] + ranks
+
+
+## 1 when a beats b, -1 when b wins, 0 for a split pot.
+static func poker_compare(a: Array, b: Array) -> int:
+	var sa := poker_score(a)
+	var sb := poker_score(b)
+	for i in mini(sa.size(), sb.size()):
+		if int(sa[i]) != int(sb[i]):
+			return 1 if int(sa[i]) > int(sb[i]) else -1
+	return 0
+
+
+static func poker_return(you: Array, dealer: Array) -> float:
+	return [0.0, 1.0, 2.0][poker_compare(you, dealer) + 1]
+
+
+## The dealer's draw: he keeps anything made (a straight or better stands pat), otherwise every card that
+## pairs, otherwise his two highest. Returns the indices he throws away.
+static func dealer_discards(hand: Array) -> Array:
+	if int(poker_score(hand)[0]) >= 4:
+		return []
+	var counts := {}
+	for c: String in hand:
+		counts[poker_rank_value(c)] = int(counts.get(poker_rank_value(c), 0)) + 1
+	var out := []
+	if counts.values().max() >= 2:
+		for i in hand.size():
+			if counts[poker_rank_value(hand[i])] < 2:
+				out.append(i)
+		return out
+	var order := range(hand.size())
+	order.sort_custom(func(a: int, b: int) -> bool: return poker_rank_value(hand[a]) > poker_rank_value(hand[b]))
+	return order.slice(2)

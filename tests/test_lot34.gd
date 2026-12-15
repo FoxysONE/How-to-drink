@@ -232,7 +232,7 @@ func _cellar(w: SaloonWorld) -> void:
 	check(cel.rules != null and cel.rules.text != "", "the house rules slate")
 	if w.ui:
 		var tv := cel.talk_regular("abe")
-		check(tv != null and tv.choice_texts().size() == 4, "talking to Abe: blackjack, duel, ask, leave")
+		check(tv != null and tv.choice_texts().size() == 5 and tv.choice_texts().has(tr("CARDS_POKER")), "talking to Abe: blackjack, poker, duel, ask, leave")
 		tv.pick(1)
 		check(w.ui._modal_kind == "minigame", "playing opens the card table")
 		w.ui.close_modal()
@@ -247,6 +247,22 @@ func _gamble() -> void:
 	check(Gamble.roulette_return("green", 0) == 36.0 and Gamble.roulette_return("n17", 17) == 36.0 and Gamble.roulette_return("n17", 18) == 0.0, "zero and straight up pay 35 to 1")
 	check(Gamble.roulette_return("even", 0) == 0.0 and Gamble.roulette_return("odd", 7) == 2.0 and Gamble.roulette_return("high", 19) == 2.0, "outside bets")
 	check(Gamble.dice_return(9, 4) == 2.0 and Gamble.dice_return(4, 4) == 1.0 and Gamble.dice_return(3, 11) == 0.0, "dice: win, push, loss")
+	# poker: categories, kickers, the wheel, the dealer's draw
+	var royal := ["hearts_a", "hearts_k", "hearts_q", "hearts_j", "hearts_10"]
+	var wheel := ["clubs_a", "hearts_2", "spades_3", "clubs_4", "diamonds_5"]
+	var six_high := ["clubs_2", "hearts_3", "spades_4", "clubs_5", "diamonds_6"]
+	var full := ["clubs_9", "hearts_9", "spades_9", "clubs_4", "diamonds_4"]
+	var flush := ["spades_2", "spades_7", "spades_9", "spades_j", "spades_k"]
+	var pair_k := ["clubs_k", "hearts_k", "spades_2", "clubs_7", "diamonds_9"]
+	var pair_k_better := ["diamonds_k", "spades_k", "spades_3", "clubs_7", "diamonds_10"]
+	var nothing := ["clubs_2", "hearts_5", "spades_8", "clubs_j", "diamonds_a"]
+	check(Gamble.poker_score(royal)[0] == 8 and Gamble.poker_score(full)[0] == 6 and Gamble.poker_score(flush)[0] == 5 and Gamble.poker_score(wheel)[0] == 4,
+		"poker: straight flush, full house, flush, the wheel is a straight")
+	check(Gamble.poker_compare(six_high, wheel) == 1 and Gamble.poker_compare(full, flush) == 1 and Gamble.poker_compare(pair_k, pair_k_better) == -1,
+		"poker: the wheel is the lowest straight, a full beats a flush, kickers split equal pairs")
+	check(Gamble.poker_return(royal, full) == 2.0 and Gamble.poker_return(pair_k, pair_k) == 1.0 and Gamble.poker_return(nothing, pair_k) == 0.0, "poker pays even money, a tie splits")
+	check(Gamble.dealer_discards(royal).is_empty() and Gamble.dealer_discards(pair_k) == [2, 3, 4] and Gamble.dealer_discards(nothing).size() == 3
+		and not Gamble.dealer_discards(nothing).has(4), "the dealer stands pat on a made hand, keeps his pair, else his two highest")
 	check(Gamble.blackjack_return(["hearts_a", "spades_k"], ["clubs_10", "clubs_9"]) == 2.5, "a natural pays 3 to 2")
 	check(Gamble.blackjack_return(["hearts_k", "spades_q", "clubs_5"], ["clubs_10", "clubs_6", "hearts_k"]) == 0.0, "the owner's bust loses even if the dealer busts")
 	check(Gamble.blackjack_return(["hearts_k", "spades_8"], ["clubs_10", "clubs_6", "hearts_k"]) == 2.0, "dealer bust pays")
@@ -261,7 +277,7 @@ func _casino(w: SaloonWorld, cel: SaloonCellar) -> void:
 	for k: String in ["DiceSpot", "RouletteSpot", "CardSeat"]:
 		check(cel.get_node_or_null(k) is Interactable, "%s at the casino" % k)
 	check(cel.get_node_or_null("CardTable/CardDealer") != null and cel.get_node_or_null("Croupier") != null and cel.get_node_or_null("DicePlayer") != null, "dealer, croupier and Sam are there")
-	for kind: String in ["dice", "roulette", "blackjack"]:
+	for kind: String in ["dice", "roulette", "blackjack", "poker"]:
 		Game.money = 200
 		var t := GambleTable.open(w.ui, cel, kind)
 		check(w.ui._modal_kind == "minigame" and t.cam.current, "%s: the camera sits at the table" % kind)
@@ -272,6 +288,7 @@ func _casino(w: SaloonWorld, cel: SaloonCellar) -> void:
 			"roulette":
 				t.pick_bet("green")
 				t.spin()
+			"poker": t.poker_deal()
 			_: t.deal()
 		check(Game.money == 0 or Game.money == 200 or Game.money >= 400 or (kind == "roulette" and Game.money == 7200), "%s: everything bet, settled at once (cash %d)" % [kind, Game.money])
 		w.ui.close_modal()

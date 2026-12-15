@@ -60,3 +60,17 @@ func run(c: Node) -> void:
 	t.set_process(false)
 	await cap._cam_shot("blackjack_top", SaloonCellar.CARD_TABLE + Vector3(0, 1.2, 0.01), SaloonCellar.CARD_TABLE + Vector3(0, 0.8, 0))
 	world.ui.close_modal()
+	await cap._wait(0.2)
+	Game.money = 300
+	t = GambleTable.open(world.ui, cel, "poker")
+	t.stake = 50
+	t.poker_deal()
+	await cap._wait(4.0)
+	t.toggle_swap(0)
+	t.toggle_swap(3)
+	await cap._wait(0.3)
+	await _save("poker_dealt")
+	t.poker_draw()
+	await cap._wait(4.0)
+	await _save("poker_result")
+	world.ui.close_modal()
