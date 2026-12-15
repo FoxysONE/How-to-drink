@@ -115,6 +115,7 @@ func hours_text(kind: String) -> String:
 
 func _on_phase(phase: int) -> void:
 	if phase == Game.Phase.PREP: # new morning: everybody starts at home
+		Game.rosalie_playing = false
 		for r in residents:
 			_send_home_now(r)
 		_refresh_doors()
@@ -216,12 +217,18 @@ func _plan(r: Resident, h: float) -> void:
 		elif h < 14.0: act = "lunch" if pick != 2 else "stroll"
 		elif h < 17.0: act = "visit" if pick == 1 else "stroll"
 		else: act = "saloon" if d.drinker else ("stroll" if pick else "visit")
+	if Game.day < int(d.get("arrives", 0)): # not in town yet
+		act = "home"
 	if d.get("visitor", false):
 		act = _visitor_plan(r, h)
+	if act == "saloon" and r.activity == "piano" and plays_piano():
+		return # still playing: the hour changes, the tune goes on
 	if act == r.activity and (act == "home" or (act == "work" and not r.at_home)):
 		return # same long activity: stay put (a worker hidden at home still has to come back)
 	_release_seat(r)
 	r.stop()
+	if r.activity == "piano":
+		Game.rosalie_playing = false
 	r.activity = act
 	r.dwell = 0.0
 	if r.at_home:
@@ -375,6 +382,16 @@ func _release_seat(r: Resident) -> void:
 
 
 func _go_saloon(r: Resident) -> void:
+	if r.data.id == "rosalie" and plays_piano(): # she plays instead of drinking
+		var spot: Vector3 = Staff.REST.musician
+		if r.go_to(Vector3(0, 0, 3.0), func() -> void:
+			r.go_to(spot, func() -> void:
+				r.activity = "piano"
+				r.rotation.y = 0.0 # faces the piano (front = -Z)
+				r.visual.pose = CharacterVisual.Pose.WORK
+				r.dwell = 9999.0
+				Game.rosalie_playing = true, 0.5)):
+			return
 	if Game.phase == Game.Phase.OPEN and world.can_admit_resident():
 		var door := world.entry_point()
 		if r.go_to(Vector3(0, 0, 3.0), func() -> void: world.admit_resident(r)):
@@ -561,3 +578,9 @@ func talk_to(r: Resident) -> void:
 				r.activity = "stroll" if prev == "chat" else prev
 				r.visual.pose = CharacterVisual.Pose.STAND
 				r.dwell = 0.0)
+
+
+## Rosalie plays the saloon piano in the evening once it is bought, unless a musician is already hired.
+func plays_piano() -> bool:
+	return Game.phase == Game.Phase.OPEN and Game.upgrade_level("piano") > 0 and not Game.staff.has("musician") \
+		and Game.day >= Story.ROSALIE_DAY

@@ -68,6 +68,11 @@ func _hotbar(w: SaloonWorld) -> void:
 ## Owner 2026-12-14 ("dropping items bugs, it goes to 0"): the drop key on the tray throws the top glass only;
 ## an empty tray is put away and a drink waiting in slot 1 comes back.
 func _drop_from_tray(w: SaloonWorld) -> void:
+	var arrow := TutorialArrow.new()
+	arrow.world = w
+	check(arrow.target("held").distance_to(w.level.to_global(TutorialArrow.KEG)) < 0.01 and arrow.target("map") == Vector3.INF,
+		"first-day marker: over a keg for 'take a drink', none for the map step")
+	arrow.free()
 	var p := w.player
 	var hb := p.hotbar
 	var tray := Hotbar.order.find("tray") + 1

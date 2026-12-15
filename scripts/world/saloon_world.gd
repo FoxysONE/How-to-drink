@@ -149,6 +149,9 @@ func _ready() -> void:
 		story.name = "StoryDirector"
 		story.world = self
 		add_child(story)
+		var arrow := TutorialArrow.new() # first-day guide marker
+		arrow.world = self
+		add_child(arrow)
 		if Game._layout_note != "": # an old layout was fitted around the new stair (Game.fit_layout_to_upstairs)
 			Game.notify.call_deferred(Game._layout_note)
 			Game._layout_note = ""

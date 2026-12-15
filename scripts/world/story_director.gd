@@ -220,6 +220,8 @@ func _morning() -> void:
 		Game.start_tonic()
 	if Game.story_flag("photo"):
 		hang_photo()
+	if Game.day == Story.ROSALIE_DAY: # she steps off the morning train (GDD 5.1)
+		Game.notify(tr("NOTE_ROSALIE_PIANO" if Game.upgrade_level("piano") > 0 else "NOTE_ROSALIE"))
 	sync_wanted()
 	if raid:
 		raid.queue_free()

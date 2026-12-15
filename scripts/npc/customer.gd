@@ -147,7 +147,7 @@ func _ready() -> void:
 	_caption_t = rng.randf() * 10.0
 	add_child(_caption)
 	speed = data.speed
-	patience_max = BASE_PATIENCE * data.patience * (1.25 if Game.upgrade_level("piano") > 0 else 1.0) * Game.skill_mult("serving") * (1.0 + Game.comfort() * Furniture.COMFORT_STEP) * (1.15 if Game.staff.has("musician") else 1.0) * Game.event_mult("patience")
+	patience_max = BASE_PATIENCE * data.patience * (1.25 if Game.upgrade_level("piano") > 0 else 1.0) * Game.skill_mult("serving") * (1.0 + Game.comfort() * Furniture.COMFORT_STEP) * (1.15 if Game.staff.has("musician") or Game.rosalie_playing else 1.0) * Game.event_mult("patience")
 	patience = patience_max
 	if data.get("trouble", false):
 		trouble_at = rng.randf_range(5.0, 12.0)
@@ -561,6 +561,10 @@ func smoke_sold(item: String) -> void:
 	smoking = NpcSmoke.give(self, item)
 
 
+func has_moustache() -> bool:
+	return visual != null and visual.look.get("parts", []).any(func(p: String) -> bool: return p.begins_with("Mustache_"))
+
+
 ## The ordered drink arrives (from the player, or a waiter with `tip_share` < 1: the owner's own touch tips best).
 func deliver(drink: String, tip_share := 1.0) -> void:
 	if state != State.ORDERING or drink != order:
@@ -568,6 +572,8 @@ func deliver(drink: String, tip_share := 1.0) -> void:
 	_release()
 	satisfaction = clampf(0.35 + 0.65 * patience / patience_max + (0.1 if Game.upgrade_level("lanterns") > 0 else 0.0) + (0.08 if Game.upgrade_level("icebox") > 0 else 0.0) - (1.0 - Game.cleanliness()) * Stains.SATISFACTION, 0.0, 1.0)
 	var price: int = roundi(Game.DRINKS[order].price * Game.skill_mult("earnings"))
+	if Game.event == "moustache" and has_moustache(): # the contest: moustaches order a double
+		price *= 2
 	var tip := roundi(price * 0.5 * satisfaction * data.tip * rng.randf_range(0.6, 1.2) * Game.tip_mult() * tip_share)
 	Game.earn(price, tip)
 	Game.record_customer_served(satisfaction)

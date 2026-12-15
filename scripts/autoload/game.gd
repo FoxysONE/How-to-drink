@@ -79,7 +79,9 @@ const EVENTS := {
 	"vandermolen": {}, # first Act IV morning (Story.vander_day): the golden train, his offer (Vandermolen)
 	"sabotage": {}, # Act IV after his offer was refused: one of Story.SABOTAGES (Sabotage)
 	"election": {}, # day 25: the saloon is the polling station (votes)
-	"fair": {"spawn": 0.6, "tips": 1.3}, # the Governor's Fair (Story.fair_event): record evening, then the runaway train
+	"fair": {"spawn": 0.6, "tips": 1.3},
+	"train_party": {"spawn": 0.35, "tips": 1.2}, # day 6, the first Sunday train of Act II: three times the travellers
+	"moustache": {"spawn": 0.9}, # day 12: Silas's contest, moustached customers order a double (Customer.deliver); the dog wins # the Governor's Fair (Story.fair_event): record evening, then the runaway train
 }
 
 var event := "" ## today's event id, "" = an ordinary day
@@ -169,6 +171,7 @@ var day_time := 0.0
 var prep_time := 0.0
 var intro_pending := false ## set by the main menu's New game: SaloonWorld plays the arrival cinematic
 var forced_hour := -1.0 ## debug / capture: freezes the town clock when >= 0
+var rosalie_playing := false ## Rosalie is at the saloon piano now (TownSim): customers wait longer, like a hired musician
 var stats := {}
 var friendship := {}  # resident id -> 0..1, grows with daily conversations
 var _talked_day := {}

@@ -564,7 +564,7 @@ func test_story() -> void:
 	for id: String in Story.ACTIVE:
 		if not Story.CALENDAR.keys().any(func(d: int) -> bool: return (d <= 5 or id in Story.MANDATORY) and Story.events(d).has(id)):
 			bad += 1
-	check(bad == 0 and Story.CALENDAR.size() == 18, "calendar: 18 days within 1..30 (the Fair follows story.fair_day), implemented events in Act I (and the day-14 tornado)")
+	check(bad == 0 and Story.CALENDAR.size() == 19, "calendar: 19 days within 1..30 (the Fair follows story.fair_day), implemented events in Act I (and the day-14 tornado)")
 	check(Story.blocks_random(2) and Story.blocks_random(3) and Story.blocks_random(5) and not Story.blocks_random(4) and not Story.blocks_random(7),
 		"implemented story days skip the random event")
 	check(Story.missed_payments(10, [0, 0, 0]).is_empty() and Story.missed_payments(11, [0, 0, 0]) == [0] and Story.missed_payments(31, [1, 0, 2]) == [1],
@@ -689,6 +689,9 @@ func test_raid_rules() -> void:
 		and not Story.raid_due(13, 1, false), "raids on Mondays only, from day 7")
 	check(not Story.raid_due(7, 1, true) and not Story.raid_due(14, 9, true), "catch-up: no raid for a player in trouble")
 	check(Story.roll_event(7, 1, "", false) == "raiders" and Story.roll_event(7, 1, "", true) in Story.HELP_EVENTS, "Mondays override the weighted roll")
+	check(Story.roll_event(6, 5, "", false) == "train_party" and Story.weekday(6) == 6, "day 6, the first Act II Sunday: the train party")
+	check(Story.roll_event(12, 7, "", false) == "moustache" and Story.roll_event(12, 7, "", true) == "moustache", "day 12: the moustache contest")
+	check(Story.events(Story.ROSALIE_DAY).has("rosalie") and int(Residents.get_data("rosalie").arrives) == Story.ROSALIE_DAY, "Rosalie arrives on day 4")
 	var mondays := 0
 	for d in range(28, 28 + 7 * 200, 7):
 		if Story.raid_due(d, 1, false):
@@ -1730,6 +1733,29 @@ func test_town_sim() -> void:
 	check(r.at_home and r.get_meta("in_saloon"), "resident hidden while in the saloon")
 	var c: Customer = world.customers.get_child(world.customers.get_child_count() - 1)
 	check(c.display_name == r.data.name and c.data.drink == r.data.prefs[0], "customer keeps resident identity and drink")
+	# Rosalie plays the bought piano in the evening (from day 4, no musician hired)
+	var rosalie: Resident = sim.residents.filter(func(x: Resident) -> bool: return x.data.id == "rosalie")[0]
+	var kept_day := Game.day
+	Game.day = Story.ROSALIE_DAY
+	Game.upgrades["piano"] = 1
+	check(sim.plays_piano(), "piano bought, saloon open: Rosalie will play")
+	Game.forced_hour = 19.0 # her evening: the sim plans "saloon" for her every hour
+	if rosalie.get_parent() == null:
+		world.add_child(rosalie)
+	rosalie.set_hidden_at_home(false)
+	rosalie.appear_at(Vector3(0, 0.05, 4.0))
+	sim._go_saloon(rosalie)
+	Engine.time_scale = 4.0
+	var played := await _until(func() -> bool: return Game.rosalie_playing, 8000)
+	Engine.time_scale = 1.0
+	check(played and rosalie.global_position.distance_to(Staff.REST.musician) < 1.5, "Rosalie walks to the piano and plays (%s)" % rosalie.global_position)
+	Game.forced_hour = -1.0
+	sim._plan(rosalie, 23.0)
+	check(not Game.rosalie_playing, "she stops when her evening ends")
+	rosalie.stop()
+	rosalie.set_hidden_at_home(true) # out of the way of the next tests
+	Game.upgrades.erase("piano")
+	Game.day = kept_day
 	c.queue_free()
 	await _frames(2)
 	check(not r.get_meta("in_saloon"), "resident released when the customer leaves")
@@ -2208,7 +2234,7 @@ func test_fair() -> void:
 	check(Game.make_amends() and Game.story.signatures.has("hattie"), "amends at the chapel bring Hattie's signature back")
 	check(Story.objective(9, Story.fresh()) == "OBJ_BESSIE_LATE", "Bessie can still be roped after Act I")
 	Game.reset_new_game()
-	Game.day = 12
+	Game.day = 11
 	Game.money = -50
 	Game.roll_event()
 	check(Game.money == -50 + Story.BENEFIT and Game.event in Story.HELP_EVENTS, "broke: the town's benefit and busy help days (no sale)")
@@ -2869,7 +2895,7 @@ func test_money_sinks() -> void:
 	check(Story.town_growth(Game.day, Game.story) == 0 and Game.buy_upgrade("homestead"), "free play: a homestead funded")
 	check(Story.town_growth(Game.day, Game.story) == 1 and Game.upgrade_count() == n, "a family settles at once, no saloon upkeep for it")
 	check(Game.book_event("musician_visit") and not Game.book_event("festival"), "one booking at a time")
-	Game.day = 12
+	Game.day = 11
 	Game.roll_event()
 	check(Game.event == "musician_visit" and not Game.story.has("booked"), "the booked evening happens the next morning")
 	var saved := Game.to_dict()

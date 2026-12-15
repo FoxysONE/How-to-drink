@@ -2162,3 +2162,15 @@ IDUNA_STEP_MEN,Tell men Iduna has chosen them (%d/%d),Dire à des hommes qu'Idun
 IDUNA_STEP_BACK,Go back to Sister Adaeze by the church,Retourner voir Sœur Adaeze près de l'église
 GUN_PERK_DRAW,Duels: draws in %.2f s (the borrowed gun: 0.20 s). Your fastest revolver is the one you use.,Duels : dégaine en %.2f s (l'arme prêtée : 0,20 s). Vous utilisez votre revolver le plus rapide.
 GUN_PERK_RAID,"Monday raiders: on the bar, it makes the gang dither (+%d s on the clock).","Braqueurs du lundi : posée sur le comptoir, elle fait hésiter la bande (+%d s au chrono)."
+EVT_TRAIN_PARTY,"Today: the first Sunday train party! Three times the travellers, and they tip.","Aujourd'hui : la fête du premier train du dimanche ! Trois fois plus de voyageurs, et ils laissent des pourboires."
+EVTS_TRAIN_PARTY,Today: Sunday train party,Aujourd'hui : fête du train du dimanche
+INS_EVENT_TRAIN_PARTY,The Sunday train party filled the saloon.,La fête du train du dimanche a rempli le saloon.
+CONVO_EVENT_TRAIN_PARTY_A,The whole train got off at once. Even the driver.,Tout le train est descendu d'un coup. Même le conducteur.
+CONVO_EVENT_TRAIN_PARTY_B,Then who is driving the train?,Alors qui conduit le train ?
+EVT_MOUSTACHE,"Today: Silas's moustache contest! Moustached customers order a double.","Aujourd'hui : le concours de moustaches de Silas ! Les clients moustachus commandent double."
+EVTS_MOUSTACHE,Today: moustache contest,Aujourd'hui : concours de moustaches
+INS_EVENT_MOUSTACHE,"Silas announced the winner of the moustache contest: the dog. Again.","Silas a annoncé le gagnant du concours de moustaches : le chien. Encore."
+CONVO_EVENT_MOUSTACHE_A,I have been waxing mine since Tuesday.,Je cire la mienne depuis mardi.
+CONVO_EVENT_MOUSTACHE_B,The dog has been waxing his since birth.,Le chien cire la sienne depuis sa naissance.
+NOTE_ROSALIE,"Rosalie Vance, a musician, stepped off the morning train. She says she plays the piano, if this town ever buys one.","Rosalie Vance, musicienne, est descendue du train du matin. Elle joue du piano, dit-elle, si la ville en achète un jour."
+NOTE_ROSALIE_PIANO,"Rosalie Vance, a musician, stepped off the morning train. She saw your piano: she will play it tonight.","Rosalie Vance, musicienne, est descendue du train du matin. Elle a vu votre piano : elle en jouera ce soir."

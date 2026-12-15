@@ -26,17 +26,19 @@ const EVIDENCE_MAX := 3
 
 ## Mandatory calendar (GDD 5.2): day -> event ids, in order.
 const CALENDAR := {
-	1: ["sheriff_visit"], 2: ["first_trouble"], 3: ["bessie"], 5: ["inspection", "loan_offer"],
-	6: ["tonic_start"], 7: ["raiders_intro"], 10: ["payment_1"], 12: ["moustache_contest"],
+	1: ["sheriff_visit"], 2: ["first_trouble"], 3: ["bessie"], 4: ["rosalie"], 5: ["inspection", "loan_offer"],
+	6: ["tonic_start", "train_party"], 7: ["raiders_intro"], 10: ["payment_1"], 12: ["moustache_contest"],
 	13: ["rumours"], 14: ["tornado"], 16: ["train_robbery"], 18: ["delegation"], 20: ["payment_2"],
 	21: ["vandermolen"], 23: ["bank_robbery"], 25: ["elections"], 26: ["big_raid"],
 	30: ["payment_3"],
 } ## the Fair (prep, eve, evening) is not on the calendar: it follows story.fair_day (Story.fair_event)
 ## Entries implemented today: on their day the random event roll is skipped.
-const ACTIVE := ["sheriff_visit", "first_trouble", "bessie", "inspection", "loan_offer", "tornado", "train_robbery", "delegation", "bank_robbery", "elections"]
+const ACTIVE := ["sheriff_visit", "first_trouble", "bessie", "inspection", "loan_offer", "train_party", "moustache_contest", "tornado", "train_robbery",
+	"delegation", "bank_robbery", "elections"]
 ## Calendar entries that are also today's event (Game.event) on their day, whatever the roll (calendar id -> event id).
-const MANDATORY := ["tornado", "train_robbery", "delegation", "bank_robbery", "elections"]
-const MANDATORY_EVENT := {"elections": "election"}
+const MANDATORY := ["train_party", "moustache_contest", "tornado", "train_robbery", "delegation", "bank_robbery", "elections"]
+const MANDATORY_EVENT := {"elections": "election", "moustache_contest": "moustache"}
+const ROSALIE_DAY := 4 ## Rosalie Vance comes in on the train (GDD 5.1); she plays the saloon piano once it is bought
 
 const FIRST_TROUBLE_DAY := 2
 const BESSIE_DAYS := Vector2i(3, 5) ## Bessie waits on the bank porch from day 3 until roped (Act I only)
