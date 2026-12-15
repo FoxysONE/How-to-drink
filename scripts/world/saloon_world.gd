@@ -227,6 +227,7 @@ func sync_staff() -> void:
 		var st := Staff.new()
 		st.setup(self, role)
 		st.position = Staff.REST[role]
+		st.name = "Staff_" + role # the same node path on every co-op machine (Net.slap)
 		staff_root.add_child(st)
 
 

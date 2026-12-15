@@ -346,17 +346,18 @@ func _dart(from: Vector3, vel: Vector3) -> void:
 	DartThrow.remote_throw(world, from, vel, String(names.get(id, "Cowboy")), remote.get(id))
 
 
-## A slap I landed on a customer: the others replay it on their copy (same hit count, same knock-out).
+## A slap I landed on a customer, a townsman or the staff: the others replay it on their copy (same hit count,
+## same knock-out). Sent as the path under the world: Customers/C3, R_amos, Staff/Staff_waiter.
 func slap(c: Node, dir: Vector3) -> void:
-	if active() and c is Customer:
-		_slap.rpc(String(c.name), dir)
+	if active() and world != null and is_instance_valid(world) and (c is Customer or c is Resident or c is Staff):
+		_slap.rpc(String(world.get_path_to(c)), dir)
 
 
 @rpc("any_peer", "reliable")
-func _slap(cname: String, dir: Vector3) -> void:
+func _slap(path: String, dir: Vector3) -> void:
 	if world == null or not is_instance_valid(world) or multiplayer.get_remote_sender_id() == my_id():
 		return
-	var c := world.customers.get_node_or_null(NodePath(cname)) as Node3D
+	var c := world.get_node_or_null(NodePath(path)) as Node3D
 	if c:
 		Slap.hit(c, dir)
 
