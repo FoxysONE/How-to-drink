@@ -77,6 +77,16 @@ func _ready() -> void:
 		await _ride_arm()
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "journal": # the journal ledger (scripts/ui/journal.gd) with quests running
+		Game.story = Story.fresh()
+		Game.story.merge({"signatures": ["ambrose", "hattie"], "evidence": ["map"], "flags": {"bessie": true, "inspection": true, "iduna_quest": true,
+			"iduna_m_amos": true}, "payments": [Story.Pay.PAID, Story.Pay.PENDING, Story.Pay.PENDING]}, true)
+		Game.day = 12
+		Journal.open(world.ui)
+		await _wait(0.5)
+		await _png("42_journal")
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_UI") != "": # quick resolution pass: HUD + UI screens only, suffixed files
 		await _shot("01_interior", Vector3(4.5, 0, -1.2), Vector3(0, 1, -9))
 		await _services()

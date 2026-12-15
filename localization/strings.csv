@@ -2174,3 +2174,4 @@ CONVO_EVENT_MOUSTACHE_A,I have been waxing mine since Tuesday.,Je cire la mienne
 CONVO_EVENT_MOUSTACHE_B,The dog has been waxing his since birth.,Le chien cire la sienne depuis sa naissance.
 NOTE_ROSALIE,"Rosalie Vance, a musician, stepped off the morning train. She says she plays the piano, if this town ever buys one.","Rosalie Vance, musicienne, est descendue du train du matin. Elle joue du piano, dit-elle, si la ville en achète un jour."
 NOTE_ROSALIE_PIANO,"Rosalie Vance, a musician, stepped off the morning train. She saw your piano: she will play it tonight.","Rosalie Vance, musicienne, est descendue du train du matin. Elle a vu votre piano : elle en jouera ce soir."
+JOURNAL_DAY,Day %d,Jour %d

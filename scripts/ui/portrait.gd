@@ -1,14 +1,11 @@
 class_name Portrait
-## Dialogue portraits. Archetypes that match a V6 GPT portrait use the painted one; everybody else
-## gets a live bust rendered from their own 3D look (small offscreen viewport, one frame, cached).
+## Portraits: a live bust rendered from the person's own 3D look (small offscreen viewport, one frame, cached).
+## The painted V6 portraits no longer match the deadpan townsfolk: they only hang on walls now (Interiors).
 
 static var _cache := {}
 
 
 static func texture_for(host: Node, data: Dictionary) -> Texture2D:
-	var path := Archetypes.portrait_path(data.arch)
-	if path != "" and not data.get("visitor", false):
-		return load(path)
 	var key: String = data.arch + str(data.seed)
 	if _cache.has(key):
 		return _cache[key]
