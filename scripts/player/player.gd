@@ -263,30 +263,13 @@ func set_held(item: String) -> void:
 		tw.tween_property(old, "position", old.position + Vector3(0.05, -0.28, 0.06), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_property(old, "scale", old.scale * 0.7, 0.16)
 		tw.chain().tween_callback(old.queue_free)
-	if item in HouseDrink.STYLES:
-		_held_visual = HouseDrink.new(item)
-		_held_visual.scale = Vector3.ONE * 1.65
-	elif item in Game.DRINKS:
-		var d: Dictionary = Game.DRINKS[item]
-		var model: String = "bottle" if d.infinite else Catalog.CONTAINERS[d.container][0]
-		_held_visual = load("res://assets/models/%s.glb" % model).instantiate()
-		_held_visual.scale = Vector3.ONE * (0.95 if d.infinite else 1.6)
-		Visuals.tint(_held_visual, {"glass": d.color, "liquid": d.color})
-	elif item == "tray":
+	if item == "tray":
 		tray = Tray.new()
 		tray.glass_fell.connect(func(_d: String) -> void: Game.notify_minor(tr("NOTE_TRAY_FELL")))
 		tray.position = Vector3(-0.3, -0.12, -0.2) # low in the view, a bit to the left of the hand
 		_held_visual = tray
-	elif Hotbar.has_tool(item) and item != "tray": # the broom, registered tools (Hotbar.make_visual)
-		_held_visual = Hotbar.make_visual(item)
-	elif Smoking.is_smoke(item):
-		_held_visual = Smoking.new(item, puffs_left)
-	elif item == "dirty_mugs":
-		_held_visual = Node3D.new()
-		for i in 2:
-			var m: Node3D = load("res://assets/models/mug.glb").instantiate()
-			m.position = Vector3(i * 0.12 - 0.06, -0.05, 0)
-			_held_visual.add_child(m)
+	elif item != "":
+		_held_visual = make_item_visual(item, puffs_left)
 	if _held_visual:
 		_hand.add_child(_held_visual)
 		if Settings.motion > 0.0: # switch animation (lot 26): the new item comes up tilted and settles, never blocking input
@@ -295,6 +278,34 @@ func set_held(item: String) -> void:
 			_held_visual.create_tween().tween_property(_held_visual, "rotation", rest, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	held_changed.emit(item)
 	_refresh_prompt(true)
+
+
+## The model of a held item (not the tray): a drink in its glass, a tool, a smoke, the dirty mugs. Null for
+## anything else. Also what a co-op partner's thrown item looks like here (Net.throw_item).
+static func make_item_visual(item: String, puffs := 0) -> Node3D:
+	if item in HouseDrink.STYLES:
+		var h := HouseDrink.new(item)
+		h.scale = Vector3.ONE * 1.65
+		return h
+	if item in Game.DRINKS:
+		var d: Dictionary = Game.DRINKS[item]
+		var model: String = "bottle" if d.infinite else Catalog.CONTAINERS[d.container][0]
+		var v: Node3D = load("res://assets/models/%s.glb" % model).instantiate()
+		v.scale = Vector3.ONE * (0.95 if d.infinite else 1.6)
+		Visuals.tint(v, {"glass": d.color, "liquid": d.color})
+		return v
+	if Hotbar.has_tool(item) and item != "tray": # the broom, registered tools (Hotbar.make_visual)
+		return Hotbar.make_visual(item)
+	if Smoking.is_smoke(item):
+		return Smoking.new(item, puffs)
+	if item == "dirty_mugs":
+		var mugs := Node3D.new()
+		for i in 2:
+			var m: Node3D = load("res://assets/models/mug.glb").instantiate()
+			m.position = Vector3(i * 0.12 - 0.06, -0.05, 0)
+			mugs.add_child(m)
+		return mugs
+	return null
 
 
 ## Co-op: a partner looking at the owner lying dead drunk gives mouth-to-mouth (Blackout.revive). Nothing
@@ -398,6 +409,7 @@ func throw_held() -> ThrownItem:
 		var vel := -camera.global_basis.z * ThrownItem.THROW_SPEED + Vector3.UP * ThrownItem.LOFT + Vector3(velocity.x, 0, velocity.z)
 		t = ThrownItem.launch(vis, get_parent(), vel, not Smoking.is_smoke(held), Contact.item_kind(held))
 		t.make_pickable(held)
+		Net.throw_item(held, t.global_position, vel) # co-op: the others see it fly (theirs cannot be picked up)
 	set_held("")
 	return t
 

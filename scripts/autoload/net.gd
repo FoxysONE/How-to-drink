@@ -445,6 +445,24 @@ func customer_action(c: Customer, kind: String, arg: String) -> void:
 @rpc("any_peer", "reliable")
 func _c_act(cname: String, kind: String, arg: String) -> void:
 	if not is_host() or world == null:
+## Something I threw (drop key): the others see the same item fly and land on their copy of the world.
+func throw_item(item: String, from: Vector3, vel: Vector3) -> void:
+	if active():
+		_throw_item.rpc(item, from, vel)
+
+
+@rpc("any_peer", "reliable")
+func _throw_item(item: String, from: Vector3, vel: Vector3) -> void:
+	if world == null or not is_instance_valid(world) or multiplayer.get_remote_sender_id() == my_id():
+		return
+	var vis := Player.make_item_visual(item)
+	if vis == null:
+		return
+	world.add_child(vis)
+	vis.global_position = from
+	ThrownItem.launch(vis, world, vel, not Smoking.is_smoke(item), Contact.item_kind(item))
+
+
 		return
 	var c := world.customers.get_node_or_null(NodePath(cname)) as Customer
 	if c == null:
