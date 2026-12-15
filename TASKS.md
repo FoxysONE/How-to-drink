@@ -1,3 +1,9 @@
+## Owner request (2026-12-15, 6): apply the 5 art-direction ideas, Ultra by default with a graphics card
+
+- [x] Sun down the Main Street axis; contre-jour grade; streak clouds; poster grade (posterize, vignette, grain); heat haze and glowing dust.
+- [x] First-launch quality from the GPU type (`Settings.detect_quality`).
+- [ ] Owner: judge in motion (heat haze strength, grain amount, posterize) and on a laptop with an integrated GPU.
+
 ## Owner request (2026-12-15, 5): art direction, a sun that really sets
 
 - [x] Big sunset sun (reference: poster western sun over the street), cut by the horizon and the mesas, lingering low.

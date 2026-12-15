@@ -1,3 +1,9 @@
+## 2026-12-15 (6) - Art direction pass
+
+- Full suite: **2159 passed, 0 failed** (exit 0). New checks: sun sets along -x, contre-jour only with a low sun, first-launch quality per GPU type.
+- Captures looked at: docs/look/sunset_da/ (13:00 and 16:30 -> 20:11, west and street).
+- Not tested: the heat haze and grain in motion (stills only), Low/Medium look, the GPU detection on a real integrated chip.
+
 ## 2026-12-15 (5) - A real sunset
 
 - Full suite: **2156 passed, 0 failed** (exit 0). New checks in test_runner: noon sun high, 17:30 sun low, sun set by 18:48. The test_raid_world till check passed in this run.

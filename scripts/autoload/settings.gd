@@ -50,6 +50,21 @@ var deadzone := 0.2   ## gamepad stick dead zone, 0.05..0.5
 var quality := 3 # 0 low, 1 medium, 2 high, 3 ultra (owner: Ultra by default)
 ## Bumped when a default changes for players who already have a settings file (rev 2: quality -> Ultra once).
 const DEFAULTS_REV := 2
+
+
+## Default quality for a first launch from the GPU type: Ultra on a dedicated card (owner's rule),
+## Medium on an integrated chip, Low on a software / virtual one. Headless (tests) keeps Ultra.
+static func detect_quality() -> int:
+	if DisplayServer.get_name() == "headless":
+		return 3
+	return quality_for_adapter(RenderingServer.get_video_adapter_type())
+
+
+static func quality_for_adapter(kind: int) -> int:
+	match kind:
+		RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU: return 1
+		RenderingDevice.DEVICE_TYPE_VIRTUAL_GPU, RenderingDevice.DEVICE_TYPE_CPU: return 0
+		_: return 3 # discrete, or unknown (Compatibility renderer): trust the card
 var pad_active := false ## last input came from a gamepad: key hints show pad buttons
 const BUSES := ["Music", "SFX", "Ambience"]
 ## Gamepad layout: action -> list of JOY_BUTTON_* (axes are handled in setup_inputs and Player).
@@ -214,6 +229,7 @@ func save() -> void:
 func _load() -> void:
 	var c := ConfigFile.new()
 	if c.load(PATH) != OK:
+		quality = detect_quality() # first launch: Ultra on a real graphics card, lighter on an integrated chip
 		return
 	mouse_sensitivity = clampf(float(c.get_value("controls", "mouse_sensitivity", mouse_sensitivity)), 0.05, 1.0)
 	invert_y = bool(c.get_value("controls", "invert_y", invert_y))

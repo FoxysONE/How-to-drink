@@ -73,6 +73,7 @@ var _cloud_mat: StandardMaterial3D ## shared by every 3D cloud, recoloured with 
 var _cloud_off := Vector2.ZERO       ## painted clouds drift with the wind
 const CLOUD_WRAP := 260.0            ## 3D clouds leave one side of the sky and come back on the other
 var _dust_mat: StandardMaterial3D
+var _post: ShaderMaterial ## poster grade over the 3D view: heat haze, posterize, vignette, grain
 
 
 ## Lamp posts with a small collider (called before the navmesh bake) and their lights.
@@ -126,9 +127,10 @@ func setup(w: SaloonWorld, lamp_lights: Array[OmniLight3D]) -> void:
 	add_child(_moon)
 	_build_stars()
 	_build_dust()
+	_build_post()
 	if WARM:
 		_cloud_mat = StandardMaterial3D.new()
-		_cloud_mat.roughness = 1.0
+		_cloud_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED # flat poster tone, coloured by the hour
 		for c in w.sky_clouds:
 			for mi: MeshInstance3D in c.find_children("*", "MeshInstance3D", true, false):
 				mi.material_override = _cloud_mat
@@ -206,6 +208,19 @@ func _build_stars() -> void:
 	add_child(_moon_disc)
 
 
+func _build_post() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = -2 # under the HUD and under the drunk view (-1)
+	var rect := ColorRect.new()
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_post = ShaderMaterial.new()
+	_post.shader = load("res://assets/shaders/poster_post.gdshader")
+	rect.material = _post
+	layer.add_child(rect)
+	add_child(layer)
+
+
 func _build_dust() -> void:
 	_dust = CPUParticles3D.new()
 	_dust.amount = 90
@@ -263,7 +278,14 @@ static func sun_dir(h: float) -> Vector3:
 	var s := sin(clampf(t, -0.2, 1.2) * PI)
 	# pow 1.6: the sun lingers low (the big sunset sun is up from ~16:45, not for 15 real seconds)
 	var el := signf(s) * pow(absf(s), 1.6) * deg_to_rad(66.0)
-	return Vector3(cos(t * PI) * cos(absf(el)), sin(el), -0.35).normalized()
+	# the side lean fades as the sun drops: it rises and sets right down the axis of Main Street (x)
+	return Vector3(cos(t * PI) * cos(absf(el)), sin(el), -0.35 * (0.1 + 0.9 * absf(s))).normalized()
+
+
+## 0..1: how much the sun is a low, strong backlight (contre-jour grade, glowing dust, scattered haze).
+static func backlight(h: float, sun_e: float) -> float:
+	var y := sun_dir(h).y
+	return clampf(1.0 - y / 0.3, 0.0, 1.0) * clampf(y * 12.0 + 1.0, 0.0, 1.0) * clampf(sun_e / 0.5, 0.0, 1.0)
 
 
 static func moon_dir(h: float) -> Vector3:
@@ -301,6 +323,21 @@ func _process(delta: float) -> void:
 		if c.position.x > CLOUD_WRAP:
 			c.position.x -= 2.0 * CLOUD_WRAP
 	_tumbleweed(delta)
+	_update_post(cam)
+
+
+func _update_post(cam: Camera3D) -> void:
+	_post.set_shader_parameter("time_s", _t)
+	var haze := 0.0
+	if cam and Settings.quality >= 2 and not _player_inside():
+		var fwd := -cam.global_transform.basis.z
+		fwd.y = 0.0
+		var far := cam.global_position + fwd.normalized() * 1000.0
+		if fwd.length() > 0.01 and not cam.is_position_behind(far):
+			_post.set_shader_parameter("horizon_y", cam.unproject_position(far).y / get_viewport().get_visible_rect().size.y)
+			# hot hours only: strongest early afternoon, gone by sunset and in the storm
+			haze = clampf(1.0 - absf(Game.hour() - 14.0) / 3.5, 0.0, 1.0) * (1.0 - storm)
+	_post.set_shader_parameter("shimmer", haze)
 
 
 func _apply(h: float) -> void:
@@ -314,7 +351,8 @@ func _apply(h: float) -> void:
 	var sun_up := dir.y > -0.02
 	var sun_e: float = s.sun_e
 	world.sun.visible = sun_e > 0.02
-	world.sun.light_energy = sun_e + flash * 1.5
+	var back := backlight(h, sun_e) * (1.0 - storm)
+	world.sun.light_energy = sun_e * (1.0 + 0.3 * back) + flash * 1.5
 	world.sun.light_color = s.sun
 	if sun_up:
 		world.sun.global_transform.basis = Basis.looking_at(-dir, Vector3.UP)
@@ -336,18 +374,18 @@ func _apply(h: float) -> void:
 		_sky.set_shader_parameter("cloud_shade", s.cl_shade)
 		_sky.set_shader_parameter("cloud_amount", s.clouds)
 		_sky.set_shader_parameter("cloud_offset", _cloud_off)
-		if _cloud_mat: # 3D clouds take the painted clouds' colours: lit tone on top, shade tone in their shadow
-			_cloud_mat.albedo_color = Color(s.cl_lit).lerp(Color.WHITE, 0.25)
-			_cloud_mat.emission_enabled = true
-			_cloud_mat.emission = Color(s.cl_shade)
-			_cloud_mat.emission_energy_multiplier = 0.35
+		if _cloud_mat: # 3D clouds take the painted clouds' colours, between the lit and the shade tone
+			_cloud_mat.albedo_color = Color(s.cl_lit).lerp(Color(s.cl_shade), 0.55)
 	else:
 		_psm.sky_top_color = s.top
 		_psm.sky_horizon_color = s.hor
 		_psm.ground_horizon_color = s.ghor
 		_psm.ground_bottom_color = Color(s.ghor).darkened(0.35)
-	env.ambient_light_color = s.amb
-	env.ambient_light_energy = s.amb_e + flash * 1.6
+	# contre-jour: with a low sun the shaded sides sink to a dusky violet, so buildings and people read as
+	# silhouettes against the sky; the haze glows towards the sun
+	env.ambient_light_color = Color(s.amb).lerp(Color("6a4a7a"), 0.45 * back)
+	env.ambient_light_energy = s.amb_e * (1.0 - 0.4 * back) + flash * 1.6
+	env.fog_sun_scatter = 0.15 * back
 	env.fog_light_color = Color(s.fog).lerp(Color("eef2ff"), flash * 0.7)
 	env.fog_density = s.fog_d
 	var stars: float = s.stars
@@ -376,6 +414,8 @@ func _apply(h: float) -> void:
 			l.light_energy = _base_lights[l] * day_mult
 	var day := clampf(sun_e / 0.8, 0.0, 1.0)
 	_dust_mat.albedo_color = Color(0.93, 0.82, 0.62, lerpf(lerpf(0.12, 0.5, day), 0.85, storm)).darkened(1.0 - day * 0.9)
+	# a low sun lights the dust up: warm glowing motes drifting across the backlight
+	_dust_mat.albedo_color = _dust_mat.albedo_color.lerp(Color(s.sun).lightened(0.3) * Color(1, 1, 1, 0.8), back * 0.8)
 	if _bell == null:
 		return
 	_mix_audio(h, s)

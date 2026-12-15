@@ -91,5 +91,22 @@ void sky() {
 	vec3 rim = mix(core, vec3(2.3, 0.95, 0.12), low);
 	vec3 disc_col = mix(core, rim, smoothstep(0.55, 1.0, ang / r) * 0.6 + clamp((sd_n.y - d.y) / r, 0.0, 1.0) * 0.4);
 	col = mix(col, disc_col, disc * min(sun_glow * 2.0, 1.0));
+	// long flat streaks low over the horizon, drawn over the sun like a western poster; their underside
+	// catches gold when the sun is low. Azimuth noise sampled twice with opposite seams and crossfaded.
+	float sband = smoothstep(0.012, 0.04, d.y) * (1.0 - smoothstep(0.15, 0.26, d.y));
+	if (sband > 0.0) {
+		float a1 = atan(d.z, d.x);
+		float a2 = atan(-d.z, -d.x);
+		float w = 0.5 + 0.5 * cos(a1); // zero on a1's seam, one on a2's
+		vec2 o = vec2(cloud_offset.x * 40.0, 0.0);
+		float n1 = mix(fbm3(vec2(a2 * 2.2, d.y * 26.0) + o), fbm3(vec2(a1 * 2.2 + 31.0, d.y * 26.0) + o), w);
+		float y2 = d.y - 0.012;
+		float n2 = mix(fbm3(vec2(a2 * 2.2, y2 * 26.0) + o), fbm3(vec2(a1 * 2.2 + 31.0, y2 * 26.0) + o), w);
+		float sth = 0.6 - 0.1 * cloud_amount;
+		float sc = smoothstep(sth, sth + 0.025, n1) * sband;
+		float under = sc * (1.0 - smoothstep(sth, sth + 0.025, n2)); // cloud here, open sky just below
+		vec3 scol = mix(cloud_shade, cloud_lit * (1.0 + 0.5 * low), max(under, 0.2) * (0.4 + 0.6 * max(low, face * 0.5)));
+		col = mix(col, scol, sc * 0.9);
+	}
 	COLOR = col;
 }

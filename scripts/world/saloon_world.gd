@@ -1125,7 +1125,8 @@ func _build_landscape() -> void:
 			Visuals.tint(m, rock_tint)
 	for i in 8: # owner's low-poly cloud pack (tools/refs/convert_refs.py sky_cloud_*)
 		var c := _inst("sky_cloud_%d" % (1 + i % 4), Vector3(r.randf_range(-240, 240), r.randf_range(120, 165), r.randf_range(-240, 240)), r.randf() * TAU, self)
-		c.scale = Vector3.ONE * r.randf_range(2.0, 2.8) # high and big: reads as sky, not as props over the roofs
+		var k := r.randf_range(2.0, 2.8)
+		c.scale = Vector3(k * 1.8, k * 0.35, k) # high, big and flattened into long poster bands
 		Visuals.set_shadows(c, false)
 		sky_clouds.append(c)
 

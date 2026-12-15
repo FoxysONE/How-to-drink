@@ -1,3 +1,8 @@
+## Art direction pass (2026-12-15, 6)
+
+- Known: the heat haze is a screen-space band around the horizon (no depth): a near character crossing the horizon line wobbles a little too.
+- Known: the poster grade is a CanvasLayer at -2 on every scene with DayNight; menus without DayNight do not get it.
+
 ## A real sunset (2026-12-15, 5)
 
 - Known: the sun sets along -x (west end of Main Street); looking east down the street you only see the long shadows, not the disc.

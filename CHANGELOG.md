@@ -1,3 +1,12 @@
+## 2026-12-15 (6) - Art direction pass: poster western
+
+- The sun rises and sets right down the axis of Main Street: from the east end you watch it sink between the mesas at the end of the street.
+- Contre-jour: with a low sun the shaded sides sink to a dusky violet and the sun hits harder, so buildings and people read as silhouettes; the haze glows a little towards the sun.
+- Clouds: long flat streaks low over the horizon, drawn across the sun, gold underneath at sunset. The 3D clouds are flattened into bands with a flat poster tone.
+- Poster grade over the 3D view: light posterize, warm vignette and film grain (the HUD is not affected).
+- Heat haze: the horizon shimmers in the hot hours (about 10:30-17:30), outdoors, High and Ultra only. Dust motes glow in the low sun.
+- First launch: Ultra on a dedicated graphics card, Medium on an integrated chip, Low on a software renderer. Existing settings files are kept.
+
 ## 2026-12-15 (5) - A real sunset
 
 - The sun now sets for real: a huge yellow poster sun hangs low over the west end of Main Street from about 16:45, sinks behind the mesas and the horizon (it is cut, it no longer fades), and leaves a band of fire on the horizon into dusk.

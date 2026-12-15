@@ -61,7 +61,7 @@ func _ready() -> void:
 	if OS.get_environment("CAPTURE_SUNSET") != "": # sunset pass: looking west at the sun going down -> docs/look/<label>/
 		OUT = "res://docs/look/%s/" % OS.get_environment("CAPTURE_SUNSET")
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
-		for h: float in [16.5, 17.5, 18.2, 18.6, 19.0, 19.5, 20.2]:
+		for h: float in [13.0, 16.5, 17.5, 18.2, 18.6, 19.0, 19.5, 20.2]:
 			Game.forced_hour = h
 			await _wait(1.0)
 			var tag := "%02d%02d" % [int(h), int(fmod(h, 1.0) * 60)]

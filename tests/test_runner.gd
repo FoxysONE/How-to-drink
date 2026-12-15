@@ -2094,6 +2094,13 @@ func test_warm_look() -> void:
 	var low_y := DayNight.sun_dir(17.5).y
 	check(low_y > 0.0 and low_y < 0.2, "17:30 sun hangs low over the horizon (%.2f)" % low_y)
 	check(DayNight.sun_dir(18.8).y < 0.0, "sun has set by 18:48")
+	var set_dir := DayNight.sun_dir(18.3)
+	check(set_dir.x < -0.9 and absf(set_dir.z) < 0.1, "the sun sets down the Main Street axis (west, -x)")
+	check(DayNight.backlight(18.0, 1.0) > 0.5 and DayNight.backlight(12.5, 1.0) == 0.0 and DayNight.backlight(23.0, 0.0) == 0.0,
+		"contre-jour only with a low sun")
+	check(Settings.quality_for_adapter(RenderingDevice.DEVICE_TYPE_DISCRETE_GPU) == 3
+		and Settings.quality_for_adapter(RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU) == 1
+		and Settings.quality_for_adapter(RenderingDevice.DEVICE_TYPE_CPU) == 0, "first launch: Ultra on a graphics card")
 	# clouds move with the wind and the 3D ones share the sky's colours
 	var w: SaloonWorld = load("res://scenes/game.tscn").instantiate()
 	add_child(w)
