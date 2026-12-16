@@ -81,7 +81,9 @@
 - Game: DOC_DAY, smell / joints_sold / weed_deal / amos_day / amos_report / doc_gift; smell_night, amos_due (static), amos_search, joint_sold (called by Customer on a joint sale), weed_answer, take_doc_gift. Saved as "weed_town", in NET_KEYS.
 - GardenYard: _fences (child 0 fence, 1 palisade, 2 collision), _corn multimesh, doc / amos / vander Interactables shown by _process; talk_doc / talk_amos / talk_vander use TalkView.
 - Upgrade "garden_hide" (2 levels); "garden" locked until day 3 (UPG_AFTER_DOC).
-- Next: back door, playtest the balance (smell numbers in Game constants).
+- Back door (2026-12-16): `SaloonWorld.BACK_DOOR_X / _SIZE / _CLEAR` (node "BackDoor", a SwingDoor.panel); the same hole is `BACK_DOOR` in tools/forge/families/saloon_exterior.py (Blender x = -Godot x). `BuildMode` and `Game.fit_layout_to_upstairs` keep it clear.
+- Balance: constants in Game (SMELL_*, VANDER_CUT, REFUSED_ODDS) and `Customer.WEED_CHANCE` per level; after a change run tests/garden_balance.tscn headless (command in the script).
+- Next: the owner plays the loop.
 
 ## World visibility by distance
 

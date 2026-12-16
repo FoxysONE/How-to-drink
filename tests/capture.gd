@@ -117,6 +117,9 @@ func _ready() -> void:
 		Game.upgrades["garden_hide"] = 2
 		Game.upgrades_changed.emit()
 		await _wait(1.0)
+		await _cam_shot("back_door_hall", Vector3(2.6, 1.7, -11.2), Vector3(0.6, 1.3, -16))
+		await _cam_shot("back_door_yard", Vector3(3.6, 1.8, -21.5), Vector3(-1.0, 1.6, -16))
+		await _cam_shot("doc", Vector3(-2.2, 1.7, -19.6), Vector3(-5.2, 1.2, -17.4))
 		await _cam_shot("corn", Vector3(7, 3.2, -18.5), Vector3(-1, 0.5, -26))
 		get_tree().quit()
 		return

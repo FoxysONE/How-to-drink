@@ -110,9 +110,52 @@ func run(runner: Node) -> void:
 		if Customer.roll_smoke(rr) == "joint":
 			joints += 1
 	check(joints > 30 and joints < 95, "about one customer in five asks for a joint (%d / 300)" % joints)
+	Game.upgrades["garden"] = 3
+	check(Customer.weed_chance() > 0.4, "a bigger garden brings more smokers")
+	Game.upgrades.erase("garden")
+	check(Customer.weed_chance() == 0.0, "no garden, no joint asked")
+	Game.upgrades["garden"] = 1
 	await _lot_c(w)
+	_back_door(w)
 	w.queue_free()
 	await r._frames(2)
+
+
+## The back door: a clear walk from the hall to the yard, to Doc, and nothing may be built in front of it.
+func _back_door(w: SaloonWorld) -> void:
+	check(w.level.get_node_or_null("BackDoor") is SwingDoor, "a door in the back wall")
+	var x := SaloonWorld.BACK_DOOR_X
+	var way: Array[Vector3] = [Vector3(2.7, 0.9, -11.0), Vector3(2.4, 0.9, -12.9), Vector3(x, 0.9, -13.2), Vector3(x, 0.9, -17.4),
+		Vector3(-4.2, 0.9, -17.4)]
+	var space := w.get_world_3d().direct_space_state
+	for i in way.size() - 1:
+		var q := PhysicsShapeQueryParameters3D.new()
+		var s := SphereShape3D.new()
+		s.radius = 0.34 # the player capsule and a hair
+		q.shape = s
+		q.transform.origin = way[i]
+		q.motion = way[i + 1] - way[i]
+		q.collision_mask = 1
+		check(space.cast_motion(q)[0] >= 1.0, "hall to the yard by the back door, leg %d clear" % (i + 1))
+	var poster: Vector3 = Vector3(0.8, 1.0, 0.05)
+	check(BuildMode.hits_opening(Vector3(x, 1.6, -15.7), poster), "no poster over the back door")
+	# an old save with a solid piece in the doorway and a poster on the door: one moved, one stored
+	var id := ""
+	var wall_id := ""
+	for k: String in Furniture.ITEMS:
+		if id == "" and Furniture.ITEMS[k][0] == "floor" and Furniture.ITEMS[k][7]:
+			id = k
+		if wall_id == "" and Furniture.is_wall(k):
+			wall_id = k
+	var was := Game.placed
+	Game.placed = []
+	Game.furniture[id] = 1
+	Game.furniture[wall_id] = 1
+	Game.place_item(id, Vector3(x, 0, -15.3), 0.0, 0)
+	Game.place_item(wall_id, Vector3(x, 1.8, -15.73), PI, 0)
+	var fit := Game.fit_layout_to_upstairs()
+	check(fit == [1, 1], "old furniture leaves the doorway (%s, %s: %s)" % [id, wall_id, fit])
+	Game.placed = was
 
 
 ## Lot C: Doc Hempley, the smell, Amos's search, the palisade and corn, Vandermolen's cut.
@@ -137,7 +180,7 @@ func _lot_c(w: SaloonWorld) -> void:
 	Game.smell = 0.0
 	Game.upgrades.erase("garden_hide")
 	Game.smell_night()
-	check(is_equal_approx(Game.smell, 20.0), "four ripe plants: smell 20 (%.1f)" % Game.smell)
+	check(is_equal_approx(Game.smell, 4 * Game.SMELL_STAGE.ready), "four ripe plants smell (%.1f)" % Game.smell)
 	Game.smell = 0.0
 	Game.upgrades["garden_hide"] = 2
 	Game.smell_night()
@@ -173,7 +216,7 @@ func _lot_c(w: SaloonWorld) -> void:
 	Game.weed_answer("paid")
 	money = Game.money
 	Game.joint_sold(20)
-	check(Game.weed_deal == "paid" and Game.money == money - 6, "paid: 30 % of each joint goes to him")
+	check(Game.weed_deal == "paid" and Game.money == money - roundi(20 * Game.VANDER_CUT), "paid: his share of each joint goes to him")
 	await r._frames(40)
 	check(not y.vander.visible, "he leaves once answered")
 	# save round trip

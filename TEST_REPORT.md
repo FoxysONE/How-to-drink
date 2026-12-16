@@ -1,3 +1,11 @@
+## 2026-12-16 (3) - Weed garden: back door and balance
+
+- Full suite: 2279 passed, 0 failed (twice). New in test_garden: the door, a clear walk from the hall to Doc (player-sized sphere sweep), no poster on the door, old furniture leaves the doorway, demand per garden level.
+- `tools/run_net_test.ps1`: PASSED; it now covers Doc's free packet and the answer to the mayor, from the client.
+- tests/garden_balance.tscn, 20 customers a day, Old Cactus, no hiding, mayor not answered: net per day at level 1 / 2 / 3 was 55 / 38 / 1 $, now 64 / 91 / 109 $ (level 3 with corn: 132 $). It assumes a gardener who never misses a day and does not count the upgrade prices or the munchies' extra drinks.
+- Captures looked at: docs/look/garden/back_door_hall.png, back_door_yard.png, doc.png.
+- Not tested: the loop played by hand, the exported exe.
+
 ## 2026-12-16 (2) - Skyline, Ultra, loading, inventory, co-op intro
 
 - New tests/test_look2.gd (36 checks). Full suite: 2270 passed, 0 failed.

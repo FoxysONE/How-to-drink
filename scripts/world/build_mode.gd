@@ -352,6 +352,8 @@ func _floor_free(pos: Vector3, yaw: float, size: Vector3, solid: bool) -> bool:
 		return false
 	if not solid:
 		return true
+	if fp.intersects(SaloonWorld.BACK_DOOR_CLEAR):
+		return false # the way out to the yard
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(size.x, maxf(size.y - 0.2, 0.1), size.z)
 	var params := PhysicsShapeQueryParameters3D.new()
@@ -372,6 +374,8 @@ static func hits_opening(pos: Vector3, size: Vector3) -> bool:
 			return true # the door
 	elif pos.z < r.position.y + 0.45:
 		centres = SaloonWorld.SALOON_WINDOWS.back
+		if absf(pos.x - SaloonWorld.BACK_DOOR_X) < (size.x + SaloonWorld.BACK_DOOR_SIZE.x) / 2.0 + 0.1 and pos.y - size.y / 2.0 < SaloonWorld.BACK_DOOR_SIZE.y + 0.1:
+			return true # the back door
 	elif pos.x < r.position.x + 0.45:
 		centres = SaloonWorld.SALOON_WINDOWS.left
 		along = pos.z

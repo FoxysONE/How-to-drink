@@ -1,7 +1,8 @@
 class_name GardenYard
 extends Node3D
 ## The weed garden behind the saloon (owner request 2026-12-15: "beuh et weed, des plantations a l'arriere du
-## saloon"). A fenced yard against the back wall, open at both front corners, built once the "garden" upgrade is
+## saloon"). A fenced yard against the back wall, open at both front corners and reached from the hall by the back door
+## (SaloonWorld.BACK_DOOR_X), built once the "garden" upgrade is
 ## bought: up to 12 raised beds (Game.GARDEN_PER_LEVEL a level), three seed sacks (one per strain), the trough and
 ## its bucket, a drying rack and a rolling table. All state lives in Game (garden, weed_wet, weed): this node only
 ## shows it and turns E presses into Game calls, so co-op clients see the host's garden.
@@ -21,7 +22,7 @@ const RACK := Vector3(4.2, 0, -28.6)
 const TABLE := Vector3(-4.2, 0, -28.6)
 const STAGE_MODEL := {"sprout": "weed_sprout", "young": "weed_young", "ready": "weed_mature", "dead": "weed_wilted"}
 const STRAIN_SCALE := {"desert": 1.1, "cactus": 1.3, "sheriff": 1.55} ## the Kush grows tallest
-const DOC_SPOT := Vector3(-8.9, 0, -18.2)   ## outside the fence, front-left corner, by his wagon
+const DOC_SPOT := Vector3(-5.2, 0, -17.4)   ## in the open path along the back wall: reached from the yard, the corner and the back door
 const DOC_WAGON := Vector3(-11.6, 0, -21.0)
 const AMOS_SPOT := Vector3(0.0, 0, -18.9)    ## in the front path of the yard, sniffing
 const VANDER_SPOT := Vector3(2.4, 0, -18.7)
@@ -37,7 +38,7 @@ var _last := ""
 var _poll := 0.0
 var _fences: Array[StaticBody3D] = []
 var _corn: MultiMeshInstance3D
-var doc: Interactable      ## Doc Hempley by his wagon (from Game.DOC_DAY)
+var doc: Interactable      ## Doc Hempley, his wagon outside the fence (from Game.DOC_DAY)
 var amos: Interactable     ## Sheriff Amos, the morning he searched the yard
 var vander: Interactable   ## Mayor Vandermolen while his offer waits (Game.weed_deal "offer")
 var _doc_line := 0
@@ -270,7 +271,7 @@ func _corn_rows() -> void:
 # ---------------------------------------------------------------- people
 func _people() -> void:
 	var doc_v := CharacterVisual.make("traveler", 1872)
-	doc = _npc(doc_v, DOC_SPOT, PI / 2, "DOC_NAME", func(p: Player) -> void: talk_doc(p))
+	doc = _npc(doc_v, DOC_SPOT, -PI / 4, "DOC_NAME", func(p: Player) -> void: talk_doc(p))
 	world._inst("town_wagon", DOC_WAGON, 0.4, self)
 	var amos_v := CharacterVisual.make("sheriff", int(Residents.get_data("amos").seed))
 	amos = _npc(amos_v, AMOS_SPOT, 0.0, "AMOS_NAME", func(_p: Player) -> void: talk_amos())
@@ -289,7 +290,7 @@ func _npc(v: CharacterVisual, at: Vector3, yaw: float, name_key: String, talk: C
 	add_child(it)
 	it.add_child(v)
 	it.set_meta("visual", v)
-	StoryDirector._label3d(tr(name_key), v, 2.45)
+	StoryDirector._label3d(tr(name_key), v, 2.45).no_depth_test = false # no names through the back wall from the hall
 	it.prompt_fn = func(_p: Node) -> String: return tr("PROMPT_TALK") % tr(name_key)
 	it.interacted.connect(talk)
 	return it

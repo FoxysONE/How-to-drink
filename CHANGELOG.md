@@ -1,3 +1,10 @@
+## 2026-12-16 (3) - Weed garden: back door, Doc in reach, numbers retuned
+
+- A back door in the hall, between the keg rack and the stage, opens straight onto the yard (the longhorn skull now hangs over it). No horse goes through. Build mode keeps the way clear; in an old save, furniture in the doorway is moved or put back in storage.
+- Doc Hempley stands in the open path along the back wall: reachable from the yard, the corner and the back door, palisade or not. The yard's names no longer show through the wall.
+- Balance, measured over 60 simulated days (tests/garden_balance.tscn): garden levels 2 and 3 used to LOSE money because demand stayed at 20 % of the customers. Now 20 / 32 / 44 % ask for a joint at level 1 / 2 / 3.
+- Smell per night: sprout 0.5, young 1.5, ripe 3 (was 1 / 3 / 5); a joint sold 1 (was 2). Mayor's cut 20 % (was 30 %); refusing him doubles Amos's odds (was x1.5).
+
 ## 2026-12-16 (2) - Skyline, real Ultra, loading screen, inventory, co-op intro
 
 - Horizon: the nine flat far walls are gone. Separate eroded ranges (mesas, towers, stepped buttes) stand in two hazy rings with sky between them; the nearer mesas and buttes are rebuilt with buttresses, scree and calmer strata. The ground now runs past them.

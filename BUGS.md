@@ -15,14 +15,13 @@
 
 ## 2026-12-15 (8) - Weed garden lot C
 
-- Still no back door to the yard (see TASKS).
+- FIXED (2026-12-16): no back door to the yard.
 - test_raid_world "the clock runs out" failed once (3 frames may be short); passed on rerun.
-- Doc Hempley stands outside the fence: behind the palisade he is only reachable from the outside corner.
+- FIXED (2026-12-16): Doc Hempley was only reachable from the outside corner behind the palisade.
 - Co-op client: Doc's gift is forwarded, but the packet appears in the client's hand only if the host still had it to give (no reply RPC).
 
 ## The weed garden (2026-12-15, 7)
 
-- Known: no back door: the yard is reached by walking around the saloon (open front corners).
 - Known: the watering bucket never empties (one trip waters every bed).
 - Known: red eyes rebuild a character's merged mesh (one-off, like the tonic cure): a small hitch when a customer lights a joint.
 

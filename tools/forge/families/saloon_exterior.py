@@ -30,6 +30,7 @@ WIN = (1.4, 1.6, 1.75)             # ground floor window w, h, centre height (Sa
 # ground-floor openings, Blender x (= -Godot x) for front/back, y for the sides (SaloonWorld.SALOON_WINDOWS)
 G_FRONT, G_BACK = [4.0, -4.0], [3.4]
 G_LEFT, G_RIGHT = [-1.8, -13.6], [-2.2, -6.6, -13.6]   # Blender +x side = Godot left (the bar wall)
+BACK_DOOR = (-1.3, -0.2, -0.1, 2.42)  # x0, x1, z0, z1 (SaloonWorld.BACK_DOOR_X / BACK_DOOR_SIZE)
 UP_WIN = (1.0, 1.3, 5.75)          # upper windows w, h, centre height
 U_FRONT, U_BACK = [4.3, -4.3], [3.4, -3.4]
 U_SIDE = [-2.5, -7.0, -11.5]
@@ -150,7 +151,7 @@ def saloon_exterior():
     gw, gh, gz = WIN
     # ground floor cladding over the code walls (front, back, sides) with their holes
     _planks(p, rnd, True, YF, -HW, HW, 0.0, TOP1, _holes(G_FRONT, gw, gh, gz, door), 1)
-    _planks(p, rnd, True, YB, -HW, HW, 0.0, TOP1, _holes(G_BACK, gw, gh, gz), -1)
+    _planks(p, rnd, True, YB, -HW, HW, 0.0, TOP1, _holes(G_BACK, gw, gh, gz, BACK_DOOR), -1)
     _planks(p, rnd, False, HW, YB, YF, 0.0, TOP1, _holes(G_LEFT, gw, gh, gz), 1)
     _planks(p, rnd, False, -HW, YB, YF, 0.0, TOP1, _holes(G_RIGHT, gw, gh, gz), -1)
     for c in G_FRONT:
@@ -165,6 +166,11 @@ def saloon_exterior():
     for x in (-1.12, 1.12):
         p.add("box", "sl_trim", (x, YF + 0.12, 1.45), (0.18, 0.12, 2.95))
     p.add("box", "sl_trim", (0, YF + 0.12, 3.0), (2.6, 0.12, 0.22))
+    # back door trim: posts and lintel
+    bx0, bx1, _, btop = BACK_DOOR
+    for x in (bx0 - 0.07, bx1 + 0.07):
+        p.add("box", "sl_trim", (x, YB - 0.12, (btop + 0.06) / 2), (0.14, 0.1, btop + 0.06), bevel=-1)
+    p.add("box", "sl_trim", ((bx0 + bx1) / 2, YB - 0.12, btop + 0.12), (bx1 - bx0 + 0.42, 0.12, 0.18), bevel=-1)
     # upper storey (walls from the ground floor top to the eaves), its windows, the gables
     uw, uh, uz = UP_WIN
     up_door = (-0.6, 0.6, TOP1 + 0.05, TOP1 + 2.3)

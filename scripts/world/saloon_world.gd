@@ -479,11 +479,11 @@ const SALOON_WINDOWS := { # wall -> centres along the wall (x for front/back, z 
 	"front": [-4.0, 4.0], "back": [-3.4], "left": [-1.8, -13.6], "right": [-2.2, -6.6, -13.6]}
 const WIN_SIZE := Vector2(1.4, 1.6)
 const WIN_Y := 1.75
-## Free spots for bought furniture and decorations (Lot E store): [position, yaw].
-const DECOR_SLOTS := {
-	"corner_front_right": [Vector3(5.2, 0, -1.0), PI], "wall_right_mid": [Vector3(5.6, 0, -9.4), -PI / 2],
-	"corner_back_left": [Vector3(-2.4, 0, -12.2), 0.0], "front_left": [Vector3(-2.6, 0, -1.0), PI],
-	"wall_back_mid": [Vector3(0.4, 0, -15.4), 0.0], "stage_side": [Vector3(1.6, 0, -14.6), 0.0]}
+## The back door to the yard (GardenYard), between the keg rack and the stage: centre x and opening. The same hole is
+## cut in the exterior model (BACK_DOOR in tools/forge/families/saloon_exterior.py).
+const BACK_DOOR_X := 0.75
+const BACK_DOOR_SIZE := Vector2(1.1, 2.42)
+const BACK_DOOR_CLEAR := Rect2(0.1, -15.9, 1.3, 1.3) ## floor kept free of solid furniture (x, z)
 
 
 func _build_saloon() -> void:
@@ -511,8 +511,9 @@ func _build_saloon() -> void:
 	var w := WIN_SIZE
 	var hole := func(c: float) -> Rect2: return Rect2(c - w.x / 2, WIN_Y - w.y / 2, w.x, w.y)
 	var front: Array = SALOON_WINDOWS.front.map(hole) + [Rect2(-1.0, -0.1, 2.0, 2.9)]
+	var back_door := Rect2(BACK_DOOR_X - BACK_DOOR_SIZE.x / 2, -0.1, BACK_DOOR_SIZE.x, BACK_DOOR_SIZE.y + 0.1)
 	var walls := [ # [along_x, fixed (outer centre), inner sign, holes]
-		[true, 0.0, -1.0, front], [true, -16.0, 1.0, SALOON_WINDOWS.back.map(hole)],
+		[true, 0.0, -1.0, front], [true, -16.0, 1.0, SALOON_WINDOWS.back.map(hole) + [back_door]],
 		[false, -6.0, 1.0, SALOON_WINDOWS.left.map(hole)], [false, 6.0, -1.0, SALOON_WINDOWS.right.map(hole)]]
 	for wl: Array in walls:
 		var ax: bool = wl[0]
@@ -527,9 +528,9 @@ func _build_saloon() -> void:
 		for y: float in [1.1, 3.95]: # chair rail and crown moulding
 			Interiors._wall(body, Visuals.textured("wood_dark", Color("4a3020"), 0.5), ax, inner + wl[2] * 0.03, i0, i1,
 				y - 0.05, y + 0.05, wl[3].duplicate(), 0.05, false)
-		for c in wl[3]: # sash frames inside and out (not on the door)
+		for c in wl[3]: # sash frames inside and out (not on the doors, the only holes down to the floor)
 			var r: Rect2 = c
-			if r.size.x > 1.9:
+			if r.position.y < 0.0:
 				continue
 			var mid := r.position.x + r.size.x / 2
 			for side: float in [wl[2]]: # inside only: the exterior model (saloon_exterior) has its own frames
@@ -554,6 +555,10 @@ func _build_saloon() -> void:
 	for x: float in [-1.06, 1.06]:
 		_box(Vector3(0.12, 2.9, 0.34), Vector3(x, 1.45, 0), Visuals.textured("wood_dark", Color("4a3020"), 0.5))
 	_box(Vector3(2.24, 0.16, 0.34), Vector3(0, 2.88, 0), Visuals.textured("wood_dark", Color("4a3020"), 0.5))
+	for side: float in [-1.0, 1.0]: # the back door's trim, inside (the exterior model has the outside one)
+		_box(Vector3(0.1, BACK_DOOR_SIZE.y, 0.3), Vector3(BACK_DOOR_X + side * (BACK_DOOR_SIZE.x / 2 + 0.05), BACK_DOOR_SIZE.y / 2, -15.96),
+			Visuals.textured("wood_dark", Color("4a3020"), 0.5))
+	_box(Vector3(BACK_DOOR_SIZE.x + 0.2, 0.12, 0.3), Vector3(BACK_DOOR_X, BACK_DOOR_SIZE.y + 0.06, -15.96), Visuals.textured("wood_dark", Color("4a3020"), 0.5))
 	# upper floor (stair, gallery, rooms, trusses, balcony): its slabs are the hall's ceiling around the void
 	upstairs = SaloonUpstairs.new(self)
 	upstairs.build()
@@ -586,6 +591,11 @@ func _build_saloon() -> void:
 		_shape(rails, Vector3(2.9, 0.9, 0.2), Vector3(x, 0.45, 3.9))
 	var door := SwingDoor.new()
 	level.add_child(door)
+	var back := SwingDoor.panel(BACK_DOOR_SIZE.x)
+	back.name = "BackDoor"
+	back.position = Vector3(BACK_DOOR_X, 0, -16.0)
+	back.rotation.y = PI # its outside (+Z) is the yard
+	level.add_child(back)
 	for x: float in [-5.9, -2.0, 2.0, 5.9]: # porch posts
 		var post := StaticBody3D.new()
 		level.add_child(post)
@@ -856,7 +866,7 @@ func _build_decor() -> void:
 	_inst("crate_bottles", Vector3(-2.95, 0.7, -15.5), -0.2)
 	_prop("barrel_v2", Vector3(5.4, 0, -1.0), 0.4, Vector3(0.65, 0.95, 0.65))
 	_prop("ice_box", Vector3(-5.5, 0, -11.6), -PI / 2, Vector3(0.8, 0.95, 0.6))
-	_inst("longhorn_mount", Vector3(1.2, 3.05, -15.84), PI)
+	_inst("longhorn_mount", Vector3(BACK_DOOR_X, 3.15, -15.84), PI) # over the back door
 	_inst("wall_clock", Vector3(5.84, 2.0, -10.0), PI / 2)
 	level.add_child(Darts.make(Vector3(5.84, Darts.BULL_HEIGHT, -12.3), PI / 2)) # real darts from the oche (owner playtest B13)
 	_inst("coat_hooks", Vector3(-2.0, 1.85, -0.16), 0.0)

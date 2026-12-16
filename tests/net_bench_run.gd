@@ -83,6 +83,8 @@ func _host() -> void:
 	w._spawn_timer = 99999.0
 	check(await _until(func() -> bool: return Net.names.size() == 2, 40.0), "a player joined")
 	await _wait(3.0)
+	Game.day = Game.DOC_DAY # Doc Hempley is there, and the mayor waits for an answer (the weed garden)
+	Game.weed_deal = "offer"
 	Game.open_saloon()
 	var c := w.spawn_customer("traveler")
 	await _wait(1.5)
@@ -98,6 +100,8 @@ func _host() -> void:
 	if rp:
 		check(rp._prompt.get_prompt(w.player) == tr("PROMPT_CPR"), "mouth-to-mouth offered on them")
 		rp._prompt.interact(w.player)
+	check(Game.doc_gift, "the client's free packet is marked given here")
+	check(Game.weed_deal == "paid", "the client's answer to the mayor reached the host (%s)" % Game.weed_deal)
 	await _wait(6.0)
 	_done()
 
@@ -143,6 +147,12 @@ func _client() -> void:
 	var gold := Game.money
 	check(Game.mine_gold() == Game.MINE_NUGGET, "a nugget picked here")
 	check(await _until(func() -> bool: return Game.money >= gold + Game.MINE_NUGGET, 6.0), "the nugget paid on the host (%d -> %d)" % [gold, Game.money])
+	check(await _until(func() -> bool: return Game.day == Game.DOC_DAY and Game.weed_deal == "offer" and w.garden.doc.visible and w.garden.vander.visible, 10.0),
+		"Doc Hempley and the mayor stand in the yard here too")
+	check(Game.take_doc_gift(), "Doc's free packet taken here")
+	Game.weed_answer("paid")
+	check(await _until(func() -> bool: return Game.doc_gift and Game.weed_deal == "paid" and not w.garden.vander.visible, 6.0), "the host's answer came back, the mayor leaves")
+	check(not Game.take_doc_gift(), "no second packet")
 	w.player.blackout.pass_out()
 	check(await _until(func() -> bool: return not w.player.blackout.down, 30.0), "brought round by the host's mouth-to-mouth")
 	await _wait(1.0)

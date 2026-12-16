@@ -708,8 +708,10 @@ func garden_overnight() -> void:
 ## morning: a nuisance fine and plants "taken for analysis". After VANDER_SALES joints sold, Mayor Vandermolen wants
 ## his cut of the "remedy": pay (VANDER_CUT of each joint, Amos looks the other way) or refuse (Amos comes more).
 const DOC_DAY := 3
-const SMELL_STAGE := {"sprout": 1.0, "young": 3.0, "ready": 5.0}
-const SMELL_SALE := 2.0
+## Numbers measured with tests/garden_balance.tscn: a small garden is nearly safe, the big one needs the palisade,
+## the corn or the mayor.
+const SMELL_STAGE := {"sprout": 0.5, "young": 1.5, "ready": 3.0}
+const SMELL_SALE := 1.0
 const SMELL_NIGHT_KEEP := 0.6 ## the share of yesterday's smell still in the air in the morning
 const SMELL_CHECK := 35.0
 const SMELL_AFTER_SEARCH := 10.0
@@ -717,7 +719,8 @@ const AMOS_FINE := 25
 const HIDE_SMELL := [1.0, 0.6, 0.3]  ## plant smell factor per garden_hide level
 const HIDE_SEIZE := [0.5, 0.34, 0.0] ## share of the living plants Amos takes per garden_hide level
 const VANDER_SALES := 6
-const VANDER_CUT := 0.3
+const VANDER_CUT := 0.2
+const REFUSED_ODDS := 2.0 ## Amos comes this much more often once the mayor was refused
 var smell := 0.0
 var joints_sold := 0
 var weed_deal := "" ## "" not yet, "offer" (Vandermolen waits in the yard), "paid", "refused"
@@ -744,7 +747,7 @@ func smell_night() -> void:
 static func amos_due(s: float, deal: String, roll: float) -> bool:
 	if deal == "paid" or s < SMELL_CHECK:
 		return false
-	var chance := clampf(0.3 + (s - SMELL_CHECK) / 40.0, 0.0, 1.0) * (1.5 if deal == "refused" else 1.0)
+	var chance := clampf(0.3 + (s - SMELL_CHECK) / 40.0, 0.0, 1.0) * (REFUSED_ODDS if deal == "refused" else 1.0)
 	return roll < chance
 
 
@@ -2049,7 +2052,7 @@ func fit_layout_to_upstairs() -> Array:
 	var stored := 0
 	var bar := Rect2(-5.9, -10.0, 2.7, 7.4)
 	var door := Rect2(-1.4, -2.8, 2.8, 2.8)
-	var keep_out: Array[Rect2] = [SaloonUpstairs.STAIR_BLOCK, bar, door]
+	var keep_out: Array[Rect2] = [SaloonUpstairs.STAIR_BLOCK, bar, door, SaloonWorld.BACK_DOOR_CLEAR]
 	for i in SaloonWorld.table_target():
 		var t: Vector3 = SaloonWorld.TABLE_SLOTS[i]
 		keep_out.append(Rect2(t.x - 2.1, t.z - 0.9, 4.2, 1.8)) # table, chairs and the seats' approach
@@ -2060,8 +2063,9 @@ func fit_layout_to_upstairs() -> Array:
 		if Furniture.is_ceiling(e.item):
 			out = fp.intersects(SaloonUpstairs.VOID)
 		elif Furniture.is_wall(e.item):
-			out = SaloonUpstairs.STAIR_BLOCK.grow(0.3).has_point(Vector2(e.x, e.z))
-		elif fp.intersects(SaloonUpstairs.STAIR_BLOCK):
+			out = SaloonUpstairs.STAIR_BLOCK.grow(0.3).has_point(Vector2(e.x, e.z)) \
+				or (e.z < Furniture.ROOM.position.y + 0.45 and BuildMode.hits_opening(Vector3(e.x, e.y, e.z), size))
+		elif fp.intersects(SaloonUpstairs.STAIR_BLOCK) or (Furniture.ITEMS[e.item][7] and fp.intersects(SaloonWorld.BACK_DOOR_CLEAR)):
 			var spot: Variant = _free_floor_spot(e, size, keep_out)
 			if spot != null:
 				e.x = spot.x

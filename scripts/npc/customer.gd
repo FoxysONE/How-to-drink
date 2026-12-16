@@ -62,7 +62,7 @@ var smoke_want := "" ## "cigar" / "cigarette" asked for over the drink ("tobacco
 var smoking: NpcSmoke ## the one they bought, at the mouth
 const SMOKE_CHANCE := 0.4 ## share of served customers who then ask for a smoke (tobacco upgrade bought)
 const SMOKE_STAY := 10.0  ## seconds a smoke keeps them at the table
-const WEED_CHANCE := 0.2  ## share of served customers who ask for a joint once the garden is open ("garden" upgrade)
+const WEED_CHANCE := [0.0, 0.2, 0.32, 0.44] ## share of served customers who ask for a joint, per "garden" level (word gets around)
 var stoned := false       ## smoked a joint here: red eyes, calm (no trouble), and the munchies (one more order)
 var _munched := false
 var _closing := false ## last call seen: the evening is cut short (closing_time)
@@ -550,10 +550,14 @@ func _puppet_interact(player: Player) -> void:
 		Game.notify_minor(tr("NET_HOST_TROUBLE"))
 
 
+static func weed_chance() -> float:
+	return WEED_CHANCE[clampi(Game.upgrade_level("garden"), 0, 3)]
+
+
 ## Over their drink, a customer may ask for a cigar or a cigarette once the saloon sells tobacco (the "tobacco"
 ## upgrade): "" when not, or by chance (SMOKE_CHANCE), a cigar a little less often than a cigarette.
 static func roll_smoke(r: RandomNumberGenerator) -> String:
-	if Game.upgrade_level("garden") > 0 and r.randf() < WEED_CHANCE:
+	if r.randf() < weed_chance():
 		return "joint"
 	if Game.upgrade_level("tobacco") <= 0 or r.randf() >= SMOKE_CHANCE:
 		return ""

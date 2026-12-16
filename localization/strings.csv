@@ -1556,7 +1556,7 @@ PROMPT_SLEEP,Sleep until opening time,Dormir jusqu'à l'ouverture
 NOTE_SLEPT,"You sleep like a log. The saloon opens soon.","Vous dormez comme une souche. Le saloon ouvre bientôt."
 PROMPT_ROOM,Room %s,Chambre %s
 NOTE_ROOM_SOON,"An empty room, made up and waiting for its first guest.","Une chambre vide, faite, qui attend son premier client."
-NOTE_LAYOUT_STAIR,"The new staircase needed space: %d piece(s) of furniture moved, %d back in storage.","Le nouvel escalier a demandé de la place : %d meuble(s) déplacé(s), %d rangé(s) dans la réserve."
+NOTE_LAYOUT_STAIR,"The staircase and the back door needed space: %d piece(s) of furniture moved, %d back in storage.","L'escalier et la porte arrière ont demandé de la place : %d meuble(s) déplacé(s), %d rangé(s) dans la réserve."
 DLG_SETTLER_ABNER_1,"I came for the land. I stayed for your sarsaparilla.","J'étais venu pour la terre. Je reste pour votre salsepareille."
 DLG_SETTLER_ABNER_2,"My cabin leans a bit. So do I, after nine.","Ma cabane penche un peu. Moi aussi, après neuf heures."
 DLG_SETTLER_ABNER_3,"Fence posts don't plant themselves. Mostly.","Les piquets ne se plantent pas tout seuls. En général."
@@ -2230,7 +2230,7 @@ TRAIN_THIRSTY_THANKS,Much obliged!,Bien aimable !
 NOTE_TRAIN_JUMP_OFF,"End of the line for you: you jump off before leaving town.","Terminus pour vous : vous sautez du train avant de quitter la ville."
 ITEM_JOINT,Joint,Joint
 UPG_GARDEN,Weed garden,Jardin de beuh
-UPG_GARDEN_DESC,"Four raised beds of weed behind the saloon per level, seed sacks, a drying rack and a rolling table. Customers start asking for joints.","Quatre bacs de weed derrière le saloon par niveau, des sacs de graines, un séchoir et une table à rouler. Les clients se mettent à demander des joints."
+UPG_GARDEN_DESC,"Four raised beds of weed behind the saloon per level, seed sacks, a drying rack and a rolling table. Customers start asking for joints, more of them with each level.","Quatre bacs de weed derrière le saloon par niveau, des sacs de graines, un séchoir et une table à rouler. Les clients se mettent à demander des joints, plus souvent à chaque niveau."
 STRAIN_DESERT,Desert Dust,Poussière du Désert
 STRAIN_CACTUS,Old Cactus,Vieux Cactus
 STRAIN_SHERIFF,Sheriff Kush,Kush du Shérif
