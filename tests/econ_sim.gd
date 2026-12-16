@@ -5,7 +5,10 @@ extends Node
 ## it does not replace human playtests. Ezra's plan (Story.LOAN_GRANT, Story.PAYMENTS) is replayed over 30 days.
 
 const OPEN_SECONDS := 240.0
-const DAYS := 30
+const JOINT_PAID := 21 ## 16 $ and a usual tip (tests/garden_balance.gd)
+var DAYS := int(OS.get_environment("SIM_DAYS")) if OS.get_environment("SIM_DAYS") != "" else 30
+var garden := OS.get_environment("SIM_GARDEN") != "0" ## the weed garden is worked as soon as its beds are bought
+var joints := 0
 ## Per profile: seconds the player needs per customer (walk, grab, serve), satisfaction, saves for Ezra.
 ## "poor" = slow, sloppy and impulsive (buys like the average player, never puts money aside).
 const PROFILES := {
@@ -45,6 +48,7 @@ func _ready() -> void:
 
 func _run(name: String) -> void:
 	spent = {}
+	joints = 0
 	var prof: Dictionary = PROFILES[name]
 	var profile: String = prof.buys
 	Game.reset_new_game()
@@ -82,7 +86,14 @@ func _run(name: String) -> void:
 			Game.money += d.price + tip
 			revenue += d.price + tip
 			served += 1
+			if garden and rng.randf() < Customer.weed_chance() and Game.roll_joint():
+				Game.money += JOINT_PAID
+				revenue += JOINT_PAID
+				joints += JOINT_PAID
+				Game.joint_sold(JOINT_PAID)
 			Game.reputation = minf(5.0, Game.reputation + 0.012 * sat)
+		if garden:
+			_work_garden()
 		var upkeep := 10 + 5 * Game.upgrade_count() + Game.rooms_let() * Game.ROOM_LINEN
 		Game.money -= upkeep
 		Game.money += Game.rooms_let() * Game.room_rent()
@@ -103,11 +114,21 @@ func _run(name: String) -> void:
 		_buy_progress(profile)
 		Game.money += reserve
 	print("== profile: ", name, " (baseline sinks)" if baseline else " (with the new sinks)")
-	print("PERF-ECON spent ", spent)
+	print("PERF-ECON spent ", spent, "  joints sold for ", joints)
 	for l in log:
 		print("PERF-ECON ", l)
 	for l in plan:
 		print("PERF-ECON plan ", l)
+
+
+## One garden day (same routine as tests/garden_balance.gd): harvest, replant, water, then the night.
+func _work_garden() -> void:
+	for i in Game.garden_beds():
+		Game.garden_harvest(i)
+		if Game.plot_stage(Game.garden_plot(i)) == "" and Game.money > 80 and Game.buy_seed("cactus"):
+			Game.garden_plant(i, "cactus")
+		Game.garden_water(i)
+	Game.garden_overnight()
 
 
 ## What each profile does before opening.

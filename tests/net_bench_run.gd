@@ -17,6 +17,7 @@ func check(cond: bool, what: String) -> void:
 
 
 func _ready() -> void:
+	Game.save_dir = "user://test_saves/" # never the player's saloons
 	if role == "host":
 		_host()
 	else:
@@ -85,13 +86,23 @@ func _host() -> void:
 	await _wait(3.0)
 	Game.day = Game.DOC_DAY # Doc Hempley is there, and the mayor waits for an answer (the weed garden)
 	Game.weed_deal = "offer"
+	Game.furniture["three_leg_stool"] = 2
+	Game.friendship["gus"] = 0.5
 	Game.open_saloon()
 	var c := w.spawn_customer("traveler")
+	var c2 := w.spawn_customer("cowboy")
+	Game.staff["cleaner"] = true
+	w.sync_staff()
 	await _wait(1.5)
 	c._moving = false
 	c.global_position = Vector3(1.0, 0.0, -6.0)
 	c.order = "cactus_fizz"
 	c.state = Customer.State.ORDERING
+	c2._moving = false
+	c2.global_position = Vector3(-2.0, 0.0, -6.0)
+	c2.rowdy_time = -60.0
+	c2.state = Customer.State.ROWDY
+	Game.notify("HOST NOTE")
 	check(await _until(func() -> bool: return c.state == Customer.State.CONSUMING, 25.0), "the client's serve reached the customer")
 	check(await _until(func() -> bool: return Slap.hits(c) > 0 or Slap.is_out(c), 25.0), "the client's slap landed on the real customer")
 	check(await _until(func() -> bool: return Net.remote.has(2) or Net.remote.size() > 0, 5.0), "the client is shown here")
@@ -100,7 +111,12 @@ func _host() -> void:
 	if rp:
 		check(rp._prompt.get_prompt(w.player) == tr("PROMPT_CPR"), "mouth-to-mouth offered on them")
 		rp._prompt.interact(w.player)
+	check(StoryMirror.collect(w).size() == 1, "only the cleaner is the host's own here (%s)" % [StoryMirror.collect(w).map(func(v: Node) -> String: return str(v.get_path()))])
+	check(c2.state != Customer.State.ROWDY, "the troublemaker was settled by the client")
 	check(Game.doc_gift, "the client's free packet is marked given here")
+	check(Game.placed.size() == 1 and absf(float(Game.placed[0].x) - 3.0) < 0.01, "the client's furniture stands here, the piece taken back is gone (%d)" % Game.placed.size())
+	check(await _until(func() -> bool: return "cup" in Game.curios and not w.curios.nodes.has("cup"), 5.0), "the curiosity the client picked is gone here")
+	check(int(Game.bonds.get("gus", {}).get("step", 0)) == 1, "the story the client heard counts here")
 	check(Game.weed_deal == "paid", "the client's answer to the mayor reached the host (%s)" % Game.weed_deal)
 	await _wait(6.0)
 	_done()
@@ -119,6 +135,8 @@ func _client() -> void:
 	check(await _until(func() -> bool: return Net.world != null, 60.0), "client world up")
 	await _intro()
 	var w: SaloonWorld = Net.world
+	var notes := []
+	Game.notified.connect(func(t: String) -> void: notes.append(t))
 	check(Net.is_client() and Game.money == 500, "the host's money arrived (%d)" % Game.money)
 	check(await _until(func() -> bool: return Net.remote.has(1), 5.0), "the host is shown here")
 	check(Blackout.coop_partners == 1, "one partner")
@@ -144,6 +162,22 @@ func _client() -> void:
 		Slap.hit(cust, dir) # what Slap.land does on a customer in reach
 		Net.slap(cust, dir)
 		check(Slap.hits(cust) == 1, "the slap shows here")
+	check(await _until(func() -> bool: return Net.mirror.people.size() == 1, 8.0), "the host's cleaner is seen here (%d)" % Net.mirror.people.size())
+	check("HOST NOTE" in notes, "the host's notes are read here")
+	var rowdy := []
+	await _until(func() -> bool:
+		for n in w.customers.get_children():
+			if n is Customer and n.state == Customer.State.ROWDY:
+				rowdy.append(n)
+				return true
+		return false, 5.0)
+	check(not rowdy.is_empty(), "the troublemaker shows here")
+	if not rowdy.is_empty():
+		rowdy[0].interact(w.player)
+		var talk := w.ui._modal as TalkView
+		check(talk != null and talk.choice_texts().size() == 3, "he can be handled from here (no duel)")
+		if talk:
+			talk.pick(1)
 	var gold := Game.money
 	check(Game.mine_gold() == Game.MINE_NUGGET, "a nugget picked here")
 	check(await _until(func() -> bool: return Game.money >= gold + Game.MINE_NUGGET, 6.0), "the nugget paid on the host (%d -> %d)" % [gold, Game.money])
@@ -153,6 +187,17 @@ func _client() -> void:
 	Game.weed_answer("paid")
 	check(await _until(func() -> bool: return Game.doc_gift and Game.weed_deal == "paid" and not w.garden.vander.visible, 6.0), "the host's answer came back, the mayor leaves")
 	check(not Game.take_doc_gift(), "no second packet")
+	check(await _until(func() -> bool: return Game.free_count("three_leg_stool") == 2, 5.0), "the host's furniture can be placed from here")
+	var a := Game.place_item("three_leg_stool", Vector3(3.0, 0, -8.0), 0.0, 0)
+	var b := Game.place_item("three_leg_stool", Vector3(4.0, 0, -8.0), 0.0, 0)
+	check(a > 0 and b > 0 and a != b and Game.placed.size() == 2, "two pieces placed here (%d, %d)" % [a, b])
+	Game.remove_placed(b)
+	await _wait(2.5)
+	check(Game.placed.size() == 1 and Game.placed_index(a) >= 0, "the host kept the one left, under the same id")
+	Game.take_curio("cup")
+	check(await _until(func() -> bool: return "cup" in Game.curios, 5.0), "a curiosity picked here counts")
+	Game.bond_advance("gus")
+	check(await _until(func() -> bool: return int(Game.bonds.get("gus", {}).get("step", 0)) == 1, 5.0), "a regular's story heard here counts")
 	w.player.blackout.pass_out()
 	check(await _until(func() -> bool: return not w.player.blackout.down, 30.0), "brought round by the host's mouth-to-mouth")
 	await _wait(1.0)

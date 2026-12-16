@@ -1,3 +1,12 @@
+## Owner request (2026-12-16, 4): "implement everything you can"
+
+- [x] Save slots, credits, demo, tips, curiosities, regulars' stories, music, economy over 60 days, co-op V2, store texts and shots.
+- [x] Found already done while checking: Fair finale (train, trough, Governor), town growth in free play, train passengers who come for a drink.
+- [ ] Owner: full campaign by hand; listen to the music; co-op on two PCs; licences; Steamworks account; trailer.
+- [ ] GodotSteam (lobbies, invites, achievements): needs the App ID and the owner's go-ahead to install it.
+- [ ] Co-op, still on the host's screen only: cutscenes, story talks, duels, the tornado's funnel and event props. Notes arrive in the host's language.
+- [ ] Owner decision: what to spend money on after the Fair (about 9 000 to 20 000 $ idle by day 60 in the simulator).
+
 ## Owner request (2026-12-16, 2): loading, Ultra detail, co-op intro, horizon walls, inventory
 
 - [x] All five done.

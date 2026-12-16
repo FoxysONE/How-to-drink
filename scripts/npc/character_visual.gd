@@ -41,6 +41,7 @@ var _idle_anim := "idle" ## one of three idle stances, fixed per person so a cro
 
 ## Builds the person: instantiates the model, frees the parts that are not in the look, tints it.
 func apply_look(l: Dictionary) -> void:
+	add_to_group("character_visual") # StoryMirror (co-op)
 	look = l
 	if _model:
 		_model.queue_free()

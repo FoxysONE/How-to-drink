@@ -1,3 +1,15 @@
+## 2026-12-16 (4) - Save slots, credits, demo, curiosities, stories, music, co-op V2
+
+- Three saloons can be kept: "My saloons" in the menu (play, delete), a new saloon takes a free place or asks which one to replace. Continue takes the last one played. The existing save stays in place 1.
+- Credits screen. Demo build (days 1 to 3, `tools/export_demo.ps1`); its save carries on in the full game.
+- "Good to know" tips: 18 short texts shown once each, when the thing they explain starts to matter, after the first-day guide.
+- Twelve curiosities hidden around town, with clues in a new inventory tab; 8 $ each, 250 $ for the set, an achievement.
+- Six regulars (Gus, Clem, Billy, Nora, Pip, Cornelius) tell their own story in three chapters as they warm to you, and ask for a decision at the end. An achievement.
+- Music: the street by day and in the evening (one piece, then silence), raids and robberies, the Fair, and a second tune for the saloon piano from 18:00. All original (tools/audio/generate_music.py).
+- Co-op: guests now see the hired staff and the story's people, read the host's notes, settle troublemakers (dialogue, broom, lasso; no duel) and arrange the furniture. Curiosities and stories are shared.
+- Garden: 18 / 26 / 34 % of the customers ask for a joint (was 20 / 32 / 44 %).
+- Store texts FR / EN, content survey and AI disclosure drafts in STEAM_RELEASE.md (the old "no gambling" was wrong); five 1920x1080 shots in docs/steam/.
+
 ## 2026-12-16 (3) - Weed garden: back door, Doc in reach, numbers retuned
 
 - A back door in the hall, between the keg rack and the stage, opens straight onto the yard (the longhorn skull now hangs over it). No horse goes through. Build mode keeps the way clear; in an old save, furniture in the doorway is moved or put back in storage.

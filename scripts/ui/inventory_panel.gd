@@ -7,7 +7,7 @@ const WIDTH := 1120
 const COLS := 5
 const ROWS := 4
 const SLOT := Vector2(116, 116)
-const TABS := ["drinks", "pantry", "glass", "gear", "papers"]
+const TABS := ["drinks", "pantry", "glass", "gear", "papers", "curios"]
 const PLATE := Color("d8c29b")       ## parchment of a filled slot
 const INK_TEXT := Color("3a2416")
 const RARITY := {"common": Color("cbb994"), "rare": Color("8fb0bf"), "epic": Color("b394c4"), "legendary": Color("e6b84c")}
@@ -124,6 +124,12 @@ static func entries(tab: String) -> Array:
 				e.parts = _drinks_where(func(d: Dictionary) -> bool: return (d.get("unlock", {}) as Dictionary).get("license", "") == id)
 				if e.count == 0:
 					e.stats = [["INV_AT_SHERIFF", "$ %d" % int(Game.LICENSES[id].price)], ["", Services._t("LICENSE_DESC") % float(Game.LICENSES[id].rep)]]
+				out.append(e)
+		"curios": # found: its story; missing: where to look
+			for id: String in Curios.ITEMS:
+				var found: bool = id in Game.curios
+				var k := "CURIO_" + id.to_upper()
+				var e := _entry(id, k if found else "CURIO_UNKNOWN", "res://assets/ui/items/curio_%s.png" % id, int(found), "INV_TAB_CURIOS", k + ("_DESC" if found else "_CLUE"))
 				out.append(e)
 	return out
 

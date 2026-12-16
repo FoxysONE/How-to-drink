@@ -319,7 +319,9 @@ func _catch(t: Node3D) -> void:
 	elif t is Customer:
 		var c := t as Customer
 		if c.state == Customer.State.ROWDY:
-			Game.notify_minor(c.resolve_incident("escort"))
+			var said := c.resolve_incident("escort")
+			if said != "":
+				Game.notify_minor(said)
 			_timer = 1.6
 		else: # a paying guest shrugs it off
 			Game.sfx("grumble", c.global_position, -6.0)

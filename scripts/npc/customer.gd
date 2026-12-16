@@ -62,7 +62,7 @@ var smoke_want := "" ## "cigar" / "cigarette" asked for over the drink ("tobacco
 var smoking: NpcSmoke ## the one they bought, at the mouth
 const SMOKE_CHANCE := 0.4 ## share of served customers who then ask for a smoke (tobacco upgrade bought)
 const SMOKE_STAY := 10.0  ## seconds a smoke keeps them at the table
-const WEED_CHANCE := [0.0, 0.2, 0.32, 0.44] ## share of served customers who ask for a joint, per "garden" level (word gets around)
+const WEED_CHANCE := [0.0, 0.18, 0.26, 0.34] ## share of served customers who ask for a joint, per "garden" level (word gets around)
 var stoned := false       ## smoked a joint here: red eyes, calm (no trouble), and the munchies (one more order)
 var _munched := false
 var _closing := false ## last call seen: the evening is cut short (closing_time)
@@ -357,6 +357,9 @@ func _go_rowdy() -> void:
 
 ## option: "calm" | "escort" | "sheriff" | "duel_won" | "duel_lost" (Duel). Returns the localized outcome text.
 func resolve_incident(option: String) -> String:
+	if puppet: # co-op guest (dialogue, broom, lasso): the host settles it and its note says how it went
+		Net.customer_action(self, "incident", option)
+		return ""
 	if state != State.ROWDY:
 		return ""
 	match option:
@@ -547,7 +550,7 @@ func _puppet_interact(player: Player) -> void:
 		Game.sfx("coin", global_position)
 		Net.customer_action(self, "smoke", item)
 	elif state == State.ROWDY:
-		Game.notify_minor(tr("NET_HOST_TROUBLE"))
+		world.open_incident(self)
 
 
 static func weed_chance() -> float:

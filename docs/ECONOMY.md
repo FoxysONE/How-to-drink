@@ -67,3 +67,17 @@ econ_sim, same customers (`SIM_BASELINE=1` = old sinks):
 | expert | 1807 | 415 | 4010 | 3061 | paid |
 
 Reading: the new sinks absorb about 2 700 $ between days 10 and 20 for an average player, when money used to pile up. After day 20 the rooms pay back (about 70 $ a night with three rooms), so cash grows again (about 400 $ a day): the free-play homestead fund (4 250 $ over five families), booked evenings and furniture are the later sinks. Not modelled in the sim: furniture, staff, barber/courier, horse. Still to check by a human: whether 260-520 $ rooms feel worth it, and whether the poor profile's missed installment is a fair lesson or a trap.
+
+## The garden in the simulator, 60 days (2026-12-16)
+
+`SIM_DAYS=60` and `SIM_GARDEN=0` (off) are new in econ_sim. Until now the sim bought the garden and earned nothing from it.
+
+| Profile | Day 30 without garden | Day 30 with, 20/32/44 % | Day 30 with, 18/26/34 % | Day 60 without | Day 60 with, 20/32/44 % | Day 60 with, 18/26/34 % |
+|---|---|---|---|---|---|---|
+| beginner (buys nothing) | 3430 | 3372 | 3372 | 9044 | 9012 | 9012 |
+| average | 1464 | 5106 | 4791 | 12371 | 22817 | 20742 |
+| expert | 1559 | 2261 | 2051 | 12198 | 18538 | 16173 |
+
+Chosen: 18 / 26 / 34 % of customers ask for a joint. Lower (16/22/28 %) made garden levels 2 and 3 pointless (58 and 69 $ a day against 49 $ for level 1); now 57 / 74 / 92 $ with corn.
+Beginner, average and expert pay Ezra every time. The impulsive "poor" profile now misses all three payments if it buys the garden early: it spends its cash before day 10. To watch in a human playthrough.
+**Still open:** money piles up after the Fair whatever the garden does (9 000 $ for someone who buys nothing). The homestead fund (4 250 $, not in the sim) does not cover it. Needs a creative decision.

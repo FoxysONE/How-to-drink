@@ -82,7 +82,7 @@ func _build() -> void:
 	logo.texture = load("res://assets/logo/logo.png")
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.custom_minimum_size = Vector2(360, 300)
+	logo.custom_minimum_size = Vector2(360, 250)
 	logo.tooltip_text = tr("GAME_TITLE")
 	box.add_child(logo)
 	var tag := UITheme.label(tr("MENU_TAGLINE"), UITheme.FS_LEAD, UITheme.MUTED)
@@ -93,16 +93,26 @@ func _build() -> void:
 	spacer.custom_minimum_size.y = UITheme.SP_XL
 	box.add_child(spacer)
 	var has_save := Game.has_save()
+	var last := Game.latest_slot()
 	var cont := UITheme.button(tr("MENU_CONTINUE"), func() -> void:
-		if Game.load_game():
+		if Game.load_game(last):
 			_start_game(), "primary")
-	cont.visible = has_save # no dead button: Continue only exists when there is a save
+	cont.visible = last != "" # no dead button: Continue only exists when there is a save
 	box.add_child(cont)
-	box.add_child(UITheme.button(tr("MENU_NEW_GAME"), _ask_saloon_name, "secondary" if has_save else "primary"))
+	var saves := UITheme.button(tr("MENU_SAVES"), _open_saves.bind("load"))
+	saves.name = "Saves"
+	saves.visible = has_save
+	box.add_child(saves)
+	var fresh := UITheme.button(tr("MENU_NEW_GAME"), _new_game, "secondary" if has_save else "primary")
+	fresh.name = "NewGame"
+	box.add_child(fresh)
 	var coop := UITheme.button(tr("MENU_COOP"), _open_coop)
 	coop.name = "Coop"
 	box.add_child(coop)
 	box.add_child(UITheme.button(tr("MENU_SETTINGS"), _open_settings))
+	var credits := UITheme.button(tr("MENU_CREDITS"), _open_credits)
+	credits.name = "Credits"
+	box.add_child(credits)
 	box.add_child(UITheme.button(tr("MENU_QUIT"), Game.request_quit, "ghost"))
 	var foot := HBoxContainer.new()
 	foot.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -110,6 +120,8 @@ func _build() -> void:
 	foot.position += Vector2(UITheme.SP_XL, -UITheme.SP_XL - 20)
 	foot.add_theme_constant_override("separation", UITheme.SP_L)
 	foot.add_child(UITheme.label("v%s" % ProjectSettings.get_setting("application/config/version"), UITheme.FS_CAPTION, UITheme.FAINT))
+	if Demo.active():
+		foot.add_child(UITheme.label(tr("DEMO_TAG") % Demo.LAST_DAY, UITheme.FS_CAPTION, UITheme.GOLD))
 	_menu.add_child(foot)
 	_intro(box)
 
@@ -123,6 +135,50 @@ func _intro(box: Control) -> void:
 		tw.tween_interval(0.05 * i)
 		tw.tween_property(c, "modulate:a", 1.0, UITheme.T_SLOW)
 		i += 1
+
+
+## The saves: "load" plays the chosen one, "new" picks the slot the new saloon is written to.
+func _open_saves(mode: String) -> void:
+	if not _menu.visible:
+		return
+	_menu.hide()
+	var panel := SavePanel.make(mode)
+	_ui.add_child(panel)
+	panel.cancelled.connect(func() -> void:
+		if Net.is_host(): # hosting, then backed out
+			Net.leave()
+		_menu.show()
+		_build()) # a deleted save changes the buttons
+	panel.chosen.connect(func(slot: String) -> void:
+		if mode == "new":
+			Game.slot = slot
+			_menu.show()
+			_ask_saloon_name()
+		elif Game.load_game(slot):
+			_start_game()
+		else:
+			if Net.is_host():
+				Net.leave()
+			_menu.show())
+
+
+## A new saloon takes the first empty slot; with all of them taken, the player says which one goes.
+func _new_game() -> void:
+	for s: String in Game.SLOTS:
+		if not Game.has_save(s):
+			Game.slot = s
+			_ask_saloon_name()
+			return
+	_open_saves("new")
+
+
+func _open_credits() -> void:
+	if not _menu.visible:
+		return
+	_menu.hide()
+	var panel := CreditsPanel.new()
+	_ui.add_child(panel)
+	panel.closed.connect(_menu.show)
 
 
 ## New game: the owner names the saloon first (owner playtest 2026-12-13), then the arrival cinematic.
@@ -159,15 +215,12 @@ func _open_coop() -> void:
 	panel.closed.connect(_menu.show)
 	panel.host_saved.connect(func() -> void:
 		panel.queue_free()
-		if Game.load_game():
-			_start_game()
-		else:
-			Net.leave()
-			_menu.show())
+		_menu.show()
+		_open_saves("load"))
 	panel.host_new.connect(func() -> void:
 		panel.queue_free()
 		_menu.show()
-		_ask_saloon_name())
+		_new_game())
 
 
 func _open_settings() -> void:

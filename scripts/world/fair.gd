@@ -235,7 +235,7 @@ func _musicians() -> void:
 		v.rotation.y = PI
 		v.pose = CharacterVisual.Pose.CHEER if i == 0 else CharacterVisual.Pose.LAUGH
 	_music = AudioStreamPlayer3D.new()
-	_music.stream = Game.looping_stream("music_lonely_cowboy")
+	_music.stream = Game.looping_stream("music_fair")
 	_music.volume_db = -6.0
 	_music.unit_size = 6.0
 	_music.max_distance = 45.0

@@ -9,8 +9,9 @@ extends Node
 ## Client: plays in its own copy of the town. Its Game never moves the clock and never saves; every Game mutator
 ##   it calls (buying, taking a serving, earning...) is forwarded to the host (`forward`, at the top of those
 ##   functions) and the result comes back with the next state. Its customers are puppets (Customer.puppet) of
-##   the host's; serving one sends an intent (customer_action). The story director, staff and spawning are host
-##   only (V1: clients do not see story events or hired staff).
+##   the host's; serving or calming one sends an intent (customer_action). The story director, staff and spawning
+##   are host only: the client sees those people move (StoryMirror) and reads the host's notes (relay_note), but
+##   cutscenes, story talks, the tornado's funnel and other props stay on the host's screen.
 ## Everyone: sends its player's pose POSE_EVERY to the others, who show a RemotePlayer for it (name, held item,
 ##   on horseback, lying dead drunk: E on it gives mouth-to-mouth, Blackout.revive on that player's machine).
 
@@ -32,14 +33,17 @@ const FORWARDED := [
 	&"open_saloon", &"last_call", &"next_day", &"set_saloon_name", &"add_stain", &"scrub_stain", &"pay_installment",
 	&"repair_table", &"courier", &"record_arrival", &"pact_offer", &"pact_choice", &"mine_gold", &"gamble",
 	&"iduna_start", &"iduna_recruit", &"iduna_finish", &"buy_seed", &"garden_plant", &"garden_water", &"garden_harvest",
-	&"roll_joint", &"weed_answer", &"take_doc_gift",
+	&"roll_joint", &"weed_answer", &"take_doc_gift", &"take_curio", &"bond_advance", &"place_item", &"remove_placed",
 ]
 
 var my_name := "Cowboy"
 var names := {} ## peer id -> player name (everyone, the host included)
 var world: Node = null ## the SaloonWorld in play (set by SaloonWorld), null in the menus
 var remote := {} ## peer id -> RemotePlayer in `world`
+var mirror: StoryMirror ## client: the host's staff and story people
 var _applying := false
+var _asker := 0 ## host: the guest whose request is running
+var _notes := {} ## client: note text -> when it was last shown (ms)
 var _pose_t := 0.0
 var _snap_t := 0.0
 var _state_t := 0.0
@@ -331,6 +335,11 @@ var _pending_customers := []
 func world_ready(w: Node) -> void:
 	world = w
 	remote = {}
+	mirror = null
+	if is_client():
+		mirror = StoryMirror.new()
+		mirror.name = "StoryMirror"
+		w.add_child(mirror)
 	if _router_pending != "":
 		if is_host():
 			Game.notify.call_deferred(_router_pending)
@@ -379,7 +388,9 @@ func forward(method: StringName, args: Array = []) -> bool:
 func _request(method: StringName, args: Array) -> void:
 	if not is_host() or not method in FORWARDED:
 		return
+	_asker = multiplayer.get_remote_sender_id()
 	Game.callv(method, args)
+	_asker = 0
 	_state_t = STATE_EVERY # the result goes out at once
 
 
@@ -412,6 +423,7 @@ func _process(delta: float) -> void:
 		if _snap_t >= SNAP_EVERY:
 			_snap_t = 0.0
 			_c_snap.rpc(_customer_snaps(), _table_dirt())
+			_m_snap.rpc(StoryMirror.collect(world).map(StoryMirror.snap))
 		_state_t += delta
 		if _state_t >= STATE_EVERY:
 			_state_t = 0.0
@@ -602,11 +614,60 @@ func _c_act(cname: String, kind: String, arg: String) -> void:
 	if c == null:
 		return
 	match kind:
+		"incident": # a guest settles a troublemaker; duels stay with the host
+			if arg in ["calm", "escort", "sheriff"] and c.state == Customer.State.ROWDY:
+				Game.notify(c.resolve_incident(arg))
 		"deliver":
 			c.deliver(arg, 1.0)
 		"smoke":
 			if c.state == Customer.State.CONSUMING and c.smoke_want == arg:
 				c.smoke_sold(arg)
+
+
+# ---------------------------------------------------------------- the host's people and notes
+@rpc("authority", "unreliable_ordered")
+func _m_snap(snaps: Array) -> void:
+	if world == null or not is_instance_valid(mirror):
+		return
+	var ask := mirror.apply(snaps)
+	if not ask.is_empty():
+		_want_looks.rpc_id(1, ask)
+
+
+@rpc("any_peer", "reliable")
+func _want_looks(ids: Array) -> void:
+	if not is_host() or world == null:
+		return
+	var to := multiplayer.get_remote_sender_id()
+	for v: CharacterVisual in StoryMirror.collect(world):
+		if v.get_instance_id() in ids:
+			_m_look.rpc_id(to, v.get_instance_id(), v.look, v.global_position, v.global_rotation.y, StoryMirror.label_of(v, world))
+
+
+@rpc("authority", "reliable")
+func _m_look(id: int, look: Dictionary, pos: Vector3, yaw: float, text: String) -> void:
+	if world and is_instance_valid(mirror):
+		mirror.add_person(id, look, pos, yaw, text)
+
+
+## Host: an important note goes to every guest, a minor one only to the guest whose action caused it. Notes are
+## written in the host's language.
+func relay_note(text: String, important: bool) -> void:
+	if text == "" or not active():
+		return
+	if is_client():
+		_notes[text] = Time.get_ticks_msec()
+	elif important:
+		_note.rpc(text)
+	elif _asker != 0:
+		_note.rpc_id(_asker, text)
+
+
+@rpc("authority", "reliable")
+func _note(text: String) -> void:
+	if Time.get_ticks_msec() - int(_notes.get(text, -10000)) < 3000: # already said here
+		return
+	Game.notify(text)
 
 
 ## Client: a dirty table cleared (its mugs are now in this player's hands).

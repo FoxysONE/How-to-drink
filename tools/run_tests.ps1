@@ -20,4 +20,6 @@ if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
 Get-Content $log, $err -ErrorAction SilentlyContinue | Where-Object { $_ -match "FAIL|TESTS:|SCRIPT ERROR|Parse Error|ERROR" }
 if ($broken) { "TESTS ABORTED: a script failed to parse or load"; exit 2 }
 if ($timeout) { "TESTS TIMEOUT"; exit 124 }
+# a script error cuts the function it happens in: the checks after it never ran, whatever the count says
+if ($p.ExitCode -eq 0 -and (Select-String -Path $log, $err -Pattern "SCRIPT ERROR" -Quiet)) { "TESTS FAILED: script errors above"; exit 3 }
 exit $p.ExitCode

@@ -18,6 +18,7 @@ signal campaign_ended(ending: String) ## the Fair is over: the ending screen, th
 
 const SAVE_VERSION := 3 ## v3: story state (Story)
 const SAVE_DIR := "user://saves/"
+var save_dir := SAVE_DIR ## the test suites point it at "user://test_saves/": they never touch the player's saloons
 const DAY_LENGTH := 240.0 ## real seconds of the open saloon (16:00 -> 24:00)
 const PREP_LENGTH := 150.0 ## real seconds of the morning (06:00 -> 16:00)
 const TRAINS := [8.5, 12.0, 15.5, 18.0, 21.5] ## arrival hours (the train stops 1.5 h)
@@ -247,6 +248,9 @@ func _process(delta: float) -> void:
 
 # ------------------------------------------------------------------ day cycle
 func reset_new_game() -> void:
+	tips = []
+	curios = []
+	bonds = {}
 	debug_ending = ""
 	money = START_MONEY
 	reputation = 1.0
@@ -383,7 +387,7 @@ func finish_day() -> Dictionary:
 	return report
 
 
-func next_day(slot := "slot1") -> void:
+func next_day(slot := "") -> void:
 	if Net.forward(&"next_day", [slot]): # co-op client: the host does it
 		return
 	day += 1
@@ -853,6 +857,8 @@ func stat_value(stat: String) -> int:
 		"collection": return collection.size()
 		"days": return day
 		"level": return level()
+		"curios": return curios.size()
+		"bonds": return bonds.values().filter(func(b: Dictionary) -> bool: return int(b.step) >= Bonds.CHAPTERS).size()
 		"friends": return friendship.values().filter(func(f: float) -> bool: return f >= 1.0).size()
 		"bank_lasso": return 1 if story_flag("bank_by_lasso") else 0
 		"earned": return int(total_stats.get("earned", 0)) + int(stats.get("revenue", 0)) + int(stats.get("tips", 0))
@@ -938,10 +944,18 @@ func place_item(item: String, pos: Vector3, rot: float, mat: int, id := 0) -> in
 		return 0
 	if id == 0:
 		id = _next_pid
+		if Net.is_client(): # co-op: ids of this player's pieces never meet the host's
+			id = maxi(id, 1) + (Net.my_id() % 100000 + 1) * 1000
+	if Net.forward(&"place_item", [item, pos, rot, mat, id]): # shown here at once, confirmed by the host's next state
+		_layout_hold = Time.get_ticks_msec() + LAYOUT_HOLD_MS
 	_next_pid = maxi(_next_pid, id) + 1
 	placed.append({"id": id, "item": item, "x": pos.x, "y": pos.y, "z": pos.z, "rot": rot, "mat": clampi(mat, 0, Furniture.VARIANTS.size() - 1)})
 	layout_changed.emit()
 	return id
+
+
+const LAYOUT_HOLD_MS := 1500 ## co-op client: the host's layout is ignored this long after a local edit
+var _layout_hold := 0
 
 
 func placed_index(id: int) -> int:
@@ -955,6 +969,8 @@ func remove_placed(id: int) -> Dictionary:
 	var i := placed_index(id)
 	if i < 0:
 		return {}
+	if Net.forward(&"remove_placed", [id]):
+		_layout_hold = Time.get_ticks_msec() + LAYOUT_HOLD_MS
 	var e: Dictionary = placed[i]
 	placed.remove_at(i)
 	layout_changed.emit()
@@ -1033,6 +1049,54 @@ func groom() -> bool:
 	stats.groomed = true
 	change_reputation(0.05)
 	return true
+
+
+# ---------------------------------------------------------------- tips, curiosities, regulars' stories
+var tips: Array = []    ## GuideTips already shown
+var curios: Array = []  ## Curios found (ids)
+var bonds := {}         ## resident id -> {"step": chapters heard, "day": the last one's day, "end": "A" | "B" | ""}
+
+
+## A curiosity picked up in town (Curios): pocket money, and a prize for the whole set.
+func take_curio(id: String) -> bool:
+	if Net.forward(&"take_curio", [id]): # co-op client: the host does it
+		return not id in curios
+	if not Curios.ITEMS.has(id) or id in curios:
+		return false
+	curios.append(id)
+	earn(Curios.REWARD, 0)
+	add_xp("new_drink")
+	if curios.size() == Curios.ITEMS.size():
+		earn(Curios.SET_REWARD, 0)
+		notify(tr("NOTE_CURIO_ALL") % Curios.SET_REWARD)
+	return true
+
+
+## The next chapter of a regular's story is ready: warm enough, and not the same day as the last one.
+func bond_ready(id: String) -> bool:
+	if not Bonds.STORIES.has(id):
+		return false
+	var b: Dictionary = bonds.get(id, {})
+	var step := int(b.get("step", 0))
+	return step < Bonds.CHAPTERS and float(friendship.get(id, 0.0)) >= float(Bonds.WARMTH[step]) - 0.001 and int(b.get("day", 0)) < day
+
+
+## Chapter heard. The last one closes on the owner's answer: "A" pays, "B" raises the reputation.
+func bond_advance(id: String, answer := "") -> void:
+	if Net.forward(&"bond_advance", [id, answer]): # co-op client: the host does it
+		return
+	if not bond_ready(id):
+		return
+	var step := int(bonds.get(id, {}).get("step", 0)) + 1
+	if step == Bonds.CHAPTERS and not answer in ["A", "B"]:
+		return
+	bonds[id] = {"step": step, "day": day, "end": answer if step == Bonds.CHAPTERS else ""}
+	add_xp("chat")
+	if step == Bonds.CHAPTERS:
+		if answer == "A":
+			earn(Bonds.REWARD, 0)
+		else:
+			change_reputation(Bonds.REPUTATION)
 
 
 ## First conversation of the day with a resident: raises friendship. True if it changed.
@@ -2174,6 +2238,7 @@ func pay_installment() -> bool:
 
 ## An important note: during a cutscene it is held back, then shown once the cutscene is over.
 func notify(text: String) -> void:
+	Net.relay_note(text, true) # co-op host: the guests read it too
 	if cutscenes > 0:
 		if not held_notes.has(text):
 			held_notes.append(text)
@@ -2183,6 +2248,7 @@ func notify(text: String) -> void:
 
 ## An ordinary feedback note (served, poured, saved...): dropped while a cutscene plays.
 func notify_minor(text: String) -> void:
+	Net.relay_note(text, false) # co-op host: answers the guest whose action this is
 	if cutscenes == 0:
 		notified.emit(text)
 
@@ -2272,7 +2338,7 @@ const NET_KEYS := ["money", "reputation", "day", "phase", "day_time", "prep_time
 	"upgrades", "staff", "stats", "reserved", "event", "containers", "licenses", "furniture", "placed", "stains", "xp",
 	"skills", "spent_points", "total_stats", "collection", "arsenal", "gear", "bank", "loan", "orders", "parcels",
 	"saloon_name", "tutorial", "clock_hold", "story", "buffs", "votes", "leaked", "mine_day", "mine_taken", "garden", "weed_wet",
-	"weed", "smell", "joints_sold", "weed_deal", "amos_day", "amos_report", "doc_gift"]
+	"weed", "smell", "joints_sold", "weed_deal", "amos_day", "amos_report", "doc_gift", "curios", "bonds", "friendship", "achievements"]
 
 
 func net_state() -> Dictionary:
@@ -2290,11 +2356,11 @@ func apply_net_state(d: Dictionary) -> void:
 	var old_rep := reputation
 	var old_up := upgrades.duplicate()
 	var old_staff := staff.duplicate()
-	var old_placed := placed.size()
+	var old_placed := placed.duplicate(true)
 	var old_stains := stains.size()
 	var old_name := saloon_name
 	for k: String in NET_KEYS:
-		if d.has(k):
+		if d.has(k) and not (k == "placed" and Time.get_ticks_msec() < _layout_hold):
 			set(k, d[k])
 	if phase != old_phase:
 		phase_changed.emit(phase)
@@ -2306,7 +2372,7 @@ func apply_net_state(d: Dictionary) -> void:
 		upgrades_changed.emit()
 	if staff != old_staff:
 		staff_changed.emit()
-	if placed.size() != old_placed:
+	if placed != old_placed:
 		layout_changed.emit()
 	if stains.size() != old_stains:
 		stains_changed.emit()
@@ -2320,7 +2386,8 @@ func to_dict() -> Dictionary:
 		"inventory": inventory, "pantry": pantry, "containers": containers, "licenses": licenses, "bank": bank, "loan": loan,
 		"brewing": brewing, "orders": orders, "parcels": parcels,
 		"furniture": furniture, "staff": staff, "event": event, "placed": placed, "tutorial": tutorial, "xp": xp, "minigame_best": minigame_best, "skills": skills, "spent_points": spent_points, "achievements": achievements, "collection": collection, "horse": horse, "arsenal": arsenal, "gear": gear, "stains": stains.duplicate(true), "saloon_name": saloon_name, "story": story, "mine": [mine_day, mine_taken], "garden": garden.duplicate(true), "weed": [weed_wet, weed],
-		"weed_town": {"smell": smell, "sold": joints_sold, "deal": weed_deal, "amos_day": amos_day, "doc_gift": doc_gift}, "saved_at": Time.get_datetime_string_from_system()}
+		"weed_town": {"smell": smell, "sold": joints_sold, "deal": weed_deal, "amos_day": amos_day, "doc_gift": doc_gift}, "tips": tips, "curios": curios,
+		"bonds": bonds, "saved_at": Time.get_datetime_string_from_system()}
 
 
 func from_dict(d: Dictionary) -> bool:
@@ -2392,6 +2459,15 @@ func from_dict(d: Dictionary) -> bool:
 	amos_report = {}
 	doc_gift = bool(wt.get("doc_gift", false))
 	loan = clampi(int(d.get("loan", 0)), 0, 10000)
+	tips = _known(d.get("tips"), GuideTips.TIPS.map(func(t: Array) -> String: return t[0]))
+	curios = _known(d.get("curios"), Curios.ITEMS.keys())
+	bonds = {}
+	var bo: Variant = d.get("bonds", {})
+	if bo is Dictionary:
+		for k: Variant in bo:
+			if k in Bonds.STORIES and bo[k] is Dictionary:
+				bonds[k] = {"step": clampi(int(bo[k].get("step", 0)), 0, Bonds.CHAPTERS), "day": int(bo[k].get("day", 0)),
+					"end": str(bo[k].get("end", "")) if str(bo[k].get("end", "")) in ["A", "B"] else ""}
 	furniture = _ids(d.get("furniture"), Furniture.ITEMS)
 	staff = _ids(d.get("staff"), STAFF)
 	event = str(d.get("event", "")) if EVENTS.has(str(d.get("event", ""))) else ""
@@ -2445,6 +2521,16 @@ func from_dict(d: Dictionary) -> bool:
 	return true
 
 
+## The entries of a saved list that still exist, once each.
+func _known(src: Variant, valid: Array) -> Array:
+	var out := []
+	if src is Array:
+		for v: Variant in src:
+			if v in valid and not v in out:
+				out.append(v)
+	return out
+
+
 func _ids(src, valid: Dictionary) -> Dictionary:
 	var out := {}
 	if src is Dictionary:
@@ -2469,15 +2555,19 @@ func _crates(src, in_transit: bool) -> Array:
 
 
 func save_path(slot: String) -> String:
-	return SAVE_DIR + slot + ".json"
+	return save_dir + slot + ".json"
 
 
 ## Writes to a temp file first, then rotates the previous save into .bak.
-func save_game(slot := "slot1") -> bool:
+const SLOTS := ["slot1", "slot2", "slot3"] ## the player's saves (SavePanel)
+var slot := "slot1" ## the save being played: saving without a name writes here
+
+
+func save_game(to := "") -> bool:
 	if Net.is_client(): # co-op: a joined player's own save is never overwritten by the host's game
 		return false
-	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
-	var path := save_path(slot)
+	DirAccess.make_dir_recursive_absolute(save_dir)
+	var path := save_path(to if to != "" else slot)
 	var f := FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if f == null:
 		return false
@@ -2490,8 +2580,10 @@ func save_game(slot := "slot1") -> bool:
 	return DirAccess.rename_absolute(path + ".tmp", path) == OK
 
 
-func load_game(slot := "slot1") -> bool:
-	var path := save_path(slot)
+func load_game(from := "") -> bool:
+	if from in SLOTS:
+		slot = from
+	var path := save_path(from if from != "" else slot)
 	for p: String in [path, path + ".bak"]:
 		if not FileAccess.file_exists(p):
 			continue
@@ -2546,8 +2638,46 @@ func autosave() -> bool:
 	return save_game()
 
 
-func has_save(slot := "slot1") -> bool:
-	return FileAccess.file_exists(save_path(slot)) or FileAccess.file_exists(save_path(slot) + ".bak")
+## A named save, or any of the player's slots ("").
+func has_save(which := "") -> bool:
+	if which == "":
+		return SLOTS.any(func(s: String) -> bool: return has_save(s))
+	return FileAccess.file_exists(save_path(which)) or FileAccess.file_exists(save_path(which) + ".bak")
+
+
+## A save read without loading it: {name, day, money, when, stamp}, {} when there is none or it cannot be read.
+func save_info(which: String) -> Dictionary:
+	for p: String in [save_path(which), save_path(which) + ".bak"]:
+		if not FileAccess.file_exists(p):
+			continue
+		var json := JSON.new()
+		if json.parse(FileAccess.get_file_as_string(p)) != OK or not json.data is Dictionary:
+			continue
+		var d: Dictionary = json.data
+		var label := clean_saloon_name(str(d.get("saloon_name", "")))
+		return {"name": label if label != "" else tr("SAVES_UNNAMED"), "day": int(d.get("day", 1)), "money": int(d.get("money", 0)),
+			"when": str(d.get("saved_at", "")).replace("T", "  ").left(17), "stamp": str(d.get("saved_at", ""))}
+	return {}
+
+
+## The slot played last (Continue), "" when there is no readable save.
+func latest_slot() -> String:
+	var best := ""
+	var stamp := ""
+	for s: String in SLOTS:
+		var info := save_info(s)
+		if not info.is_empty() and (best == "" or String(info.stamp) > stamp):
+			best = s
+			stamp = info.stamp
+	return best
+
+
+func delete_save(which: String) -> void:
+	if not which in SLOTS:
+		return
+	for p: String in [save_path(which), save_path(which) + ".bak"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
 
 
 # ------------------------------------------------------------------ audio

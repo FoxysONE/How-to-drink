@@ -10,6 +10,7 @@ var _stars: StarBar
 var _day: Label
 var _level: Label
 var _guide: Label
+var _guide_head: Label ## "Next step", or "Good to know" over a tip (GuideTips)
 var _guide_card: Control
 var _phase: Label
 var _phase_chip: PanelContainer
@@ -97,6 +98,11 @@ func _process(_delta: float) -> void:
 	var tor: Tornado = world.story.tornado if world and world.story else null
 	var storm := tor != null and tor.step == Tornado.Step.PASSAGE # minimal HUD while the funnel crosses the street
 	var g_text := _guide_text()
+	if g_text == "" and not is_modal_open() and not storm and Game.cutscenes == 0:
+		g_text = GuideTips.step(world, _delta)
+		_guide_head.text = tr("HUD_TIP")
+	elif g_text != "":
+		_guide_head.text = tr("HUD_GUIDE")
 	_guide_card.visible = g_text != "" and not Game.build_active and not storm
 	_goals.get_parent().visible = not Game.build_active and not storm
 	_guide.text = g_text
@@ -219,7 +225,8 @@ func _build_hud() -> void:
 	var gv := VBoxContainer.new()
 	gv.add_theme_constant_override("separation", 2)
 	_guide_card.add_child(gv)
-	gv.add_child(UITheme.overline(tr("HUD_GUIDE"), UITheme.GOLD))
+	_guide_head = UITheme.overline(tr("HUD_GUIDE"), UITheme.GOLD)
+	gv.add_child(_guide_head)
 	_guide = UITheme.label("", UITheme.FS_BODY)
 	_guide.autowrap_mode = TextServer.AUTOWRAP_WORD
 	gv.add_child(_guide)
@@ -532,6 +539,7 @@ func open_dialogue(r: Resident, on_close: Callable) -> void:
 				t.drop_choice(tr("DLG_LETTER"))})
 	if not visitor:
 		_iduna_options(t, d, opts)
+		Bonds.add_option(t, d.id, opts)
 	opts.append({"text": tr("DLG_BYE"), "call": close_modal, "tone": "ghost"})
 	t.set_choices(opts)
 
@@ -562,8 +570,12 @@ func open_incident(c: Customer) -> void:
 	var t := TalkView.open(self, c, tr(c.data.name), tr("INC_TITLE"), "incident", UITheme.BRICK)
 	t.say(tr("INC_LINE_%d" % (c.rng.randi() % 3 + 1)))
 	var opts := []
-	for opt: String in ["calm", "escort", "sheriff", "duel"]:
+	for opt: String in (["calm", "escort", "sheriff"] if c.puppet else ["calm", "escort", "sheriff", "duel"]):
 		opts.append({"text": tr("OPT_" + opt.to_upper()), "tone": "danger" if opt == "duel" else "", "call": func() -> void:
+			if c.puppet: # co-op guest: the host settles it and says how it went
+				c.resolve_incident(opt)
+				close_modal()
+				return
 			if opt == "duel": # settled outside, in the street (Duel reports the result)
 				close_modal()
 				Duel.start(world, c)
@@ -929,7 +941,27 @@ func _open_summary(r: Dictionary) -> void:
 	box.add_child(UITheme.button(tr("SUM_NEXT"), func() -> void:
 		_modal_kind = ""
 		close_modal()
-		Game.next_day(), "primary"))
+		if Demo.over(Game.day) and not Net.is_client():
+			open_demo_end()
+		else:
+			Game.next_day(), "primary"))
+
+
+## The demo stops after the report of its last day: the save is kept for the full game.
+func open_demo_end() -> void:
+	Game.save_game()
+	var box := _open_modal("summary") # like the report: Escape does not close it
+	box.add_child(UITheme.title(tr("DEMO_END_TITLE"), UITheme.FS_H1))
+	var text := UITheme.label(tr("DEMO_END_TEXT"), UITheme.FS_LEAD)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size.x = 560
+	box.add_child(text)
+	box.add_child(UITheme.button(tr("MENU_MAIN_MENU"), func() -> void:
+		get_tree().paused = false
+		Game.ui_blocking = false
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		Net.leave()
+		get_tree().change_scene_to_file("res://scenes/main_menu.tscn"), "primary"))
 
 
 func open_pause() -> void:

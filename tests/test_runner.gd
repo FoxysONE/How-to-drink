@@ -16,6 +16,7 @@ func check(cond: bool, msg: String) -> void:
 
 
 func _ready() -> void:
+	Game.save_dir = "user://test_saves/" # never the player's saloons
 	await get_tree().process_frame
 	SaloonLife.enabled = false # random situations stay out of the other tests (test_lot34 drives them by hand)
 	var tests := [test_economy, test_catalog, test_reservation_and_trades, test_progression, test_minigames, test_dominoes, test_tutorial, test_layout, test_furniture_catalog, test_animals, test_dialogue, test_settings_and_input, test_upgrades, test_save_load, test_corrupt_save, test_localization,
@@ -39,7 +40,8 @@ func _ready() -> void:
 	tests.append(test_smoking) # cigars and cigarettes (tests/test_smoking.gd)
 	tests.append(test_garden) # the weed garden, joints, stoned customers (tests/test_garden.gd)
 	tests.append(test_coop) # co-op without a network, the arrival on horseback (tests/test_coop.gd)
-	tests.append(test_look2) # skyline, Ultra ground, inventory, co-op intro (tests/test_look2.gd)
+	tests.append(test_look2)
+	tests.append(test_lot10) # skyline, Ultra ground, inventory, co-op intro (tests/test_look2.gd)
 	if OS.get_environment("TEST_ONLY") != "": # TEST_ONLY=test_props,test_mine runs just those
 		var only := OS.get_environment("TEST_ONLY").split(",")
 		tests = tests.filter(func(t: Callable) -> bool: return String(t.get_method()) in only)
@@ -1248,14 +1250,14 @@ func test_raid_world() -> void:
 		world.player.set_held("beer_classic")
 		r.serve(x, world.player)
 	cash = Game.money
-	await _frames(3)
+	await _until(func() -> bool: return r.done, 600)
 	check(r.done and Game.money == cash + 80 + Story.RAID_TIP * 6, "every raider served: they win nothing but leave a tip")
 	r.queue_free()
 	Game.day = 35
 	Game.money = 200
 	r = d.start_raid(false)
 	r.time_left = 0.01
-	await _frames(3)
+	await _until(func() -> bool: return r.done, 600) # headless frames can last under a millisecond
 	check(r.done and Game.money == 150 and Game.story.raids_won == 3, "the clock runs out: the till is robbed (money %d, won %d, done %s)" % [Game.money, Game.story.raids_won, r.done])
 	r.queue_free()
 	await _frames(2)
@@ -1405,7 +1407,7 @@ func test_story_world() -> void:
 	Game.event = "photographer"
 	d.start_photo()
 	d.photo_left = 0.01
-	await _frames(3)
+	await _until(func() -> bool: return d._photo_hung, 600)
 	check(Game.story_flag("photo") and d._photo_hung, "standing still: the photo hangs on the saloon wall")
 	Game.event = ""
 	Game.story.flags.erase("photo")
@@ -3503,3 +3505,8 @@ func test_lot57() -> void:
 ## Lot 26 (game feel, reactive props): the checks live in tests/test_feel.gd.
 func test_feel() -> void:
 	await load("res://tests/test_feel.gd").new().run(self)
+
+
+## Save slots, credits, demo, tips, curiosities, regulars' stories, music: tests/test_lot10.gd.
+func test_lot10() -> void:
+	await load("res://tests/test_lot10.gd").new().run(self)

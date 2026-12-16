@@ -46,6 +46,7 @@ var _saloon_label: Label3D
 var _piano: Node3D
 var _layout_root: Node3D
 var build: BuildMode
+var curios: Curios
 var audio_director: AudioDirector
 var _music: AudioStreamPlayer3D
 var _crowd: AudioStreamPlayer
@@ -145,6 +146,8 @@ func _ready() -> void:
 		add_child(player)
 		player.global_position = Vector3(0, 0.05, -2.8)
 		add_child(Stains.new()) # floor stains (Game.stains), the broom cleans them
+		curios = Curios.make(self) # hidden curiosities around town (scripts/world/curios.gd)
+		GuideTips.reset()
 		PropReact.apply(self) # barrels, chairs, lamps, the piano, bells: reactive props (lot 26)
 		_add_horse()
 		for an: Animal in $Animals.get_children():

@@ -111,7 +111,7 @@ func run(runner: Node) -> void:
 			joints += 1
 	check(joints > 30 and joints < 95, "about one customer in five asks for a joint (%d / 300)" % joints)
 	Game.upgrades["garden"] = 3
-	check(Customer.weed_chance() > 0.4, "a bigger garden brings more smokers")
+	check(Customer.weed_chance() > Customer.WEED_CHANCE[1], "a bigger garden brings more smokers")
 	Game.upgrades.erase("garden")
 	check(Customer.weed_chance() == 0.0, "no garden, no joint asked")
 	Game.upgrades["garden"] = 1

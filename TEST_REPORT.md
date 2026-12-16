@@ -1,3 +1,16 @@
+## 2026-12-16 (4) - Save slots, credits, demo, curiosities, stories, music, co-op V2
+
+- Full suite: 2403 passed, 0 failed, no script error. New tests/test_lot10.gd (109 checks). One earlier run had 5 failures: 3 intermittent tests and 2 caused by editing files while it ran; it also caught a wrong call in the new danger music (fixed).
+- The three intermittent checks (raid clock, served raiders, photo) waited 3 frames for a 10 ms countdown; they now wait for the result.
+- `tools/run_tests.ps1` now fails on any script error: such an error cut a test function short while the count still said "0 failed".
+- Tests write to user://test_saves/ and no longer share the player's save folder.
+- `tools/run_net_test.ps1`: PASSED, now with the mirrored cleaner, host notes, a troublemaker settled by the guest, furniture placed and removed by the guest, a curiosity, a story chapter.
+- tests/econ_sim.tscn now works the garden and can run 60 days (`SIM_DAYS=60`, `SIM_GARDEN=0` without it): see docs/ECONOMY.md.
+- Builds: windows, demo, playtest. The playtest exe passed its scripted run (11 steps, 0 failure). The demo exe started and shows its tag; its end after day 3 is tested in the suite, not by playing the exe.
+- Music: pitch of the guitar measured (0 cent off), levels printed; nobody has listened to it yet.
+- Captures looked at: docs/look/lot10/, docs/steam/.
+- Not tested: co-op between two PCs, any of this played by hand, how the tips feel in pace.
+
 ## 2026-12-16 (3) - Weed garden: back door and balance
 
 - Full suite: 2279 passed, 0 failed (twice). New in test_garden: the door, a clear walk from the hall to Doc (player-sized sphere sweep), no poster on the door, old furniture leaves the doorway, demand per garden level.

@@ -83,9 +83,11 @@ func _ready() -> void:
 	await _shot(vp, cam, mugs, "dirty_mugs", Vector3(-0.5, 0.6, 1), false)
 	for smoke: String in Smoking.ITEMS: # the cigar and the cigarette lie along +x, lit end +x
 		await _shot(vp, cam, _posed(vp, _glb(smoke), 0.0, 0.55), smoke, Vector3(0, 0.35, 1))
+	for cur: String in Curios.ITEMS: # the curiosities of the inventory: curio_<id>
+		await _shot(vp, cam, _posed(vp, _glb(Curios.ITEMS[cur][0]), PI - 0.5, 0.0), "curio_" + cur, Vector3(0.25, 0.55, 1))
 	for upg: String in LedgerPanel.MODELS: # the saloon ledger's upgrade cards: upg_<id>, seen from the front 3/4
 		await _shot(vp, cam, _posed(vp, _glb(LedgerPanel.MODELS[upg]), PI - 0.5, 0.0), "upg_" + upg, Vector3(0.25, 0.45, 1))
-	print("ICONS %d" % (n + 4 + Smoking.ITEMS.size() + LedgerPanel.MODELS.size()))
+	print("ICONS %d" % (n + 4 + Smoking.ITEMS.size() + Curios.ITEMS.size() + LedgerPanel.MODELS.size()))
 	get_tree().quit()
 
 
@@ -110,7 +112,7 @@ func _posed(vp: SubViewport, m: Node3D, yaw: float, tilt: float) -> Node3D:
 ## `zoom` < 1 frames only the lower-left part of the piece (the broom's head, its handle running out of the icon).
 func _shot(vp: SubViewport, cam: Camera3D, m: Node3D, id: String, dir: Vector3, add := true, px := Vector2i(SIZE, SIZE), zoom := 1.0) -> void:
 	var only := OS.get_environment("ICON_ONLY") # one icon, the others untouched
-	if only != "" and only != id:
+	if only != "" and only != id and not (only.ends_with("*") and id.begins_with(only.trim_suffix("*"))):
 		m.queue_free()
 		return
 	vp.size = px

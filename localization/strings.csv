@@ -2062,7 +2062,6 @@ NET_JOINED,%s joined the saloon.,%s a rejoint le saloon.
 NET_LEFT,%s left the saloon.,%s a quitté le saloon.
 NET_HOST_LEFT,The host closed the game.,L'hôte a fermé la partie.
 NET_CPR_BY,%s brought you round with mouth-to-mouth!,%s vous a ranimé par un bouche-à-bouche !
-NET_HOST_TROUBLE,Only the host can handle a troublemaker for now.,Pour l'instant seul l'hôte peut gérer un fauteur de troubles.
 NET_ROUTER_TRYING,Asking your router to let friends in...,Demande à votre box de laisser entrer vos amis...
 NET_ROUTER_OPEN,Ready for the internet. Your friends join with: %s,Prêt pour internet. Vos amis rejoignent avec : %s
 NET_ROUTER_FAILED,"Your router refused the automatic opening (UPnP off?). Friends in the same house can still join. On the internet: turn UPnP on, let another player host, or use Tailscale.","Votre box a refusé l'ouverture automatique (UPnP désactivé ?). Vos amis dans la même maison peuvent rejoindre. Par internet : activez l'UPnP, laissez un autre joueur héberger ou utilisez Tailscale."
@@ -2285,3 +2284,157 @@ OPT_WEED_REFUSE,Refuse,Refuser
 NOTE_WEED_PAID,Vandermolen takes his cut. Amos will not come sniffing any more.,Vandermolen prend sa part. Amos ne viendra plus renifler.
 NOTE_WEED_REFUSED,"Vandermolen smiles. Amos will come by more often.","Vandermolen sourit. Amos passera plus souvent."
 NOTE_DOC_ARRIVED,Doc Hempley parked his wagon of remedies behind the saloon.,Doc Hempley a garé son chariot de remèdes derrière le saloon.
+MENU_SAVES,My saloons,Mes saloons
+MENU_CREDITS,Credits,Crédits
+SAVES_TITLE,My saloons,Mes saloons
+SAVES_HINT_LOAD,"Three saloons can be kept. The game saves every morning, when the doors open and when you leave.","Trois saloons peuvent être gardés. Le jeu sauvegarde chaque matin, à l'ouverture et quand vous quittez."
+SAVES_HINT_NEW,Every place is taken. Choose the saloon this new one replaces.,Toutes les places sont prises. Choisissez le saloon que le nouveau remplacera.
+SAVES_EMPTY,Empty lot,Terrain vide
+SAVES_BROKEN,Unreadable save,Sauvegarde illisible
+SAVES_UNNAMED,The saloon,Le saloon
+SAVES_LINE,Day %d  -  $ %d  -  %s,Jour %d  -  %d $  -  %s
+SAVES_PLAY,Play,Jouer
+SAVES_USE,Build here,Construire ici
+SAVES_REPLACE,Replace,Remplacer
+SAVES_DELETE,Delete,Supprimer
+CREDITS_TITLE,Credits,Crédits
+CREDITS_GAME,Creation and direction,Création et direction
+CREDITS_MODELS,3D models,Modèles 3D
+CREDITS_SOUNDS,Sounds and music,Sons et musiques
+CREDITS_FONTS,Fonts,Polices
+CREDITS_ENGINE,Made with,Réalisé avec
+CREDITS_CC,"The models above were adapted (colours, shapes, cut-outs) from works published on Sketchfab under Creative Commons Attribution 4.0 (creativecommons.org/licenses/by/4.0).","Les modèles ci-dessus ont été adaptés (couleurs, formes, découpes) d'œuvres publiées sur Sketchfab sous licence Creative Commons Attribution 4.0 (creativecommons.org/licenses/by/4.0)."
+CREDITS_AI,"Part of the pictures, code, models and sounds was made with the help of AI tools.","Une partie des images, du code, des modèles et des sons a été réalisée avec l'aide d'outils d'IA."
+CREDITS_GODOT_LICENSE,Godot Engine licence,Licence de Godot Engine
+DEMO_TAG,DEMO - days 1 to %d,DÉMO - jours 1 à %d
+DEMO_END_TITLE,End of the demo,Fin de la démo
+DEMO_END_TEXT,"Three days and the roof is still on. The bank, the raids, the tornado and the Fair are waiting in the full game. Your saloon is saved: it carries on from here.","Trois jours, et le toit tient encore. La banque, les pillards, la tornade et la Foire vous attendent dans le jeu complet. Votre saloon est sauvegardé : il reprendra ici."
+ACH_CURIOS,Cabinet of curiosities,Cabinet de curiosités
+ACH_CURIOS_DESC,Find the 12 curiosities hidden around Dusty Spur,Trouver les 12 curiosités cachées à Dusty Spur
+ACH_BONDS,Confidant,Confident
+ACH_BONDS_DESC,Hear out the stories of 6 regulars,Écouter jusqu'au bout l'histoire de 6 habitués
+INV_TAB_CURIOS,Curiosities,Curiosités
+CURIO_UNKNOWN,Not found yet,Pas encore trouvée
+PROMPT_CURIO,Pick up: %s,Ramasser : %s
+NOTE_CURIO,Curiosity found: %s (%d / %d),Curiosité trouvée : %s (%d / %d)
+NOTE_CURIO_ALL,The whole collection! A gentleman from the East buys a photograph of it: +%d $,La collection complète ! Un monsieur de l'Est en achète une photographie : +%d $
+CURIO_HORSESHOE,Left horseshoe,Fer à cheval gauche
+CURIO_HORSESHOE_DESC,Brings half the luck.,Porte la moitié de la chance.
+CURIO_HORSESHOE_CLUE,"Something iron, behind the pens in the south-west.","Un objet en fer, derrière les enclos au sud-ouest."
+CURIO_KEY,Key to nothing,Clé de rien
+CURIO_KEY_DESC,Opens no door in town. Every door was tried.,N'ouvre aucune porte de la ville. Elles ont toutes été essayées.
+CURIO_KEY_CLUE,"A guest lost it behind the hotel, towards the east.","Un client l'a perdue derrière l'hôtel, vers l'est."
+CURIO_FLASK,Flask of rain,Flasque de pluie
+CURIO_FLASK_DESC,"Labelled ""1868"". The last good year.",Étiquetée « 1868 ». La dernière bonne année.
+CURIO_FLASK_CLUE,"On the west road, where the thirsty give up.","Sur la route de l'ouest, là où les assoiffés abandonnent."
+CURIO_CUP,The tent people's cup,Gobelet du campement
+CURIO_CUP_DESC,They left the cup and took the coffee.,Ils ont laissé le gobelet et emporté le café.
+CURIO_CUP_CLUE,"Near the camp, on the town side.","Près du campement, du côté de la ville."
+CURIO_SKULL,Philosopher's skull,Crâne de philosophe
+CURIO_SKULL_DESC,It was a bull. He thought a lot.,C'était un taureau. Il pensait beaucoup.
+CURIO_SKULL_CLUE,"North-west, far behind the undertaker.","Au nord-ouest, loin derrière les pompes funèbres."
+CURIO_HAT,Hat without a man,Chapeau sans homme
+CURIO_HAT_DESC,The man was never reported missing. Nor was the hat.,On n'a jamais signalé la disparition de l'homme. Ni celle du chapeau.
+CURIO_HAT_CLUE,"Behind the general store, on the way to the rails.","Derrière le magasin général, en allant vers les rails."
+CURIO_PORTRAIT,Portrait of a stranger,Portrait d'un inconnu
+CURIO_PORTRAIT_DESC,Everybody in town says it is not them.,Tout le monde en ville jure que ce n'est pas lui.
+CURIO_PORTRAIT_CLUE,"Between the bank and the undertaker, at the back.","Entre la banque et les pompes funèbres, à l'arrière."
+CURIO_SUITCASE,Suitcase that missed its train,Valise qui a raté son train
+CURIO_SUITCASE_DESC,"One sock, one harmonica, no regrets.","Une chaussette, un harmonica, aucun regret."
+CURIO_SUITCASE_CLUE,Just west of the station.,Juste à l'ouest de la gare.
+CURIO_JUG,Jug with a warning,Cruche avec avertissement
+CURIO_JUG_DESC,"It says ""No"". Nothing else.",Il est écrit « Non ». Rien d'autre.
+CURIO_JUG_CLUE,"East of the stable, in the open.","À l'est de l'écurie, en terrain découvert."
+CURIO_WHEEL,Fifth wheel,Cinquième roue
+CURIO_WHEEL_DESC,The wagon had four. Nobody can explain it.,Le chariot en avait quatre. Personne ne s'explique la chose.
+CURIO_WHEEL_CLUE,"Near the ranch stables, far south-west.","Près des écuries du ranch, loin au sud-ouest."
+CURIO_TRUNK,Empty treasure trunk,Coffre au trésor vide
+CURIO_TRUNK_DESC,Somebody was faster. Somebody left a thank-you note.,Quelqu'un a été plus rapide. Il a laissé un mot de remerciement.
+CURIO_TRUNK_CLUE,"Behind the church, out of the Reverend's sight.","Derrière l'église, hors de vue du révérend."
+CURIO_LANTERN,Lantern still warm,Lanterne encore tiède
+CURIO_LANTERN_DESC,The mine has been closed for nine years.,La mine est fermée depuis neuf ans.
+CURIO_LANTERN_CLUE,"South-east, before the mine fence.","Au sud-est, avant la clôture de la mine."
+TIP_DIRTY,A dirty table takes no customers: pick up the mugs (E) and wash them in the tub at the end of the bar.,Une table sale n'accueille plus personne : ramassez les chopes (E) et lavez-les dans le bac au bout du bar.
+TIP_STAINS,Stains on the floor annoy the customers. The broom is in your tool bar.,Les taches au sol agacent les clients. Le balai est dans votre barre d'outils.
+TIP_MIX,"House taps pay little. With ingredients, mix your own drinks at the bar in the morning: they sell for more.","Les fûts maison rapportent peu. Avec des ingrédients, préparez vos boissons au bar le matin : elles se vendent plus cher."
+TIP_JOURNAL,Your journal [%s] keeps the current objective and the town's business.,Votre journal [%s] garde l'objectif en cours et les affaires de la ville.
+TIP_MAP,Lost? The map [%s] shows the shops and their hours.,Perdu ? La carte [%s] montre les boutiques et leurs horaires.
+TIP_STORE,Hattie's general store sells ingredients and glassware. Some drinks need their own glass.,Le magasin de Hattie vend les ingrédients et la verrerie. Certaines boissons exigent leur propre verre.
+TIP_HORSE,Your horse waits outside. It is faster than your boots and complains less.,Votre cheval attend dehors. Il va plus vite que vos bottes et se plaint moins.
+TIP_FRIENDS,"Talk to the townsfolk: one chat a day each, and they warm to you.","Parlez aux habitants : une conversation par jour chacun, et ils s'attachent à vous."
+TIP_GARDEN,Doc Hempley has parked behind the saloon. The back door leads straight to him.,Doc Hempley s'est garé derrière le saloon. La porte arrière mène droit à lui.
+TIP_LEDGER,"The ledger on the back desk sells the upgrades: tables first, the rest follows.","Le registre, sur le bureau du fond, vend les améliorations : les tables d'abord, le reste suivra."
+TIP_BUILD,You own furniture still in its crate. Arrange the saloon with [%s].,Vous avez des meubles encore en caisse. Aménagez le saloon avec [%s].
+TIP_STAFF,You can hire help. A waiter serves while you settle the rest.,Vous pouvez embaucher. Un serveur s'occupe des tables pendant que vous réglez le reste.
+TIP_CURIOS,Something glints outside town. Twelve curiosities are lying around; your inventory gives clues.,Quelque chose brille hors de la ville. Douze curiosités traînent dans le coin ; l'inventaire donne des indices.
+TIP_SMELL,"The garden starts to smell. A palisade or some corn, and the sheriff stays in bed.","Le jardin commence à sentir. Une palissade ou un peu de maïs, et le shérif reste au lit."
+TIP_PAYMENTS,Ezra never forgets a date. The payments and their days are in the journal [%s].,Ezra n'oublie jamais une date. Les échéances et leurs jours sont dans le journal [%s].
+TIP_CELLAR,There is a trapdoor behind the bar. The stock sleeps below. So do some card players.,Il y a une trappe derrière le bar. La réserve dort en bas. Quelques joueurs de cartes aussi.
+TIP_ROOMS,The rooms upstairs can be let for the night. Travellers pay well for a door that shuts.,Les chambres de l'étage peuvent se louer à la nuit. Les voyageurs paient bien pour une porte qui ferme.
+TIP_BONDS,One of the regulars has something to tell you. Go and talk to the people you know best.,Un habitué a quelque chose à vous raconter. Allez parler à ceux que vous connaissez le mieux.
+DLG_BOND_1,You look like you have a story.,Vous avez la tête de quelqu'un qui a une histoire.
+DLG_BOND_2,And then? You never finished.,Et ensuite ? Vous n'avez jamais fini.
+DLG_BOND_3,How does it end?,Comment ça se termine ?
+NOTE_BOND_A,An envelope on the bar: +%d $,Une enveloppe sur le bar : +%d $
+NOTE_BOND_B,The whole town hears about it. Your reputation rises.,Toute la ville en parle. Votre réputation monte.
+BOND_GUS_1_1,I dug with a partner once. Walt. Best pick in the territory.,"J'ai creusé avec un associé, autrefois. Walt. La meilleure pioche du territoire."
+BOND_GUS_1_2,"He went left at the fork, I went right. That was in sixty-one.","À la fourche, il a pris à gauche, moi à droite. C'était en soixante et un."
+BOND_GUS_2_1,I said the hills sing at night. It's not the hills. It's Walt.,J'ai dit que les collines chantaient la nuit. Ce ne sont pas les collines. C'est Walt.
+BOND_GUS_2_2,He always sang off-key. You don't forget a thing like that.,Il a toujours chanté faux. Ces choses-là ne s'oublient pas.
+BOND_GUS_3_1,"I dug left this time. Found his lunch pail. There was a nugget in it, and a note: 'Yours, Gus. I got hungry and went to Oregon.'","Cette fois j'ai creusé à gauche. J'ai trouvé sa gamelle. Dedans, une pépite et un mot : « Pour toi, Gus. J'ai eu faim, je suis parti en Oregon. »"
+BOND_GUS_3_2,Forty years I've been mourning a man who runs a bakery. What do I do with this nugget?,"Quarante ans que je pleure un homme qui tient une boulangerie. J'en fais quoi, de cette pépite ?"
+BOND_GUS_A,Put it behind my bar. On the house tab.,Mettez-la sur votre ardoise.
+BOND_GUS_B,Buy a ticket to Oregon.,Achetez un billet pour l'Oregon.
+BOND_GUS_A_END,Fair. I owe you for nine years of sarsaparilla.,C'est juste. Je vous dois neuf ans de salsepareille.
+BOND_GUS_B_END,A ticket. Huh. I'll tell everybody who talked me into it.,Un billet. Tiens. Je dirai à tout le monde qui m'a convaincu.
+BOND_CLEM_1_1,My cow won a ribbon at the county fair.,Ma vache a gagné un ruban à la foire du comté.
+BOND_CLEM_1_2,My brother entered the same contest. He came third.,Mon frère participait au même concours. Il a fini troisième.
+BOND_CLEM_2_1,"He says the judge was bought. The judge was the cow's uncle, in a way.","Il dit que le juge était acheté. Le juge était l'oncle de la vache, d'une certaine façon."
+BOND_CLEM_2_2,We haven't spoken since. Me and my brother. The cow and I talk daily.,"On ne se parle plus depuis. Mon frère et moi. Avec la vache, on parle tous les jours."
+BOND_CLEM_3_1,He wrote. He wants the cow for his wedding. Not to eat. As a witness.,Il a écrit. Il veut la vache à son mariage. Pas pour la manger. Comme témoin.
+BOND_CLEM_3_2,I have to answer tonight. What would you say?,Je dois répondre ce soir. Vous diriez quoi ?
+BOND_CLEM_A,Charge him for the appearance.,Faites payer sa présence.
+BOND_CLEM_B,Lend her. And go with her.,Prêtez-la. Et allez-y avec elle.
+BOND_CLEM_A_END,Business is business. Here's your share of the witness.,Les affaires sont les affaires. Voici votre part du témoin.
+BOND_CLEM_B_END,You're right. She'd want me there.,Vous avez raison. Elle voudrait que je sois là.
+BOND_BILLY_1_1,You know the scar on my chin? Bear.,Vous voyez la cicatrice sur mon menton ? Un ours.
+BOND_BILLY_1_2,It was a small bear. It was a door.,C'était un petit ours. C'était une porte.
+BOND_BILLY_2_1,The fastest rider in three counties. That's what I tell people.,Le cavalier le plus rapide de trois comtés. C'est ce que je raconte.
+BOND_BILLY_2_2,There was one race. My horse won. I'd fallen off at the start.,Il y a eu une course. Mon cheval a gagné. J'étais tombé au départ.
+BOND_BILLY_3_1,There's a real race next month. I signed up. Then I read what I had signed.,Il y a une vraie course le mois prochain. Je me suis inscrit. Ensuite j'ai lu ce que j'avais signé.
+BOND_BILLY_3_2,I could say I'm ill. I do a good cough. What do you think?,Je pourrais dire que je suis malade. Je tousse très bien. Vous en pensez quoi ?
+BOND_BILLY_A,Cough. I'll take bets on it.,Toussez. Je prends les paris.
+BOND_BILLY_B,"Ride it. Finish last, sitting up.","Courez. Finissez dernier, mais assis."
+BOND_BILLY_A_END,The cough paid eleven to one. Your half.,La toux était cotée à onze contre un. Votre moitié.
+BOND_BILLY_B_END,"Last, but still in the saddle. People clapped. At me. Not at the horse.","Dernier, mais en selle. Les gens ont applaudi. Moi. Pas le cheval."
+BOND_NORA_1_1,I know everybody's secrets. Nobody has ever asked for mine.,Je connais les secrets de tout le monde. Personne n'a jamais demandé les miens.
+BOND_NORA_1_2,That's all. I just wanted somebody to notice.,C'est tout. Je voulais juste que quelqu'un le remarque.
+BOND_NORA_2_1,I write them down. The town's secrets. Forty-one notebooks.,Je les note. Les secrets de la ville. Quarante et un carnets.
+BOND_NORA_2_2,"Under the bed. If the house burns down, half the marriages go with it.","Sous le lit. Si la maison brûle, la moitié des mariages part avec."
+BOND_NORA_3_1,A newspaper in the East wants to buy them. All forty-one.,Un journal de l'Est veut les acheter. Les quarante et un.
+BOND_NORA_3_2,It's a great deal of money. And a great many marriages.,C'est beaucoup d'argent. Et beaucoup de mariages.
+BOND_NORA_A,Sell them the weather pages.,Vendez-leur les pages météo.
+BOND_NORA_B,Burn them. I'll bring the matches.,Brûlez-les. J'apporte les allumettes.
+BOND_NORA_A_END,They paid for three years of rainfall. This is for you.,Ils ont payé trois ans de pluviométrie. Ceci est pour vous.
+BOND_NORA_B_END,It made a lovely fire. Everyone came. Nobody knew why they felt lighter.,Ça a fait un beau feu. Tout le monde est venu. Personne ne savait pourquoi il se sentait plus léger.
+BOND_PIP_1_1,I got off the train to stretch my legs.,Je suis descendu du train pour me dégourdir les jambes.
+BOND_PIP_1_2,That was two years ago. They're very stretched.,C'était il y a deux ans. Elles sont très dégourdies.
+BOND_PIP_2_1,I wrote to the sheriff for a badge. And to Hattie for an oven.,J'ai écrit au shérif pour avoir une étoile. Et à Hattie pour avoir un four.
+BOND_PIP_2_2,The sheriff said I was too honest. Hattie said I was too hungry.,Le shérif m'a trouvé trop honnête. Hattie m'a trouvé trop affamé.
+BOND_PIP_3_1,I baked a badge. Out of shortbread. Amos wore it for a whole morning before he ate it.,J'ai cuit une étoile. En sablé. Amos l'a portée toute une matinée avant de la manger.
+BOND_PIP_3_2,He says the town needs a baker who looks like the law. Should I open?,Il dit que la ville a besoin d'un boulanger qui ressemble à la loi. J'ouvre ?
+BOND_PIP_A,Open. I'll take ten percent.,Ouvrez. Je prends dix pour cent.
+BOND_PIP_B,Open. First batch is on me.,Ouvrez. J'offre la première fournée.
+BOND_PIP_A_END,Ten percent of shortbread is mostly crumbs. But it sells!,"Dix pour cent de sablé, c'est surtout des miettes. Mais ça se vend !"
+BOND_PIP_B_END,The whole town came for the first batch. Everyone left a deputy.,Toute la ville est venue à la première fournée. Tout le monde est reparti adjoint.
+BOND_CORNELIUS_1_1,I have buried three hundred people. None of them complained.,J'ai enterré trois cents personnes. Aucune ne s'est plainte.
+BOND_CORNELIUS_1_2,It leaves one without feedback.,On manque un peu de retours.
+BOND_CORNELIUS_2_1,I carved a coffin for myself. Walnut. Brass handles.,Je me suis fabriqué un cercueil. En noyer. Poignées en laiton.
+BOND_CORNELIUS_2_2,I try it on Sundays. The left shoulder is a little tight.,Je l'essaie le dimanche. L'épaule gauche est un peu serrée.
+BOND_CORNELIUS_3_1,Someone has ordered my coffin. A passing gentleman. He offered double.,Quelqu'un a commandé mon cercueil. Un monsieur de passage. Il offre le double.
+BOND_CORNELIUS_3_2,It is absurd to be attached to it. Is it absurd?,Il est absurde d'y être attaché. Est-ce absurde ?
+BOND_CORNELIUS_A,Sell it. Make a wider one.,Vendez-le. Faites-en un plus large.
+BOND_CORNELIUS_B,Keep it. Some things are made to measure.,Gardez-le. Certaines choses sont faites sur mesure.
+BOND_CORNELIUS_A_END,Sold. The new one will have room for a book. Your commission.,Vendu. Le prochain aura de la place pour un livre. Votre commission.
+BOND_CORNELIUS_B_END,Thank you. I told the Reverend. He cried. I sold him a handkerchief.,Merci. Je l'ai raconté au révérend. Il a pleuré. Je lui ai vendu un mouchoir.
+HUD_TIP,Good to know,Bon à savoir
