@@ -16,6 +16,13 @@ func run(runner: Node) -> void:
 	r = runner
 	Game.reset_new_game()
 	check(not Net.active() and not Net.is_client() and not Net.forward(&"earn", [1, 0]), "solo: no session, nothing forwarded")
+	check(not Net.upnp_enabled, "headless: no router is touched")
+	for a: String in ["10.0.0.4", "192.168.1.20", "172.16.0.1", "172.31.9.9", "100.64.0.1", "100.127.1.1", "169.254.1.1"]:
+		check(Net.is_private_address(a), "%s is not reachable from the internet" % a)
+	for a: String in ["8.8.8.8", "172.32.0.1", "100.128.0.1", "192.169.1.1"]:
+		check(not Net.is_private_address(a), "%s is a public address" % a)
+	for k: String in ["NET_ROUTER_TRYING", "NET_ROUTER_OPEN", "NET_ROUTER_FAILED", "NET_ROUTER_CGNAT", "NET_COPY_ADDRESS", "NET_ADDRESS_COPIED"]:
+		check(tr(k) != k, "%s has a text" % k)
 	var m := Game.money
 	Game.earn(10, 0)
 	check(Game.money == m + 10, "solo: Game mutators run here")

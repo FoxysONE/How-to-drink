@@ -1,3 +1,11 @@
+## 2026-12-16 - Co-op without opening a port
+
+- `tools/run_tests.ps1`: 2234 passed, 0 failed. New in test_coop: no router touched in headless runs, private / public address detection, router texts exist.
+- `tools/run_net_test.ps1 -Internet` (new switch): PASSED twice on the owner's real router. The host opened the port by UPnP, the client joined by the public address and played the whole bench. `tools/run_net_test.ps1` (local): PASSED.
+- Router mapping table read by SOAP: mapped during the session, absent before and after.
+- Captures looked at: docs/look/coop/coop_panel.png, pause_host.png.
+- Not tested: a friend on another connection (the -Internet client runs on the same PC, through the router's NAT loopback), the exported exe, a router without UPnP, CGNAT.
+
 ## 2026-12-15 (8) - Weed garden lot C
 
 - `tools/run_tests.ps1`: 2216 passed, 0 failed (exit 0). A first run had 1 failure in test_raid_world ("the clock runs out", raid not done after 3 frames); it passed on the rerun with no change, so it is a timing flake.

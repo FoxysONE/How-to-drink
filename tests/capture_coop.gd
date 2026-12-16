@@ -33,3 +33,14 @@ func run(c: Node) -> void:
 	cap.get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(cap.OUT + "coop_panel.png"))
 	print("SHOT coop_panel")
 	panel.queue_free()
+	# the host's pause menu with the internet address (documentation address, no router touched)
+	if Net.host(24598) == OK:
+		Net.router_state = "open"
+		Net.public_address = "203.0.113.20"
+		world.ui.open_pause()
+		await cap._wait(0.6)
+		await RenderingServer.frame_post_draw
+		cap.get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(cap.OUT + "pause_host.png"))
+		print("SHOT pause_host")
+		world.ui.close_modal()
+		Net.leave()

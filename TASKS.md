@@ -1,3 +1,9 @@
+## Owner request (2026-12-16): co-op without opening ports
+
+- [x] UPnP on hosting, address in the pause menu, clear failure messages, real-router check (`tools/run_net_test.ps1 -Internet`).
+- [ ] Owner: one session with a friend on another connection, with a fresh build for both.
+- [ ] Relay for homes where UPnP cannot work (Steam lobbies, see Co-op V2; needs the Steamworks account).
+
 ## Owner request (2026-12-15, 7): beuh / weed, plantations behind the saloon
 
 Decisions: legal 1870 "remedy" with pressure from the mayor and Amos; the player smokes (red eyes when it's a lot); names "beuh" and "weed".

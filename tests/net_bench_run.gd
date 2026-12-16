@@ -2,6 +2,10 @@ extends Node
 ## The two sides of tests/net_bench.gd (lives on the root so it survives scene changes).
 
 const PORT := 24599
+const ADDRESS_FILE := "user://net_bench_address.txt"
+## `-- internet` (tools/run_net_test.ps1 -Internet): the host really opens the router, the client joins by the
+## public address (needs a router with UPnP and NAT loopback).
+var internet := "internet" in OS.get_cmdline_user_args()
 var role := ""
 var fails := 0
 
@@ -43,9 +47,18 @@ func _host() -> void:
 	Game.reset_new_game()
 	Game.money = 500
 	Net.my_name = "Host"
+	if internet:
+		DirAccess.remove_absolute(ADDRESS_FILE)
+		Net.upnp_enabled = true
 	check(Net.host(PORT) == OK, "hosting")
 	get_tree().change_scene_to_file("res://scenes/game.tscn")
 	check(await _until(func() -> bool: return Net.world != null, 30.0), "host world up")
+	if internet:
+		check(await _until(func() -> bool: return Net.router_state != "trying", 30.0) and Net.router_state == "open",
+			"the router opened the port by itself (%s)" % Net.router_state)
+		var f := FileAccess.open(ADDRESS_FILE, FileAccess.WRITE)
+		f.store_string(Net.public_address)
+		f.close()
 	var w: SaloonWorld = Net.world
 	w.story.enabled = false
 	w._spawn_timer = 99999.0
@@ -74,7 +87,12 @@ func _client() -> void:
 	await _wait(4.0) # the host builds its town first
 	Net.my_name = "Guest"
 	Game.money = 1
-	check(Net.join("127.0.0.1", PORT) == OK, "joining")
+	var address := "127.0.0.1"
+	if internet:
+		check(await _until(func() -> bool: return FileAccess.get_file_as_string(ADDRESS_FILE) != "", 60.0), "the host gave its internet address")
+		address = FileAccess.get_file_as_string(ADDRESS_FILE)
+		DirAccess.remove_absolute(ADDRESS_FILE)
+	check(Net.join(address, PORT) == OK, "joining by the %s address" % ("internet" if internet else "local"))
 	check(await _until(func() -> bool: return Net.world != null, 60.0), "client world up")
 	var w: SaloonWorld = Net.world
 	check(Net.is_client() and Game.money == 500, "the host's money arrived (%d)" % Game.money)

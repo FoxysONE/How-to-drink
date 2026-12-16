@@ -45,6 +45,13 @@ var _snap_t := 0.0
 var _state_t := 0.0
 var _next_customer := 1
 var _welcomed := false
+## UPnP (owner 2026-12-14: "I don't want to open my ports"): hosting asks the router to forward PORT by itself.
+var upnp_enabled := true ## off in headless runs (tests, benches): no router is touched
+var public_address := "" ## the host's internet address once the router opened the port ("" = not known)
+var router_state := "" ## "", "trying", "open", "failed", "cgnat"
+var _upnp: UPNP
+var _upnp_port := 0
+var _upnp_thread: Thread
 
 
 func _ready() -> void:
@@ -56,6 +63,7 @@ func _ready() -> void:
 		_drop_peer()
 		status_changed.emit(tr("NET_FAILED")))
 	multiplayer.server_disconnected.connect(_on_server_gone)
+	upnp_enabled = DisplayServer.get_name() != "headless" and OS.get_environment("CAPTURE_ONLY") == ""
 
 
 # ---------------------------------------------------------------- session
@@ -93,7 +101,103 @@ func host(port := PORT) -> Error:
 	_partners()
 	status_changed.emit(tr("NET_HOSTING") % port)
 	peers_changed.emit()
+	open_router(port)
 	return OK
+
+
+## Asks the router (UPnP) to forward `port` (UDP) to this machine, on a thread: discovery takes up to ~2 s.
+## The result comes back in _router_done: a notice with the address friends type in, or why it failed.
+func open_router(port: int) -> void:
+	if not upnp_enabled or router_state == "trying":
+		return
+	router_state = "trying"
+	public_address = ""
+	status_changed.emit(tr("NET_ROUTER_TRYING"))
+	_upnp_thread = Thread.new()
+	_upnp_thread.start(_router_work.bind(port))
+
+
+## On the thread. Returns the UPNP that holds the mapping (null = none), so closing the game can undo it.
+func _router_work(port: int) -> UPNP:
+	var u := UPNP.new()
+	var err := u.discover(2000, 2, "InternetGatewayDevice")
+	var gw := u.get_gateway() if err == UPNP.UPNP_RESULT_SUCCESS else null
+	if gw == null or not gw.is_valid_gateway():
+		_router_done.call_deferred(null, port, "")
+		return null
+	u.delete_port_mapping(port, "UDP") # a mapping left by a crashed session
+	if u.add_port_mapping(port, port, "How To Drink", "UDP", 0) != UPNP.UPNP_RESULT_SUCCESS:
+		_router_done.call_deferred(null, port, "")
+		return null
+	_router_done.call_deferred(u, port, u.query_external_address())
+	return u
+
+
+func _router_done(u: UPNP, port: int, address: String) -> void:
+	if _upnp_thread:
+		_upnp_thread.wait_to_finish()
+		_upnp_thread = null
+	if not is_host(): # left meanwhile
+		if u:
+			u.delete_port_mapping(port, "UDP")
+		router_state = ""
+		return
+	_upnp = u
+	_upnp_port = port if u else 0
+	public_address = address
+	if u == null:
+		router_state = "failed"
+		_router_notice(tr("NET_ROUTER_FAILED"))
+	elif address == "" or is_private_address(address):
+		router_state = "cgnat"
+		_router_notice(tr("NET_ROUTER_CGNAT"))
+	else:
+		router_state = "open"
+		_router_notice(tr("NET_ROUTER_OPEN") % address)
+
+
+func _router_notice(text: String) -> void:
+	status_changed.emit(text)
+	if world and is_instance_valid(world):
+		Game.notify(text)
+	else:
+		_router_pending = text
+
+
+var _router_pending := "" ## a router notice that came before the town was up (shown by world_ready)
+
+
+## A private, carrier-grade NAT or link-local IPv4: not reachable from the internet.
+static func is_private_address(a: String) -> bool:
+	var p := a.split(".")
+	if p.size() != 4:
+		return false
+	var x := int(p[0])
+	var y := int(p[1])
+	return x == 10 or x == 127 or (x == 192 and y == 168) or (x == 172 and y >= 16 and y <= 31) \
+		or (x == 100 and y >= 64 and y <= 127) or (x == 169 and y == 254)
+
+
+func _close_router() -> void:
+	if _upnp and _upnp_port > 0:
+		_upnp.delete_port_mapping(_upnp_port, "UDP")
+	_upnp = null
+	_upnp_port = 0
+	_router_pending = ""
+	public_address = ""
+	if router_state != "trying":
+		router_state = ""
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
+		if _upnp_thread and _upnp_thread.is_started():
+			var u: UPNP = _upnp_thread.wait_to_finish()
+			_upnp_thread = null
+			if u and _upnp == null: # closed before _router_done ran
+				_upnp = u
+				_upnp_port = PORT
+		_close_router()
 
 
 func join(address: String, port := PORT) -> Error:
@@ -110,6 +214,7 @@ func join(address: String, port := PORT) -> Error:
 
 
 func leave() -> void:
+	_close_router()
 	if multiplayer.has_multiplayer_peer() and not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer):
 		multiplayer.multiplayer_peer.close()
 	_drop_peer()
@@ -216,6 +321,10 @@ var _pending_customers := []
 func world_ready(w: Node) -> void:
 	world = w
 	remote = {}
+	if _router_pending != "":
+		if is_host():
+			Game.notify.call_deferred(_router_pending)
+		_router_pending = ""
 	if is_client():
 		_spawn_pending()
 		_want_customers.rpc_id(1) # any that arrived while this town was being built
@@ -348,6 +457,24 @@ func _dart(from: Vector3, vel: Vector3) -> void:
 	DartThrow.remote_throw(world, from, vel, String(names.get(id, "Cowboy")), remote.get(id))
 
 
+## Something I threw (drop key): the others see the same item fly and land on their copy of the world.
+func throw_item(item: String, from: Vector3, vel: Vector3) -> void:
+	if active():
+		_throw_item.rpc(item, from, vel)
+
+
+@rpc("any_peer", "reliable")
+func _throw_item(item: String, from: Vector3, vel: Vector3) -> void:
+	if world == null or not is_instance_valid(world) or multiplayer.get_remote_sender_id() == my_id():
+		return
+	var vis := Player.make_item_visual(item)
+	if vis == null:
+		return
+	world.add_child(vis)
+	vis.global_position = from
+	ThrownItem.launch(vis, world, vel, not Smoking.is_smoke(item), Contact.item_kind(item))
+
+
 ## A slap I landed on a customer, a townsman or the staff: the others replay it on their copy (same hit count,
 ## same knock-out). Sent as the path under the world: Customers/C3, R_amos, Staff/Staff_waiter.
 func slap(c: Node, dir: Vector3) -> void:
@@ -460,24 +587,6 @@ func customer_action(c: Customer, kind: String, arg: String) -> void:
 @rpc("any_peer", "reliable")
 func _c_act(cname: String, kind: String, arg: String) -> void:
 	if not is_host() or world == null:
-## Something I threw (drop key): the others see the same item fly and land on their copy of the world.
-func throw_item(item: String, from: Vector3, vel: Vector3) -> void:
-	if active():
-		_throw_item.rpc(item, from, vel)
-
-
-@rpc("any_peer", "reliable")
-func _throw_item(item: String, from: Vector3, vel: Vector3) -> void:
-	if world == null or not is_instance_valid(world) or multiplayer.get_remote_sender_id() == my_id():
-		return
-	var vis := Player.make_item_visual(item)
-	if vis == null:
-		return
-	world.add_child(vis)
-	vis.global_position = from
-	ThrownItem.launch(vis, world, vel, not Smoking.is_smoke(item), Contact.item_kind(item))
-
-
 		return
 	var c := world.customers.get_node_or_null(NodePath(cname)) as Customer
 	if c == null:

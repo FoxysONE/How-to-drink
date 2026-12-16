@@ -938,6 +938,8 @@ func open_pause() -> void:
 	box.add_child(UITheme.title(tr("MENU_PAUSED"), UITheme.FS_H1))
 	box.add_child(UITheme.label(tr("HUD_DAY") % Game.day + "  -  " + Game.clock_text() + "  -  $ %d" % Game.money, UITheme.FS_SMALL, UITheme.MUTED))
 	box.get_child(-1).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if Net.is_host():
+		_pause_address(box)
 	box.add_child(HSeparator.new())
 	box.add_child(UITheme.button(tr("MENU_RESUME"), close_modal, "primary"))
 	box.add_child(UITheme.button(tr("MENU_SAVE"), func() -> void:
@@ -963,6 +965,23 @@ func open_pause() -> void:
 		Net.leave()
 		get_tree().change_scene_to_file("res://scenes/main_menu.tscn"), "secondary"))
 	box.add_child(UITheme.confirm_button(tr("MENU_QUIT"), Game.request_quit))
+
+
+## Co-op host: the address friends type in, with a copy button, or why the router could not open the way.
+func _pause_address(box: Control) -> void:
+	var text: String = {"open": tr("NET_ROUTER_OPEN") % Net.public_address, "trying": tr("NET_ROUTER_TRYING"),
+		"failed": tr("NET_ROUTER_FAILED"), "cgnat": tr("NET_ROUTER_CGNAT")}.get(Net.router_state, "")
+	if text == "":
+		return
+	var l := UITheme.label(text, UITheme.FS_SMALL, UITheme.GOLD)
+	l.name = "RouterState"
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(l)
+	if Net.router_state == "open":
+		box.add_child(UITheme.button(tr("NET_COPY_ADDRESS"), func() -> void:
+			DisplayServer.clipboard_set(Net.public_address)
+			Game.notify(tr("NET_ADDRESS_COPIED"))))
 
 
 ## After "Holding: X", the key that drinks it or takes a puff ("[H] Drink"), so the owner knows they can.

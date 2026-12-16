@@ -3,7 +3,7 @@ extends Node
 ## The host hosts a fresh saloon; the client joins and checks: the host's state arrived, the host is shown as a
 ## RemotePlayer, a purchase is forwarded and paid on the host, a customer the host seats is served through the
 ## client's puppet (paid on the host), and the client passed out dead drunk is brought round by the host's
-## mouth-to-mouth. Each prints "NET CHECK ok|FAIL <what>" lines, then "NET DONE <failures>".
+## mouth-to-mouth. Each prints "NET CHECK ok|FAIL <what>" lines, then "NET DONE <failures>". With `internet` too: through the router, by the public address.
 
 const PORT := 24599
 var role := ""

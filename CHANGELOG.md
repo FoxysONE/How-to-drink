@@ -1,3 +1,10 @@
+## 2026-12-16 - Co-op on the internet without opening a port by hand
+
+- Hosting asks the router (UPnP) to forward UDP 24565 by itself, and removes the mapping when the session ends.
+- The host gets a notice with the address friends type in; the pause menu keeps it, with a "Copy the address" button.
+- If the router refuses, or the provider shares the address (CGNAT), the game says so and what to do instead.
+- Co-op panel texts updated (they still asked to open the port by hand).
+
 ## 2026-12-15 (8) - The weed garden, lot C: the town notices
 
 - Doc Hempley, a travelling remedy man, parks his wagon behind the saloon on day 3: the garden upgrade opens then, and his first seed packet is free. Talk to him again for growing tips.

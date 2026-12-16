@@ -2018,10 +2018,10 @@ LEDGER_LOCKED,Later,Plus tard
 STAFF_HIRED,Hired,Embauché
 MENU_COOP,Play together,Jouer en coop
 NET_TITLE,Play together,Jouer en coop
-NET_BLURB,"Up to 4 players run the saloon together. The host's saloon is the one played; on the internet the host must open port 24565 on their router.","Jusqu'à 4 joueurs tiennent le saloon ensemble. C'est le saloon de l'hôte qui est joué ; par internet, l'hôte doit ouvrir le port 24565 sur sa box."
+NET_BLURB,"Up to 4 players run the saloon together, in the host's saloon. On the internet the host's router is opened automatically (UPnP): usually nothing to set up.","Jusqu'à 4 joueurs tiennent le saloon ensemble, dans celui de l'hôte. Par internet, la box de l'hôte s'ouvre toute seule (UPnP) : en général, rien à régler."
 NET_YOUR_NAME,Your name,Votre nom
 NET_HOST,Host,Héberger
-NET_HOST_HINT,Your address for the others: %s (port %d),Votre adresse pour les autres : %s (port %d)
+NET_HOST_HINT,"Same house: friends type %s (port %d). On the internet: the address appears in game, in the pause menu.","Même maison : vos amis tapent %s (port %d). Par internet : l'adresse s'affiche en jeu, dans le menu pause."
 NET_HOST_SAVED,Host my saloon,Héberger mon saloon
 NET_HOST_NEW,Host a new saloon,Héberger un nouveau saloon
 NET_JOIN,Join a friend,Rejoindre un ami
@@ -2037,6 +2037,12 @@ NET_LEFT,%s left the saloon.,%s a quitté le saloon.
 NET_HOST_LEFT,The host closed the game.,L'hôte a fermé la partie.
 NET_CPR_BY,%s brought you round with mouth-to-mouth!,%s vous a ranimé par un bouche-à-bouche !
 NET_HOST_TROUBLE,Only the host can handle a troublemaker for now.,Pour l'instant seul l'hôte peut gérer un fauteur de troubles.
+NET_ROUTER_TRYING,Asking your router to let friends in...,Demande à votre box de laisser entrer vos amis...
+NET_ROUTER_OPEN,Ready for the internet. Your friends join with: %s,Prêt pour internet. Vos amis rejoignent avec : %s
+NET_ROUTER_FAILED,"Your router refused the automatic opening (UPnP off?). Friends in the same house can still join. On the internet: turn UPnP on, let another player host, or use Tailscale.","Votre box a refusé l'ouverture automatique (UPnP désactivé ?). Vos amis dans la même maison peuvent rejoindre. Par internet : activez l'UPnP, laissez un autre joueur héberger ou utilisez Tailscale."
+NET_ROUTER_CGNAT,"Your internet provider shares your address with other homes: friends cannot reach you on the internet. Let another player host, or use Tailscale.","Votre opérateur partage votre adresse avec d'autres foyers : vos amis ne peuvent pas vous joindre par internet. Laissez un autre joueur héberger ou utilisez Tailscale."
+NET_COPY_ADDRESS,Copy the address for friends,Copier l'adresse pour mes amis
+NET_ADDRESS_COPIED,Address copied.,Adresse copiée.
 BRIMSTONE_NAME,Mr. Brimstone,M. Brimstone
 BRIMSTONE_TITLE,A gentleman of the night,Un gentleman de la nuit
 PROMPT_BRIMSTONE,Talk to the stranger in red,Parler à l'étranger en rouge
