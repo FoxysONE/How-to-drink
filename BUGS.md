@@ -3,6 +3,7 @@
 - FIXED: the UPnP code showed raw keys (NET_ROUTER_*), and its result was lost when it came before the town had loaded.
 - Known: needs UPnP on the host's router and a public IPv4. Otherwise: another host, Tailscale, or later a relay (Steam).
 - Known: Windows asks to allow the game through the firewall at the first hosting; refusing blocks the friends.
+- OPEN: intermittent tests, test_raid_world "the clock runs out" and test_story_world "the photo hangs" (3-frame waits suspected, cause not confirmed).
 - Known: a crash leaves the mapping on the router until the next hosting.
 
 ## 2026-12-15 (8) - Weed garden lot C

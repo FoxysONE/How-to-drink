@@ -1,6 +1,6 @@
 ## 2026-12-16 - Co-op without opening a port
 
-- `tools/run_tests.ps1`: 2234 passed, 0 failed. New in test_coop: no router touched in headless runs, private / public address detection, router texts exist.
+- `tools/run_tests.ps1`, 4 runs: 0, 2, 1 and 0 failed (last: 2234 passed, 0 failed). The failures are intermittent: test_raid_world "the clock runs out" (2 runs, known) and test_story_world "the photo hangs" (1 run, new); both wait only 3 frames. Not fixed. New in test_coop: no router touched in headless runs, private / public address detection, router texts exist.
 - `tools/run_net_test.ps1 -Internet` (new switch): PASSED twice on the owner's real router. The host opened the port by UPnP, the client joined by the public address and played the whole bench. `tools/run_net_test.ps1` (local): PASSED.
 - Router mapping table read by SOAP: mapped during the session, absent before and after.
 - Captures looked at: docs/look/coop/coop_panel.png, pause_host.png.
