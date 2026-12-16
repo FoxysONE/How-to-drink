@@ -125,7 +125,6 @@ func _intro(box: Control) -> void:
 		i += 1
 
 
-## Shows the loading card for two drawn frames, then builds the town (synchronous).
 ## New game: the owner names the saloon first (owner playtest 2026-12-13), then the arrival cinematic.
 func _ask_saloon_name() -> void:
 	if not _menu.visible:
@@ -146,9 +145,7 @@ func _ask_saloon_name() -> void:
 
 func _start_game() -> void:
 	_menu.hide()
-	UITheme.loading_screen(self)
-	await RenderingServer.frame_post_draw
-	await RenderingServer.frame_post_draw
+	await LoadingScreen.open(get_tree(), "saloon_night", "LOAD_TITLE")
 	get_tree().change_scene_to_file("res://scenes/game.tscn")
 
 

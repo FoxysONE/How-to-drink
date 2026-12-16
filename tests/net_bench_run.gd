@@ -37,6 +37,23 @@ func _until(cond: Callable, sec: float) -> bool:
 	return cond.call()
 
 
+## The first morning's arrival cinematic plays here too, and gives the screen back when skipped.
+func _intro() -> void:
+	var found: Array[Cutscene] = []
+	await _until(func() -> bool:
+		for n in Net.world.get_children():
+			if n is Cutscene:
+				found.append(n)
+				return true
+		return false, 5.0)
+	check(not found.is_empty(), "the arrival cinematic plays")
+	if found.is_empty():
+		return
+	await _wait(2.0)
+	found[0].skipping = true
+	check(await _until(func() -> bool: return Game.cutscenes == 0 and not Game.ui_blocking, 10.0), "the cinematic gives the screen back")
+
+
 func _done() -> void:
 	print("NET DONE %s %d" % [role, fails])
 	Net.leave()
@@ -51,8 +68,10 @@ func _host() -> void:
 		DirAccess.remove_absolute(ADDRESS_FILE)
 		Net.upnp_enabled = true
 	check(Net.host(PORT) == OK, "hosting")
+	Game.intro_pending = true # what the menu does for a new saloon
 	get_tree().change_scene_to_file("res://scenes/game.tscn")
 	check(await _until(func() -> bool: return Net.world != null, 30.0), "host world up")
+	await _intro()
 	if internet:
 		check(await _until(func() -> bool: return Net.router_state != "trying", 30.0) and Net.router_state == "open",
 			"the router opened the port by itself (%s)" % Net.router_state)
@@ -94,6 +113,7 @@ func _client() -> void:
 		DirAccess.remove_absolute(ADDRESS_FILE)
 	check(Net.join(address, PORT) == OK, "joining by the %s address" % ("internet" if internet else "local"))
 	check(await _until(func() -> bool: return Net.world != null, 60.0), "client world up")
+	await _intro()
 	var w: SaloonWorld = Net.world
 	check(Net.is_client() and Game.money == 500, "the host's money arrived (%d)" % Game.money)
 	check(await _until(func() -> bool: return Net.remote.has(1), 5.0), "the host is shown here")

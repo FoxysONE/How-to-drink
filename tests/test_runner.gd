@@ -39,6 +39,7 @@ func _ready() -> void:
 	tests.append(test_smoking) # cigars and cigarettes (tests/test_smoking.gd)
 	tests.append(test_garden) # the weed garden, joints, stoned customers (tests/test_garden.gd)
 	tests.append(test_coop) # co-op without a network, the arrival on horseback (tests/test_coop.gd)
+	tests.append(test_look2) # skyline, Ultra ground, inventory, co-op intro (tests/test_look2.gd)
 	if OS.get_environment("TEST_ONLY") != "": # TEST_ONLY=test_props,test_mine runs just those
 		var only := OS.get_environment("TEST_ONLY").split(",")
 		tests = tests.filter(func(t: Callable) -> bool: return String(t.get_method()) in only)
@@ -3442,6 +3443,11 @@ func test_lot1() -> void:
 ## LOT 8 (concept sheets integration, ending illustrations and the full-screen ending): tests/test_lot8.gd.
 func test_lot8() -> void:
 	await load("res://tests/test_lot8.gd").new().run(self)
+
+
+## Owner feedback of 2026-12-16: tests/test_look2.gd.
+func test_look2() -> void:
+	await load("res://tests/test_look2.gd").new().run(self)
 
 
 ## Co-op pieces and the arrival on horseback: tests/test_coop.gd.

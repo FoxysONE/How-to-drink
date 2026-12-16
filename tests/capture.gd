@@ -218,6 +218,10 @@ func _ready() -> void:
 		await load("res://tests/capture_brimstone.gd").new().run(self)
 		get_tree().quit()
 		return
+	if OS.get_environment("CAPTURE_ONLY") == "horizon": # canyon skyline, Ultra detail (tests/capture_horizon.gd)
+		await load("res://tests/capture_horizon.gd").new().run(self)
+		get_tree().quit()
+		return
 	if OS.get_environment("CAPTURE_ONLY") == "coop": # co-op: the other players, the menu panel (tests/capture_coop.gd)
 		await load("res://tests/capture_coop.gd").new().run(self)
 		get_tree().quit()
@@ -952,10 +956,10 @@ func _ui_extra() -> void:
 	await _png("40_summary")
 	world.ui._modal_kind = ""
 	world.ui.close_modal()
-	var load_card := UITheme.loading_screen(self)
-	await _wait(0.3)
+	await LoadingScreen.open(get_tree(), "saloon_night", "LOAD_TITLE")
+	LoadingScreen.step(0.6)
 	await _png("41_loading")
-	load_card.get_parent().queue_free()
+	LoadingScreen.done()
 
 
 ## Character sheets: every archetype in a row (3 variants each), then every pose.

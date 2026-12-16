@@ -9,7 +9,7 @@ $presets = Join-Path $Root 'export_presets.cfg'
 $projectBytes = [IO.File]::ReadAllBytes($project)
 $presetBytes = [IO.File]::ReadAllBytes($presets)
 $qa = Join-Path $build 'HowToDrinkQA.exe'
-$originalScene = 'run/main_scene="res://scenes/main_menu.tscn"'
+$originalScene = 'run/main_scene="res://scenes/boot.tscn"'
 $originalFilter = 'exclude_filter="tests/*"'
 $projectText = [Text.Encoding]::UTF8.GetString($projectBytes)
 $presetText = [Text.Encoding]::UTF8.GetString($presetBytes)

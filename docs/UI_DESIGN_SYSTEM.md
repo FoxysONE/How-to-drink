@@ -35,7 +35,7 @@ Focus (keyboard / pad): a hard gold rule under the plank (`_focus_box`), never a
 | Text | `title`, `heading`, `overline`, `label`, `muted`, `empty_state` | `overline` = small caps section label |
 | Modal shell | `centered_panel`, `header(box, title, subtitle, on_close)`, `Services._footer` | Header left-aligned with optional X; footer = Esc hint + close button |
 | Cards | theme variations `Row`, `Card`, `HudPanel`, `Toast`, `Chip`, `KeyCap` | `Row` = quiet list card in shops/inventory |
-| Loading | `loading_screen(parent)` | V12 "saloon night" illustration, rotating tip |
+| Loading | `LoadingScreen.open / step / done` | Full-screen painting, tip, beer bar following the build |
 
 ## Screen rules
 - HUD: status card top-left (money, stars, day/time, level chip, open/closed chip), goals card below it,

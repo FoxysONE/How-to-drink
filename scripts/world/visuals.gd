@@ -40,7 +40,9 @@ static func textured(tex_name: String, color: Color, tiles_per_m := 0.35) -> Sta
 		m.uv1_triplanar = true
 		m.uv1_scale = Vector3.ONE * tiles_per_m
 		m.roughness = 0.9
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC # crisp floors and streets at a grazing angle
 		_cache[key] = m
+		_register_detail(m, tex_name, 0.0)
 	return _cache[key]
 
 
@@ -79,6 +81,69 @@ static func texture(root: Node) -> void:
 				mi.set_surface_override_material(i, textured(TEXTURES[m.resource_name], (m as BaseMaterial3D).albedo_color))
 			elif m is BaseMaterial3D and m.resource_name.begins_with("ForgePalette_"):
 				(m as BaseMaterial3D).vertex_color_use_as_albedo = true # Asset Forge V2: colours live in COLOR_0
+				if m.resource_name == "ForgePalette_town":
+					_register_detail(m, "detail_wood", 0.55)
+			elif m is BaseMaterial3D and m.resource_name.begins_with("rock_"):
+				_register_detail(m, "detail_rock", 0.07)
+
+
+# ---------------------------------------------------------------- Ultra surface detail
+## Flat palette surfaces get a fine grain (wood fibres on the town buildings, pitted rock on the cliffs) and every
+## painted texture its relief, on Ultra only (set_detail, from SaloonWorld._apply_quality). Materials are registered as
+## models load: [material, texture name, tiles per m (0 = it already has its own texture: relief only)].
+const RELIEF := {"detail_wood": 0.5, "detail_rock": 1.4, "wallpaper": 0.0, "street": 1.8, "sand": 1.2} ## normal strength (others 0.8)
+
+static var _detailed := []
+static var _detail_on := false
+static var _normals := {}
+
+
+static func _register_detail(m: BaseMaterial3D, tex_name: String, tiles: float) -> void:
+	if m.has_meta("detail"):
+		return
+	m.set_meta("detail", true)
+	var row := [m, tex_name, tiles]
+	_detailed.append(row)
+	if _detail_on:
+		_apply_detail(row, true)
+
+
+static func set_detail(on: bool) -> void:
+	if on == _detail_on:
+		return
+	_detail_on = on
+	for row: Array in _detailed:
+		_apply_detail(row, on)
+
+
+static func _apply_detail(row: Array, on: bool) -> void:
+	var m: BaseMaterial3D = row[0]
+	var strength: float = RELIEF.get(row[1], 0.8)
+	if float(row[2]) > 0.0:
+		m.albedo_texture = load("res://assets/textures/%s.png" % row[1]) if on else null
+		m.uv1_triplanar = on
+		m.uv1_world_triplanar = on # planks and cliffs of one building share the grain
+		m.uv1_scale = Vector3.ONE * float(row[2])
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	m.normal_enabled = on and strength > 0.0
+	m.normal_scale = strength
+	m.normal_texture = _normal_map(row[1]) if m.normal_enabled else null
+
+
+## The relief of a painted texture, from its brightness (built once, ~5 ms each).
+static func _normal_map(tex_name: String) -> Texture2D:
+	if not _normals.has(tex_name):
+		var img := (load("res://assets/textures/%s.png" % tex_name) as Texture2D).get_image()
+		if img == null or img.is_empty(): # headless: no pixels to read
+			return null
+		img = img.duplicate()
+		if img.is_compressed():
+			img.decompress()
+		img.convert(Image.FORMAT_RGBA8)
+		img.bump_map_to_normal_map(4.0)
+		img.generate_mipmaps()
+		_normals[tex_name] = ImageTexture.create_from_image(img)
+	return _normals[tex_name]
 
 
 ## Godot may leave the glTF vertex color flag unset on shared palette materials.

@@ -1,3 +1,8 @@
+## Owner request (2026-12-16, 2): loading, Ultra detail, co-op intro, horizon walls, inventory
+
+- [x] All five done.
+- [ ] Owner: judge Ultra in motion, the new skyline at sunset, the inventory with a full saloon.
+
 ## Owner request (2026-12-16): co-op without opening ports
 
 - [x] UPnP on hosting, address in the pause menu, clear failure messages, real-router check (`tools/run_net_test.ps1 -Internet`).

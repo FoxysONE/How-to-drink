@@ -1,3 +1,10 @@
+## Skyline, Ultra, loading, inventory (2026-12-16, 2)
+
+- FIXED: far canyon read as a grey wall around the town; co-op partner had no arrival cinematic; white squares in the street.
+- Known: the loading bar moves in steps (the town is built on the main thread), and the engine's own start before it shows the painting without a bar.
+- Known: on the building posts the wood grain runs across, not along.
+- Known: "Host my saloon" continues a save, so it has no arrival cinematic (by design).
+
 ## Co-op without opening a port (2026-12-16)
 
 - FIXED: the UPnP code showed raw keys (NET_ROUTER_*), and its result was lost when it came before the town had loaded.

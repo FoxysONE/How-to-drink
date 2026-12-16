@@ -1,3 +1,13 @@
+## 2026-12-16 (2) - Skyline, real Ultra, loading screen, inventory, co-op intro
+
+- Horizon: the nine flat far walls are gone. Separate eroded ranges (mesas, towers, stepped buttes) stand in two hazy rings with sky between them; the nearer mesas and buttes are rebuilt with buttresses, scree and calmer strata. The ground now runs past them.
+- Ultra is really more detailed: wood grain and relief on the town, relief on floors, street and cliffs, wheel ruts, pebbles, dry grass and scrub, sun shadows over the whole street (150 m, 8192 map), bounced light, five shadowed lanterns, a crisper picture with far less film grain. High gets a third of the ground detail.
+- The white squares floating in the street were dust without a texture: now soft specks.
+- New loading screen: full-screen painting and a bar of beer that follows the real build, from the first second of the game to the menu, and into the saloon. Joining a friend shows it too.
+- New inventory: tabs (drinks, pantry, glassware, gear, papers), slots with counts, and a card for the selected piece (price, recipe with what you have, uses).
+- Co-op: a friend who joins on the first morning now gets the arrival cinematic (only the host had it).
+- Hotbar: icon for the darts.
+
 ## 2026-12-16 - Co-op on the internet without opening a port by hand
 
 - Hosting asks the router (UPnP) to forward UDP 24565 by itself, and removes the mapping when the session ends.

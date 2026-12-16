@@ -302,16 +302,26 @@ func _names(all: Dictionary) -> void:
 	peers_changed.emit()
 
 
-## The client joins the host's game: its save and live state, then the town is built (no intro).
+## The client joins the host's game: its save and live state, then the town is built. On the first morning the newcomer
+## rides in with the arrival cinematic too, like the host.
 @rpc("authority", "reliable")
 func _welcome(save: Dictionary, state: Dictionary, customers: Array) -> void:
 	_welcomed = true
-	Game.intro_pending = false
 	Game.from_dict(save)
 	Game.apply_net_state(state)
+	Game.intro_pending = first_morning()
 	_pending_customers = customers
 	status_changed.emit(tr("NET_JOINED_GAME"))
+	await LoadingScreen.open(get_tree(), "saloon_night", "LOAD_TITLE")
+	if not active(): # the host left meanwhile: _on_server_gone goes back to the menu
+		LoadingScreen.done()
+		return
 	get_tree().change_scene_to_file("res://scenes/game.tscn")
+
+
+## Day 1, before the doors open.
+static func first_morning() -> bool:
+	return Game.day == 1 and Game.phase == Game.Phase.PREP
 
 
 var _pending_customers := []

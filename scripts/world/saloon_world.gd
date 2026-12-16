@@ -59,12 +59,14 @@ var sky_clouds: Array[Node3D] = [] ## 3D clouds; DayNight drifts and tints them
 var _street_lamps: Array[OmniLight3D] = []
 var buildings := {} ## kind -> Building (enterable town buildings)
 var story: StoryDirector
+var _ground_detail: GroundDetail
 
 
 func _ready() -> void:
 	add_to_group("world")
 	rng.randomize()
 	_title_font = load("res://assets/fonts/Rye-Regular.ttf")
+	LoadingScreen.step(0.1)
 	_build_environment()
 	level = NavigationRegion3D.new()
 	var nm := NavigationMesh.new()
@@ -80,8 +82,10 @@ func _ready() -> void:
 	add_child(level)
 	_build_saloon()
 	_build_bar()
+	LoadingScreen.step(0.2)
 	_build_decor()
 	_build_exterior()
+	LoadingScreen.step(0.6)
 	SaloonCellar.make(self) # the cellar and card room under the bar (cuts its hatch out of the floor and the ground)
 	if not menu_mode:
 		SaloonLife.make(self) # small unscripted moments: chats, clumsy elbows, rivals, reactions (scripts/world/saloon_life.gd)
@@ -104,6 +108,7 @@ func _ready() -> void:
 		audio_director.world = self
 		add_child(audio_director)
 	_street_lamps = DayNight.build_lamps(self)
+	LoadingScreen.step(0.7)
 	level.bake_navigation_mesh(false)
 	if sim:
 		sim.setup(self)
@@ -120,6 +125,8 @@ func _ready() -> void:
 	if not menu_mode:
 		_build_audio()
 	Settings.changed.connect(_apply_quality)
+	LoadingScreen.step(0.82)
+	_ground_detail = GroundDetail.make(self)
 	_apply_quality()
 	day_night = DayNight.new()
 	day_night.name = "DayNight"
@@ -131,6 +138,7 @@ func _ready() -> void:
 	Game.upgrades_changed.connect(_apply_upgrades.bind(true))
 	Game.phase_changed.connect(_on_phase)
 	_on_phase(Game.phase)
+	LoadingScreen.step(0.9)
 	if not menu_mode:
 		player = Player.new()
 		player.name = "Player"
@@ -169,6 +177,7 @@ func _ready() -> void:
 			var intro := Cutscene.new(self)
 			add_child.call_deferred(intro)
 			intro.play_intro.call_deferred()
+	LoadingScreen.done()
 
 
 func _process(delta: float) -> void:
@@ -995,7 +1004,7 @@ const SOUTH_ROW := [["town_gazette", -13.0, "offices"], ["town_barber", 13.5, "b
 func _build_exterior() -> void:
 	var ground := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(320, 320)
+	pm.size = Vector2(1400, 1400) # past the far ranges: no edge of the world in sight
 	ground.mesh = pm
 	ground.material_override = Visuals.textured("sand", Color("dcb48e") if DayNight.WARM else Color("e2c79a"), 0.12)
 	ground.position.y = -0.02
@@ -1014,6 +1023,7 @@ func _build_exterior() -> void:
 	add_child(street)
 	for b: Array in NORTH_ROW:
 		_building(b[0], Town.at(Vector3(b[1], 0, 16.6)), 0.0, b[2])
+	LoadingScreen.step(0.35)
 	for b: Array in SOUTH_ROW:
 		_building(b[0], Town.at(Vector3(b[1], 0, -2.2)), PI, b[2])
 	_building("town_church2", Town.at(Vector3(46, 0, 8)), PI / 2, "church") # owner concept sheet (tools/forge/families/church.py)
@@ -1021,6 +1031,7 @@ func _build_exterior() -> void:
 	_building("town_depot", Town.at(Vector3(-6, 0, 29.6)), 0.0, "station")
 	_building("town_stable", Town.at(Vector3(14, 0, 30.6)), 0.0, "stable")
 	_building("town_water_tower", Town.at(Vector3(4, 0, 34)), 0.0)
+	LoadingScreen.step(0.5)
 	_build_railway()
 	_building("town_water_tower", Town.at(Vector3(25, 0, -4)), 0.0)
 	_building("town_windmill", Town.at(Vector3(-24, 0, -6)), 0.4)
@@ -1136,7 +1147,7 @@ func _build_landscape() -> void:
 
 ## Canyon country in three depth layers (tools/forge/families/canyon.py, scenery only, no collision):
 ## near hoodoos just past the town limits, red mesas / buttes / an arch framing the street ends,
-## and a ring of far canyon walls hazed towards violet. The open plain between them stays empty.
+## and two rings of separate far ranges hazed towards violet, with sky between the buttes (never a closed wall).
 const CANYON_MID := [ # [model, world x, z, yaw, scale] around the spread town
 	["canyon_arch", 138.0, 26.0, PI / 2 + 0.15, 1.15], # framed by the east street end, behind the church
 	["canyon_butte", -122.0, -6.0, 0.4, 1.15], ["canyon_butte", -140.0, 44.0, 1.9, 0.9], # west street end
@@ -1147,7 +1158,8 @@ const CANYON_MID := [ # [model, world x, z, yaw, scale] around the spread town
 	["canyon_butte", -105.0, -92.0, 1.2, 1.05],
 ]
 const CANYON_NEAR := [[-92.0, -40.0, 0.7], [112.0, 58.0, 0.55], [-84.0, 72.0, 0.6], [70.0, -70.0, 0.5]] ## hoodoos [x, z, scale]
-const CANYON_FAR := Color("a77a77") ## far walls: one dusty rose-violet, lost in the haze
+## far rings [distance, how many, start angle, height scale, rock colour]: dusty rose, then pale violet behind it
+const CANYON_RINGS := [[265.0, 6, 0.35, 0.8, Color("b9755e")], [430.0, 8, 0.0, 1.15, Color("a9808c")]]
 
 
 func _build_canyons(r: RandomNumberGenerator) -> void:
@@ -1157,17 +1169,19 @@ func _build_canyons(r: RandomNumberGenerator) -> void:
 	for c: Array in CANYON_NEAR:
 		var s := _inst("canyon_spire", Vector3(c[0], 0, c[1]), r.randf() * TAU, self)
 		s.scale = Vector3.ONE * float(c[2])
-	var haze := {}
-	for i in 6: # keep a faint banding so the walls still read as strata
-		var key: String = ["rock_terracotta", "rock_ochre", "rock_brick", "rock_wine", "rock_cap", "rock_talus"][i]
-		haze[key] = CANYON_FAR.darkened([0.0, -0.06, 0.08, 0.16, -0.12, 0.04][i])
-	for i in 9:
-		var a := i * TAU / 9 + r.randf_range(-0.12, 0.12)
-		var d := r.randf_range(330.0, 400.0)
-		var w := _inst("canyon_cliff_far", Vector3(cos(a) * d + 11.0, 0, sin(a) * d + 9.0), -PI / 2 - a, self) # concave face (model -Y) towards the town
-		w.scale = Vector3(1.6, r.randf_range(1.0, 1.6), 1.4)
-		Visuals.set_shadows(w, false)
-		Visuals.tint(w, haze)
+	for k in CANYON_RINGS.size():
+		var ring: Array = CANYON_RINGS[k]
+		var haze := {}
+		for i in 6: # a faint banding is left so the cliffs still read as strata
+			var key: String = ["rock_terracotta", "rock_ochre", "rock_brick", "rock_wine", "rock_cap", "rock_talus"][i]
+			haze[key] = (ring[4] as Color).darkened([0.0, -0.08, 0.1, 0.2, -0.16, -0.02][i])
+		for i: int in ring[1]:
+			var a: float = ring[2] + i * TAU / ring[1] + r.randf_range(-0.1, 0.1)
+			var d: float = ring[0] * r.randf_range(0.94, 1.1)
+			var w := _inst("canyon_range_a" if (i + k) % 2 == 0 else "canyon_range_b", Vector3(cos(a) * d + 11.0, 0, sin(a) * d + 9.0), -PI / 2 - a + r.randf_range(-0.25, 0.25), self)
+			w.scale = Vector3(1.1 + 0.75 * k, float(ring[3]) * r.randf_range(0.85, 1.2), 1.0)
+			Visuals.set_shadows(w, false)
+			Visuals.tint(w, haze)
 
 
 ## Building or large prop with exact (trimesh) collision; enterable when `kind` is set.
@@ -1373,9 +1387,19 @@ func _apply_quality() -> void:
 	# Low keeps a cheap sun shadow (one orthogonal map, 30 m) so the saloon is not flat (V0.8 lot K).
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 0 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sun.directional_shadow_max_distance = 30.0 if q == 0 else 70.0
+	sun.directional_shadow_max_distance = [30.0, 70.0, 90.0, 150.0][q] # Ultra: the whole street casts shadows
+	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096, 8192][q], true)
+	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW,
+		RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, RenderingServer.SHADOW_QUALITY_SOFT_HIGH][q])
+	Visuals.set_detail(q >= 3) # grain and relief on walls, floors and cliffs
+	if _ground_detail:
+		_ground_detail.apply_quality()
 	env.ssao_enabled = q >= 2
+	env.ssao_radius = 1.4 if q >= 3 else 1.0
+	env.ssao_intensity = 2.6 if q >= 3 else 2.0
+	env.ssil_enabled = q >= 3 # light bounces off the sunlit dirt onto the walls
+	env.ssil_intensity = 0.7
 	env.glow_enabled = q >= 3 # bloom only on ultra: it is subtle (see docs/GRAPHICS.md)
 	env.fog_enabled = true
 	for i in lights.size():
-		lights[i].shadow_enabled = q >= 2 and i < 2
+		lights[i].shadow_enabled = q >= 2 and i < (5 if q >= 3 else 2)

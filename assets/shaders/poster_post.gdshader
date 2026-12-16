@@ -11,6 +11,7 @@ uniform float poster_mix = 0.3;
 uniform float vignette = 0.32;
 uniform vec3 vignette_color : source_color = vec3(0.16, 0.06, 0.03);
 uniform float grain = 0.03;
+uniform float sharpen = 0.0;      // Ultra: edges and textures a little crisper
 
 float hash(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -24,6 +25,13 @@ void fragment() {
 	uv.x += band * 0.0016 * sin(uv.y * 320.0 + time_s * 6.0);
 	uv.y += band * 0.0008 * sin(uv.x * 170.0 - time_s * 4.3);
 	vec3 c = textureLod(screen_tex, uv, 0.0).rgb;
+	if (sharpen > 0.0) {
+		vec2 px = SCREEN_PIXEL_SIZE;
+		vec3 n = textureLod(screen_tex, uv + vec2(px.x, 0.0), 0.0).rgb, s = textureLod(screen_tex, uv - vec2(px.x, 0.0), 0.0).rgb;
+		vec3 e = textureLod(screen_tex, uv + vec2(0.0, px.y), 0.0).rgb, w = textureLod(screen_tex, uv - vec2(0.0, px.y), 0.0).rgb;
+		vec3 lo = min(c, min(min(n, s), min(e, w))), hi = max(c, max(max(n, s), max(e, w)));
+		c = clamp(c + (c - (n + s + e + w) * 0.25) * sharpen * 2.0, lo, hi); // clamped: no halos
+	}
 	float g = hash(floor(FRAGCOORD.xy) + floor(time_s * 24.0) * vec2(37.0, 17.0)) - 0.5;
 	// posterize after a dither from the grain: flat poster steps without hard banding in the sky
 	vec3 p = floor(c * poster_levels + 0.5 + g * 0.6) / poster_levels;

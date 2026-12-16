@@ -242,6 +242,16 @@ func _build_dust() -> void:
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.albedo_color = Color(0.93, 0.82, 0.62, 0.55)
+	var dot := GradientTexture2D.new() # a soft round speck: the bare quads showed as white squares
+	dot.width = 32
+	dot.height = 32
+	dot.fill = GradientTexture2D.FILL_RADIAL
+	dot.fill_from = Vector2(0.5, 0.5)
+	dot.fill_to = Vector2(0.5, 0.0)
+	dot.gradient = Gradient.new()
+	dot.gradient.set_color(0, Color.WHITE)
+	dot.gradient.set_color(1, Color(1, 1, 1, 0))
+	m.albedo_texture = dot
 	q.material = m
 	_dust_mat = m
 	_dust.mesh = q
@@ -328,6 +338,10 @@ func _process(delta: float) -> void:
 
 func _update_post(cam: Camera3D) -> void:
 	_post.set_shader_parameter("time_s", _t)
+	var ultra := Settings.quality >= 3 # Ultra: a clean, crisp picture; the film grain and the poster steps stay a hint
+	_post.set_shader_parameter("grain", 0.01 if ultra else 0.03)
+	_post.set_shader_parameter("poster_mix", 0.12 if ultra else 0.3)
+	_post.set_shader_parameter("sharpen", 0.35 if ultra else 0.0)
 	var haze := 0.0
 	if cam and Settings.quality >= 2 and not _player_inside():
 		var fwd := -cam.global_transform.basis.z

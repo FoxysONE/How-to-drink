@@ -1,3 +1,12 @@
+## 2026-12-16 (2) - Skyline, Ultra, loading, inventory, co-op intro
+
+- New tests/test_look2.gd (36 checks). Full suite: 2270 passed, 0 failed.
+- `tools/run_net_test.ps1`: PASSED, with the arrival cinematic checked on the host and on the client.
+- Real start recorded frame by frame (--write-movie): painting, bar, fade into the menu. It caught the loading screen not attaching at boot (fixed).
+- Captures looked at: docs/look/horizon/ (CAPTURE_ONLY=horizon, CAPTURE_TAG=before_/after_).
+- Ultra at 1600x900 on the owner's PC: 83 to 133 fps in the street (before: 102 to 129); single runs, crowds differ.
+- Not tested: High / Medium / Low by eye, higher resolutions, a small graphics card, the feel in play.
+
 ## 2026-12-16 - Co-op without opening a port
 
 - `tools/run_tests.ps1`, 4 runs: 0, 2, 1 and 0 failed (last: 2234 passed, 0 failed). The failures are intermittent: test_raid_world "the clock runs out" (2 runs, known) and test_story_world "the photo hangs" (1 run, new); both wait only 3 frames. Not fixed. New in test_coop: no router touched in headless runs, private / public address detection, router texts exist.

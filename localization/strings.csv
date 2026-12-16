@@ -445,6 +445,31 @@ INV_PANTRY,Pantry,Garde-manger
 INV_GLASS,Glassware,Verrerie
 INV_LICENSES,Licenses,Licences
 INV_NONE,Nothing yet,Rien pour l'instant
+INV_TAB_DRINKS,Drinks,Boissons
+INV_TAB_PANTRY,Pantry,Garde-manger
+INV_TAB_GLASS,Glassware,Verrerie
+INV_TAB_GEAR,Gear,Équipement
+INV_TAB_PAPERS,Papers,Papiers
+INV_TAP,on tap,au fût
+INV_TAP_DESC,"From the saloon's own barrels: it never runs out, each glass costs a little keg refill.","Tirée des tonneaux du saloon : elle ne manque jamais, chaque verre coûte un peu de recharge de fût."
+INV_STOCK,In stock,En stock
+INV_SELLS,Sells for,Se vend
+INV_GLASS_USED,Served in,Se sert en
+INV_AT_STATION,Waiting at the station,En attente à la gare
+INV_AT_STORE,At the general store,Au magasin général
+INV_AT_SHERIFF,At the sheriff's,Chez le shérif
+INV_NOT_OWNED,Not owned yet,Pas encore à vous
+INV_RECIPE,Recipe (you have / needed),Recette (vous avez / il faut)
+INV_USED_IN,Goes into,Entre dans
+INV_SERVES,Needed to serve,Sert à servir
+INV_ALLOWS,Allows you to sell,Permet de vendre
+INV_TOOL,Tool,Outil
+INV_TOOL_DESC,Always on your belt: pick it with the number keys or the mouse wheel.,Toujours à votre ceinture : prenez-le avec les touches chiffres ou la molette.
+INV_WEED,Dried weed,Beuh séchée
+INV_WEED_DESC,Ready to roll at the garden table: one joint each.,Prête à rouler à la table du jardin : un joint par tête.
+INV_WEED_WET,Buds on the rack,Têtes au séchoir
+INV_WEED_WET_DESC,Dry tomorrow morning.,Sèches demain matin.
+INV_EMPTY_HINT,The general store and the post office sell everything the saloon needs.,Le magasin général et la poste vendent tout ce qu'il faut au saloon.
 BARBER_TITLE,Barber,Barbier
 UNDERTAKER_TITLE,Undertaker,Croque-mort
 STABLE_TITLE,Stable,Écurie
@@ -631,6 +656,7 @@ BUILD_WHY_BLOCKED,Something is in the way,Un objet gêne
 BUILD_K_PLACE,place,poser
 BUILD_K_EXIT,exit,quitter
 LOAD_TITLE,Opening the saloon...,Ouverture du saloon...
+LOAD_BOOT,The sun rises over Dusty Spur...,Le soleil se lève sur Dusty Spur...
 LOAD_TIP_1,Customers show what they want above their heads: bring the right drink and press interact.,Les clients montrent ce qu'ils veulent au-dessus de leur tête : apportez la bonne boisson et interagissez.
 LOAD_TIP_2,"The general store sells ingredients, glasses and furniture. Mix new drinks at the bar menu.","Le magasin général vend ingrédients, verrerie et mobilier. Préparez de nouvelles boissons au menu du bar."
 LOAD_TIP_3,Press B inside the saloon to rearrange the furniture. Seats must stay reachable.,Appuyez sur B dans le saloon pour réaménager. Les places doivent rester accessibles.

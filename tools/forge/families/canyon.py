@@ -12,7 +12,7 @@ import bmesh, bpy, math, random
 from core import PALETTE, asset, mat
 
 PALETTE.update({
-    "rock_terracotta": "C0623F", "rock_ochre": "D08A4E", "rock_brick": "A0472F", "rock_wine": "7E3A33",
+    "rock_terracotta": "C0623F", "rock_ochre": "C97A4C", "rock_brick": "A95035", "rock_wine": "954636",
     "rock_cap": "D9A273", "rock_talus": "B97650",
 })
 BANDS = ["rock_terracotta", "rock_ochre", "rock_terracotta", "rock_brick", "rock_ochre", "rock_wine"]
@@ -69,45 +69,118 @@ def _object(name, bm, materials):
     return o
 
 
+# Rock order from the ground up (index into BANDS): mostly one red, thin ochre / wine seams. Equal, loud stripes
+# read as painted cake (owner playtest 2026-12-16: "walls that spoil the landscape").
+STRATA = [0, 0, 3, 0, 1, 0, 5, 0, 3, 0, 1, 0]
+SEAM = 3.1  # metres per stratum: neighbours share the same levels, as if cut from one plateau
+
+
+def _stratum(z, seam=SEAM):
+    return STRATA[int(max(z, 0.0) / seam) % len(STRATA)]
+
+
+def _buttressed(rng, n, rx, ry, rough):
+    """Closed outline with buttresses: runs of 2-3 vertices step in and out, so flat shading cuts the cliff into
+    vertical pillars and shadowed clefts."""
+    pts, r, left = [], 1.0, 0
+    for i in range(n):
+        if left <= 0:
+            r = 1.0 + rng.choice((-1.0, -0.35, 0.3, 0.8)) * rough
+            left = rng.randint(1, 3)
+        left -= 1
+        a = 2 * math.pi * (i + rng.uniform(-0.2, 0.2)) / n
+        k = r + rng.uniform(-0.02, 0.02)
+        pts.append((math.cos(a) * rx * k, math.sin(a) * ry * k))
+    return pts
+
+
+def _butte(bm, rng, x, y, n, rx, ry, height, tiers, rough=0.12, talus=1.5, foot=0.24, seam=SEAM):
+    """One eroded butte into `bm`: a scree slope, then `tiers` of [share of the height, step in], each a sheer
+    buttressed cliff cut at the shared strata and a sloping ledge, and a broken caprock."""
+    def at(pts):
+        return [(x + px, y + py) for px, py in pts]
+    base = _buttressed(rng, n, rx, ry, rough)
+    z = height * foot
+    skirt = [(px * k, py * k) for (px, py), k in zip(base, [talus * rng.uniform(0.88, 1.12) for _ in base])]
+    mid = [((ax + bx) * 0.48, (ay + by) * 0.48) for (ax, ay), (bx, by) in zip(skirt, base)]  # concave scree
+    _band(bm, at(skirt), -1.0, at(mid), z * 0.42, len(BANDS) + 1)
+    _band(bm, at(mid), z * 0.42, at(base), z, len(BANDS) + 1)
+    cur = base
+    total = sum(t[0] for t in tiers)
+    rest = height - z
+    for share, step in tiers:
+        top = z + rest * share / total
+        wall = top - rest * share / total * (0.14 if step < 0.99 else 0.0)
+        while z < wall - 0.05:
+            z1 = min((int(z / seam + 1e-6) + 1) * seam, wall)
+            if wall - z1 < seam * 0.35:
+                z1 = wall
+            k = 1.0 - 0.012 * (z1 - z) / seam + rng.uniform(-0.006, 0.006)
+            nxt = [(px * k, py * k) for px, py in cur]
+            _band(bm, at(cur), z, at(nxt), z1, _stratum((z + z1) / 2, seam))
+            cur, z = nxt, z1
+        if step < 0.99:  # the ledge slopes back to the next tier
+            nxt = [(px * step * q, py * step * q) for (px, py), q in zip(cur, [rng.uniform(0.95, 1.04) for _ in cur])]
+            _band(bm, at(cur), z, at(nxt), top, len(BANDS) + 1)
+            cur, z = nxt, top
+    lip = _scaled(cur, 1.03)
+    _band(bm, at(cur), z, at(lip), z + height * 0.012, len(BANDS))
+    h1 = z + height * 0.045
+    brk = [(px * 0.97, py * 0.97) for px, py in lip]
+    _band(bm, at(lip), z + height * 0.012, at(brk), h1, len(BANDS))
+    centre = bm.verts.new((x, y, h1 + height * 0.02))  # a faceted, slightly domed top instead of a table
+    ring = [bm.verts.new((px, py, h1)) for px, py in at(brk)]
+    for i in range(len(ring)):
+        f = bm.faces.new((ring[i], ring[(i + 1) % len(ring)], centre))
+        f.material_index = len(BANDS)
+
+
 def _formation(name, seed, n, rx, ry, height, strata, rough=0.18, talus=1.35, taper=0.08, cap_over=1.04):
-    """Stratified mesa/butte: talus skirt, vertical banded cliff (slight taper), overhanging caprock."""
+    """A small banded block (the arch's fallen boulders)."""
     rng = random.Random(seed)
-    mats = BANDS + ["rock_cap", "rock_talus"]
     bm = bmesh.new()
     base = _outline(rng, n, rx, ry, rough)
-    foot = _scaled(base, talus, rng, 0.06)
-    z_talus = height * 0.16
-    _band(bm, foot, -0.5, base, z_talus, len(BANDS) + 1)
-    prev, z = base, z_talus
-    cliff = height * 0.9 - z_talus
+    prev, z = _scaled(base, talus, rng, 0.06), -0.5
     for i in range(strata):
-        z1 = z_talus + cliff * (i + 1) / strata + rng.uniform(-0.3, 0.3) * cliff / strata * (i < strata - 1)
         nxt = _scaled(base, 1.0 - taper * (i + 1) / strata, rng, 0.035)
+        z1 = height * (i + 1) / strata
         lo, hi = _band(bm, prev, z, nxt, z1, i % len(BANDS))
         prev, z = nxt, z1
-    lip = _scaled(prev, cap_over)
-    _band(bm, prev, z, lip, z + 0.25, len(BANDS))  # caprock lip, overhanging
-    lo, top = _band(bm, lip, z + 0.25, _scaled(lip, 0.985), height, len(BANDS))
-    _cap(bm, top, len(BANDS))
-    return _object(name, bm, mats)
+    _cap(bm, [bm.verts.new((x, y, z)) for x, y in prev], len(BANDS))
+    return _object(name, bm, BANDS + ["rock_cap", "rock_talus"])
 
 
-@asset(family="scenery", budget=1400)
+def _group(name, seed, buttes, seam=SEAM):
+    """Several buttes [x, y, n, rx, ry, height, tiers, talus] as one mesh."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    for x, y, n, rx, ry, h, tiers, talus in buttes:
+        _butte(bm, rng, x, y, n, rx, ry, h, tiers, talus=talus, seam=seam)
+    return _object(name, bm, BANDS + ["rock_cap", "rock_talus"])
+
+
+ONE = [(1.0, 1.0)]                    # a single sheer cliff
+TWO = [(0.55, 0.78), (0.45, 1.0)]     # a wide lower bench, a smaller block on it
+THREE = [(0.4, 0.8), (0.35, 0.72), (0.25, 1.0)]
+
+
+@asset(family="scenery", budget=2200)
 def canyon_mesa():
-    """Big flat-topped mesa, about 70 x 42 m and 26 m high, six strata."""
-    _formation("canyon_mesa", 11, 22, 35, 21, 26, 6)
+    """Big two-step mesa, about 70 x 42 m and 26 m high (also the cliff the mine is dug in)."""
+    _group("canyon_mesa", 11, [(0, 0, 34, 33, 20, 26, TWO, 1.3)])
 
 
-@asset(family="scenery", budget=1400)
+@asset(family="scenery", budget=3600)
 def canyon_mesa_long():
-    """Long eroded mesa, about 96 x 30 m, 20 m high: reads as a canyon rim from the town."""
-    _formation("canyon_mesa_long", 23, 26, 48, 15, 20, 5, rough=0.22)
+    """An eroded rim broken into four blocks of different heights with saddles between, about 100 m wide."""
+    _group("canyon_mesa_long", 23, [(-36, 2, 20, 13, 10, 17, ONE, 1.5), (-9, -1, 26, 15, 12, 27, TWO, 1.4),
+        (17, 3, 14, 6.5, 6, 21, ONE, 1.7), (38, -1, 22, 14, 10, 13, TWO, 1.5)])
 
 
-@asset(family="scenery", budget=900)
+@asset(family="scenery", budget=1800)
 def canyon_butte():
-    """Butte: narrow, tall, 22 x 18 m, 34 m high, seven strata."""
-    _formation("canyon_butte", 37, 14, 11, 9, 34, 7, rough=0.14, talus=1.6, taper=0.14)
+    """Monument butte: a wide cone of scree and a sheer buttressed tower, 34 m high, with a thin thumb beside it."""
+    _group("canyon_butte", 37, [(0, 0, 22, 9.5, 7.5, 34, [(0.8, 0.82), (0.2, 1.0)], 2.2), (13.5, 1.5, 9, 2.3, 2.0, 24, ONE, 2.6)])
 
 
 @asset(family="scenery", budget=600)
@@ -122,7 +195,7 @@ def canyon_spire():
     for i in range(6):
         s = 1.0 - 0.55 * (i + 1) / 6 + 0.12 * math.sin(i * 1.7)  # pinched like a hoodoo
         nxt = _scaled(base, s, rng, 0.05)
-        _band(bm, prev, z, nxt, z + 2.4, i % len(BANDS))
+        _band(bm, prev, z, nxt, z + 2.4, STRATA[i + 2])
         prev, z = nxt, z + 2.4
     cap = _scaled(base, 0.95)
     _band(bm, prev, z, cap, z + 0.9, len(BANDS))
@@ -188,7 +261,7 @@ def canyon_arch():
         return pts
 
     def band_of(z):
-        return int(z / 1.75 + 0.5) % len(BANDS)
+        return _stratum(z, 2.2)
 
     for sg in (-1, 1):
         prev = leg_ring(sg, 2.2)
@@ -218,23 +291,28 @@ def canyon_arch():
         b.rotation_euler.z = rng.uniform(0, math.pi)
 
 
-@asset(family="scenery", budget=800)
-def canyon_cliff_far():
-    """Far canyon wall, 160 m long, 40 m high, concave towards -Y (the town): the horizon silhouette."""
-    rng = random.Random(97)
-    mats = BANDS + ["rock_cap", "rock_talus"]
+def _range(name, seed, spans):
+    """A far skyline about 190 m wide: separate buttes, mesas and thumbs of very different heights on a low,
+    broken plateau, with sky showing between them."""
+    rng = random.Random(seed)
     bm = bmesh.new()
-    n = 22
-    front = [(-80 + 160 * i / (n - 1), -10 * (1 - math.sin(math.pi * i / (n - 1))) + rng.uniform(-2.5, 2.5)) for i in range(n)]
-    back = [(x, y + 14 + rng.uniform(-3, 3)) for x, y in reversed(front)]
-    base = front + back
-    height = 40
-    z = -0.5
-    prev = base
-    for i in range(4):
-        z1 = height * (i + 1) / 4 * rng.uniform(0.96, 1.0) if i < 3 else height
-        nxt = [(x, y + 0.8) for x, y in prev]
-        _band(bm, prev, z, nxt, z1, (i * 2) % len(BANDS))
-        prev, z = nxt, z1
-    _cap(bm, [bm.verts.new((x, y, height)) for x, y in prev], len(BANDS))
-    _object("canyon_cliff_far", bm, mats)
+    for x, w, h, tiers in spans:
+        n = 18 if w > 12 else 11
+        _butte(bm, rng, x, rng.uniform(-8, 8), n, w, w * rng.uniform(0.55, 0.8), h, tiers, rough=0.16,
+               talus=1.55 if w > 12 else 2.4, foot=0.3, seam=6.0)
+    for i in range(5):  # low benches tie the feet together
+        x = -80 + 40 * i + rng.uniform(-9, 9)
+        _butte(bm, rng, x, 10 + rng.uniform(-4, 6), 12, rng.uniform(20, 30), 13, rng.uniform(6, 11), ONE, rough=0.2, talus=1.5, foot=0.45, seam=6.0)
+    _object(name, bm, BANDS + ["rock_cap", "rock_talus"])
+
+
+@asset(family="scenery", budget=5200)
+def canyon_range_a():
+    """Far skyline A: a great stepped mesa, two mittens and a thumb."""
+    _range("canyon_range_a", 97, [(-72, 17, 34, TWO), (-42, 9, 42, TWO), (-27, 4.5, 33, ONE), (8, 30, 50, THREE), (54, 12, 36, TWO), (78, 15, 25, ONE)])
+
+
+@asset(family="scenery", budget=5200)
+def canyon_range_b():
+    """Far skyline B: lower and more broken, one lone tower."""
+    _range("canyon_range_b", 131, [(-80, 10, 30, ONE), (-52, 20, 40, TWO), (-10, 10, 52, [(0.7, 0.72), (0.3, 1.0)]), (38, 22, 30, TWO), (76, 13, 40, TWO)])

@@ -64,6 +64,13 @@ func _ready() -> void:
 	stand.add_child(broom)
 	broom.rotation.x = -PI / 2
 	await _shot(vp, cam, _posed(vp, stand, 0.0, -0.6), "broom", Vector3(0, 0.25, 1), false, Vector2i(SIZE, SIZE), 0.55)
+	var fan := Node3D.new() # three darts fanned out, points up
+	for i in 3:
+		var dart := Dart.make(DartThrow.FLIGHTS)
+		dart.set_physics_process(false)
+		fan.add_child(dart)
+		dart.rotation.y = (i - 1) * 0.32
+	await _shot(vp, cam, _posed(vp, fan, 0.0, 0.0), "darts", Vector3(0.25, 1, 0.35))
 	var lasso := _glb("lasso")
 	await _shot(vp, cam, lasso, "lasso", Vector3(-0.4, 0.7, 1))
 	var mugs := Node3D.new()
@@ -102,6 +109,10 @@ func _posed(vp: SubViewport, m: Node3D, yaw: float, tilt: float) -> Node3D:
 
 ## `zoom` < 1 frames only the lower-left part of the piece (the broom's head, its handle running out of the icon).
 func _shot(vp: SubViewport, cam: Camera3D, m: Node3D, id: String, dir: Vector3, add := true, px := Vector2i(SIZE, SIZE), zoom := 1.0) -> void:
+	var only := OS.get_environment("ICON_ONLY") # one icon, the others untouched
+	if only != "" and only != id:
+		m.queue_free()
+		return
 	vp.size = px
 	if add and not m.is_inside_tree():
 		vp.add_child(m)

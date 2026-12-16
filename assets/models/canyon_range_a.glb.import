@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dndr6o0rm6pgg"
-path="res://.godot/imported/canyon_cliff_far.glb-404b1cf59fdcf3277fef2208c706de63.scn"
+uid="uid://ojcav4cmcwog"
+path="res://.godot/imported/canyon_range_a.glb-a07dbf4114242e2657e733104baf93bb.scn"
 
 [deps]
 
-source_file="res://assets/models/canyon_cliff_far.glb"
-dest_files=["res://.godot/imported/canyon_cliff_far.glb-404b1cf59fdcf3277fef2208c706de63.scn"]
+source_file="res://assets/models/canyon_range_a.glb"
+dest_files=["res://.godot/imported/canyon_range_a.glb-a07dbf4114242e2657e733104baf93bb.scn"]
 
 [params]
 

@@ -30,7 +30,9 @@ static func open(ui: GameUI, kind: String, tab := "") -> void:
 		"sheriff": _sheriff(ui, box, again)
 		"church": _church(ui, box, again)
 		"bar": _bar(ui, box, again)
-		"inventory": _inventory(ui, box)
+		"inventory":
+			box.get_parent().custom_minimum_size.x = InventoryPanel.WIDTH
+			InventoryPanel.build(ui, box, again, tab)
 		"progress":
 			Game.tutorial_event("progress")
 			_progress(ui, box, again)
@@ -419,35 +421,6 @@ static func _progress(ui: GameUI, box: VBoxContainer, again: Callable) -> void:
 		t.tooltip_text = _t(Catalog.get_drink(id).name) if Game.collection.has(id) else "?"
 		grid.add_child(t)
 	list.add_child(grid)
-
-
-# ------------------------------------------------------------------ inventory
-static func _inventory(ui: GameUI, box: VBoxContainer) -> void:
-	_header(box, "INV_TITLE", false)
-	var list := _scroll(box, 420)
-	_section(list, _t("INV_DRINKS"))
-	var any := false
-	for id: String in Game.inventory:
-		var d := Catalog.get_drink(id)
-		_row(list, d.icon, _t(d.name), _drink_sub(id), "x%d" % Game.stock(id), false, Callable())
-		any = true
-	for p: Dictionary in Game.parcels:
-		_row(list, Catalog.get_drink(p.id).icon, _t(Catalog.get_drink(p.id).name), _t("STATION_PARCELS") % p.qty, "", false, Callable())
-	if not any:
-		list.add_child(UITheme.empty_state(_t("INV_NONE")))
-	_section(list, _t("INV_PANTRY"))
-	for id: String in Game.pantry:
-		_row(list, Catalog.ingredient_icon(id), _t("ING_" + id.to_upper()), "", "x%d" % Game.pantry[id], false, Callable())
-	if Game.pantry.is_empty():
-		list.add_child(UITheme.empty_state(_t("INV_NONE")))
-	_section(list, _t("INV_GLASS"))
-	for id: String in Game.containers:
-		_row(list, Catalog.CONT_ICON % id, _t("CONT_" + id.to_upper()), "", "", false, Callable())
-	_section(list, _t("INV_LICENSES"))
-	for id: String in Game.licenses:
-		_row(list, "", _t("LICENSE_" + id.to_upper()), "", "", false, Callable())
-	if Game.licenses.is_empty():
-		list.add_child(UITheme.empty_state(_t("INV_NONE")))
 
 
 # ------------------------------------------------------------------ bank
