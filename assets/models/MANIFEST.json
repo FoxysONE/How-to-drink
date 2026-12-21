@@ -1,0 +1,5848 @@
+{
+ "altar": {
+  "family": "building_kit",
+  "tris": 208,
+  "budget": 3000,
+  "size_m": [
+   1.7,
+   1.41,
+   0.77
+  ],
+  "materials": [
+   "brick",
+   "cream",
+   "gold",
+   "lamp_glow",
+   "white",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "ammo_pistol": {
+  "family": "gunsmith",
+  "tris": 144,
+  "budget": 500,
+  "size_m": [
+   0.162,
+   0.075,
+   0.151
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "gs_box_r"
+  ],
+  "within_budget": true
+ },
+ "ammo_rifle": {
+  "family": "gunsmith",
+  "tris": 144,
+  "budget": 500,
+  "size_m": [
+   0.162,
+   0.09,
+   0.15
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "gs_box_g"
+  ],
+  "within_budget": true
+ },
+ "ammo_shells": {
+  "family": "gunsmith",
+  "tris": 144,
+  "budget": 500,
+  "size_m": [
+   0.162,
+   0.08,
+   0.156
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "gs_box_r",
+   "gs_box_y"
+  ],
+  "within_budget": true
+ },
+ "anvil": {
+  "family": "building_kit",
+  "tris": 122,
+  "budget": 3000,
+  "size_m": [
+   0.5,
+   0.945,
+   0.845
+  ],
+  "materials": [
+   "metal",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "back_bar": {
+  "family": "saloon",
+  "tris": 1156,
+  "budget": 3000,
+  "size_m": [
+   3.11,
+   3.37,
+   0.56
+  ],
+  "materials": [
+   "brass",
+   "gold",
+   "mirror",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "back_shelf": {
+  "family": "legacy",
+  "tris": 2352,
+  "budget": 2500,
+  "size_m": [
+   3.2,
+   2.5,
+   0.42
+  ],
+  "materials": [
+   "cream",
+   "glass",
+   "glass_amber",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "bank_armchair": {
+  "family": "building_kit",
+  "tris": 344,
+  "budget": 3000,
+  "size_m": [
+   0.75,
+   1.235,
+   0.649
+  ],
+  "materials": [
+   "bk_velvet",
+   "brass",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "bank_desk": {
+  "family": "building_kit",
+  "tris": 776,
+  "budget": 3000,
+  "size_m": [
+   1.66,
+   1.31,
+   0.86
+  ],
+  "materials": [
+   "brass",
+   "brick",
+   "charcoal",
+   "cloth_green",
+   "cloth_red",
+   "gold",
+   "lamp_glow",
+   "leather",
+   "paper",
+   "white",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "bank_globe": {
+  "family": "building_kit",
+  "tris": 264,
+  "budget": 3000,
+  "size_m": [
+   0.448,
+   1.11,
+   0.41
+  ],
+  "materials": [
+   "bk_green",
+   "brass",
+   "water",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "bank_money_sack": {
+  "family": "building_kit",
+  "tris": 228,
+  "budget": 3000,
+  "size_m": [
+   0.6,
+   0.69,
+   0.6
+  ],
+  "materials": [
+   "bk_sack",
+   "leather",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "bank_plant": {
+  "family": "building_kit",
+  "tris": 216,
+  "budget": 3000,
+  "size_m": [
+   0.944,
+   1.185,
+   0.86
+  ],
+  "materials": [
+   "bk_green",
+   "bk_pot",
+   "leaf",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "bank_rope_barrier": {
+  "family": "building_kit",
+  "tris": 312,
+  "budget": 3000,
+  "size_m": [
+   1.7,
+   0.995,
+   0.3
+  ],
+  "materials": [
+   "bk_velvet",
+   "brass"
+  ],
+  "within_budget": true
+ },
+ "bank_rug": {
+  "family": "building_kit",
+  "tris": 240,
+  "budget": 3000,
+  "size_m": [
+   2.758,
+   0.019,
+   1.2
+  ],
+  "materials": [
+   "bk_velvet",
+   "brick",
+   "cream",
+   "gold"
+  ],
+  "within_budget": true
+ },
+ "bank_stair": {
+  "family": "building_kit",
+  "tris": 556,
+  "budget": 3000,
+  "size_m": [
+   1.15,
+   4.073,
+   2.803
+  ],
+  "materials": [
+   "brass",
+   "charcoal",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "bank_teller_counter": {
+  "family": "building_kit",
+  "tris": 1304,
+  "budget": 3000,
+  "size_m": [
+   3.935,
+   2.39,
+   0.78
+  ],
+  "materials": [
+   "brass",
+   "charcoal",
+   "cream",
+   "gold",
+   "paper",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "bank_vault": {
+  "family": "building_kit",
+  "tris": 760,
+  "budget": 3000,
+  "size_m": [
+   1.86,
+   2.3,
+   0.78
+  ],
+  "materials": [
+   "brass",
+   "charcoal",
+   "iron",
+   "metal"
+  ],
+  "within_budget": true
+ },
+ "bar_counter": {
+  "family": "saloon",
+  "tris": 952,
+  "budget": 2500,
+  "size_m": [
+   3.08,
+   1.1,
+   0.915
+  ],
+  "materials": [
+   "brass",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "bar_counter_end": {
+  "family": "saloon",
+  "tris": 220,
+  "budget": 900,
+  "size_m": [
+   0.71,
+   1.08,
+   0.82
+  ],
+  "materials": [
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "bar_sink": {
+  "family": "saloon",
+  "tris": 184,
+  "budget": 900,
+  "size_m": [
+   0.92,
+   1.113,
+   0.62
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "metal",
+   "water",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "barber_cabinet": {
+  "family": "building_kit",
+  "tris": 256,
+  "budget": 3000,
+  "size_m": [
+   0.66,
+   1.0,
+   0.5
+  ],
+  "materials": [
+   "cream",
+   "leather",
+   "metal",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "barber_chair": {
+  "family": "building_kit",
+  "tris": 248,
+  "budget": 3000,
+  "size_m": [
+   0.74,
+   1.351,
+   0.935
+  ],
+  "materials": [
+   "brick",
+   "metal",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "barber_chair2": {
+  "family": "building_kit",
+  "tris": 476,
+  "budget": 3000,
+  "size_m": [
+   0.737,
+   1.512,
+   0.999
+  ],
+  "materials": [
+   "barber_red",
+   "metal",
+   "white",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "barber_mirror": {
+  "family": "building_kit",
+  "tris": 96,
+  "budget": 3000,
+  "size_m": [
+   0.86,
+   1.25,
+   0.07
+  ],
+  "materials": [
+   "brass",
+   "mirror",
+   "white",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "barber_rug": {
+  "family": "building_kit",
+  "tris": 264,
+  "budget": 3000,
+  "size_m": [
+   2.1,
+   0.019,
+   1.3
+  ],
+  "materials": [
+   "barber_red",
+   "cream",
+   "ochre"
+  ],
+  "within_budget": true
+ },
+ "barber_shelf": {
+  "family": "building_kit",
+  "tris": 1460,
+  "budget": 3000,
+  "size_m": [
+   0.96,
+   2.06,
+   0.4
+  ],
+  "materials": [
+   "barber_red",
+   "cap",
+   "ceramic",
+   "glass",
+   "glass_amber",
+   "liquid",
+   "white",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "barber_stove": {
+  "family": "decor",
+  "tris": 1240,
+  "budget": 1900,
+  "size_m": [
+   0.928,
+   1.59,
+   0.675
+  ],
+  "materials": [
+   "brass",
+   "charcoal",
+   "iron",
+   "lamp_glow",
+   "metal"
+  ],
+  "within_budget": true
+ },
+ "barber_towel_rail": {
+  "family": "building_kit",
+  "tris": 92,
+  "budget": 3000,
+  "size_m": [
+   0.86,
+   0.65,
+   0.108
+  ],
+  "materials": [
+   "barber_red",
+   "brass",
+   "cream",
+   "white",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "barber_vanity": {
+  "family": "building_kit",
+  "tris": 1056,
+  "budget": 3000,
+  "size_m": [
+   2.66,
+   1.17,
+   0.59
+  ],
+  "materials": [
+   "barber_red",
+   "brass",
+   "cap",
+   "ceramic",
+   "cream",
+   "glass",
+   "glass_amber",
+   "metal",
+   "water",
+   "white",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "barber_wall_lamp": {
+  "family": "building_kit",
+  "tris": 94,
+  "budget": 3000,
+  "size_m": [
+   0.2,
+   0.44,
+   0.32
+  ],
+  "materials": [
+   "brass",
+   "iron",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "barber_washroom": {
+  "family": "building_kit",
+  "tris": 520,
+  "budget": 3000,
+  "size_m": [
+   1.37,
+   2.26,
+   1.57
+  ],
+  "materials": [
+   "barber_red",
+   "brass",
+   "ceramic",
+   "white",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "barrel": {
+  "family": "legacy",
+  "tris": 264,
+  "budget": 2500,
+  "size_m": [
+   0.72,
+   0.91,
+   0.72
+  ],
+  "materials": [
+   "metal",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "barrel_small": {
+  "family": "barrels",
+  "tris": 288,
+  "budget": 600,
+  "size_m": [
+   0.5,
+   0.43,
+   0.411
+  ],
+  "materials": [
+   "brass",
+   "iron",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "barrel_v2": {
+  "family": "barrels",
+  "tris": 288,
+  "budget": 900,
+  "size_m": [
+   0.71,
+   0.95,
+   0.71
+  ],
+  "materials": [
+   "iron",
+   "wood"
+  ],
+  "within_budget": true
+ },
+ "bed": {
+  "family": "building_kit",
+  "tris": 252,
+  "budget": 3000,
+  "size_m": [
+   1.05,
+   1.1,
+   2.08
+  ],
+  "materials": [
+   "brick",
+   "cream",
+   "white",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "beer_tower": {
+  "family": "saloon",
+  "tris": 320,
+  "budget": 1500,
+  "size_m": [
+   0.6,
+   0.6,
+   0.18
+  ],
+  "materials": [
+   "brass",
+   "iron",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "bench": {
+  "family": "building_kit",
+  "tris": 332,
+  "budget": 3000,
+  "size_m": [
+   1.8,
+   1.045,
+   0.42
+  ],
+  "materials": [
+   "metal",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "bookcase": {
+  "family": "building_kit",
+  "tris": 1172,
+  "budget": 3000,
+  "size_m": [
+   1.25,
+   2.0,
+   0.4
+  ],
+  "materials": [
+   "brick",
+   "cream",
+   "felt",
+   "ochre",
+   "sage",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "bottle": {
+  "family": "legacy",
+  "tris": 108,
+  "budget": 2500,
+  "size_m": [
+   0.09,
+   0.37,
+   0.094
+  ],
+  "materials": [
+   "glass",
+   "paper",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "bottle_beer": {
+  "family": "bottles",
+  "tris": 148,
+  "budget": 300,
+  "size_m": [
+   0.073,
+   0.248,
+   0.073
+  ],
+  "materials": [
+   "brass",
+   "glass",
+   "label",
+   "label_ink"
+  ],
+  "within_budget": true
+ },
+ "bottle_decanter": {
+  "family": "bottles",
+  "tris": 112,
+  "budget": 500,
+  "size_m": [
+   0.15,
+   0.308,
+   0.13
+  ],
+  "materials": [
+   "glass",
+   "glass_clear",
+   "gold"
+  ],
+  "within_budget": true
+ },
+ "bottle_jug": {
+  "family": "bottles",
+  "tris": 244,
+  "budget": 400,
+  "size_m": [
+   0.178,
+   0.316,
+   0.169
+  ],
+  "materials": [
+   "ceramic",
+   "label",
+   "label_ink",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "bottle_round": {
+  "family": "bottles",
+  "tris": 200,
+  "budget": 300,
+  "size_m": [
+   0.137,
+   0.226,
+   0.13
+  ],
+  "materials": [
+   "glass_clear",
+   "gold",
+   "label",
+   "label_ink"
+  ],
+  "within_budget": true
+ },
+ "bottle_spirit": {
+  "family": "bottles",
+  "tris": 148,
+  "budget": 300,
+  "size_m": [
+   0.081,
+   0.341,
+   0.081
+  ],
+  "materials": [
+   "cap",
+   "glass_clear",
+   "label",
+   "label_ink"
+  ],
+  "within_budget": true
+ },
+ "bottle_whiskey": {
+  "family": "bottles",
+  "tris": 84,
+  "budget": 300,
+  "size_m": [
+   0.076,
+   0.296,
+   0.076
+  ],
+  "materials": [
+   "cap",
+   "glass_amber",
+   "label",
+   "label_ink"
+  ],
+  "within_budget": true
+ },
+ "bottle_wine": {
+  "family": "bottles",
+  "tris": 148,
+  "budget": 300,
+  "size_m": [
+   0.081,
+   0.341,
+   0.081
+  ],
+  "materials": [
+   "glass",
+   "label",
+   "label_ink"
+  ],
+  "within_budget": true
+ },
+ "broom": {
+  "family": "legacy",
+  "tris": 98,
+  "budget": 2500,
+  "size_m": [
+   0.34,
+   1.345,
+   0.085
+  ],
+  "materials": [
+   "cloth_red",
+   "dry",
+   "hay",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "bucket": {
+  "family": "building_kit",
+  "tris": 84,
+  "budget": 3000,
+  "size_m": [
+   0.4,
+   0.43,
+   0.401
+  ],
+  "materials": [
+   "iron",
+   "metal",
+   "water"
+  ],
+  "within_budget": true
+ },
+ "bull_skull": {
+  "family": "props",
+  "tris": 176,
+  "budget": 600,
+  "size_m": [
+   1.167,
+   0.846,
+   0.15
+  ],
+  "materials": [
+   "charcoal",
+   "cream"
+  ],
+  "within_budget": true
+ },
+ "bunting_swag": {
+  "family": "decor",
+  "tris": 504,
+  "budget": 600,
+  "size_m": [
+   1.96,
+   0.907,
+   0.056
+  ],
+  "materials": [
+   "ForgePalette_town"
+  ],
+  "within_budget": true
+ },
+ "cactus": {
+  "family": "legacy",
+  "tris": 376,
+  "budget": 2500,
+  "size_m": [
+   1.397,
+   2.335,
+   0.765
+  ],
+  "materials": [
+   "cactus",
+   "cloth_red",
+   "gold",
+   "rock"
+  ],
+  "within_budget": true
+ },
+ "candle_stand": {
+  "family": "building_kit",
+  "tris": 106,
+  "budget": 3000,
+  "size_m": [
+   0.35,
+   1.82,
+   0.35
+  ],
+  "materials": [
+   "cream",
+   "gold",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "canyon_arch": {
+  "family": "scenery",
+  "tris": 859,
+  "budget": 2600,
+  "size_m": [
+   40.155,
+   28.2,
+   14.838
+  ],
+  "materials": [
+   "rock_brick",
+   "rock_cap",
+   "rock_ochre",
+   "rock_talus",
+   "rock_terracotta",
+   "rock_wine"
+  ],
+  "within_budget": true
+ },
+ "canyon_butte": {
+  "family": "scenery",
+  "tris": 845,
+  "budget": 1800,
+  "size_m": [
+   41.286,
+   37.21,
+   32.919
+  ],
+  "materials": [
+   "rock_brick",
+   "rock_cap",
+   "rock_ochre",
+   "rock_talus",
+   "rock_terracotta",
+   "rock_wine"
+  ],
+  "within_budget": true
+ },
+ "canyon_mesa": {
+  "family": "scenery",
+  "tris": 850,
+  "budget": 2200,
+  "size_m": [
+   91.141,
+   28.69,
+   51.613
+  ],
+  "materials": [
+   "rock_brick",
+   "rock_cap",
+   "rock_ochre",
+   "rock_talus",
+   "rock_terracotta",
+   "rock_wine"
+  ],
+  "within_budget": true
+ },
+ "canyon_mesa_long": {
+  "family": "scenery",
+  "tris": 1742,
+  "budget": 3600,
+  "size_m": [
+   115.691,
+   29.755,
+   36.479
+  ],
+  "materials": [
+   "rock_brick",
+   "rock_cap",
+   "rock_ochre",
+   "rock_talus",
+   "rock_terracotta",
+   "rock_wine"
+  ],
+  "within_budget": true
+ },
+ "canyon_range_a": {
+  "family": "scenery",
+  "tris": 2607,
+  "budget": 5200,
+  "size_m": [
+   228.768,
+   54.25,
+   77.932
+  ],
+  "materials": [
+   "rock_brick",
+   "rock_cap",
+   "rock_ochre",
+   "rock_talus",
+   "rock_terracotta",
+   "rock_wine"
+  ],
+  "within_budget": true
+ },
+ "canyon_range_b": {
+  "family": "scenery",
+  "tris": 2268,
+  "budget": 5200,
+  "size_m": [
+   246.515,
+   56.38,
+   59.041
+  ],
+  "materials": [
+   "rock_brick",
+   "rock_cap",
+   "rock_ochre",
+   "rock_talus",
+   "rock_terracotta",
+   "rock_wine"
+  ],
+  "within_budget": true
+ },
+ "canyon_spire": {
+  "family": "scenery",
+  "tris": 169,
+  "budget": 600,
+  "size_m": [
+   12.453,
+   18.3,
+   10.562
+  ],
+  "materials": [
+   "rock_brick",
+   "rock_cap",
+   "rock_ochre",
+   "rock_talus",
+   "rock_terracotta",
+   "rock_wine"
+  ],
+  "within_budget": true
+ },
+ "cash_register": {
+  "family": "saloon",
+  "tris": 440,
+  "budget": 1200,
+  "size_m": [
+   0.4,
+   0.33,
+   0.36
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "cat": {
+  "family": "animals",
+  "tris": 492,
+  "budget": 1200,
+  "size_m": [
+   0.14,
+   0.478,
+   0.358
+  ],
+  "materials": [
+   "brick",
+   "cream",
+   "fur",
+   "fur_dark",
+   "sage",
+   "white"
+  ],
+  "within_budget": true
+ },
+ "cellar_arch": {
+  "family": "props",
+  "tris": 612,
+  "budget": 1500,
+  "size_m": [
+   2.44,
+   2.474,
+   0.56
+  ],
+  "materials": [
+   "cl_stone",
+   "cl_stone_d",
+   "cl_stone_l"
+  ],
+  "within_budget": true
+ },
+ "cellar_card_table": {
+  "family": "props",
+  "tris": 632,
+  "budget": 1500,
+  "size_m": [
+   1.32,
+   1.05,
+   1.32
+  ],
+  "materials": [
+   "charcoal",
+   "cl_felt",
+   "cloth_red",
+   "glass_amber",
+   "glass_clear",
+   "leather",
+   "white",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "cellar_cask": {
+  "family": "props",
+  "tris": 648,
+  "budget": 1500,
+  "size_m": [
+   0.9,
+   1.02,
+   1.22
+  ],
+  "materials": [
+   "brass",
+   "iron",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "cellar_curtain": {
+  "family": "props",
+  "tris": 376,
+  "budget": 1500,
+  "size_m": [
+   1.017,
+   2.239,
+   0.22
+  ],
+  "materials": [
+   "brass",
+   "cl_curtain",
+   "cl_curtain_d",
+   "gold"
+  ],
+  "within_budget": true
+ },
+ "cellar_hatch": {
+  "family": "props",
+  "tris": 288,
+  "budget": 1500,
+  "size_m": [
+   0.813,
+   0.12,
+   1.65
+  ],
+  "materials": [
+   "charcoal",
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "cellar_liquor_shelf": {
+  "family": "props",
+  "tris": 452,
+  "budget": 1500,
+  "size_m": [
+   1.68,
+   2.1,
+   0.48
+  ],
+  "materials": [
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "cellar_pendant_lamp": {
+  "family": "props",
+  "tris": 202,
+  "budget": 1500,
+  "size_m": [
+   0.62,
+   0.97,
+   0.62
+  ],
+  "materials": [
+   "brass",
+   "cl_shade",
+   "iron",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "cellar_stair": {
+  "family": "props",
+  "tris": 912,
+  "budget": 1500,
+  "size_m": [
+   1.04,
+   3.064,
+   3.94
+  ],
+  "materials": [
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "cellar_wine_rack": {
+  "family": "props",
+  "tris": 1016,
+  "budget": 1500,
+  "size_m": [
+   1.2,
+   1.8,
+   0.405
+  ],
+  "materials": [
+   "cap",
+   "glass",
+   "glass_amber",
+   "liquid",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "chair": {
+  "family": "legacy",
+  "tris": 396,
+  "budget": 2500,
+  "size_m": [
+   0.46,
+   1.02,
+   0.465
+  ],
+  "materials": [
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "chair_saloon": {
+  "family": "furniture",
+  "tris": 288,
+  "budget": 900,
+  "size_m": [
+   0.48,
+   1.02,
+   0.445
+  ],
+  "materials": [
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "chandelier": {
+  "family": "decor",
+  "tris": 940,
+  "budget": 1500,
+  "size_m": [
+   1.13,
+   0.96,
+   1.1
+  ],
+  "materials": [
+   "brass",
+   "glass_clear",
+   "iron",
+   "lamp_glow",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "character": {
+  "family": "legacy",
+  "tris": 1020,
+  "budget": 2500,
+  "size_m": [
+   0.507,
+   2.29,
+   0.44
+  ],
+  "materials": [
+   "boots",
+   "eyes",
+   "gold",
+   "hair",
+   "hat",
+   "pants",
+   "shirt",
+   "skin",
+   "vest"
+  ],
+  "within_budget": true
+ },
+ "chicken": {
+  "family": "animals",
+  "tris": 420,
+  "budget": 900,
+  "size_m": [
+   0.22,
+   0.48,
+   0.338
+  ],
+  "materials": [
+   "beak",
+   "charcoal",
+   "comb",
+   "cream",
+   "white"
+  ],
+  "within_budget": true
+ },
+ "church_altar": {
+  "family": "building_kit",
+  "tris": 412,
+  "budget": 3000,
+  "size_m": [
+   2.5,
+   1.46,
+   1.3
+  ],
+  "materials": [
+   "ch_candle",
+   "ch_linen",
+   "ch_marble",
+   "cloth_red",
+   "gold",
+   "lamp_glow",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "church_banner": {
+  "family": "building_kit",
+  "tris": 144,
+  "budget": 3000,
+  "size_m": [
+   1.063,
+   1.985,
+   0.06
+  ],
+  "materials": [
+   "cloth_red",
+   "gold",
+   "iron"
+  ],
+  "within_budget": true
+ },
+ "church_candelabra": {
+  "family": "building_kit",
+  "tris": 256,
+  "budget": 3000,
+  "size_m": [
+   0.675,
+   1.66,
+   0.527
+  ],
+  "materials": [
+   "ch_bronze",
+   "ch_candle",
+   "iron",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "church_carpet": {
+  "family": "building_kit",
+  "tris": 144,
+  "budget": 3000,
+  "size_m": [
+   1.4,
+   0.027,
+   6.0
+  ],
+  "materials": [
+   "ch_carpet",
+   "ch_carpet_d",
+   "gold"
+  ],
+  "within_budget": true
+ },
+ "church_chandelier": {
+  "family": "building_kit",
+  "tris": 644,
+  "budget": 3000,
+  "size_m": [
+   1.704,
+   1.935,
+   1.72
+  ],
+  "materials": [
+   "ch_candle",
+   "iron",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "church_confessional": {
+  "family": "building_kit",
+  "tris": 416,
+  "budget": 3000,
+  "size_m": [
+   1.62,
+   3.25,
+   1.02
+  ],
+  "materials": [
+   "brass",
+   "ch_carpet",
+   "ch_carpet_d",
+   "gold",
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "church_cross": {
+  "family": "building_kit",
+  "tris": 112,
+  "budget": 3000,
+  "size_m": [
+   1.3,
+   2.4,
+   0.3
+  ],
+  "materials": [
+   "ch_timber",
+   "ch_timber_d"
+  ],
+  "within_budget": true
+ },
+ "church_gallery": {
+  "family": "building_kit",
+  "tris": 1438,
+  "budget": 3000,
+  "size_m": [
+   7.9,
+   5.1,
+   0.96
+  ],
+  "materials": [
+   "ch_bronze",
+   "ch_linen",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "church_pew": {
+  "family": "building_kit",
+  "tris": 320,
+  "budget": 3000,
+  "size_m": [
+   3.08,
+   1.268,
+   0.58
+  ],
+  "materials": [
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "church_pillar": {
+  "family": "building_kit",
+  "tris": 100,
+  "budget": 3000,
+  "size_m": [
+   0.36,
+   4.3,
+   0.31
+  ],
+  "materials": [
+   "ch_stone",
+   "ch_timber",
+   "ch_timber_d"
+  ],
+  "within_budget": true
+ },
+ "church_pulpit": {
+  "family": "building_kit",
+  "tris": 184,
+  "budget": 3000,
+  "size_m": [
+   0.85,
+   1.203,
+   0.741
+  ],
+  "materials": [
+   "ch_linen",
+   "gold",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "church_statue": {
+  "family": "building_kit",
+  "tris": 278,
+  "budget": 3000,
+  "size_m": [
+   0.7,
+   1.93,
+   0.7
+  ],
+  "materials": [
+   "ch_stone",
+   "ch_stone_d",
+   "ch_stone_l"
+  ],
+  "within_budget": true
+ },
+ "cigar": {
+  "family": "tobacco",
+  "tris": 98,
+  "budget": 200,
+  "size_m": [
+   0.144,
+   0.02,
+   0.02
+  ],
+  "materials": [
+   "ash",
+   "gold",
+   "tobacco",
+   "tobacco_d"
+  ],
+  "within_budget": true
+ },
+ "cigar_box": {
+  "family": "tobacco",
+  "tris": 696,
+  "budget": 1200,
+  "size_m": [
+   0.22,
+   0.179,
+   0.175
+  ],
+  "materials": [
+   "ash",
+   "cedar",
+   "cream",
+   "gold",
+   "tin_red",
+   "tobacco",
+   "tobacco_d"
+  ],
+  "within_budget": true
+ },
+ "cigarette": {
+  "family": "tobacco",
+  "tris": 40,
+  "budget": 120,
+  "size_m": [
+   0.083,
+   0.007,
+   0.008
+  ],
+  "materials": [
+   "paper",
+   "tobacco"
+  ],
+  "within_budget": true
+ },
+ "cigarette_tin": {
+  "family": "tobacco",
+  "tris": 324,
+  "budget": 700,
+  "size_m": [
+   0.1,
+   0.078,
+   0.082
+  ],
+  "materials": [
+   "cream",
+   "paper",
+   "tin",
+   "tin_red",
+   "tobacco"
+  ],
+  "within_budget": true
+ },
+ "coat_hooks": {
+  "family": "decor",
+  "tris": 216,
+  "budget": 400,
+  "size_m": [
+   1.049,
+   0.97,
+   0.323
+  ],
+  "materials": [
+   "brass",
+   "hat",
+   "jacket",
+   "wood"
+  ],
+  "within_budget": true
+ },
+ "coat_pegs": {
+  "family": "building_kit",
+  "tris": 232,
+  "budget": 3000,
+  "size_m": [
+   0.97,
+   1.22,
+   0.22
+  ],
+  "materials": [
+   "iron",
+   "jacket",
+   "leather",
+   "wood"
+  ],
+  "within_budget": true
+ },
+ "coffin": {
+  "family": "building_kit",
+  "tris": 112,
+  "budget": 3000,
+  "size_m": [
+   0.633,
+   0.52,
+   2.063
+  ],
+  "materials": [
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "corn_stalk": {
+  "family": "garden",
+  "tris": 188,
+  "budget": 700,
+  "size_m": [
+   1.153,
+   2.179,
+   1.064
+  ],
+  "materials": [
+   "cactus",
+   "dry",
+   "hay",
+   "leaf"
+  ],
+  "within_budget": true
+ },
+ "counter": {
+  "family": "legacy",
+  "tris": 216,
+  "budget": 2500,
+  "size_m": [
+   3.1,
+   1.07,
+   0.915
+  ],
+  "materials": [
+   "gold",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "cow": {
+  "family": "animals",
+  "tris": 676,
+  "budget": 1800,
+  "size_m": [
+   1.32,
+   2.361,
+   1.638
+  ],
+  "materials": [
+   "ceramic",
+   "charcoal",
+   "cream",
+   "fur",
+   "fur_dark",
+   "white"
+  ],
+  "within_budget": true
+ },
+ "crate": {
+  "family": "legacy",
+  "tris": 584,
+  "budget": 2500,
+  "size_m": [
+   0.63,
+   0.61,
+   0.63
+  ],
+  "materials": [
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "crate_bottles": {
+  "family": "crates",
+  "tris": 520,
+  "budget": 800,
+  "size_m": [
+   0.61,
+   0.32,
+   0.407
+  ],
+  "materials": [
+   "glass_amber",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "crate_v2": {
+  "family": "crates",
+  "tris": 420,
+  "budget": 600,
+  "size_m": [
+   0.73,
+   0.72,
+   0.73
+  ],
+  "materials": [
+   "charcoal",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "dart": {
+  "family": "props",
+  "tris": 146,
+  "budget": 300,
+  "size_m": [
+   0.04,
+   0.04,
+   0.163
+  ],
+  "materials": [
+   "brass",
+   "charcoal",
+   "cloth_red",
+   "iron"
+  ],
+  "within_budget": true
+ },
+ "dartboard": {
+  "family": "decor",
+  "tris": 292,
+  "budget": 600,
+  "size_m": [
+   0.571,
+   0.6,
+   0.18
+  ],
+  "materials": [
+   "cloth_green",
+   "cloth_red",
+   "cream",
+   "iron",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "dartboard_20": {
+  "family": "decor",
+  "tris": 936,
+  "budget": 2200,
+  "size_m": [
+   0.62,
+   0.62,
+   0.077
+  ],
+  "materials": [
+   "charcoal",
+   "cloth_green",
+   "cloth_red",
+   "cream",
+   "iron",
+   "metal",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "desk": {
+  "family": "legacy",
+  "tris": 292,
+  "budget": 2500,
+  "size_m": [
+   1.5,
+   0.86,
+   0.755
+  ],
+  "materials": [
+   "brick",
+   "charcoal",
+   "gold",
+   "paper",
+   "white",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "dog": {
+  "family": "animals",
+  "tris": 594,
+  "budget": 1500,
+  "size_m": [
+   0.25,
+   1.065,
+   0.672
+  ],
+  "materials": [
+   "charcoal",
+   "cloth_red",
+   "cream",
+   "fur",
+   "fur_dark",
+   "white"
+  ],
+  "within_budget": true
+ },
+ "door_leaf": {
+  "family": "building_kit",
+  "tris": 400,
+  "budget": 3000,
+  "size_m": [
+   1.0,
+   2.4,
+   0.108
+  ],
+  "materials": [
+   "charcoal",
+   "gold",
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "door_wing": {
+  "family": "legacy",
+  "tris": 340,
+  "budget": 2500,
+  "size_m": [
+   0.95,
+   1.31,
+   0.09
+  ],
+  "materials": [
+   "charcoal",
+   "gold",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "dry_grass": {
+  "family": "vegetation",
+  "tris": 28,
+  "budget": 200,
+  "size_m": [
+   0.347,
+   0.422,
+   0.246
+  ],
+  "materials": [
+   "dry",
+   "hay"
+  ],
+  "within_budget": true
+ },
+ "drying_rack": {
+  "family": "garden",
+  "tris": 442,
+  "budget": 1500,
+  "size_m": [
+   1.75,
+   1.732,
+   1.037
+  ],
+  "materials": [
+   "bud",
+   "rope",
+   "weed_d",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "fair_cake": {
+  "family": "building_kit",
+  "tris": 344,
+  "budget": 700,
+  "size_m": [
+   1.9,
+   1.59,
+   1.9
+  ],
+  "materials": [
+   "fair_gold",
+   "fair_icing",
+   "fair_pink",
+   "fair_red",
+   "fair_wood"
+  ],
+  "within_budget": true
+ },
+ "fair_podium": {
+  "family": "building_kit",
+  "tris": 268,
+  "budget": 700,
+  "size_m": [
+   2.2,
+   1.35,
+   2.225
+  ],
+  "materials": [
+   "fair_blue",
+   "fair_cream",
+   "fair_red",
+   "fair_wood",
+   "fair_wood_d"
+  ],
+  "within_budget": true
+ },
+ "fair_poster_board": {
+  "family": "building_kit",
+  "tris": 112,
+  "budget": 300,
+  "size_m": [
+   1.0,
+   2.2,
+   0.155
+  ],
+  "materials": [
+   "fair_cream",
+   "fair_red",
+   "fair_wood",
+   "fair_wood_d"
+  ],
+  "within_budget": true
+ },
+ "fair_stall": {
+  "family": "building_kit",
+  "tris": 604,
+  "budget": 900,
+  "size_m": [
+   2.56,
+   2.748,
+   1.63
+  ],
+  "materials": [
+   "fair_cream",
+   "fair_red",
+   "fair_wood",
+   "fair_wood_d"
+  ],
+  "within_budget": true
+ },
+ "fence": {
+  "family": "legacy",
+  "tris": 176,
+  "budget": 2500,
+  "size_m": [
+   2.12,
+   1.1,
+   0.12
+  ],
+  "materials": [
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "filing_cabinet": {
+  "family": "building_kit",
+  "tris": 188,
+  "budget": 3000,
+  "size_m": [
+   0.55,
+   1.3,
+   0.63
+  ],
+  "materials": [
+   "gold",
+   "paper",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "floor_tile": {
+  "family": "legacy",
+  "tris": 1408,
+  "budget": 2500,
+  "size_m": [
+   3.99,
+   0.106,
+   3.99
+  ],
+  "materials": [
+   "wood",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "garden_bed": {
+  "family": "garden",
+  "tris": 208,
+  "budget": 500,
+  "size_m": [
+   1.2,
+   0.24,
+   1.2
+  ],
+  "materials": [
+   "soil",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "glass_coupe": {
+  "family": "glassware",
+  "tris": 276,
+  "budget": 400,
+  "size_m": [
+   0.112,
+   0.115,
+   0.107
+  ],
+  "materials": [
+   "glass_clear",
+   "liquid"
+  ],
+  "within_budget": true
+ },
+ "glass_pint": {
+  "family": "glassware",
+  "tris": 238,
+  "budget": 400,
+  "size_m": [
+   0.088,
+   0.161,
+   0.084
+  ],
+  "materials": [
+   "foam",
+   "glass_clear",
+   "liquid"
+  ],
+  "within_budget": true
+ },
+ "glass_rack": {
+  "family": "saloon",
+  "tris": 636,
+  "budget": 1400,
+  "size_m": [
+   1.2,
+   0.43,
+   0.24
+  ],
+  "materials": [
+   "glass_clear",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "glass_rocks": {
+  "family": "glassware",
+  "tris": 112,
+  "budget": 300,
+  "size_m": [
+   0.08,
+   0.085,
+   0.08
+  ],
+  "materials": [
+   "glass_clear",
+   "liquid"
+  ],
+  "within_budget": true
+ },
+ "glass_shot": {
+  "family": "glassware",
+  "tris": 112,
+  "budget": 300,
+  "size_m": [
+   0.05,
+   0.06,
+   0.05
+  ],
+  "materials": [
+   "glass_clear",
+   "liquid"
+  ],
+  "within_budget": true
+ },
+ "glass_snifter": {
+  "family": "glassware",
+  "tris": 316,
+  "budget": 400,
+  "size_m": [
+   0.1,
+   0.135,
+   0.095
+  ],
+  "materials": [
+   "glass_clear",
+   "liquid"
+  ],
+  "within_budget": true
+ },
+ "glass_tankard": {
+  "family": "glassware",
+  "tris": 330,
+  "budget": 500,
+  "size_m": [
+   0.138,
+   0.15,
+   0.089
+  ],
+  "materials": [
+   "foam",
+   "glass_clear",
+   "liquid"
+  ],
+  "within_budget": true
+ },
+ "glass_wine": {
+  "family": "glassware",
+  "tris": 276,
+  "budget": 400,
+  "size_m": [
+   0.08,
+   0.18,
+   0.076
+  ],
+  "materials": [
+   "glass_clear",
+   "liquid"
+  ],
+  "within_budget": true
+ },
+ "gold_sign": {
+  "family": "tobacco",
+  "tris": 316,
+  "budget": 600,
+  "size_m": [
+   1.1,
+   0.72,
+   0.066
+  ],
+  "materials": [
+   "gold",
+   "iron",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "gstore_apple_crate": {
+  "family": "building_kit",
+  "tris": 176,
+  "budget": 3000,
+  "size_m": [
+   0.62,
+   0.35,
+   0.435
+  ],
+  "materials": [
+   "apple",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "gstore_back_doors": {
+  "family": "building_kit",
+  "tris": 280,
+  "budget": 3000,
+  "size_m": [
+   1.8,
+   2.46,
+   0.14
+  ],
+  "materials": [
+   "charcoal",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "gstore_banner": {
+  "family": "building_kit",
+  "tris": 104,
+  "budget": 3000,
+  "size_m": [
+   1.45,
+   0.697,
+   0.061
+  ],
+  "materials": [
+   "charcoal",
+   "cloth_red",
+   "cream",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "gstore_counter": {
+  "family": "building_kit",
+  "tris": 400,
+  "budget": 3000,
+  "size_m": [
+   3.08,
+   1.014,
+   0.76
+  ],
+  "materials": [
+   "cloth_red",
+   "cream",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "gstore_jar_shelf": {
+  "family": "building_kit",
+  "tris": 1576,
+  "budget": 3000,
+  "size_m": [
+   1.72,
+   2.4,
+   0.48
+  ],
+  "materials": [
+   "brass",
+   "brick",
+   "cloth_green",
+   "cloth_red",
+   "cream",
+   "glass_amber",
+   "hay",
+   "metal",
+   "ochre",
+   "paper",
+   "sage",
+   "sand",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "gstore_rug": {
+  "family": "building_kit",
+  "tris": 300,
+  "budget": 3000,
+  "size_m": [
+   2.76,
+   0.019,
+   1.7
+  ],
+  "materials": [
+   "brick",
+   "cloth_red",
+   "cream",
+   "ochre"
+  ],
+  "within_budget": true
+ },
+ "gstore_scale": {
+  "family": "building_kit",
+  "tris": 164,
+  "budget": 3000,
+  "size_m": [
+   0.36,
+   0.39,
+   0.342
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "iron",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "gun_carbine": {
+  "family": "gunsmith",
+  "tris": 180,
+  "budget": 400,
+  "size_m": [
+   0.895,
+   0.121,
+   0.055
+  ],
+  "materials": [
+   "brass",
+   "gs_steel",
+   "iron",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "gun_coach_gun": {
+  "family": "gunsmith",
+  "tris": 120,
+  "budget": 400,
+  "size_m": [
+   0.94,
+   0.165,
+   0.058
+  ],
+  "materials": [
+   "gs_steel",
+   "iron",
+   "wood"
+  ],
+  "within_budget": true
+ },
+ "gun_lever_rifle": {
+  "family": "gunsmith",
+  "tris": 128,
+  "budget": 400,
+  "size_m": [
+   1.065,
+   0.144,
+   0.05
+  ],
+  "materials": [
+   "gs_steel",
+   "iron",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "gun_rack": {
+  "family": "building_kit",
+  "tris": 324,
+  "budget": 3000,
+  "size_m": [
+   1.01,
+   1.6,
+   0.21
+  ],
+  "materials": [
+   "iron",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "gunsmith_ammo_crates": {
+  "family": "gunsmith",
+  "tris": 420,
+  "budget": 1600,
+  "size_m": [
+   1.334,
+   1.12,
+   0.754
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "gs_box_g",
+   "gs_box_r",
+   "gs_box_y",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "gunsmith_ammo_shelf": {
+  "family": "gunsmith",
+  "tris": 1564,
+  "budget": 2000,
+  "size_m": [
+   1.36,
+   2.3,
+   0.44
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "gs_box_g",
+   "gs_box_r",
+   "gs_box_y",
+   "gs_steel",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "gunsmith_counter": {
+  "family": "gunsmith",
+  "tris": 904,
+  "budget": 3000,
+  "size_m": [
+   2.44,
+   1.005,
+   0.74
+  ],
+  "materials": [
+   "brass",
+   "cloth_red",
+   "cream",
+   "gs_box_g",
+   "gs_box_r",
+   "gs_box_y",
+   "gs_glass",
+   "gs_steel",
+   "iron",
+   "paper",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "gunsmith_display_case": {
+  "family": "gunsmith",
+  "tris": 304,
+  "budget": 1500,
+  "size_m": [
+   1.7,
+   1.015,
+   0.7
+  ],
+  "materials": [
+   "brass",
+   "cloth_red",
+   "gs_glass",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "gunsmith_gun_barrel": {
+  "family": "gunsmith",
+  "tris": 804,
+  "budget": 1800,
+  "size_m": [
+   0.59,
+   1.506,
+   0.62
+  ],
+  "materials": [
+   "gs_steel",
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "gunsmith_gun_board": {
+  "family": "gunsmith",
+  "tris": 776,
+  "budget": 1500,
+  "size_m": [
+   1.58,
+   1.03,
+   0.106
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "gs_steel",
+   "gs_trim_l",
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "gunsmith_register": {
+  "family": "gunsmith",
+  "tris": 248,
+  "budget": 800,
+  "size_m": [
+   0.472,
+   0.45,
+   0.407
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "iron",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "gunsmith_rifle_rack": {
+  "family": "gunsmith",
+  "tris": 1708,
+  "budget": 3200,
+  "size_m": [
+   2.66,
+   2.13,
+   0.36
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "gs_box_g",
+   "gs_box_r",
+   "gs_box_y",
+   "gs_steel",
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "gunsmith_shotgun_rack": {
+  "family": "gunsmith",
+  "tris": 1296,
+  "budget": 2600,
+  "size_m": [
+   1.96,
+   2.13,
+   0.36
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "gs_box_g",
+   "gs_box_r",
+   "gs_box_y",
+   "gs_steel",
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "gunsmith_target": {
+  "family": "gunsmith",
+  "tris": 336,
+  "budget": 600,
+  "size_m": [
+   0.74,
+   0.74,
+   0.125
+  ],
+  "materials": [
+   "charcoal",
+   "cream",
+   "gs_target_r",
+   "paper",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "gunsmith_workbench": {
+  "family": "gunsmith",
+  "tris": 690,
+  "budget": 1800,
+  "size_m": [
+   1.8,
+   1.45,
+   0.665
+  ],
+  "materials": [
+   "brass",
+   "gs_steel",
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "hat_cowboy": {
+  "family": "legacy",
+  "tris": 120,
+  "budget": 2500,
+  "size_m": [
+   0.507,
+   0.22,
+   0.44
+  ],
+  "materials": [
+   "hair",
+   "hat"
+  ],
+  "within_budget": true
+ },
+ "hat_rack": {
+  "family": "building_kit",
+  "tris": 112,
+  "budget": 3000,
+  "size_m": [
+   0.5,
+   1.801,
+   0.5
+  ],
+  "materials": [
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "hay_bale": {
+  "family": "building_kit",
+  "tris": 112,
+  "budget": 3000,
+  "size_m": [
+   1.0,
+   0.5,
+   0.541
+  ],
+  "materials": [
+   "hay",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "hip_flask": {
+  "family": "bottles",
+  "tris": 132,
+  "budget": 300,
+  "size_m": [
+   0.1,
+   0.155,
+   0.04
+  ],
+  "materials": [
+   "brass",
+   "iron",
+   "leather"
+  ],
+  "within_budget": true
+ },
+ "horse": {
+  "family": "building_kit",
+  "tris": 988,
+  "budget": 3000,
+  "size_m": [
+   0.76,
+   2.187,
+   2.425
+  ],
+  "materials": [
+   "charcoal",
+   "coat",
+   "cream",
+   "eyes",
+   "leather",
+   "mane"
+  ],
+  "within_budget": true
+ },
+ "horseshoe": {
+  "family": "building_kit",
+  "tris": 84,
+  "budget": 3000,
+  "size_m": [
+   0.293,
+   0.148,
+   0.03
+  ],
+  "materials": [
+   "iron"
+  ],
+  "within_budget": true
+ },
+ "hotel_armchair": {
+  "family": "building_kit",
+  "tris": 488,
+  "budget": 3000,
+  "size_m": [
+   0.86,
+   1.19,
+   0.832
+  ],
+  "materials": [
+   "ht_velvet",
+   "ht_velvet_d",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "hotel_bed": {
+  "family": "building_kit",
+  "tris": 496,
+  "budget": 3000,
+  "size_m": [
+   1.32,
+   1.4,
+   2.12
+  ],
+  "materials": [
+   "cream",
+   "ht_trim",
+   "ht_velvet",
+   "white",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "hotel_chandelier": {
+  "family": "building_kit",
+  "tris": 572,
+  "budget": 3000,
+  "size_m": [
+   1.043,
+   0.9,
+   0.99
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "hotel_coffee_table": {
+  "family": "building_kit",
+  "tris": 208,
+  "budget": 3000,
+  "size_m": [
+   0.951,
+   0.595,
+   0.55
+  ],
+  "materials": [
+   "brass",
+   "ceramic",
+   "paper",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "hotel_key_board": {
+  "family": "building_kit",
+  "tris": 1352,
+  "budget": 3000,
+  "size_m": [
+   1.7,
+   1.36,
+   0.21
+  ],
+  "materials": [
+   "brass",
+   "cloth_red",
+   "gold",
+   "paper",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "hotel_lamp_table": {
+  "family": "building_kit",
+  "tris": 240,
+  "budget": 3000,
+  "size_m": [
+   0.476,
+   1.132,
+   0.5
+  ],
+  "materials": [
+   "brass",
+   "ht_trim",
+   "lamp_glow",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "hotel_luggage": {
+  "family": "building_kit",
+  "tris": 296,
+  "budget": 3000,
+  "size_m": [
+   1.211,
+   0.99,
+   0.574
+  ],
+  "materials": [
+   "brass",
+   "cream",
+   "ht_red",
+   "ht_red_d",
+   "iron",
+   "leather",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "hotel_plant": {
+  "family": "building_kit",
+  "tris": 292,
+  "budget": 3000,
+  "size_m": [
+   1.126,
+   1.037,
+   1.192
+  ],
+  "materials": [
+   "ht_pot",
+   "leaf",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "hotel_reception_desk": {
+  "family": "building_kit",
+  "tris": 608,
+  "budget": 3000,
+  "size_m": [
+   2.52,
+   1.61,
+   0.84
+  ],
+  "materials": [
+   "brass",
+   "cloth_red",
+   "cream",
+   "iron",
+   "lamp_glow",
+   "paper",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "hotel_rug": {
+  "family": "building_kit",
+  "tris": 288,
+  "budget": 3000,
+  "size_m": [
+   3.16,
+   0.023,
+   2.0
+  ],
+  "materials": [
+   "cream",
+   "gold",
+   "ht_trim",
+   "ht_velvet",
+   "ht_velvet_d"
+  ],
+  "within_budget": true
+ },
+ "hotel_sofa": {
+  "family": "building_kit",
+  "tris": 532,
+  "budget": 3000,
+  "size_m": [
+   1.94,
+   1.19,
+   0.83
+  ],
+  "materials": [
+   "ht_trim",
+   "ht_velvet",
+   "ht_velvet_d",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "house_baywindow": {
+  "family": "town",
+  "tris": 3004,
+  "budget": 4000,
+  "size_m": [
+   5.739,
+   5.217,
+   4.917
+  ],
+  "materials": [
+   "brass",
+   "brick",
+   "charcoal",
+   "house_door",
+   "house_glass",
+   "house_roof",
+   "house_roof_d",
+   "house_stone",
+   "house_stone_d",
+   "house_trim",
+   "house_wall",
+   "house_wall_d",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "house_duplex": {
+  "family": "town",
+  "tris": 3236,
+  "budget": 4000,
+  "size_m": [
+   5.889,
+   5.121,
+   4.875
+  ],
+  "materials": [
+   "brass",
+   "brick",
+   "charcoal",
+   "house_door",
+   "house_glass",
+   "house_roof",
+   "house_roof_d",
+   "house_stone",
+   "house_stone_d",
+   "house_trim",
+   "house_wall",
+   "house_wall_d",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "house_family": {
+  "family": "town",
+  "tris": 3352,
+  "budget": 4000,
+  "size_m": [
+   5.931,
+   4.948,
+   4.97
+  ],
+  "materials": [
+   "brass",
+   "brick",
+   "charcoal",
+   "house_door",
+   "house_glass",
+   "house_roof",
+   "house_roof_d",
+   "house_stone",
+   "house_stone_d",
+   "house_trim",
+   "house_wall",
+   "house_wall_d",
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "house_gate": {
+  "family": "town",
+  "tris": 184,
+  "budget": 1500,
+  "size_m": [
+   1.28,
+   1.1,
+   0.125
+  ],
+  "materials": [
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "house_laundry": {
+  "family": "town",
+  "tris": 476,
+  "budget": 1500,
+  "size_m": [
+   3.134,
+   1.901,
+   1.3
+  ],
+  "materials": [
+   "cloth_red",
+   "cream",
+   "dry",
+   "house_cloth_blue",
+   "ochre",
+   "pants",
+   "white",
+   "wood",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "house_logpile": {
+  "family": "town",
+  "tris": 832,
+  "budget": 1500,
+  "size_m": [
+   1.92,
+   1.069,
+   1.765
+  ],
+  "materials": [
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "house_outhouse": {
+  "family": "town",
+  "tris": 392,
+  "budget": 1500,
+  "size_m": [
+   1.4,
+   2.272,
+   1.535
+  ],
+  "materials": [
+   "charcoal",
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "house_pergola": {
+  "family": "town",
+  "tris": 380,
+  "budget": 1500,
+  "size_m": [
+   2.902,
+   2.662,
+   2.4
+  ],
+  "materials": [
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "house_pioneer": {
+  "family": "town",
+  "tris": 3100,
+  "budget": 4000,
+  "size_m": [
+   4.928,
+   4.54,
+   4.801
+  ],
+  "materials": [
+   "brass",
+   "house_door",
+   "house_glass",
+   "house_roof",
+   "house_roof_d",
+   "house_stone",
+   "house_stone_d",
+   "house_trim",
+   "house_wall",
+   "house_wall_d",
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "house_rancher": {
+  "family": "town",
+  "tris": 3912,
+  "budget": 4000,
+  "size_m": [
+   5.775,
+   4.94,
+   4.851
+  ],
+  "materials": [
+   "brass",
+   "house_door",
+   "house_glass",
+   "house_roof",
+   "house_roof_d",
+   "house_stone",
+   "house_stone_d",
+   "house_trim",
+   "house_wall",
+   "house_wall_d",
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "house_stilts": {
+  "family": "town",
+  "tris": 3200,
+  "budget": 4000,
+  "size_m": [
+   5.812,
+   5.372,
+   4.412
+  ],
+  "materials": [
+   "brass",
+   "house_door",
+   "house_glass",
+   "house_roof",
+   "house_roof_d",
+   "house_stone",
+   "house_trim",
+   "house_wall",
+   "house_wall_d",
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "house_woodshed": {
+  "family": "town",
+  "tris": 1316,
+  "budget": 1500,
+  "size_m": [
+   2.8,
+   2.029,
+   1.699
+  ],
+  "materials": [
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "ice_box": {
+  "family": "equipment",
+  "tris": 308,
+  "budget": 800,
+  "size_m": [
+   0.8,
+   0.92,
+   0.645
+  ],
+  "materials": [
+   "brass",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "jail_cage": {
+  "family": "building_kit",
+  "tris": 768,
+  "budget": 3000,
+  "size_m": [
+   2.5,
+   2.49,
+   2.18
+  ],
+  "materials": [
+   "brass",
+   "cloth_red",
+   "cream",
+   "hay",
+   "iron",
+   "metal",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "jail_cell": {
+  "family": "building_kit",
+  "tris": 472,
+  "budget": 3000,
+  "size_m": [
+   3.0,
+   2.6,
+   0.135
+  ],
+  "materials": [
+   "gold",
+   "metal"
+  ],
+  "within_budget": true
+ },
+ "joint": {
+  "family": "tobacco",
+  "tris": 48,
+  "budget": 200,
+  "size_m": [
+   0.095,
+   0.014,
+   0.016
+  ],
+  "materials": [
+   "cream",
+   "paper"
+  ],
+  "within_budget": true
+ },
+ "keg_rack": {
+  "family": "saloon",
+  "tris": 764,
+  "budget": 1500,
+  "size_m": [
+   1.8,
+   0.659,
+   0.6
+  ],
+  "materials": [
+   "brass",
+   "iron",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "keg_tap": {
+  "family": "legacy",
+  "tris": 184,
+  "budget": 2500,
+  "size_m": [
+   0.36,
+   0.387,
+   0.387
+  ],
+  "materials": [
+   "gold",
+   "metal",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "key_board": {
+  "family": "building_kit",
+  "tris": 308,
+  "budget": 3000,
+  "size_m": [
+   0.9,
+   0.625,
+   0.09
+  ],
+  "materials": [
+   "brick",
+   "gold",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "key_ring": {
+  "family": "building_kit",
+  "tris": 240,
+  "budget": 3000,
+  "size_m": [
+   0.157,
+   0.31,
+   0.066
+  ],
+  "materials": [
+   "brass",
+   "iron"
+  ],
+  "within_budget": true
+ },
+ "lantern": {
+  "family": "legacy",
+  "tris": 162,
+  "budget": 2500,
+  "size_m": [
+   0.18,
+   0.45,
+   0.18
+  ],
+  "materials": [
+   "lamp_glow",
+   "metal"
+  ],
+  "within_budget": true
+ },
+ "lasso": {
+  "family": "building_kit",
+  "tris": 372,
+  "budget": 3000,
+  "size_m": [
+   0.485,
+   0.532,
+   0.073
+  ],
+  "materials": [
+   "hay",
+   "iron"
+  ],
+  "within_budget": true
+ },
+ "lectern": {
+  "family": "building_kit",
+  "tris": 144,
+  "budget": 3000,
+  "size_m": [
+   0.55,
+   1.256,
+   0.425
+  ],
+  "materials": [
+   "paper",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "longhorn_mount": {
+  "family": "decor",
+  "tris": 188,
+  "budget": 900,
+  "size_m": [
+   1.294,
+   0.45,
+   0.17
+  ],
+  "materials": [
+   "charcoal",
+   "cream",
+   "wood"
+  ],
+  "within_budget": true
+ },
+ "longhorn_skull": {
+  "family": "building_kit",
+  "tris": 188,
+  "budget": 3000,
+  "size_m": [
+   1.069,
+   0.7,
+   0.251
+  ],
+  "materials": [
+   "bone",
+   "charcoal",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "mail_cabinet": {
+  "family": "building_kit",
+  "tris": 1156,
+  "budget": 3000,
+  "size_m": [
+   1.66,
+   2.015,
+   0.46
+  ],
+  "materials": [
+   "cream",
+   "paper",
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "menu_board": {
+  "family": "decor",
+  "tris": 332,
+  "budget": 600,
+  "size_m": [
+   0.89,
+   1.354,
+   0.638
+  ],
+  "materials": [
+   "charcoal",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "mine_cart": {
+  "family": "mine",
+  "tris": 284,
+  "budget": 1500,
+  "size_m": [
+   1.06,
+   0.985,
+   1.64
+  ],
+  "materials": [
+   "iron",
+   "mn_ore",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "mine_cart_coal": {
+  "family": "mine",
+  "tris": 564,
+  "budget": 1900,
+  "size_m": [
+   1.06,
+   1.28,
+   1.64
+  ],
+  "materials": [
+   "iron",
+   "mn_ore",
+   "rock",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "mine_cart_gold": {
+  "family": "mine",
+  "tris": 564,
+  "budget": 1900,
+  "size_m": [
+   1.06,
+   1.281,
+   1.64
+  ],
+  "materials": [
+   "gold",
+   "iron",
+   "mn_ore",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "mine_cliff": {
+  "family": "mine",
+  "tris": 562,
+  "budget": 3000,
+  "size_m": [
+   38.381,
+   13.9,
+   17.971
+  ],
+  "materials": [
+   "rock_brick",
+   "rock_cap",
+   "rock_ochre",
+   "rock_talus",
+   "rock_terracotta",
+   "rock_wine"
+  ],
+  "within_budget": true
+ },
+ "mine_crate": {
+  "family": "mine",
+  "tris": 92,
+  "budget": 600,
+  "size_m": [
+   0.73,
+   0.7,
+   0.73
+  ],
+  "materials": [
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "mine_fence": {
+  "family": "mine",
+  "tris": 176,
+  "budget": 500,
+  "size_m": [
+   3.102,
+   1.1,
+   0.14
+  ],
+  "materials": [
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "mine_gallery": {
+  "family": "mine",
+  "tris": 1357,
+  "budget": 4500,
+  "size_m": [
+   5.543,
+   3.725,
+   12.9
+  ],
+  "materials": [
+   "mn_dirt",
+   "mn_tunnel",
+   "mn_tunnel_d",
+   "rock_wine",
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "mine_headframe": {
+  "family": "mine",
+  "tris": 5308,
+  "budget": 9000,
+  "size_m": [
+   11.0,
+   12.915,
+   4.8
+  ],
+  "materials": [
+   "charcoal",
+   "iron",
+   "mn_roof",
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "mine_lantern": {
+  "family": "mine",
+  "tris": 90,
+  "budget": 300,
+  "size_m": [
+   0.2,
+   0.565,
+   0.2
+  ],
+  "materials": [
+   "iron",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "mine_ore_vein": {
+  "family": "mine",
+  "tris": 240,
+  "budget": 900,
+  "size_m": [
+   1.664,
+   1.3,
+   1.057
+  ],
+  "materials": [
+   "gold",
+   "rock_brick",
+   "rock_terracotta",
+   "rock_wine"
+  ],
+  "within_budget": true
+ },
+ "mine_portal": {
+  "family": "mine",
+  "tris": 1420,
+  "budget": 3500,
+  "size_m": [
+   6.6,
+   6.103,
+   1.5
+  ],
+  "materials": [
+   "iron",
+   "lamp_glow",
+   "mn_paint",
+   "mn_sign",
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "mine_rail": {
+  "family": "mine",
+  "tris": 48,
+  "budget": 200,
+  "size_m": [
+   1.0,
+   0.12,
+   1.02
+  ],
+  "materials": [
+   "iron",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "mine_rope": {
+  "family": "mine",
+  "tris": 100,
+  "budget": 600,
+  "size_m": [
+   0.68,
+   0.12,
+   0.647
+  ],
+  "materials": [
+   "hay"
+  ],
+  "within_budget": true
+ },
+ "mine_shack": {
+  "family": "mine",
+  "tris": 1490,
+  "budget": 4500,
+  "size_m": [
+   7.18,
+   4.91,
+   4.45
+  ],
+  "materials": [
+   "charcoal",
+   "iron",
+   "lamp_glow",
+   "mn_roof",
+   "rock",
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "mine_shelter": {
+  "family": "mine",
+  "tris": 1048,
+  "budget": 2500,
+  "size_m": [
+   5.38,
+   3.063,
+   3.963
+  ],
+  "materials": [
+   "gold",
+   "iron",
+   "mn_ore",
+   "mn_roof",
+   "mn_roof_d",
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "mine_signpost": {
+  "family": "mine",
+  "tris": 148,
+  "budget": 800,
+  "size_m": [
+   1.38,
+   2.2,
+   0.262
+  ],
+  "materials": [
+   "mn_paint",
+   "mn_sign",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "mine_tnt": {
+  "family": "mine",
+  "tris": 312,
+  "budget": 900,
+  "size_m": [
+   0.6,
+   0.66,
+   0.44
+  ],
+  "materials": [
+   "charcoal",
+   "mn_tnt",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "mine_tools": {
+  "family": "mine",
+  "tris": 124,
+  "budget": 600,
+  "size_m": [
+   0.968,
+   1.28,
+   0.484
+  ],
+  "materials": [
+   "iron",
+   "wood_dark",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "mirror": {
+  "family": "building_kit",
+  "tris": 68,
+  "budget": 3000,
+  "size_m": [
+   0.7,
+   1.0,
+   0.055
+  ],
+  "materials": [
+   "gold",
+   "water",
+   "white"
+  ],
+  "within_budget": true
+ },
+ "mountain": {
+  "family": "legacy",
+  "tris": 184,
+  "budget": 2500,
+  "size_m": [
+   41.557,
+   15.2,
+   28.585
+  ],
+  "materials": [
+   "mountain",
+   "rock",
+   "sand"
+  ],
+  "within_budget": true
+ },
+ "mug": {
+  "family": "legacy",
+  "tris": 68,
+  "budget": 2500,
+  "size_m": [
+   0.13,
+   0.143,
+   0.1
+  ],
+  "materials": [
+   "cream",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "news_board": {
+  "family": "building_kit",
+  "tris": 244,
+  "budget": 3000,
+  "size_m": [
+   1.0,
+   0.7,
+   0.055
+  ],
+  "materials": [
+   "brick",
+   "charcoal",
+   "cream",
+   "paper",
+   "rock",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "newspaper": {
+  "family": "building_kit",
+  "tris": 96,
+  "budget": 3000,
+  "size_m": [
+   0.425,
+   0.022,
+   0.308
+  ],
+  "materials": [
+   "charcoal",
+   "cream",
+   "paper",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "nightstand": {
+  "family": "building_kit",
+  "tris": 114,
+  "budget": 3000,
+  "size_m": [
+   0.45,
+   0.83,
+   0.415
+  ],
+  "materials": [
+   "cream",
+   "lamp_glow",
+   "metal",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "oche": {
+  "family": "props",
+  "tris": 88,
+  "budget": 200,
+  "size_m": [
+   0.9,
+   0.016,
+   0.093
+  ],
+  "materials": [
+   "brass",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "palisade": {
+  "family": "garden",
+  "tris": 358,
+  "budget": 900,
+  "size_m": [
+   2.12,
+   2.526,
+   0.27
+  ],
+  "materials": [
+   "wood_dark",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "parcel": {
+  "family": "building_kit",
+  "tris": 144,
+  "budget": 3000,
+  "size_m": [
+   0.46,
+   0.272,
+   0.33
+  ],
+  "materials": [
+   "brick",
+   "cream",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "partition": {
+  "family": "building_kit",
+  "tris": 264,
+  "budget": 3000,
+  "size_m": [
+   1.0,
+   3.2,
+   0.13
+  ],
+  "materials": [
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "pew": {
+  "family": "building_kit",
+  "tris": 220,
+  "budget": 3000,
+  "size_m": [
+   2.47,
+   1.05,
+   0.55
+  ],
+  "materials": [
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "piano": {
+  "family": "legacy",
+  "tris": 444,
+  "budget": 2500,
+  "size_m": [
+   1.56,
+   1.445,
+   0.7
+  ],
+  "materials": [
+   "charcoal",
+   "paper",
+   "white",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "piano_stool": {
+  "family": "decor",
+  "tris": 124,
+  "budget": 1000,
+  "size_m": [
+   0.4,
+   0.56,
+   0.4
+  ],
+  "materials": [
+   "cloth_red",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "picture_frame": {
+  "family": "decor",
+  "tris": 188,
+  "budget": 500,
+  "size_m": [
+   1.08,
+   0.78,
+   0.04
+  ],
+  "materials": [
+   "gold",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "pitchfork": {
+  "family": "building_kit",
+  "tris": 80,
+  "budget": 3000,
+  "size_m": [
+   0.26,
+   1.45,
+   0.04
+  ],
+  "materials": [
+   "iron",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "plank_stack": {
+  "family": "building_kit",
+  "tris": 264,
+  "budget": 3000,
+  "size_m": [
+   0.429,
+   0.41,
+   2.209
+  ],
+  "materials": [
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "poker_table": {
+  "family": "furniture",
+  "tris": 512,
+  "budget": 1200,
+  "size_m": [
+   1.238,
+   0.824,
+   1.238
+  ],
+  "materials": [
+   "charcoal",
+   "cloth_red",
+   "cream",
+   "felt",
+   "paper",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "porch_steps": {
+  "family": "building_kit",
+  "tris": 220,
+  "budget": 3000,
+  "size_m": [
+   1.7,
+   0.4,
+   0.9
+  ],
+  "materials": [
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "post_mail_sack": {
+  "family": "building_kit",
+  "tris": 96,
+  "budget": 3000,
+  "size_m": [
+   0.532,
+   0.81,
+   0.404
+  ],
+  "materials": [
+   "charcoal",
+   "cream",
+   "leather",
+   "po_sack"
+  ],
+  "within_budget": true
+ },
+ "post_telegraph": {
+  "family": "building_kit",
+  "tris": 404,
+  "budget": 3000,
+  "size_m": [
+   0.722,
+   0.23,
+   0.31
+  ],
+  "materials": [
+   "brass",
+   "charcoal",
+   "glass_clear",
+   "iron",
+   "metal",
+   "paper",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "prickly_pear": {
+  "family": "vegetation",
+  "tris": 160,
+  "budget": 500,
+  "size_m": [
+   0.747,
+   0.961,
+   0.075
+  ],
+  "materials": [
+   "cactus",
+   "gold"
+  ],
+  "within_budget": true
+ },
+ "printing_press": {
+  "family": "building_kit",
+  "tris": 772,
+  "budget": 3000,
+  "size_m": [
+   1.675,
+   1.74,
+   1.388
+  ],
+  "materials": [
+   "charcoal",
+   "iron",
+   "metal",
+   "paper",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "proto_cowboy_a": {
+  "family": "characters_proto",
+  "tris": 1590,
+  "budget": 4000,
+  "size_m": [
+   0.509,
+   2.055,
+   0.421
+  ],
+  "materials": [
+   "boots",
+   "brass",
+   "eyes",
+   "hair",
+   "hat",
+   "leather",
+   "mouth",
+   "pants",
+   "shirt",
+   "skin",
+   "white"
+  ],
+  "within_budget": true
+ },
+ "proto_cowboy_b": {
+  "family": "characters_proto",
+  "tris": 1954,
+  "budget": 4000,
+  "size_m": [
+   0.539,
+   2.11,
+   0.524
+  ],
+  "materials": [
+   "accent",
+   "boots",
+   "brass",
+   "eyes",
+   "hair",
+   "hat",
+   "leather",
+   "mouth",
+   "pants",
+   "shirt",
+   "skin",
+   "vest",
+   "white"
+  ],
+  "within_budget": true
+ },
+ "proto_cowboy_c": {
+  "family": "characters_proto",
+  "tris": 2102,
+  "budget": 4000,
+  "size_m": [
+   0.694,
+   2.102,
+   0.659
+  ],
+  "materials": [
+   "boots",
+   "brass",
+   "eyes",
+   "hair",
+   "hat",
+   "iron",
+   "leather",
+   "mouth",
+   "pants",
+   "poncho",
+   "poncho_band",
+   "shirt",
+   "skin",
+   "vest",
+   "white"
+  ],
+  "within_budget": true
+ },
+ "proto_cowboy_d": {
+  "family": "characters_proto",
+  "tris": 2712,
+  "budget": 5000,
+  "size_m": [
+   0.723,
+   2.066,
+   0.599
+  ],
+  "materials": [
+   "boots",
+   "brass",
+   "eyes",
+   "hat",
+   "iron",
+   "leather",
+   "mouth",
+   "pants",
+   "poncho",
+   "poncho_band",
+   "shirt",
+   "skin",
+   "vest",
+   "white"
+  ],
+  "within_budget": true
+ },
+ "railing": {
+  "family": "building_kit",
+  "tris": 212,
+  "budget": 3000,
+  "size_m": [
+   1.005,
+   1.01,
+   0.08
+  ],
+  "materials": [
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "ride_arm": {
+  "family": "legacy",
+  "tris": 908,
+  "budget": 3000,
+  "size_m": [
+   0.414,
+   0.566,
+   1.212
+  ],
+  "materials": [
+   "leather",
+   "shirt",
+   "skin",
+   "skin_shade",
+   "skin_vein"
+  ],
+  "within_budget": true
+ },
+ "riding_horse": {
+  "family": "animals",
+  "tris": 960,
+  "budget": 2500,
+  "size_m": [
+   0.93,
+   3.154,
+   2.107
+  ],
+  "materials": [
+   "charcoal",
+   "cloth_red",
+   "cream",
+   "fur",
+   "fur_dark",
+   "iron",
+   "leather",
+   "white"
+  ],
+  "within_budget": true
+ },
+ "rock": {
+  "family": "legacy",
+  "tris": 60,
+  "budget": 2500,
+  "size_m": [
+   1.753,
+   0.767,
+   1.031
+  ],
+  "materials": [
+   "mountain",
+   "rock"
+  ],
+  "within_budget": true
+ },
+ "rug": {
+  "family": "legacy",
+  "tris": 96,
+  "budget": 2500,
+  "size_m": [
+   3.0,
+   0.016,
+   2.0
+  ],
+  "materials": [
+   "brick",
+   "cream",
+   "ochre"
+  ],
+  "within_budget": true
+ },
+ "sack": {
+  "family": "building_kit",
+  "tris": 60,
+  "budget": 3000,
+  "size_m": [
+   0.447,
+   0.69,
+   0.34
+  ],
+  "materials": [
+   "sand",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "saddle_stand": {
+  "family": "building_kit",
+  "tris": 224,
+  "budget": 3000,
+  "size_m": [
+   0.8,
+   1.3,
+   0.56
+  ],
+  "materials": [
+   "brick",
+   "ochre",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "safe": {
+  "family": "building_kit",
+  "tris": 148,
+  "budget": 3000,
+  "size_m": [
+   0.7,
+   0.9,
+   0.66
+  ],
+  "materials": [
+   "charcoal",
+   "gold",
+   "metal"
+  ],
+  "within_budget": true
+ },
+ "sagebrush": {
+  "family": "vegetation",
+  "tris": 100,
+  "budget": 300,
+  "size_m": [
+   0.739,
+   0.34,
+   0.621
+  ],
+  "materials": [
+   "dry",
+   "sage"
+  ],
+  "within_budget": true
+ },
+ "saguaro": {
+  "family": "vegetation",
+  "tris": 130,
+  "budget": 600,
+  "size_m": [
+   1.5,
+   3.2,
+   0.44
+  ],
+  "materials": [
+   "cactus"
+  ],
+  "within_budget": true
+ },
+ "saloon_exterior": {
+  "family": "town",
+  "tris": 13132,
+  "budget": 16000,
+  "size_m": [
+   13.941,
+   10.975,
+   20.585
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "saloon_facade": {
+  "family": "saloon",
+  "tris": 3200,
+  "budget": 4000,
+  "size_m": [
+   12.8,
+   8.555,
+   4.035
+  ],
+  "materials": [
+   "brick",
+   "gold",
+   "sage",
+   "window_light",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "saloon_window": {
+  "family": "decor",
+  "tris": 308,
+  "budget": 900,
+  "size_m": [
+   1.6,
+   1.74,
+   0.3
+  ],
+  "materials": [
+   "wood",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "seed_packet": {
+  "family": "garden",
+  "tris": 36,
+  "budget": 150,
+  "size_m": [
+   0.07,
+   0.116,
+   0.019
+  ],
+  "materials": [
+   "paper",
+   "weed"
+  ],
+  "within_budget": true
+ },
+ "seed_sack": {
+  "family": "garden",
+  "tris": 130,
+  "budget": 700,
+  "size_m": [
+   0.47,
+   0.485,
+   0.47
+  ],
+  "materials": [
+   "burlap",
+   "label",
+   "seed"
+  ],
+  "within_budget": true
+ },
+ "shaker": {
+  "family": "equipment",
+  "tris": 80,
+  "budget": 500,
+  "size_m": [
+   0.084,
+   0.2,
+   0.084
+  ],
+  "materials": [
+   "metal"
+  ],
+  "within_budget": true
+ },
+ "shelf_goods": {
+  "family": "building_kit",
+  "tris": 2096,
+  "budget": 3000,
+  "size_m": [
+   2.06,
+   2.2,
+   0.5
+  ],
+  "materials": [
+   "brick",
+   "cream",
+   "glass",
+   "glass_amber",
+   "metal",
+   "ochre",
+   "paper",
+   "sage",
+   "sand",
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "shop_counter": {
+  "family": "building_kit",
+  "tris": 280,
+  "budget": 3000,
+  "size_m": [
+   2.5,
+   1.342,
+   0.75
+  ],
+  "materials": [
+   "brick",
+   "glass",
+   "gold",
+   "metal",
+   "paper",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "snake_black": {
+  "family": "animals",
+  "tris": 726,
+  "budget": 1500,
+  "size_m": [
+   0.086,
+   0.074,
+   0.232
+  ],
+  "materials": [
+   "snake_black",
+   "snake_eye",
+   "snake_grey",
+   "snake_tongue"
+  ],
+  "within_budget": true
+ },
+ "snake_coral": {
+  "family": "animals",
+  "tris": 558,
+  "budget": 1500,
+  "size_m": [
+   0.086,
+   0.074,
+   0.232
+  ],
+  "materials": [
+   "snake_black",
+   "snake_eye",
+   "snake_red",
+   "snake_tongue",
+   "snake_yellow"
+  ],
+  "within_budget": true
+ },
+ "snake_diamondback": {
+  "family": "animals",
+  "tris": 992,
+  "budget": 1500,
+  "size_m": [
+   0.099,
+   0.079,
+   0.215
+  ],
+  "materials": [
+   "snake_cream",
+   "snake_dark",
+   "snake_eye",
+   "snake_rattle",
+   "snake_tan",
+   "snake_tongue"
+  ],
+  "within_budget": true
+ },
+ "snake_green": {
+  "family": "animals",
+  "tris": 726,
+  "budget": 1500,
+  "size_m": [
+   0.086,
+   0.079,
+   0.232
+  ],
+  "materials": [
+   "snake_eye",
+   "snake_green",
+   "snake_green_d",
+   "snake_tongue"
+  ],
+  "within_budget": true
+ },
+ "spittoon": {
+  "family": "decor",
+  "tris": 140,
+  "budget": 400,
+  "size_m": [
+   0.3,
+   0.2,
+   0.285
+  ],
+  "materials": [
+   "brass"
+  ],
+  "within_budget": true
+ },
+ "stage": {
+  "family": "legacy",
+  "tris": 808,
+  "budget": 2500,
+  "size_m": [
+   4.0,
+   0.3,
+   2.54
+  ],
+  "materials": [
+   "brick",
+   "gold",
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "stairs": {
+  "family": "building_kit",
+  "tris": 1192,
+  "budget": 3000,
+  "size_m": [
+   1.105,
+   4.337,
+   4.313
+  ],
+  "materials": [
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "stall": {
+  "family": "building_kit",
+  "tris": 308,
+  "budget": 3000,
+  "size_m": [
+   0.16,
+   1.6,
+   2.76
+  ],
+  "materials": [
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "stall_front": {
+  "family": "building_kit",
+  "tris": 324,
+  "budget": 3000,
+  "size_m": [
+   2.58,
+   2.5,
+   0.155
+  ],
+  "materials": [
+   "iron",
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "stool": {
+  "family": "legacy",
+  "tris": 152,
+  "budget": 2500,
+  "size_m": [
+   0.361,
+   0.76,
+   0.38
+  ],
+  "materials": [
+   "metal",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "stool_bar": {
+  "family": "furniture",
+  "tris": 180,
+  "budget": 700,
+  "size_m": [
+   0.4,
+   0.83,
+   0.38
+  ],
+  "materials": [
+   "brass",
+   "leather",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "storefront_a": {
+  "family": "legacy",
+  "tris": 880,
+  "budget": 2500,
+  "size_m": [
+   7.6,
+   5.28,
+   8.248
+  ],
+  "materials": [
+   "cream",
+   "sage",
+   "window_light",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "storefront_b": {
+  "family": "legacy",
+  "tris": 792,
+  "budget": 2500,
+  "size_m": [
+   8.6,
+   5.68,
+   8.248
+  ],
+  "materials": [
+   "cream",
+   "ochre",
+   "window_light",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "storefront_c": {
+  "family": "legacy",
+  "tris": 880,
+  "budget": 2500,
+  "size_m": [
+   6.6,
+   5.08,
+   8.248
+  ],
+  "materials": [
+   "brick",
+   "cream",
+   "sand",
+   "window_light",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "stove": {
+  "family": "decor",
+  "tris": 1200,
+  "budget": 1800,
+  "size_m": [
+   0.63,
+   2.09,
+   0.675
+  ],
+  "materials": [
+   "brass",
+   "charcoal",
+   "iron",
+   "lamp_glow",
+   "metal"
+  ],
+  "within_budget": true
+ },
+ "street_lamp": {
+  "family": "props",
+  "tris": 192,
+  "budget": 1500,
+  "size_m": [
+   0.8,
+   3.19,
+   0.36
+  ],
+  "materials": [
+   "iron",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "suitcase": {
+  "family": "building_kit",
+  "tris": 132,
+  "budget": 3000,
+  "size_m": [
+   0.62,
+   0.495,
+   0.21
+  ],
+  "materials": [
+   "charcoal",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "table": {
+  "family": "legacy",
+  "tris": 264,
+  "budget": 2500,
+  "size_m": [
+   1.1,
+   0.79,
+   1.1
+  ],
+  "materials": [
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "table_round": {
+  "family": "furniture",
+  "tris": 172,
+  "budget": 900,
+  "size_m": [
+   1.04,
+   0.75,
+   1.04
+  ],
+  "materials": [
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "table_square": {
+  "family": "furniture",
+  "tris": 492,
+  "budget": 900,
+  "size_m": [
+   1.1,
+   0.784,
+   1.1
+  ],
+  "materials": [
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "teller_counter": {
+  "family": "building_kit",
+  "tris": 548,
+  "budget": 3000,
+  "size_m": [
+   3.1,
+   2.31,
+   0.7
+  ],
+  "materials": [
+   "gold",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "timetable_board": {
+  "family": "building_kit",
+  "tris": 72,
+  "budget": 3000,
+  "size_m": [
+   1.35,
+   1.3,
+   0.075
+  ],
+  "materials": [
+   "charcoal",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "tin_cup": {
+  "family": "glassware",
+  "tris": 164,
+  "budget": 300,
+  "size_m": [
+   0.113,
+   0.09,
+   0.082
+  ],
+  "materials": [
+   "liquid",
+   "water"
+  ],
+  "within_budget": true
+ },
+ "tool_rack": {
+  "family": "props",
+  "tris": 444,
+  "budget": 900,
+  "size_m": [
+   1.42,
+   0.9,
+   0.125
+  ],
+  "materials": [
+   "hay",
+   "iron",
+   "metal",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "town_bank2": {
+  "family": "town",
+  "tris": 8992,
+  "budget": 9000,
+  "size_m": [
+   7.41,
+   5.925,
+   7.824
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "town_barber": {
+  "family": "town",
+  "tris": 6632,
+  "budget": 9000,
+  "size_m": [
+   7.625,
+   5.79,
+   7.68
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "town_church2": {
+  "family": "town",
+  "tris": 31902,
+  "budget": 34000,
+  "size_m": [
+   9.8,
+   14.31,
+   11.675
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow",
+   "sg_amber",
+   "sg_lilac",
+   "sg_purple",
+   "sg_red",
+   "sg_yellow"
+  ],
+  "within_budget": true
+ },
+ "town_depot": {
+  "family": "town",
+  "tris": 8530,
+  "budget": 12000,
+  "size_m": [
+   10.9,
+   10.405,
+   8.972
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "town_gazette": {
+  "family": "town",
+  "tris": 5110,
+  "budget": 9000,
+  "size_m": [
+   8.273,
+   6.465,
+   9.81
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "town_general_store": {
+  "family": "town",
+  "tris": 8192,
+  "budget": 10000,
+  "size_m": [
+   10.1,
+   6.63,
+   8.69
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "town_gunsmith": {
+  "family": "town",
+  "tris": 8960,
+  "budget": 16000,
+  "size_m": [
+   10.175,
+   6.72,
+   13.4
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "town_hotel2": {
+  "family": "town",
+  "tris": 11850,
+  "budget": 12000,
+  "size_m": [
+   8.219,
+   8.996,
+   8.27
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "town_post_office2": {
+  "family": "town",
+  "tris": 6366,
+  "budget": 11000,
+  "size_m": [
+   9.22,
+   6.8,
+   8.478
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "town_ranch_stables": {
+  "family": "town",
+  "tris": 5636,
+  "budget": 12000,
+  "size_m": [
+   15.597,
+   6.74,
+   9.734
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "town_sheriff2": {
+  "family": "town",
+  "tris": 4926,
+  "budget": 9000,
+  "size_m": [
+   8.985,
+   6.86,
+   8.555
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "town_stable": {
+  "family": "town",
+  "tris": 4780,
+  "budget": 9000,
+  "size_m": [
+   10.879,
+   6.45,
+   10.297
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "town_undertaker2": {
+  "family": "town",
+  "tris": 5868,
+  "budget": 12000,
+  "size_m": [
+   8.678,
+   6.202,
+   7.873
+  ],
+  "materials": [
+   "ForgePalette_town",
+   "lamp_glow"
+  ],
+  "within_budget": true
+ },
+ "townsfolk": {
+  "family": "characters",
+  "tris": 7616,
+  "budget": 40000,
+  "size_m": [
+   0.722,
+   2.164,
+   0.693
+  ],
+  "materials": [
+   "accent",
+   "beard",
+   "boots",
+   "brass",
+   "cloth_red",
+   "cream",
+   "eyes",
+   "gold",
+   "hair",
+   "hat",
+   "hay",
+   "iron",
+   "jacket",
+   "lamp_glow",
+   "leather",
+   "mouth",
+   "pants",
+   "poncho",
+   "poncho_band",
+   "shirt",
+   "skin",
+   "sleeve",
+   "vest",
+   "white"
+  ],
+  "within_budget": true
+ },
+ "townsfolk_face_b": {
+  "family": "characters",
+  "tris": 6322,
+  "budget": 12000,
+  "size_m": [
+   0.72,
+   2.201,
+   0.685
+  ],
+  "materials": [
+   "accent",
+   "beard",
+   "boots",
+   "brass",
+   "cloth_red",
+   "cream",
+   "eyes",
+   "gold",
+   "hair",
+   "hat",
+   "hay",
+   "jacket",
+   "lamp_glow",
+   "leather",
+   "lips",
+   "pants",
+   "shirt",
+   "skin",
+   "sleeve",
+   "vest",
+   "white",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "townsfolk_face_c": {
+  "family": "characters",
+  "tris": 6162,
+  "budget": 12000,
+  "size_m": [
+   0.72,
+   2.201,
+   0.685
+  ],
+  "materials": [
+   "accent",
+   "beard",
+   "boots",
+   "brass",
+   "cloth_red",
+   "cream",
+   "eyes",
+   "gold",
+   "hair",
+   "hat",
+   "hay",
+   "jacket",
+   "lamp_glow",
+   "leather",
+   "lips",
+   "pants",
+   "shirt",
+   "skin",
+   "sleeve",
+   "vest",
+   "white",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "train_car": {
+  "family": "vehicles",
+  "tris": 4160,
+  "budget": 4500,
+  "size_m": [
+   3.2,
+   3.34,
+   8.2
+  ],
+  "materials": [
+   "brass",
+   "charcoal",
+   "iron",
+   "lamp_glow",
+   "ochre",
+   "window_light",
+   "wood",
+   "wood_dark",
+   "wood_pale"
+  ],
+  "within_budget": true
+ },
+ "train_goods": {
+  "family": "vehicles",
+  "tris": 1216,
+  "budget": 4500,
+  "size_m": [
+   2.64,
+   3.055,
+   7.84
+  ],
+  "materials": [
+   "brass",
+   "brick",
+   "iron",
+   "paper",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "train_loco": {
+  "family": "vehicles",
+  "tris": 3274,
+  "budget": 4500,
+  "size_m": [
+   2.9,
+   3.824,
+   12.808
+  ],
+  "materials": [
+   "brass",
+   "charcoal",
+   "cloth_red",
+   "felt",
+   "iron",
+   "lamp_glow",
+   "metal",
+   "window_light",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "train_wheel": {
+  "family": "vehicles",
+  "tris": 336,
+  "budget": 4500,
+  "size_m": [
+   0.21,
+   2.0,
+   2.0
+  ],
+  "materials": [
+   "brass",
+   "cloth_red",
+   "iron"
+  ],
+  "within_budget": true
+ },
+ "trough": {
+  "family": "legacy",
+  "tris": 684,
+  "budget": 2500,
+  "size_m": [
+   1.52,
+   0.609,
+   0.685
+  ],
+  "materials": [
+   "metal",
+   "water",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "trunk": {
+  "family": "building_kit",
+  "tris": 172,
+  "budget": 3000,
+  "size_m": [
+   0.9,
+   0.76,
+   0.88
+  ],
+  "materials": [
+   "brick",
+   "gold",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "tumbleweed": {
+  "family": "vegetation",
+  "tris": 1084,
+  "budget": 1600,
+  "size_m": [
+   0.648,
+   0.663,
+   0.698
+  ],
+  "materials": [
+   "dry",
+   "hay"
+  ],
+  "within_budget": true
+ },
+ "undertaker_candles": {
+  "family": "building_kit",
+  "tris": 148,
+  "budget": 3000,
+  "size_m": [
+   0.3,
+   0.425,
+   0.3
+  ],
+  "materials": [
+   "brass",
+   "lamp_glow",
+   "ut_candle"
+  ],
+  "within_budget": true
+ },
+ "undertaker_casket": {
+  "family": "building_kit",
+  "tris": 392,
+  "budget": 3000,
+  "size_m": [
+   2.1,
+   1.16,
+   0.785
+  ],
+  "materials": [
+   "brass",
+   "ut_casket",
+   "ut_casket_l",
+   "ut_purple",
+   "ut_purple_d",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "undertaker_chandelier": {
+  "family": "building_kit",
+  "tris": 544,
+  "budget": 3000,
+  "size_m": [
+   1.09,
+   0.5,
+   1.1
+  ],
+  "materials": [
+   "brass",
+   "iron",
+   "lamp_glow",
+   "ut_candle",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "undertaker_chest": {
+  "family": "building_kit",
+  "tris": 384,
+  "budget": 3000,
+  "size_m": [
+   0.96,
+   1.165,
+   0.527
+  ],
+  "materials": [
+   "brass",
+   "charcoal",
+   "lamp_glow",
+   "ut_bone",
+   "ut_candle",
+   "ut_purple",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "undertaker_coffin_upright": {
+  "family": "building_kit",
+  "tris": 64,
+  "budget": 3000,
+  "size_m": [
+   0.66,
+   1.96,
+   0.404
+  ],
+  "materials": [
+   "ut_sign",
+   "ut_trim",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "undertaker_cross": {
+  "family": "building_kit",
+  "tris": 112,
+  "budget": 3000,
+  "size_m": [
+   0.62,
+   1.1,
+   0.095
+  ],
+  "materials": [
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "undertaker_drapes": {
+  "family": "building_kit",
+  "tris": 388,
+  "budget": 3000,
+  "size_m": [
+   2.052,
+   2.351,
+   0.115
+  ],
+  "materials": [
+   "brass",
+   "iron",
+   "ut_purple",
+   "ut_purple_d",
+   "ut_sign"
+  ],
+  "within_budget": true
+ },
+ "undertaker_shelves": {
+  "family": "building_kit",
+  "tris": 1584,
+  "budget": 3000,
+  "size_m": [
+   2.1,
+   2.42,
+   0.433
+  ],
+  "materials": [
+   "brass",
+   "brick",
+   "charcoal",
+   "cream",
+   "glass",
+   "glass_amber",
+   "lamp_glow",
+   "leather",
+   "metal",
+   "sage",
+   "ut_bone",
+   "ut_candle",
+   "ut_purple_d",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "undertaker_skeleton": {
+  "family": "building_kit",
+  "tris": 812,
+  "budget": 3000,
+  "size_m": [
+   0.544,
+   1.695,
+   0.44
+  ],
+  "materials": [
+   "charcoal",
+   "iron",
+   "ut_bone"
+  ],
+  "within_budget": true
+ },
+ "undertaker_table": {
+  "family": "building_kit",
+  "tris": 232,
+  "budget": 3000,
+  "size_m": [
+   0.695,
+   1.03,
+   0.695
+  ],
+  "materials": [
+   "glass",
+   "leather",
+   "ut_purple",
+   "ut_purple_d",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "vault": {
+  "family": "building_kit",
+  "tris": 420,
+  "budget": 3000,
+  "size_m": [
+   2.0,
+   2.2,
+   0.62
+  ],
+  "materials": [
+   "charcoal",
+   "gold",
+   "metal"
+  ],
+  "within_budget": true
+ },
+ "wagon_wheel": {
+  "family": "legacy",
+  "tris": 996,
+  "budget": 2500,
+  "size_m": [
+   0.98,
+   1.001,
+   0.09
+  ],
+  "materials": [
+   "metal",
+   "wood",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "wall_clock": {
+  "family": "decor",
+  "tris": 196,
+  "budget": 700,
+  "size_m": [
+   0.383,
+   1.015,
+   0.167
+  ],
+  "materials": [
+   "brass",
+   "charcoal",
+   "cream",
+   "glass_clear",
+   "wood",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "wall_door": {
+  "family": "legacy",
+  "tris": 924,
+  "budget": 2500,
+  "size_m": [
+   4.0,
+   4.0,
+   0.32
+  ],
+  "materials": [
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "wall_lamp": {
+  "family": "decor",
+  "tris": 186,
+  "budget": 700,
+  "size_m": [
+   0.14,
+   0.31,
+   0.29
+  ],
+  "materials": [
+   "brass",
+   "glass_clear",
+   "iron",
+   "lamp_glow",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "wall_lantern": {
+  "family": "legacy",
+  "tris": 118,
+  "budget": 2500,
+  "size_m": [
+   0.16,
+   0.35,
+   0.34
+  ],
+  "materials": [
+   "lamp_glow",
+   "metal",
+   "wood_dark"
+  ],
+  "within_budget": true
+ },
+ "wall_plain": {
+  "family": "legacy",
+  "tris": 704,
+  "budget": 2500,
+  "size_m": [
+   4.0,
+   4.0,
+   0.26
+  ],
+  "materials": [
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "wall_shelf": {
+  "family": "props",
+  "tris": 428,
+  "budget": 900,
+  "size_m": [
+   1.4,
+   0.85,
+   0.33
+  ],
+  "materials": [
+   "brick",
+   "cream",
+   "iron",
+   "leather",
+   "metal",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "wall_window": {
+  "family": "legacy",
+  "tris": 1276,
+  "budget": 2500,
+  "size_m": [
+   4.0,
+   4.0,
+   0.36
+  ],
+  "materials": [
+   "window_light",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "wanted_poster": {
+  "family": "legacy",
+  "tris": 68,
+  "budget": 2500,
+  "size_m": [
+   0.5,
+   0.7,
+   0.02
+  ],
+  "materials": [
+   "charcoal",
+   "metal",
+   "paper",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "wardrobe": {
+  "family": "building_kit",
+  "tris": 136,
+  "budget": 3000,
+  "size_m": [
+   1.08,
+   2.065,
+   0.615
+  ],
+  "materials": [
+   "gold",
+   "wood",
+   "wood_dark",
+   "wood_light"
+  ],
+  "within_budget": true
+ },
+ "washbasin": {
+  "family": "building_kit",
+  "tris": 144,
+  "budget": 3000,
+  "size_m": [
+   0.7,
+   1.13,
+   0.45
+  ],
+  "materials": [
+   "water",
+   "white",
+   "wood"
+  ],
+  "within_budget": true
+ },
+ "washtub": {
+  "family": "legacy",
+  "tris": 188,
+  "budget": 2500,
+  "size_m": [
+   0.88,
+   0.74,
+   0.88
+  ],
+  "materials": [
+   "cream",
+   "metal",
+   "water",
+   "wood"
+  ],
+  "within_budget": true
+ },
+ "weed_mature": {
+  "family": "garden",
+  "tris": 2184,
+  "budget": 3000,
+  "size_m": [
+   0.832,
+   1.275,
+   0.863
+  ],
+  "materials": [
+   "bud",
+   "bud_hair",
+   "weed",
+   "weed_d"
+  ],
+  "within_budget": true
+ },
+ "weed_sprout": {
+  "family": "garden",
+  "tris": 416,
+  "budget": 500,
+  "size_m": [
+   0.243,
+   0.237,
+   0.241
+  ],
+  "materials": [
+   "weed",
+   "weed_d"
+  ],
+  "within_budget": true
+ },
+ "weed_wilted": {
+  "family": "garden",
+  "tris": 1088,
+  "budget": 1500,
+  "size_m": [
+   0.536,
+   0.522,
+   0.525
+  ],
+  "materials": [
+   "wilt"
+  ],
+  "within_budget": true
+ },
+ "weed_young": {
+  "family": "garden",
+  "tris": 1088,
+  "budget": 1500,
+  "size_m": [
+   0.607,
+   0.69,
+   0.574
+  ],
+  "materials": [
+   "weed",
+   "weed_d"
+  ],
+  "within_budget": true
+ },
+ "workbench": {
+  "family": "building_kit",
+  "tris": 452,
+  "budget": 3000,
+  "size_m": [
+   2.0,
+   0.995,
+   0.75
+  ],
+  "materials": [
+   "metal",
+   "wood",
+   "wood_dark",
+   "wood_light",
+   "wood_pale"
+  ],
+  "within_budget": true
+ }
+}

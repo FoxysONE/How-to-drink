@@ -5,18 +5,20 @@ config_version=5
 
 config/name="How to Drink"
 config/description="Western saloon management sandbox, 1-4 players."
-config/version="0.2.0"
-run/main_scene="res://scenes/main_menu.tscn"
+config/version="1.0.0-alpha.2"
+run/main_scene="res://scenes/boot.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://assets/logo/icon_transparent.png"
 boot_splash/bg_color=Color(0.105, 0.078, 0.062, 1)
-boot_splash/image="res://assets/logo/logo.png"
-boot_splash/fullsize=false
+boot_splash/image="res://assets/ui/illustrations/town_sunset.png"
+boot_splash/stretch_mode=4
 
 [autoload]
 
 Settings="*res://scripts/autoload/settings.gd"
 Game="*res://scripts/autoload/game.gd"
+Net="*res://scripts/autoload/net.gd"
+Telemetry="*res://scripts/autoload/telemetry.gd"
 
 [display]
 

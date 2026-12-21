@@ -1,0 +1,42 @@
+HOW TO DRINK - Alpha 1.0 (1.0.0-alpha.2) - version de playtest
+=================================================================
+
+Lancer : double-cliquez sur HowToDrink_Playtest.exe (Windows 10/11, rien à installer).
+
+Ce qu'il faut savoir
+- Cette version contient des outils de test. F10 ouvre la console de debug
+  (tapez "help" pour la liste ; F10 la referme).
+- Statistiques de jeu : désactivées par défaut. Réglages > Jeu > "Statistiques de
+  playtest" pour les activer. Rien n'est envoyé sur Internet. Le bouton "Exporter le rapport de
+  playtest" écrit un fichier .md dans :
+  %APPDATA%\Godot\app_userdata\How to Drink\telemetry\
+  (copiez ce chemin dans la barre d'adresse de l'Explorateur).
+- Sauvegardes : %APPDATA%\Godot\app_userdata\How to Drink\saves\
+  Les sauvegardes de la version précédente (1.0.0-alpha) se chargent.
+- Parcours à suivre : PLAYTEST_CHECKLIST.md (parcours rapide de 30 minutes pour les
+  nouveautés, parcours histoire d'une heure, campagne complète, liste des fonctions).
+
+Parcours rapide (30 min)
+  Nouvelle partie, nommez le saloon, puis F10 et tapez : quickstart
+  (jour 12, 600 $, le lasso dans la barre d'objets, du stock, des taches au sol).
+  Ensuite : plateau, boire (H), balai, fléchettes, trappe derrière le bar (cave et
+  salle de cartes), carte (M), puis "tp gunsmith", "tp stable", "tp mine".
+  Le détail étape par étape est dans PLAYTEST_CHECKLIST.md.
+
+À renvoyer après la session
+- Le rapport exporté (.md) et le fichier de session (.json) du dossier telemetry.
+- Vos notes : ce qui était amusant, ennuyeux, confus, trop dur ou trop facile.
+- Toute erreur ou blocage : ce que vous faisiez juste avant.
+
+Commandes utiles de la console (F10)
+  quickstart       démarre un jour de milieu de campagne avec argent, lasso et stock
+  tp mine          téléporte (saloon, cellar, bank, gunsmith, stable, station, church,
+                   barber, hotel, sheriff, post_office, general_store, mine)
+  inspect          l'inspecteur d'hygiène arrive (saloon ouvert)
+  money 500        ajoute de l'argent
+  day 20           change le jour
+  event festival   force l'événement du jour (bank_robbery : le braquage de la banque)
+  ending holds     joue la finale avec cette fin (sold, treasure, legend, unmasked,
+                   mayor, nation, tycoon, holds)
+  freeplay holds   passe en mode libre dès demain
+  report           exporte le rapport de statistiques

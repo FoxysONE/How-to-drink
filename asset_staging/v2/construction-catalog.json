@@ -1,0 +1,2783 @@
+[
+  {
+    "id": "back_bar",
+    "model_glb": "asset_staging/honey/42/back_bar/back_bar.glb",
+    "name_key": "FUR_FORGE_BACK_BAR",
+    "placement": "floor",
+    "dimensions_m": [
+      3.11,
+      3.37,
+      0.56
+    ],
+    "footprint_m": [
+      3.11,
+      0.56
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        1.55,
+        0.24
+      ],
+      "size_m": [
+        3.11,
+        3.1,
+        0.48
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/back_bar/256.png",
+    "icon_512": "asset_staging/v2/icons/back_bar/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 135,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "bar_counter",
+    "model_glb": "asset_staging/honey/42/bar_counter/bar_counter.glb",
+    "name_key": "FUR_FORGE_BAR_COUNTER",
+    "placement": "floor",
+    "dimensions_m": [
+      3.08,
+      1.1,
+      0.872
+    ],
+    "footprint_m": [
+      3.08,
+      0.872
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.55,
+        0
+      ],
+      "size_m": [
+        3.04,
+        1.1,
+        0.74
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/bar_counter/256.png",
+    "icon_512": "asset_staging/v2/icons/bar_counter/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 101,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "bar_counter_end",
+    "model_glb": "asset_staging/honey/42/bar_counter_end/bar_counter_end.glb",
+    "name_key": "FUR_FORGE_BAR_COUNTER_END",
+    "placement": "floor",
+    "dimensions_m": [
+      0.71,
+      1.1,
+      0.872
+    ],
+    "footprint_m": [
+      0.71,
+      0.872
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.55,
+        0
+      ],
+      "size_m": [
+        0.71,
+        1.1,
+        0.74
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/bar_counter_end/256.png",
+    "icon_512": "asset_staging/v2/icons/bar_counter_end/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 61,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "barrel_v2",
+    "model_glb": "asset_staging/honey/42/barrel_v2/barrel_v2.glb",
+    "name_key": "FUR_FORGE_BARREL_V2",
+    "placement": "floor",
+    "dimensions_m": [
+      0.7101,
+      0.9512,
+      0.69
+    ],
+    "footprint_m": [
+      0.7101,
+      0.69
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.47,
+        0
+      ],
+      "size_m": [
+        0.67,
+        0.94,
+        0.67
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/barrel_v2/256.png",
+    "icon_512": "asset_staging/v2/icons/barrel_v2/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 55,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "bench",
+    "model_glb": "asset_staging/honey/42/bench/bench.glb",
+    "name_key": "FUR_FORGE_BENCH",
+    "placement": "floor",
+    "dimensions_m": [
+      1.8,
+      0.975,
+      0.4605
+    ],
+    "footprint_m": [
+      1.8,
+      0.4605
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.45,
+        0
+      ],
+      "size_m": [
+        1.8,
+        0.09,
+        0.42
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/bench/256.png",
+    "icon_512": "asset_staging/v2/icons/bench/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": "bench",
+    "proposed_price": 70,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "bookcase",
+    "model_glb": "asset_staging/honey/42/bookcase/bookcase.glb",
+    "name_key": "FUR_FORGE_BOOKCASE",
+    "placement": "floor",
+    "dimensions_m": [
+      1.25,
+      1.997,
+      0.4
+    ],
+    "footprint_m": [
+      1.25,
+      0.4
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        1.0,
+        0
+      ],
+      "size_m": [
+        1.25,
+        2.0,
+        0.4
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/bookcase/256.png",
+    "icon_512": "asset_staging/v2/icons/bookcase/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": "bookcase",
+    "proposed_price": 77,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "brass_key",
+    "model_glb": "asset_staging/honey/42/brass_key/brass_key.glb",
+    "name_key": "FUR_FORGE_BRASS_KEY",
+    "placement": "floor",
+    "dimensions_m": [
+      0.064,
+      0.013,
+      0.169
+    ],
+    "footprint_m": [
+      0.064,
+      0.169
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/brass_key/256.png",
+    "icon_512": "asset_staging/v2/icons/brass_key/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 20,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "chair_saloon",
+    "model_glb": "asset_staging/honey/42/chair_saloon/chair_saloon.glb",
+    "name_key": "FUR_FORGE_CHAIR_SALOON",
+    "placement": "floor",
+    "dimensions_m": [
+      0.48,
+      1.02,
+      0.4705
+    ],
+    "footprint_m": [
+      0.48,
+      0.4705
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.46,
+        0
+      ],
+      "size_m": [
+        0.48,
+        0.09,
+        0.43
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/chair_saloon/256.png",
+    "icon_512": "asset_staging/v2/icons/chair_saloon/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 48,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "chandelier",
+    "model_glb": "asset_staging/honey/42/chandelier/chandelier.glb",
+    "name_key": "FUR_FORGE_CHANDELIER",
+    "placement": "ceiling",
+    "dimensions_m": [
+      1.104,
+      0.913,
+      1.086
+    ],
+    "footprint_m": [
+      1.104,
+      1.086
+    ],
+    "pivot": "ceiling_hook",
+    "wall_compatible": false,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/chandelier/256.png",
+    "icon_512": "asset_staging/v2/icons/chandelier/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 53,
+    "proposed_comfort": 1,
+    "requires_placement_support": true
+  },
+  {
+    "id": "coin_purse",
+    "model_glb": "asset_staging/honey/42/coin_purse/coin_purse.glb",
+    "name_key": "FUR_FORGE_COIN_PURSE",
+    "placement": "floor",
+    "dimensions_m": [
+      0.146,
+      0.132,
+      0.111
+    ],
+    "footprint_m": [
+      0.146,
+      0.111
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/coin_purse/256.png",
+    "icon_512": "asset_staging/v2/icons/coin_purse/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 20,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "collectible_token",
+    "model_glb": "asset_staging/honey/42/collectible_token/collectible_token.glb",
+    "name_key": "FUR_FORGE_COLLECTIBLE_TOKEN",
+    "placement": "floor",
+    "dimensions_m": [
+      0.064,
+      0.0095,
+      0.0609
+    ],
+    "footprint_m": [
+      0.064,
+      0.0609
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/collectible_token/256.png",
+    "icon_512": "asset_staging/v2/icons/collectible_token/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 20,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "crate_v2",
+    "model_glb": "asset_staging/honey/42/crate_v2/crate_v2.glb",
+    "name_key": "FUR_FORGE_CRATE_V2",
+    "placement": "floor",
+    "dimensions_m": [
+      0.7266,
+      0.72,
+      0.707
+    ],
+    "footprint_m": [
+      0.7266,
+      0.707
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.36,
+        0
+      ],
+      "size_m": [
+        0.73,
+        0.72,
+        0.69
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/crate_v2/256.png",
+    "icon_512": "asset_staging/v2/icons/crate_v2/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 52,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "display_case",
+    "model_glb": "asset_staging/honey/42/display_case/display_case.glb",
+    "name_key": "FUR_FORGE_DISPLAY_CASE",
+    "placement": "floor",
+    "dimensions_m": [
+      1.29,
+      1.35,
+      0.5435
+    ],
+    "footprint_m": [
+      1.29,
+      0.5435
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.67,
+        0
+      ],
+      "size_m": [
+        1.29,
+        1.34,
+        0.53
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/display_case/256.png",
+    "icon_512": "asset_staging/v2/icons/display_case/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 69,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "lantern",
+    "model_glb": "asset_staging/honey/42/lantern/lantern.glb",
+    "name_key": "FUR_FORGE_LANTERN",
+    "placement": "floor",
+    "dimensions_m": [
+      0.192,
+      0.394,
+      0.1663
+    ],
+    "footprint_m": [
+      0.192,
+      0.1663
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/lantern/256.png",
+    "icon_512": "asset_staging/v2/icons/lantern/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 20,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "ledger_book",
+    "model_glb": "asset_staging/honey/42/ledger_book/ledger_book.glb",
+    "name_key": "FUR_FORGE_LEDGER_BOOK",
+    "placement": "floor",
+    "dimensions_m": [
+      0.1565,
+      0.0485,
+      0.218
+    ],
+    "footprint_m": [
+      0.1565,
+      0.218
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/ledger_book/256.png",
+    "icon_512": "asset_staging/v2/icons/ledger_book/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 20,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "piano",
+    "model_glb": "asset_staging/honey/42/piano/piano.glb",
+    "name_key": "FUR_FORGE_PIANO",
+    "placement": "floor",
+    "dimensions_m": [
+      1.56,
+      1.445,
+      0.699
+    ],
+    "footprint_m": [
+      1.56,
+      0.699
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.72,
+        -0.06
+      ],
+      "size_m": [
+        1.55,
+        1.44,
+        0.65
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/piano/256.png",
+    "icon_512": "asset_staging/v2/icons/piano/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 78,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "picture_frame",
+    "model_glb": "asset_staging/honey/42/picture_frame/picture_frame.glb",
+    "name_key": "FUR_FORGE_PICTURE_FRAME",
+    "placement": "wall",
+    "dimensions_m": [
+      1.08,
+      0.78,
+      0.04
+    ],
+    "footprint_m": [
+      1.08,
+      0.04
+    ],
+    "pivot": "wall_back_at_center",
+    "wall_compatible": true,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/picture_frame/256.png",
+    "icon_512": "asset_staging/v2/icons/picture_frame/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": "frame",
+    "proposed_price": 32,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "pocket_book",
+    "model_glb": "asset_staging/honey/42/pocket_book/pocket_book.glb",
+    "name_key": "FUR_FORGE_POCKET_BOOK",
+    "placement": "floor",
+    "dimensions_m": [
+      0.1115,
+      0.0485,
+      0.154
+    ],
+    "footprint_m": [
+      0.1115,
+      0.154
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/pocket_book/256.png",
+    "icon_512": "asset_staging/v2/icons/pocket_book/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 20,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "rug",
+    "model_glb": "asset_staging/honey/42/rug/rug.glb",
+    "name_key": "FUR_FORGE_RUG",
+    "placement": "floor",
+    "dimensions_m": [
+      3.0,
+      0.0134,
+      2.0
+    ],
+    "footprint_m": [
+      3.0,
+      2.0
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/rug/256.png",
+    "icon_512": "asset_staging/v2/icons/rug/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": "rug",
+    "proposed_price": 85,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "service_mug",
+    "model_glb": "asset_staging/honey/42/service_mug/service_mug.glb",
+    "name_key": "FUR_FORGE_SERVICE_MUG",
+    "placement": "floor",
+    "dimensions_m": [
+      0.106,
+      0.106,
+      0.1305
+    ],
+    "footprint_m": [
+      0.106,
+      0.1305
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/service_mug/256.png",
+    "icon_512": "asset_staging/v2/icons/service_mug/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 20,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "service_pint",
+    "model_glb": "asset_staging/honey/42/service_pint/service_pint.glb",
+    "name_key": "FUR_FORGE_SERVICE_PINT",
+    "placement": "floor",
+    "dimensions_m": [
+      0.09,
+      0.15,
+      0.0856
+    ],
+    "footprint_m": [
+      0.09,
+      0.0856
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/service_pint/256.png",
+    "icon_512": "asset_staging/v2/icons/service_pint/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 20,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "service_pitcher",
+    "model_glb": "asset_staging/honey/42/service_pitcher/service_pitcher.glb",
+    "name_key": "FUR_FORGE_SERVICE_PITCHER",
+    "placement": "floor",
+    "dimensions_m": [
+      0.21,
+      0.2557,
+      0.2506
+    ],
+    "footprint_m": [
+      0.21,
+      0.2506
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/service_pitcher/256.png",
+    "icon_512": "asset_staging/v2/icons/service_pitcher/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 20,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "service_plate",
+    "model_glb": "asset_staging/honey/42/service_plate/service_plate.glb",
+    "name_key": "FUR_FORGE_SERVICE_PLATE",
+    "placement": "floor",
+    "dimensions_m": [
+      0.266,
+      0.039,
+      0.253
+    ],
+    "footprint_m": [
+      0.266,
+      0.253
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/service_plate/256.png",
+    "icon_512": "asset_staging/v2/icons/service_plate/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 20,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "service_tray",
+    "model_glb": "asset_staging/honey/42/service_tray/service_tray.glb",
+    "name_key": "FUR_FORGE_SERVICE_TRAY",
+    "placement": "floor",
+    "dimensions_m": [
+      0.478,
+      0.038,
+      0.4546
+    ],
+    "footprint_m": [
+      0.478,
+      0.4546
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/service_tray/256.png",
+    "icon_512": "asset_staging/v2/icons/service_tray/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 20,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "stool_bar",
+    "model_glb": "asset_staging/honey/42/stool_bar/stool_bar.glb",
+    "name_key": "FUR_FORGE_STOOL_BAR",
+    "placement": "floor",
+    "dimensions_m": [
+      0.398,
+      0.847,
+      0.3785
+    ],
+    "footprint_m": [
+      0.398,
+      0.3785
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.79,
+        0
+      ],
+      "size_m": [
+        0.4,
+        0.11,
+        0.39
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/stool_bar/256.png",
+    "icon_512": "asset_staging/v2/icons/stool_bar/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 43,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "stove",
+    "model_glb": "asset_staging/honey/42/stove/stove.glb",
+    "name_key": "FUR_FORGE_STOVE",
+    "placement": "floor",
+    "dimensions_m": [
+      0.5042,
+      3.2,
+      0.567
+    ],
+    "footprint_m": [
+      0.5042,
+      0.567
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.37,
+        0
+      ],
+      "size_m": [
+        0.54,
+        0.74,
+        0.54
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/stove/256.png",
+    "icon_512": "asset_staging/v2/icons/stove/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 88,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "table_round",
+    "model_glb": "asset_staging/honey/42/table_round/table_round.glb",
+    "name_key": "FUR_FORGE_TABLE_ROUND",
+    "placement": "floor",
+    "dimensions_m": [
+      1.04,
+      0.75,
+      1.04
+    ],
+    "footprint_m": [
+      1.04,
+      1.04
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.7,
+        0
+      ],
+      "size_m": [
+        1.04,
+        0.1,
+        1.04
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/table_round/256.png",
+    "icon_512": "asset_staging/v2/icons/table_round/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 63,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "table_square",
+    "model_glb": "asset_staging/honey/42/table_square/table_square.glb",
+    "name_key": "FUR_FORGE_TABLE_SQUARE",
+    "placement": "floor",
+    "dimensions_m": [
+      1.1,
+      0.784,
+      1.1
+    ],
+    "footprint_m": [
+      1.1,
+      1.1
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.72,
+        0
+      ],
+      "size_m": [
+        1.1,
+        0.11,
+        1.1
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/table_square/256.png",
+    "icon_512": "asset_staging/v2/icons/table_square/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 66,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "trade_coin",
+    "model_glb": "asset_staging/honey/42/trade_coin/trade_coin.glb",
+    "name_key": "FUR_FORGE_TRADE_COIN",
+    "placement": "floor",
+    "dimensions_m": [
+      0.038,
+      0.0076,
+      0.038
+    ],
+    "footprint_m": [
+      0.038,
+      0.038
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/trade_coin/256.png",
+    "icon_512": "asset_staging/v2/icons/trade_coin/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 20,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "wall_clock",
+    "model_glb": "asset_staging/honey/42/wall_clock/wall_clock.glb",
+    "name_key": "FUR_FORGE_WALL_CLOCK",
+    "placement": "wall",
+    "dimensions_m": [
+      0.383,
+      1.0,
+      0.176
+    ],
+    "footprint_m": [
+      0.383,
+      0.176
+    ],
+    "pivot": "wall_back_at_center",
+    "wall_compatible": true,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/wall_clock/256.png",
+    "icon_512": "asset_staging/v2/icons/wall_clock/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": "clock",
+    "proposed_price": 27,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "wall_lamp",
+    "model_glb": "asset_staging/honey/42/wall_lamp/wall_lamp.glb",
+    "name_key": "FUR_FORGE_WALL_LAMP",
+    "placement": "wall",
+    "dimensions_m": [
+      0.14,
+      0.3005,
+      0.28
+    ],
+    "footprint_m": [
+      0.14,
+      0.28
+    ],
+    "pivot": "wall_back_at_center",
+    "wall_compatible": true,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/wall_lamp/256.png",
+    "icon_512": "asset_staging/v2/icons/wall_lamp/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 20,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "wardrobe",
+    "model_glb": "asset_staging/honey/42/wardrobe/wardrobe.glb",
+    "name_key": "FUR_FORGE_WARDROBE",
+    "placement": "floor",
+    "dimensions_m": [
+      1.08,
+      2.067,
+      0.623
+    ],
+    "footprint_m": [
+      1.08,
+      0.623
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        1.03,
+        0
+      ],
+      "size_m": [
+        1.08,
+        2.06,
+        0.615
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/wardrobe/256.png",
+    "icon_512": "asset_staging/v2/icons/wardrobe/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 79,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "workshop_hammer",
+    "model_glb": "asset_staging/honey/42/workshop_hammer/workshop_hammer.glb",
+    "name_key": "FUR_FORGE_WORKSHOP_HAMMER",
+    "placement": "floor",
+    "dimensions_m": [
+      0.207,
+      0.052,
+      0.285
+    ],
+    "footprint_m": [
+      0.207,
+      0.285
+    ],
+    "pivot": "center_grip",
+    "wall_compatible": false,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/workshop_hammer/256.png",
+    "icon_512": "asset_staging/v2/icons/workshop_hammer/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 20,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "wrapped_parcel",
+    "model_glb": "asset_staging/honey/42/wrapped_parcel/wrapped_parcel.glb",
+    "name_key": "FUR_FORGE_WRAPPED_PARCEL",
+    "placement": "floor",
+    "dimensions_m": [
+      0.408,
+      0.1785,
+      0.281
+    ],
+    "footprint_m": [
+      0.408,
+      0.281
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/wrapped_parcel/256.png",
+    "icon_512": "asset_staging/v2/icons/wrapped_parcel/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 20,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "bar_counter_short",
+    "model_glb": "asset_staging/v2/production/bar_counter_short/bar_counter_short.glb",
+    "name_key": "FUR_FORGE_BAR_COUNTER_SHORT",
+    "placement": "floor",
+    "dimensions_m": [
+      1.58,
+      1.1,
+      0.81
+    ],
+    "footprint_m": [
+      1.58,
+      0.81
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.55,
+        0
+      ],
+      "size_m": [
+        1.58,
+        1.1,
+        0.81
+      ]
+    },
+    "interaction_points": [
+      {
+        "name": "surface_center",
+        "position_m": [
+          0,
+          1.1,
+          0
+        ]
+      }
+    ],
+    "icon_256": "asset_staging/v2/icons/bar_counter_short/256.png",
+    "icon_512": "asset_staging/v2/icons/bar_counter_short/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 74,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "bar_counter_curve",
+    "model_glb": "asset_staging/v2/production/bar_counter_curve/bar_counter_curve.glb",
+    "name_key": "FUR_FORGE_BAR_COUNTER_CURVE",
+    "placement": "floor",
+    "dimensions_m": [
+      2.03,
+      1.1,
+      1.04
+    ],
+    "footprint_m": [
+      2.03,
+      1.04
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.55,
+        0
+      ],
+      "size_m": [
+        2.03,
+        1.1,
+        1.04
+      ]
+    },
+    "interaction_points": [
+      {
+        "name": "surface_center",
+        "position_m": [
+          0,
+          1.1,
+          0
+        ]
+      }
+    ],
+    "icon_256": "asset_staging/v2/icons/bar_counter_curve/256.png",
+    "icon_512": "asset_staging/v2/icons/bar_counter_curve/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 86,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "bar_counter_gate",
+    "model_glb": "asset_staging/v2/production/bar_counter_gate/bar_counter_gate.glb",
+    "name_key": "FUR_FORGE_BAR_COUNTER_GATE",
+    "placement": "floor",
+    "dimensions_m": [
+      1.25,
+      1.09,
+      0.78
+    ],
+    "footprint_m": [
+      1.25,
+      0.78
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.545,
+        0
+      ],
+      "size_m": [
+        1.25,
+        1.09,
+        0.78
+      ]
+    },
+    "interaction_points": [
+      {
+        "name": "surface_center",
+        "position_m": [
+          0,
+          1.09,
+          0
+        ]
+      }
+    ],
+    "icon_256": "asset_staging/v2/icons/bar_counter_gate/256.png",
+    "icon_512": "asset_staging/v2/icons/bar_counter_gate/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 68,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "cash_counter",
+    "model_glb": "asset_staging/v2/production/cash_counter/cash_counter.glb",
+    "name_key": "FUR_FORGE_CASH_COUNTER",
+    "placement": "floor",
+    "dimensions_m": [
+      1.28,
+      1.52,
+      0.7
+    ],
+    "footprint_m": [
+      1.28,
+      0.7
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.525,
+        0
+      ],
+      "size_m": [
+        1.28,
+        1.05,
+        0.7
+      ]
+    },
+    "interaction_points": [
+      {
+        "name": "surface_center",
+        "position_m": [
+          0,
+          1.05,
+          0
+        ]
+      }
+    ],
+    "icon_256": "asset_staging/v2/icons/cash_counter/256.png",
+    "icon_512": "asset_staging/v2/icons/cash_counter/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 74,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "trestle_table",
+    "model_glb": "asset_staging/v2/production/trestle_table/trestle_table.glb",
+    "name_key": "FUR_FORGE_TRESTLE_TABLE",
+    "placement": "floor",
+    "dimensions_m": [
+      1.68,
+      0.7785,
+      0.78
+    ],
+    "footprint_m": [
+      1.68,
+      0.78
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.38,
+        0
+      ],
+      "size_m": [
+        1.68,
+        0.76,
+        0.78
+      ]
+    },
+    "interaction_points": [
+      {
+        "name": "surface_center",
+        "position_m": [
+          0,
+          0.76,
+          0
+        ]
+      }
+    ],
+    "icon_256": "asset_staging/v2/icons/trestle_table/256.png",
+    "icon_512": "asset_staging/v2/icons/trestle_table/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 70,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "drop_leaf_table",
+    "model_glb": "asset_staging/v2/production/drop_leaf_table/drop_leaf_table.glb",
+    "name_key": "FUR_FORGE_DROP_LEAF_TABLE",
+    "placement": "floor",
+    "dimensions_m": [
+      1.12,
+      0.75,
+      0.9514
+    ],
+    "footprint_m": [
+      1.12,
+      0.92
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.375,
+        0
+      ],
+      "size_m": [
+        1.12,
+        0.75,
+        0.92
+      ]
+    },
+    "interaction_points": [
+      {
+        "name": "surface_center",
+        "position_m": [
+          0,
+          0.75,
+          0
+        ]
+      }
+    ],
+    "icon_256": "asset_staging/v2/icons/drop_leaf_table/256.png",
+    "icon_512": "asset_staging/v2/icons/drop_leaf_table/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 63,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "poker_table_felt",
+    "model_glb": "asset_staging/v2/production/poker_table_felt/poker_table_felt.glb",
+    "name_key": "FUR_FORGE_POKER_TABLE_FELT",
+    "placement": "floor",
+    "dimensions_m": [
+      1.3,
+      0.771,
+      1.04616
+    ],
+    "footprint_m": [
+      1.3,
+      1.1
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.385,
+        0
+      ],
+      "size_m": [
+        1.3,
+        0.77,
+        1.1
+      ]
+    },
+    "interaction_points": [
+      {
+        "name": "surface_center",
+        "position_m": [
+          0,
+          0.77,
+          0
+        ]
+      }
+    ],
+    "icon_256": "asset_staging/v2/icons/poker_table_felt/256.png",
+    "icon_512": "asset_staging/v2/icons/poker_table_felt/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 68,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "coffee_table",
+    "model_glb": "asset_staging/v2/production/coffee_table/coffee_table.glb",
+    "name_key": "FUR_FORGE_COFFEE_TABLE",
+    "placement": "floor",
+    "dimensions_m": [
+      1.02,
+      0.48,
+      0.58
+    ],
+    "footprint_m": [
+      1.02,
+      0.58
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.24,
+        0
+      ],
+      "size_m": [
+        1.02,
+        0.48,
+        0.58
+      ]
+    },
+    "interaction_points": [
+      {
+        "name": "surface_center",
+        "position_m": [
+          0,
+          0.48,
+          0
+        ]
+      }
+    ],
+    "icon_256": "asset_staging/v2/icons/coffee_table/256.png",
+    "icon_512": "asset_staging/v2/icons/coffee_table/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 50,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "console_table",
+    "model_glb": "asset_staging/v2/production/console_table/console_table.glb",
+    "name_key": "FUR_FORGE_CONSOLE_TABLE",
+    "placement": "floor",
+    "dimensions_m": [
+      0.98,
+      0.85,
+      0.38
+    ],
+    "footprint_m": [
+      0.98,
+      0.38
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.425,
+        0
+      ],
+      "size_m": [
+        0.98,
+        0.85,
+        0.38
+      ]
+    },
+    "interaction_points": [
+      {
+        "name": "surface_center",
+        "position_m": [
+          0,
+          0.85,
+          0
+        ]
+      }
+    ],
+    "icon_256": "asset_staging/v2/icons/console_table/256.png",
+    "icon_512": "asset_staging/v2/icons/console_table/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 53,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "writing_table",
+    "model_glb": "asset_staging/v2/production/writing_table/writing_table.glb",
+    "name_key": "FUR_FORGE_WRITING_TABLE",
+    "placement": "floor",
+    "dimensions_m": [
+      1.2,
+      0.79,
+      0.63
+    ],
+    "footprint_m": [
+      1.2,
+      0.63
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.395,
+        0
+      ],
+      "size_m": [
+        1.2,
+        0.79,
+        0.63
+      ]
+    },
+    "interaction_points": [
+      {
+        "name": "surface_center",
+        "position_m": [
+          0,
+          0.79,
+          0
+        ]
+      }
+    ],
+    "icon_256": "asset_staging/v2/icons/writing_table/256.png",
+    "icon_512": "asset_staging/v2/icons/writing_table/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 60,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "armchair",
+    "model_glb": "asset_staging/v2/production/armchair/armchair.glb",
+    "name_key": "FUR_FORGE_ARMCHAIR",
+    "placement": "floor",
+    "dimensions_m": [
+      0.69,
+      1.036,
+      0.55732
+    ],
+    "footprint_m": [
+      0.69,
+      0.62
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.52,
+        0
+      ],
+      "size_m": [
+        0.69,
+        1.04,
+        0.62
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/armchair/256.png",
+    "icon_512": "asset_staging/v2/icons/armchair/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 54,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "ladder_chair",
+    "model_glb": "asset_staging/v2/production/ladder_chair/ladder_chair.glb",
+    "name_key": "FUR_FORGE_LADDER_CHAIR",
+    "placement": "floor",
+    "dimensions_m": [
+      0.5,
+      1.076,
+      0.48162
+    ],
+    "footprint_m": [
+      0.5,
+      0.53
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.54,
+        0
+      ],
+      "size_m": [
+        0.5,
+        1.08,
+        0.53
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/ladder_chair/256.png",
+    "icon_512": "asset_staging/v2/icons/ladder_chair/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 50,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "spindle_chair",
+    "model_glb": "asset_staging/v2/production/spindle_chair/spindle_chair.glb",
+    "name_key": "FUR_FORGE_SPINDLE_CHAIR",
+    "placement": "floor",
+    "dimensions_m": [
+      0.51,
+      1.036,
+      0.44794
+    ],
+    "footprint_m": [
+      0.51,
+      0.49
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.52,
+        0
+      ],
+      "size_m": [
+        0.51,
+        1.04,
+        0.49
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/spindle_chair/256.png",
+    "icon_512": "asset_staging/v2/icons/spindle_chair/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 49,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "crossback_chair",
+    "model_glb": "asset_staging/v2/production/crossback_chair/crossback_chair.glb",
+    "name_key": "FUR_FORGE_CROSSBACK_CHAIR",
+    "placement": "floor",
+    "dimensions_m": [
+      0.51,
+      1.086,
+      0.4648
+    ],
+    "footprint_m": [
+      0.51,
+      0.51
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.545,
+        0
+      ],
+      "size_m": [
+        0.51,
+        1.09,
+        0.51
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/crossback_chair/256.png",
+    "icon_512": "asset_staging/v2/icons/crossback_chair/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 50,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "rocking_chair",
+    "model_glb": "asset_staging/v2/production/rocking_chair/rocking_chair.glb",
+    "name_key": "FUR_FORGE_ROCKING_CHAIR",
+    "placement": "floor",
+    "dimensions_m": [
+      0.65,
+      1.096,
+      0.9
+    ],
+    "footprint_m": [
+      0.65,
+      0.9
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.55,
+        0
+      ],
+      "size_m": [
+        0.65,
+        1.1,
+        0.9
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/rocking_chair/256.png",
+    "icon_512": "asset_staging/v2/icons/rocking_chair/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 60,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "three_leg_stool",
+    "model_glb": "asset_staging/v2/production/three_leg_stool/three_leg_stool.glb",
+    "name_key": "FUR_FORGE_THREE_LEG_STOOL",
+    "placement": "floor",
+    "dimensions_m": [
+      0.43,
+      0.62,
+      0.3432
+    ],
+    "footprint_m": [
+      0.43,
+      0.44
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.345,
+        0
+      ],
+      "size_m": [
+        0.43,
+        0.69,
+        0.44
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/three_leg_stool/256.png",
+    "icon_512": "asset_staging/v2/icons/three_leg_stool/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 39,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "milk_stool",
+    "model_glb": "asset_staging/v2/production/milk_stool/milk_stool.glb",
+    "name_key": "FUR_FORGE_MILK_STOOL",
+    "placement": "floor",
+    "dimensions_m": [
+      0.38,
+      0.3,
+      0.273
+    ],
+    "footprint_m": [
+      0.38,
+      0.35
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.185,
+        0
+      ],
+      "size_m": [
+        0.38,
+        0.37,
+        0.35
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/milk_stool/256.png",
+    "icon_512": "asset_staging/v2/icons/milk_stool/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 31,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "step_stool",
+    "model_glb": "asset_staging/v2/production/step_stool/step_stool.glb",
+    "name_key": "FUR_FORGE_STEP_STOOL",
+    "placement": "floor",
+    "dimensions_m": [
+      0.44,
+      0.51,
+      0.4947
+    ],
+    "footprint_m": [
+      0.5,
+      0.51
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.255,
+        0
+      ],
+      "size_m": [
+        0.5,
+        0.51,
+        0.51
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/step_stool/256.png",
+    "icon_512": "asset_staging/v2/icons/step_stool/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 40,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "pew_bench",
+    "model_glb": "asset_staging/v2/production/pew_bench/pew_bench.glb",
+    "name_key": "FUR_FORGE_PEW_BENCH",
+    "placement": "floor",
+    "dimensions_m": [
+      1.56396,
+      0.91,
+      0.5098
+    ],
+    "footprint_m": [
+      1.56,
+      0.54
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.455,
+        0
+      ],
+      "size_m": [
+        1.56,
+        0.91,
+        0.54
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/pew_bench/256.png",
+    "icon_512": "asset_staging/v2/icons/pew_bench/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 66,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "booth_bench",
+    "model_glb": "asset_staging/v2/production/booth_bench/booth_bench.glb",
+    "name_key": "FUR_FORGE_BOOTH_BENCH",
+    "placement": "floor",
+    "dimensions_m": [
+      1.29,
+      1.14,
+      0.5754
+    ],
+    "footprint_m": [
+      1.29,
+      0.62
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.57,
+        0
+      ],
+      "size_m": [
+        1.29,
+        1.14,
+        0.62
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/booth_bench/256.png",
+    "icon_512": "asset_staging/v2/icons/booth_bench/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 66,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "backless_bench",
+    "model_glb": "asset_staging/v2/production/backless_bench/backless_bench.glb",
+    "name_key": "FUR_FORGE_BACKLESS_BENCH",
+    "placement": "floor",
+    "dimensions_m": [
+      1.48,
+      0.41,
+      0.39573
+    ],
+    "footprint_m": [
+      1.48,
+      0.46
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.24,
+        0
+      ],
+      "size_m": [
+        1.48,
+        0.48,
+        0.46
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/backless_bench/256.png",
+    "icon_512": "asset_staging/v2/icons/backless_bench/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 54,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "corner_booth",
+    "model_glb": "asset_staging/v2/production/corner_booth/corner_booth.glb",
+    "name_key": "FUR_FORGE_CORNER_BOOTH",
+    "placement": "floor",
+    "dimensions_m": [
+      1.39008,
+      1.07,
+      0.7722
+    ],
+    "footprint_m": [
+      1.38,
+      0.86
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.535,
+        0
+      ],
+      "size_m": [
+        1.38,
+        1.07,
+        0.86
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/corner_booth/256.png",
+    "icon_512": "asset_staging/v2/icons/corner_booth/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 70,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "hanging_shelf",
+    "model_glb": "asset_staging/v2/production/hanging_shelf/hanging_shelf.glb",
+    "name_key": "FUR_FORGE_HANGING_SHELF",
+    "placement": "wall",
+    "dimensions_m": [
+      0.97,
+      0.257,
+      0.27
+    ],
+    "footprint_m": [
+      0.97,
+      0.27
+    ],
+    "pivot": "wall_back",
+    "wall_compatible": true,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/hanging_shelf/256.png",
+    "icon_512": "asset_staging/v2/icons/hanging_shelf/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 25,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "bottle_shelving",
+    "model_glb": "asset_staging/v2/production/bottle_shelving/bottle_shelving.glb",
+    "name_key": "FUR_FORGE_BOTTLE_SHELVING",
+    "placement": "floor",
+    "dimensions_m": [
+      1.12,
+      1.59,
+      0.4
+    ],
+    "footprint_m": [
+      1.12,
+      0.4
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.795,
+        0
+      ],
+      "size_m": [
+        1.12,
+        1.59,
+        0.4
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/bottle_shelving/256.png",
+    "icon_512": "asset_staging/v2/icons/bottle_shelving/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 68,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "step_shelf",
+    "model_glb": "asset_staging/v2/production/step_shelf/step_shelf.glb",
+    "name_key": "FUR_FORGE_STEP_SHELF",
+    "placement": "floor",
+    "dimensions_m": [
+      1.32,
+      1.34,
+      0.56
+    ],
+    "footprint_m": [
+      1.32,
+      0.56
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.67,
+        0
+      ],
+      "size_m": [
+        1.32,
+        1.34,
+        0.56
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/step_shelf/256.png",
+    "icon_512": "asset_staging/v2/icons/step_shelf/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 70,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "locker_cabinet",
+    "model_glb": "asset_staging/v2/production/locker_cabinet/locker_cabinet.glb",
+    "name_key": "FUR_FORGE_LOCKER_CABINET",
+    "placement": "floor",
+    "dimensions_m": [
+      0.87,
+      1.79,
+      0.45655
+    ],
+    "footprint_m": [
+      0.87,
+      0.45
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.895,
+        0
+      ],
+      "size_m": [
+        0.87,
+        1.79,
+        0.45
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/locker_cabinet/256.png",
+    "icon_512": "asset_staging/v2/icons/locker_cabinet/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 68,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "china_cabinet",
+    "model_glb": "asset_staging/v2/production/china_cabinet/china_cabinet.glb",
+    "name_key": "FUR_FORGE_CHINA_CABINET",
+    "placement": "floor",
+    "dimensions_m": [
+      1.08,
+      1.87,
+      0.44
+    ],
+    "footprint_m": [
+      1.08,
+      0.44
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.935,
+        0
+      ],
+      "size_m": [
+        1.08,
+        1.87,
+        0.44
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/china_cabinet/256.png",
+    "icon_512": "asset_staging/v2/icons/china_cabinet/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 73,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "apothecary_cabinet",
+    "model_glb": "asset_staging/v2/production/apothecary_cabinet/apothecary_cabinet.glb",
+    "name_key": "FUR_FORGE_APOTHECARY_CABINET",
+    "placement": "floor",
+    "dimensions_m": [
+      1.15,
+      1.26,
+      0.42808
+    ],
+    "footprint_m": [
+      1.15,
+      0.42
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.63,
+        0
+      ],
+      "size_m": [
+        1.15,
+        1.26,
+        0.42
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/apothecary_cabinet/256.png",
+    "icon_512": "asset_staging/v2/icons/apothecary_cabinet/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 63,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "service_hutch",
+    "model_glb": "asset_staging/v2/production/service_hutch/service_hutch.glb",
+    "name_key": "FUR_FORGE_SERVICE_HUTCH",
+    "placement": "floor",
+    "dimensions_m": [
+      1.22,
+      2.0,
+      0.55
+    ],
+    "footprint_m": [
+      1.22,
+      0.55
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        1.0,
+        0
+      ],
+      "size_m": [
+        1.22,
+        2.0,
+        0.55
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/service_hutch/256.png",
+    "icon_512": "asset_staging/v2/icons/service_hutch/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 79,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "corner_bookcase",
+    "model_glb": "asset_staging/v2/production/corner_bookcase/corner_bookcase.glb",
+    "name_key": "FUR_FORGE_CORNER_BOOKCASE",
+    "placement": "floor",
+    "dimensions_m": [
+      0.76,
+      1.74,
+      0.7
+    ],
+    "footprint_m": [
+      0.76,
+      0.7
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.87,
+        0
+      ],
+      "size_m": [
+        0.76,
+        1.74,
+        0.7
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/corner_bookcase/256.png",
+    "icon_512": "asset_staging/v2/icons/corner_bookcase/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 69,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "display_pedestal",
+    "model_glb": "asset_staging/v2/production/display_pedestal/display_pedestal.glb",
+    "name_key": "FUR_FORGE_DISPLAY_PEDESTAL",
+    "placement": "floor",
+    "dimensions_m": [
+      0.5,
+      1.251,
+      0.5
+    ],
+    "footprint_m": [
+      0.5,
+      0.5
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.635,
+        0
+      ],
+      "size_m": [
+        0.5,
+        1.27,
+        0.5
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/display_pedestal/256.png",
+    "icon_512": "asset_staging/v2/icons/display_pedestal/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 53,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "storage_chest",
+    "model_glb": "asset_staging/v2/production/storage_chest/storage_chest.glb",
+    "name_key": "FUR_FORGE_STORAGE_CHEST",
+    "placement": "floor",
+    "dimensions_m": [
+      1.04,
+      0.65,
+      0.5965
+    ],
+    "footprint_m": [
+      1.04,
+      0.59
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.325,
+        0
+      ],
+      "size_m": [
+        1.04,
+        0.65,
+        0.59
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/storage_chest/256.png",
+    "icon_512": "asset_staging/v2/icons/storage_chest/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 54,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "wall_mirror_oval",
+    "model_glb": "asset_staging/v2/production/wall_mirror_oval/wall_mirror_oval.glb",
+    "name_key": "FUR_FORGE_WALL_MIRROR_OVAL",
+    "placement": "wall",
+    "dimensions_m": [
+      0.76,
+      0.99443,
+      0.09025
+    ],
+    "footprint_m": [
+      0.76,
+      0.105
+    ],
+    "pivot": "wall_back",
+    "wall_compatible": true,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/wall_mirror_oval/256.png",
+    "icon_512": "asset_staging/v2/icons/wall_mirror_oval/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 31,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "wall_mirror_arched",
+    "model_glb": "asset_staging/v2/production/wall_mirror_arched/wall_mirror_arched.glb",
+    "name_key": "FUR_FORGE_WALL_MIRROR_ARCHED",
+    "placement": "wall",
+    "dimensions_m": [
+      0.833,
+      0.7968,
+      0.07474
+    ],
+    "footprint_m": [
+      0.85,
+      0.108
+    ],
+    "pivot": "wall_back",
+    "wall_compatible": true,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/wall_mirror_arched/256.png",
+    "icon_512": "asset_staging/v2/icons/wall_mirror_arched/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 29,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "notice_board",
+    "model_glb": "asset_staging/v2/production/notice_board/notice_board.glb",
+    "name_key": "FUR_FORGE_NOTICE_BOARD",
+    "placement": "wall",
+    "dimensions_m": [
+      0.85,
+      0.68,
+      0.05505
+    ],
+    "footprint_m": [
+      0.85,
+      0.075
+    ],
+    "pivot": "wall_back",
+    "wall_compatible": true,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/notice_board/256.png",
+    "icon_512": "asset_staging/v2/icons/notice_board/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 27,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "saloon_sign_shield",
+    "model_glb": "asset_staging/v2/production/saloon_sign_shield/saloon_sign_shield.glb",
+    "name_key": "FUR_FORGE_SALOON_SIGN_SHIELD",
+    "placement": "wall",
+    "dimensions_m": [
+      0.9212,
+      0.7296,
+      0.08304
+    ],
+    "footprint_m": [
+      0.94,
+      0.12
+    ],
+    "pivot": "wall_back",
+    "wall_compatible": true,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/saloon_sign_shield/256.png",
+    "icon_512": "asset_staging/v2/icons/saloon_sign_shield/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 29,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "wall_clock_sunburst",
+    "model_glb": "asset_staging/v2/production/wall_clock_sunburst/wall_clock_sunburst.glb",
+    "name_key": "FUR_FORGE_WALL_CLOCK_SUNBURST",
+    "placement": "wall",
+    "dimensions_m": [
+      0.47,
+      0.45822,
+      0.1221
+    ],
+    "footprint_m": [
+      0.47,
+      0.12
+    ],
+    "pivot": "wall_back",
+    "wall_compatible": true,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/wall_clock_sunburst/256.png",
+    "icon_512": "asset_staging/v2/icons/wall_clock_sunburst/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 20,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "potted_succulent",
+    "model_glb": "asset_staging/v2/production/potted_succulent/potted_succulent.glb",
+    "name_key": "FUR_FORGE_POTTED_SUCCULENT",
+    "placement": "floor",
+    "dimensions_m": [
+      0.3404,
+      0.4513,
+      0.322
+    ],
+    "footprint_m": [
+      0.37,
+      0.35
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.245,
+        0
+      ],
+      "size_m": [
+        0.37,
+        0.49,
+        0.35
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/potted_succulent/256.png",
+    "icon_512": "asset_staging/v2/icons/potted_succulent/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 34,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "floor_planter",
+    "model_glb": "asset_staging/v2/production/floor_planter/floor_planter.glb",
+    "name_key": "FUR_FORGE_FLOOR_PLANTER",
+    "placement": "floor",
+    "dimensions_m": [
+      0.4968,
+      0.68155,
+      0.4416
+    ],
+    "footprint_m": [
+      0.54,
+      0.48
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.37,
+        0
+      ],
+      "size_m": [
+        0.54,
+        0.74,
+        0.48
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/floor_planter/256.png",
+    "icon_512": "asset_staging/v2/icons/floor_planter/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 43,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "oval_rug",
+    "model_glb": "asset_staging/v2/production/oval_rug/oval_rug.glb",
+    "name_key": "FUR_FORGE_OVAL_RUG",
+    "placement": "floor",
+    "dimensions_m": [
+      1.98,
+      0.01264,
+      1.16991
+    ],
+    "footprint_m": [
+      1.98,
+      1.2
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": false,
+    "collision": null,
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/oval_rug/256.png",
+    "icon_512": "asset_staging/v2/icons/oval_rug/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 54,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "workshop_crate",
+    "model_glb": "asset_staging/v2/production/workshop_crate/workshop_crate.glb",
+    "name_key": "FUR_FORGE_WORKSHOP_CRATE",
+    "placement": "floor",
+    "dimensions_m": [
+      0.5,
+      0.49,
+      0.46
+    ],
+    "footprint_m": [
+      0.5,
+      0.46
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.245,
+        0
+      ],
+      "size_m": [
+        0.5,
+        0.49,
+        0.46
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/workshop_crate/256.png",
+    "icon_512": "asset_staging/v2/icons/workshop_crate/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 40,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "water_barrel_tap",
+    "model_glb": "asset_staging/v2/production/water_barrel_tap/water_barrel_tap.glb",
+    "name_key": "FUR_FORGE_WATER_BARREL_TAP",
+    "placement": "floor",
+    "dimensions_m": [
+      0.53,
+      0.77,
+      0.65796
+    ],
+    "footprint_m": [
+      0.53,
+      0.59
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.385,
+        0
+      ],
+      "size_m": [
+        0.53,
+        0.77,
+        0.59
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/water_barrel_tap/256.png",
+    "icon_512": "asset_staging/v2/icons/water_barrel_tap/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 48,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  },
+  {
+    "id": "reading_lamp",
+    "model_glb": "asset_staging/v2/production/reading_lamp/reading_lamp.glb",
+    "name_key": "FUR_FORGE_READING_LAMP",
+    "placement": "floor",
+    "dimensions_m": [
+      0.284,
+      0.5,
+      0.2701
+    ],
+    "footprint_m": [
+      0.32,
+      0.31
+    ],
+    "pivot": "floor_center",
+    "wall_compatible": false,
+    "solid": true,
+    "collision": {
+      "type": "box",
+      "center_m": [
+        0,
+        0.25,
+        0
+      ],
+      "size_m": [
+        0.32,
+        0.5,
+        0.31
+      ]
+    },
+    "interaction_points": [],
+    "icon_256": "asset_staging/v2/icons/reading_lamp/256.png",
+    "icon_512": "asset_staging/v2/icons/reading_lamp/512.png",
+    "proposed_new_id": true,
+    "legacy_save_id": null,
+    "proposed_price": 33,
+    "proposed_comfort": 2,
+    "requires_placement_support": false
+  }
+]

@@ -1,0 +1,166 @@
+model,family,triangles,budget,zero_area_triangles,coincident_triangles,revised,observation
+altar,building_kit,208,3000,0,0,no,
+anvil,building_kit,122,3000,0,0,no,
+back_bar,saloon,1156,3000,0,0,yes,Reduced box chamfers where the thickness caused collapsed faces.
+back_shelf,legacy,2352,2500,0,0,no,
+bar_counter,saloon,952,2500,0,0,yes,Reduced box chamfers where the thickness caused collapsed faces.
+bar_counter_end,saloon,220,900,0,0,yes,Reduced box chamfers where the thickness caused collapsed faces.
+bar_sink,saloon,184,900,0,0,no,
+barber_chair,building_kit,248,3000,0,0,no,
+barrel,legacy,264,2500,0,0,no,
+barrel_small,barrels,288,600,0,0,no,
+barrel_v2,barrels,288,900,0,0,no,
+bed,building_kit,252,3000,0,0,no,
+beer_tower,saloon,320,1500,0,0,no,
+bench,building_kit,332,3000,0,0,no,
+bookcase,building_kit,1172,3000,0,0,yes,Adjusted joins to remove coincident faces.
+bottle,legacy,108,2500,0,0,no,
+bottle_beer,bottles,148,300,0,0,no,
+bottle_decanter,bottles,112,500,0,0,no,
+bottle_jug,bottles,244,400,0,0,no,
+bottle_round,bottles,200,300,0,0,no,
+bottle_spirit,bottles,148,300,0,0,no,
+bottle_whiskey,bottles,84,300,0,0,no,
+bottle_wine,bottles,148,300,0,0,no,
+cactus,legacy,204,2500,0,0,no,
+candle_stand,building_kit,106,3000,0,0,no,
+cash_register,saloon,440,1200,0,0,no,
+cat,animals,232,1200,0,0,yes,Adjusted contacts between body parts and refined the silhouette.
+chair,legacy,396,2500,0,0,no,
+chair_saloon,furniture,288,900,0,0,no,
+chandelier,decor,940,1500,0,0,no,
+character,legacy,1020,2500,0,0,no,
+chicken,animals,336,900,0,0,yes,Adjusted contacts between body parts and refined the silhouette.
+coat_hooks,decor,216,400,0,0,no,
+coffin,building_kit,112,3000,0,0,no,
+counter,legacy,216,2500,0,0,no,
+cow,animals,476,1800,0,0,yes,Adjusted contacts between body parts and refined the silhouette.
+crate,legacy,584,2500,0,0,no,
+crate_bottles,crates,520,800,0,0,no,
+crate_v2,crates,420,600,0,0,no,
+dartboard,decor,292,600,0,0,no,
+desk,legacy,292,2500,0,0,no,
+dog,animals,328,1500,0,0,yes,Adjusted contacts between body parts and refined the silhouette.
+door_leaf,building_kit,144,3000,0,0,no,
+door_wing,legacy,268,2500,0,0,yes,Adjusted joins to remove coincident faces.
+dry_grass,vegetation,28,200,0,0,no,
+fence,legacy,176,2500,0,0,no,
+filing_cabinet,building_kit,188,3000,0,0,no,
+floor_tile,legacy,1408,2500,0,0,no,
+glass_coupe,glassware,276,400,0,0,yes,Aligned cavity and liquid profiles and separated their bottoms.
+glass_pint,glassware,238,400,0,0,yes,Aligned cavity and liquid profiles and separated their bottoms.
+glass_rack,saloon,636,1400,0,0,no,
+glass_rocks,glassware,112,300,0,0,yes,Aligned cavity and liquid profiles and separated their bottoms.
+glass_shot,glassware,112,300,0,0,yes,Aligned cavity and liquid profiles and separated their bottoms.
+glass_snifter,glassware,316,400,0,0,yes,Aligned cavity and liquid profiles and separated their bottoms.
+glass_tankard,glassware,330,500,0,0,yes,Aligned cavity and liquid profiles and separated their bottoms.
+glass_wine,glassware,276,400,0,0,yes,Aligned cavity and liquid profiles and separated their bottoms.
+hat_cowboy,legacy,120,2500,0,0,no,
+hat_rack,building_kit,112,3000,0,0,no,
+hay_bale,building_kit,112,3000,0,0,no,
+hip_flask,bottles,132,300,0,0,no,
+horse,building_kit,448,3000,0,0,yes,Adjusted contacts between body parts and refined the silhouette.
+ice_box,equipment,308,800,0,0,no,
+jail_cell,building_kit,472,3000,0,0,no,
+keg_rack,saloon,764,1500,0,0,no,
+keg_tap,legacy,184,2500,0,0,no,
+key_board,building_kit,308,3000,0,0,no,
+lantern,legacy,162,2500,0,0,no,
+lectern,building_kit,144,3000,0,0,no,
+longhorn_mount,decor,188,900,0,0,no,
+mail_cabinet,building_kit,1156,3000,0,0,no,
+menu_board,decor,332,600,0,0,no,
+mirror,building_kit,68,3000,0,0,no,
+mountain,legacy,184,2500,0,0,yes,Adjusted joins to remove coincident faces.
+mug,legacy,68,2500,0,0,no,
+nightstand,building_kit,114,3000,0,0,no,
+parcel,building_kit,144,3000,0,0,no,
+partition,building_kit,264,3000,0,0,no,
+pew,building_kit,220,3000,0,0,no,
+piano,legacy,444,2500,0,0,no,
+piano_stool,decor,124,1000,0,0,no,
+picture_frame,decor,188,500,0,0,yes,Adjusted joins to remove coincident faces.
+plank_stack,building_kit,264,3000,0,0,no,
+poker_table,furniture,512,1200,0,0,no,
+porch_steps,building_kit,220,3000,0,0,no,
+prickly_pear,vegetation,160,500,0,0,yes,Connected upright pads and anchored the flowers.
+railing,building_kit,212,3000,0,0,no,
+rock,legacy,40,2500,0,0,no,
+rug,legacy,96,2500,0,0,no,
+sack,building_kit,60,3000,0,0,no,
+saddle_stand,building_kit,224,3000,0,0,no,
+safe,building_kit,148,3000,0,0,no,
+sagebrush,vegetation,100,300,0,0,no,
+saguaro,vegetation,130,600,0,0,no,
+saloon_facade,saloon,3200,4000,0,0,no,
+saloon_window,decor,308,900,0,0,yes,Adjusted joins to remove coincident faces.
+shaker,equipment,80,500,0,0,no,
+shelf_goods,building_kit,2096,3000,0,0,no,
+shop_counter,building_kit,280,3000,0,0,no,
+spittoon,decor,140,400,0,0,no,
+stage,legacy,808,2500,0,0,no,
+stairs,building_kit,1192,3000,0,0,no,
+stall,building_kit,308,3000,0,0,no,
+stool,legacy,152,2500,0,0,no,
+stool_bar,furniture,180,700,0,0,no,
+storefront_a,legacy,880,2500,0,0,no,
+storefront_b,legacy,792,2500,0,0,no,
+storefront_c,legacy,880,2500,0,0,no,
+stove,building_kit,248,3000,0,0,no,
+street_lamp,props,192,1500,0,0,no,
+suitcase,building_kit,132,3000,0,0,no,
+table,legacy,264,2500,0,0,no,
+table_round,furniture,172,900,0,0,no,
+table_square,furniture,492,900,0,0,no,
+teller_counter,building_kit,548,3000,0,0,no,
+tin_cup,glassware,164,300,0,0,no,
+town_bank,reference,5956,,0,0,no,
+town_cactus_1,reference,184,,0,0,no,
+town_cactus_2,reference,132,,0,0,no,
+town_cactus_4,reference,80,,0,0,no,
+town_campfire,reference,976,,0,0,no,
+town_chicken,reference,1319,,0,1,no,One coincident pair with opposite winding in the reference mesh.
+town_church,reference,2959,,0,0,no,
+town_cloud,reference,240,,0,0,no,
+town_fence_broken,reference,80,,0,0,no,
+town_hotel,reference,2835,,0,0,no,
+town_mountain_1,reference,1024,,0,0,no,
+town_mountain_2,reference,1024,,0,0,no,
+town_mountain_3,reference,4645,,0,0,no,
+town_mountain_4,reference,4645,,0,0,no,
+town_offices,reference,2259,,0,0,yes,Removed zero-area source or boolean triangles.
+town_post_office,reference,5035,,0,0,yes,Removed zero-area source or boolean triangles.
+town_rock_1,reference,160,,0,0,no,
+town_rock_2,reference,80,,0,0,no,
+town_rock_3,reference,80,,0,0,no,
+town_shed,reference,3115,,0,0,no,Partial reference shell completed by the Godot wall lining.
+town_sheriff,reference,1473,,0,0,no,
+town_stables,reference,4733,,0,0,yes,Removed zero-area source or boolean triangles.
+town_station,reference,1087,,0,8,no,Coincident triangles with different material or UV data.
+town_store,reference,6828,,0,0,yes,Removed zero-area source or boolean triangles.
+town_tent,reference,1112,,0,0,no,
+town_undertaker,reference,2147,,0,0,yes,Removed zero-area source or boolean triangles.
+town_wagon,reference,1496,,0,0,no,
+town_water_tower,reference,2192,,0,8,no,Coincident triangles with different material or UV data.
+town_windmill,reference,1278,,0,8,no,Coincident triangles with different material or UV data.
+townsfolk,characters,4430,12000,0,88,yes,Reduced box chamfers where the thickness caused collapsed faces. Coincident triangles occur across alternative outfit parts.
+train_car,vehicles,944,4500,0,0,no,Wheels assembled in Godot from train_wheel.
+train_goods,vehicles,864,4500,0,0,no,Wheels assembled in Godot from train_wheel.
+train_loco,vehicles,1348,4500,0,0,no,Wheels assembled in Godot from train_wheel.
+train_wheel,vehicles,208,4500,0,0,no,
+trough,legacy,176,2500,0,0,no,
+trunk,building_kit,172,3000,0,0,no,
+tumbleweed,vegetation,132,500,0,0,no,
+vault,building_kit,420,3000,0,0,no,
+wagon_wheel,legacy,996,2500,0,0,no,
+wall_clock,decor,196,700,0,0,no,
+wall_door,legacy,924,2500,0,0,no,
+wall_lamp,decor,186,700,0,0,no,
+wall_lantern,legacy,118,2500,0,0,no,
+wall_plain,legacy,704,2500,0,0,no,
+wall_window,legacy,1276,2500,0,0,no,
+wanted_poster,legacy,68,2500,0,0,no,
+wardrobe,building_kit,136,3000,0,0,no,
+washbasin,building_kit,144,3000,0,0,no,
+washtub,legacy,188,2500,0,0,no,
+workbench,building_kit,452,3000,0,0,no,

@@ -1,0 +1,1681 @@
+{
+  "lot": "materials",
+  "procedure": "Prefer vertex palettes for static swaps. Apply the documented Godot color flag. Atlas retains metric UVs in the second channel.",
+  "entries": [
+    {
+      "id": "back_bar",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 984,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 5,
+        "meshes": 1,
+        "dimensions_m": [
+          3.11,
+          3.37,
+          0.56
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 984,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          3.11,
+          3.37,
+          0.56
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\back_bar\\back_bar.glb",
+      "path": "asset_staging/v2/materials/back_bar/back_bar.glb",
+      "blender_source": "asset_staging/v2/materials/back_bar/back_bar.blend",
+      "material_mode": "vertex_color",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          1.55,
+          0.24
+        ],
+        "size_m": [
+          3.11,
+          3.1,
+          0.48
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "materials/back_bar",
+      "package": "materials",
+      "resource": "res://v2/materials/back_bar/back_bar.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "bar_counter",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 504,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 4,
+        "meshes": 1,
+        "dimensions_m": [
+          3.08,
+          1.1,
+          0.872
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 504,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          3.08,
+          1.1,
+          0.872
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\bar_counter\\bar_counter.glb",
+      "path": "asset_staging/v2/materials/bar_counter/bar_counter.glb",
+      "blender_source": "asset_staging/v2/materials/bar_counter/bar_counter.blend",
+      "material_mode": "vertex_color",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.55,
+          0
+        ],
+        "size_m": [
+          3.04,
+          1.1,
+          0.74
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "materials/bar_counter",
+      "package": "materials",
+      "resource": "res://v2/materials/bar_counter/bar_counter.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "bar_counter_end",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 384,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 4,
+        "meshes": 1,
+        "dimensions_m": [
+          0.71,
+          1.1,
+          0.872
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 384,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          0.71,
+          1.1,
+          0.872
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\bar_counter_end\\bar_counter_end.glb",
+      "path": "asset_staging/v2/materials/bar_counter_end/bar_counter_end.glb",
+      "blender_source": "asset_staging/v2/materials/bar_counter_end/bar_counter_end.blend",
+      "material_mode": "vertex_color",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.55,
+          0
+        ],
+        "size_m": [
+          0.71,
+          1.1,
+          0.74
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "materials/bar_counter_end",
+      "package": "materials",
+      "resource": "res://v2/materials/bar_counter_end/bar_counter_end.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "barrel_v2",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 396,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 5,
+        "meshes": 1,
+        "dimensions_m": [
+          0.71012,
+          0.95115,
+          0.68998
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 396,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          0.71012,
+          0.95115,
+          0.68998
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\barrel_v2\\barrel_v2.glb",
+      "path": "asset_staging/v2/materials/barrel_v2/barrel_v2.glb",
+      "blender_source": "asset_staging/v2/materials/barrel_v2/barrel_v2.blend",
+      "material_mode": "vertex_color",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.47,
+          0
+        ],
+        "size_m": [
+          0.67,
+          0.94,
+          0.67
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "materials/barrel_v2",
+      "package": "materials",
+      "resource": "res://v2/materials/barrel_v2/barrel_v2.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "bench",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 304,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 5,
+        "meshes": 1,
+        "dimensions_m": [
+          1.8,
+          0.975,
+          0.4605
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 304,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          1.8,
+          0.975,
+          0.4605
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\bench\\bench.glb",
+      "path": "asset_staging/v2/materials/bench/bench.glb",
+      "blender_source": "asset_staging/v2/materials/bench/bench.blend",
+      "material_mode": "vertex_color",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.45,
+          0
+        ],
+        "size_m": [
+          1.8,
+          0.09,
+          0.42
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "materials/bench",
+      "package": "materials",
+      "resource": "res://v2/materials/bench/bench.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "bookcase",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 804,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 7,
+        "meshes": 1,
+        "dimensions_m": [
+          1.25,
+          1.997,
+          0.4
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 804,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          1.25,
+          1.997,
+          0.4
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\bookcase\\bookcase.glb",
+      "path": "asset_staging/v2/materials/bookcase/bookcase.glb",
+      "blender_source": "asset_staging/v2/materials/bookcase/bookcase.blend",
+      "material_mode": "vertex_color",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          1.0,
+          0
+        ],
+        "size_m": [
+          1.25,
+          2.0,
+          0.4
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "materials/bookcase",
+      "package": "materials",
+      "resource": "res://v2/materials/bookcase/bookcase.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "chair_saloon",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 540,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 4,
+        "meshes": 1,
+        "dimensions_m": [
+          0.48,
+          1.02,
+          0.4705
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 540,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          0.48,
+          1.02,
+          0.4705
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\chair_saloon\\chair_saloon.glb",
+      "path": "asset_staging/v2/materials/chair_saloon/chair_saloon.glb",
+      "blender_source": "asset_staging/v2/materials/chair_saloon/chair_saloon.blend",
+      "material_mode": "vertex_color",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.46,
+          0
+        ],
+        "size_m": [
+          0.48,
+          0.09,
+          0.43
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "materials/chair_saloon",
+      "package": "materials",
+      "resource": "res://v2/materials/chair_saloon/chair_saloon.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "chandelier",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 824,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 5,
+        "meshes": 1,
+        "dimensions_m": [
+          1.104,
+          0.913,
+          1.086
+        ],
+        "floor_m": -0.913
+      },
+      "after": {
+        "triangles": 824,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 3,
+        "meshes": 1,
+        "dimensions_m": [
+          1.104,
+          0.913,
+          1.086
+        ],
+        "floor_m": -0.913
+      },
+      "source": "asset_staging\\honey\\42\\chandelier\\chandelier.glb",
+      "path": "asset_staging/v2/materials/chandelier/chandelier.glb",
+      "blender_source": "asset_staging/v2/materials/chandelier/chandelier.blend",
+      "material_mode": "vertex_color",
+      "collision": null,
+      "pivot": "ceiling_hook",
+      "runtime_integration": false,
+      "unique_id": "materials/chandelier",
+      "package": "materials",
+      "resource": "res://v2/materials/chandelier/chandelier.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "crate_v2",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 660,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 3,
+        "meshes": 1,
+        "dimensions_m": [
+          0.72665,
+          0.72,
+          0.707
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 660,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          0.72665,
+          0.72,
+          0.707
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\crate_v2\\crate_v2.glb",
+      "path": "asset_staging/v2/materials/crate_v2/crate_v2.glb",
+      "blender_source": "asset_staging/v2/materials/crate_v2/crate_v2.blend",
+      "material_mode": "vertex_color",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.36,
+          0
+        ],
+        "size_m": [
+          0.73,
+          0.72,
+          0.69
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "materials/crate_v2",
+      "package": "materials",
+      "resource": "res://v2/materials/crate_v2/crate_v2.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "rug",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 336,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 5,
+        "meshes": 1,
+        "dimensions_m": [
+          3.0,
+          0.0134,
+          2.0
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 336,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          3.0,
+          0.0134,
+          2.0
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\rug\\rug.glb",
+      "path": "asset_staging/v2/materials/rug/rug.glb",
+      "blender_source": "asset_staging/v2/materials/rug/rug.blend",
+      "material_mode": "vertex_color",
+      "collision": null,
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "materials/rug",
+      "package": "materials",
+      "resource": "res://v2/materials/rug/rug.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "stool_bar",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 432,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 4,
+        "meshes": 1,
+        "dimensions_m": [
+          0.398,
+          0.847,
+          0.37852
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 432,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          0.398,
+          0.847,
+          0.37852
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\stool_bar\\stool_bar.glb",
+      "path": "asset_staging/v2/materials/stool_bar/stool_bar.glb",
+      "blender_source": "asset_staging/v2/materials/stool_bar/stool_bar.blend",
+      "material_mode": "vertex_color",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.79,
+          0
+        ],
+        "size_m": [
+          0.4,
+          0.11,
+          0.39
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "materials/stool_bar",
+      "package": "materials",
+      "resource": "res://v2/materials/stool_bar/stool_bar.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "table_round",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 344,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 3,
+        "meshes": 1,
+        "dimensions_m": [
+          1.04,
+          0.75,
+          1.04
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 344,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          1.04,
+          0.75,
+          1.04
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\table_round\\table_round.glb",
+      "path": "asset_staging/v2/materials/table_round/table_round.glb",
+      "blender_source": "asset_staging/v2/materials/table_round/table_round.blend",
+      "material_mode": "vertex_color",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.7,
+          0
+        ],
+        "size_m": [
+          1.04,
+          0.1,
+          1.04
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "materials/table_round",
+      "package": "materials",
+      "resource": "res://v2/materials/table_round/table_round.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "table_square",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 492,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 3,
+        "meshes": 1,
+        "dimensions_m": [
+          1.1,
+          0.784,
+          1.1
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 492,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          1.1,
+          0.784,
+          1.1
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\table_square\\table_square.glb",
+      "path": "asset_staging/v2/materials/table_square/table_square.glb",
+      "blender_source": "asset_staging/v2/materials/table_square/table_square.blend",
+      "material_mode": "vertex_color",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.72,
+          0
+        ],
+        "size_m": [
+          1.1,
+          0.11,
+          1.1
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "materials/table_square",
+      "package": "materials",
+      "resource": "res://v2/materials/table_square/table_square.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "wall_clock",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 344,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 2,
+        "surfaces": 6,
+        "meshes": 2,
+        "dimensions_m": [
+          0.383,
+          1.0,
+          0.176
+        ],
+        "floor_m": -0.452
+      },
+      "after": {
+        "triangles": 344,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 2,
+        "surfaces": 3,
+        "meshes": 2,
+        "dimensions_m": [
+          0.383,
+          1.0,
+          0.176
+        ],
+        "floor_m": -0.452
+      },
+      "source": "asset_staging\\honey\\42\\wall_clock\\wall_clock.glb",
+      "path": "asset_staging/v2/materials/wall_clock/wall_clock.glb",
+      "blender_source": "asset_staging/v2/materials/wall_clock/wall_clock.blend",
+      "material_mode": "vertex_color",
+      "collision": null,
+      "pivot": "wall_back_at_center",
+      "runtime_integration": false,
+      "unique_id": "materials/wall_clock",
+      "package": "materials",
+      "resource": "res://v2/materials/wall_clock/wall_clock.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "wall_lamp",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 208,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 5,
+        "meshes": 1,
+        "dimensions_m": [
+          0.14,
+          0.3005,
+          0.28
+        ],
+        "floor_m": -0.1175
+      },
+      "after": {
+        "triangles": 208,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 4,
+        "meshes": 1,
+        "dimensions_m": [
+          0.14,
+          0.3005,
+          0.28
+        ],
+        "floor_m": -0.1175
+      },
+      "source": "asset_staging\\honey\\42\\wall_lamp\\wall_lamp.glb",
+      "path": "asset_staging/v2/materials/wall_lamp/wall_lamp.glb",
+      "blender_source": "asset_staging/v2/materials/wall_lamp/wall_lamp.blend",
+      "material_mode": "vertex_color",
+      "collision": null,
+      "pivot": "wall_back_at_center",
+      "runtime_integration": false,
+      "unique_id": "materials/wall_lamp",
+      "package": "materials",
+      "resource": "res://v2/materials/wall_lamp/wall_lamp.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "back_bar",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 984,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 5,
+        "meshes": 1,
+        "dimensions_m": [
+          3.11,
+          3.37,
+          0.56
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 984,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          3.11,
+          3.37,
+          0.56
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\back_bar\\back_bar.glb",
+      "path": "asset_staging/v2/material-atlas/back_bar/back_bar.glb",
+      "blender_source": "asset_staging/v2/material-atlas/back_bar/back_bar.blend",
+      "material_mode": "atlas",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          1.55,
+          0.24
+        ],
+        "size_m": [
+          3.11,
+          3.1,
+          0.48
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "material-atlas/back_bar",
+      "package": "material-atlas",
+      "resource": "res://v2/material-atlas/back_bar/back_bar.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "bar_counter",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 504,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 4,
+        "meshes": 1,
+        "dimensions_m": [
+          3.08,
+          1.1,
+          0.872
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 504,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          3.08,
+          1.1,
+          0.872
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\bar_counter\\bar_counter.glb",
+      "path": "asset_staging/v2/material-atlas/bar_counter/bar_counter.glb",
+      "blender_source": "asset_staging/v2/material-atlas/bar_counter/bar_counter.blend",
+      "material_mode": "atlas",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.55,
+          0
+        ],
+        "size_m": [
+          3.04,
+          1.1,
+          0.74
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "material-atlas/bar_counter",
+      "package": "material-atlas",
+      "resource": "res://v2/material-atlas/bar_counter/bar_counter.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "bar_counter_end",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 384,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 4,
+        "meshes": 1,
+        "dimensions_m": [
+          0.71,
+          1.1,
+          0.872
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 384,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          0.71,
+          1.1,
+          0.872
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\bar_counter_end\\bar_counter_end.glb",
+      "path": "asset_staging/v2/material-atlas/bar_counter_end/bar_counter_end.glb",
+      "blender_source": "asset_staging/v2/material-atlas/bar_counter_end/bar_counter_end.blend",
+      "material_mode": "atlas",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.55,
+          0
+        ],
+        "size_m": [
+          0.71,
+          1.1,
+          0.74
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "material-atlas/bar_counter_end",
+      "package": "material-atlas",
+      "resource": "res://v2/material-atlas/bar_counter_end/bar_counter_end.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "barrel_v2",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 396,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 5,
+        "meshes": 1,
+        "dimensions_m": [
+          0.71012,
+          0.95115,
+          0.68998
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 396,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          0.71012,
+          0.95115,
+          0.68998
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\barrel_v2\\barrel_v2.glb",
+      "path": "asset_staging/v2/material-atlas/barrel_v2/barrel_v2.glb",
+      "blender_source": "asset_staging/v2/material-atlas/barrel_v2/barrel_v2.blend",
+      "material_mode": "atlas",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.47,
+          0
+        ],
+        "size_m": [
+          0.67,
+          0.94,
+          0.67
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "material-atlas/barrel_v2",
+      "package": "material-atlas",
+      "resource": "res://v2/material-atlas/barrel_v2/barrel_v2.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "bench",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 304,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 5,
+        "meshes": 1,
+        "dimensions_m": [
+          1.8,
+          0.975,
+          0.4605
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 304,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          1.8,
+          0.975,
+          0.4605
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\bench\\bench.glb",
+      "path": "asset_staging/v2/material-atlas/bench/bench.glb",
+      "blender_source": "asset_staging/v2/material-atlas/bench/bench.blend",
+      "material_mode": "atlas",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.45,
+          0
+        ],
+        "size_m": [
+          1.8,
+          0.09,
+          0.42
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "material-atlas/bench",
+      "package": "material-atlas",
+      "resource": "res://v2/material-atlas/bench/bench.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "bookcase",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 804,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 7,
+        "meshes": 1,
+        "dimensions_m": [
+          1.25,
+          1.997,
+          0.4
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 804,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          1.25,
+          1.997,
+          0.4
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\bookcase\\bookcase.glb",
+      "path": "asset_staging/v2/material-atlas/bookcase/bookcase.glb",
+      "blender_source": "asset_staging/v2/material-atlas/bookcase/bookcase.blend",
+      "material_mode": "atlas",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          1.0,
+          0
+        ],
+        "size_m": [
+          1.25,
+          2.0,
+          0.4
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "material-atlas/bookcase",
+      "package": "material-atlas",
+      "resource": "res://v2/material-atlas/bookcase/bookcase.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "chair_saloon",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 540,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 4,
+        "meshes": 1,
+        "dimensions_m": [
+          0.48,
+          1.02,
+          0.4705
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 540,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          0.48,
+          1.02,
+          0.4705
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\chair_saloon\\chair_saloon.glb",
+      "path": "asset_staging/v2/material-atlas/chair_saloon/chair_saloon.glb",
+      "blender_source": "asset_staging/v2/material-atlas/chair_saloon/chair_saloon.blend",
+      "material_mode": "atlas",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.46,
+          0
+        ],
+        "size_m": [
+          0.48,
+          0.09,
+          0.43
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "material-atlas/chair_saloon",
+      "package": "material-atlas",
+      "resource": "res://v2/material-atlas/chair_saloon/chair_saloon.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "chandelier",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 824,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 5,
+        "meshes": 1,
+        "dimensions_m": [
+          1.104,
+          0.913,
+          1.086
+        ],
+        "floor_m": -0.913
+      },
+      "after": {
+        "triangles": 824,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 3,
+        "meshes": 1,
+        "dimensions_m": [
+          1.104,
+          0.913,
+          1.086
+        ],
+        "floor_m": -0.913
+      },
+      "source": "asset_staging\\honey\\42\\chandelier\\chandelier.glb",
+      "path": "asset_staging/v2/material-atlas/chandelier/chandelier.glb",
+      "blender_source": "asset_staging/v2/material-atlas/chandelier/chandelier.blend",
+      "material_mode": "atlas",
+      "collision": null,
+      "pivot": "ceiling_hook",
+      "runtime_integration": false,
+      "unique_id": "material-atlas/chandelier",
+      "package": "material-atlas",
+      "resource": "res://v2/material-atlas/chandelier/chandelier.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "crate_v2",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 660,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 3,
+        "meshes": 1,
+        "dimensions_m": [
+          0.72665,
+          0.72,
+          0.707
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 660,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          0.72665,
+          0.72,
+          0.707
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\crate_v2\\crate_v2.glb",
+      "path": "asset_staging/v2/material-atlas/crate_v2/crate_v2.glb",
+      "blender_source": "asset_staging/v2/material-atlas/crate_v2/crate_v2.blend",
+      "material_mode": "atlas",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.36,
+          0
+        ],
+        "size_m": [
+          0.73,
+          0.72,
+          0.69
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "material-atlas/crate_v2",
+      "package": "material-atlas",
+      "resource": "res://v2/material-atlas/crate_v2/crate_v2.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "rug",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 336,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 5,
+        "meshes": 1,
+        "dimensions_m": [
+          3.0,
+          0.0134,
+          2.0
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 336,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          3.0,
+          0.0134,
+          2.0
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\rug\\rug.glb",
+      "path": "asset_staging/v2/material-atlas/rug/rug.glb",
+      "blender_source": "asset_staging/v2/material-atlas/rug/rug.blend",
+      "material_mode": "atlas",
+      "collision": null,
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "material-atlas/rug",
+      "package": "material-atlas",
+      "resource": "res://v2/material-atlas/rug/rug.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "stool_bar",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 432,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 4,
+        "meshes": 1,
+        "dimensions_m": [
+          0.398,
+          0.847,
+          0.37852
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 432,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 2,
+        "meshes": 1,
+        "dimensions_m": [
+          0.398,
+          0.847,
+          0.37852
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\stool_bar\\stool_bar.glb",
+      "path": "asset_staging/v2/material-atlas/stool_bar/stool_bar.glb",
+      "blender_source": "asset_staging/v2/material-atlas/stool_bar/stool_bar.blend",
+      "material_mode": "atlas",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.79,
+          0
+        ],
+        "size_m": [
+          0.4,
+          0.11,
+          0.39
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "material-atlas/stool_bar",
+      "package": "material-atlas",
+      "resource": "res://v2/material-atlas/stool_bar/stool_bar.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "table_round",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 344,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 3,
+        "meshes": 1,
+        "dimensions_m": [
+          1.04,
+          0.75,
+          1.04
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 344,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          1.04,
+          0.75,
+          1.04
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\table_round\\table_round.glb",
+      "path": "asset_staging/v2/material-atlas/table_round/table_round.glb",
+      "blender_source": "asset_staging/v2/material-atlas/table_round/table_round.blend",
+      "material_mode": "atlas",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.7,
+          0
+        ],
+        "size_m": [
+          1.04,
+          0.1,
+          1.04
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "material-atlas/table_round",
+      "package": "material-atlas",
+      "resource": "res://v2/material-atlas/table_round/table_round.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "table_square",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 492,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 3,
+        "meshes": 1,
+        "dimensions_m": [
+          1.1,
+          0.784,
+          1.1
+        ],
+        "floor_m": 0.0
+      },
+      "after": {
+        "triangles": 492,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 1,
+        "meshes": 1,
+        "dimensions_m": [
+          1.1,
+          0.784,
+          1.1
+        ],
+        "floor_m": 0.0
+      },
+      "source": "asset_staging\\honey\\42\\table_square\\table_square.glb",
+      "path": "asset_staging/v2/material-atlas/table_square/table_square.glb",
+      "blender_source": "asset_staging/v2/material-atlas/table_square/table_square.blend",
+      "material_mode": "atlas",
+      "collision": {
+        "type": "box",
+        "center_m": [
+          0,
+          0.72,
+          0
+        ],
+        "size_m": [
+          1.1,
+          0.11,
+          1.1
+        ]
+      },
+      "pivot": "floor_center",
+      "runtime_integration": false,
+      "unique_id": "material-atlas/table_square",
+      "package": "material-atlas",
+      "resource": "res://v2/material-atlas/table_square/table_square.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "wall_clock",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 344,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 2,
+        "surfaces": 6,
+        "meshes": 2,
+        "dimensions_m": [
+          0.383,
+          1.0,
+          0.176
+        ],
+        "floor_m": -0.452
+      },
+      "after": {
+        "triangles": 344,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 2,
+        "surfaces": 3,
+        "meshes": 2,
+        "dimensions_m": [
+          0.383,
+          1.0,
+          0.176
+        ],
+        "floor_m": -0.452
+      },
+      "source": "asset_staging\\honey\\42\\wall_clock\\wall_clock.glb",
+      "path": "asset_staging/v2/material-atlas/wall_clock/wall_clock.glb",
+      "blender_source": "asset_staging/v2/material-atlas/wall_clock/wall_clock.blend",
+      "material_mode": "atlas",
+      "collision": null,
+      "pivot": "wall_back_at_center",
+      "runtime_integration": false,
+      "unique_id": "material-atlas/wall_clock",
+      "package": "material-atlas",
+      "resource": "res://v2/material-atlas/wall_clock/wall_clock.glb",
+      "godot_validated": true
+    },
+    {
+      "id": "wall_lamp",
+      "category": "material_optimized",
+      "before": {
+        "triangles": 208,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 5,
+        "meshes": 1,
+        "dimensions_m": [
+          0.14,
+          0.3005,
+          0.28
+        ],
+        "floor_m": -0.1175
+      },
+      "after": {
+        "triangles": 208,
+        "zero_area": 0,
+        "invalid_normals": 0,
+        "unweighted": 0,
+        "bad_weight": 0,
+        "uv_meshes": 1,
+        "surfaces": 4,
+        "meshes": 1,
+        "dimensions_m": [
+          0.14,
+          0.3005,
+          0.28
+        ],
+        "floor_m": -0.1175
+      },
+      "source": "asset_staging\\honey\\42\\wall_lamp\\wall_lamp.glb",
+      "path": "asset_staging/v2/material-atlas/wall_lamp/wall_lamp.glb",
+      "blender_source": "asset_staging/v2/material-atlas/wall_lamp/wall_lamp.blend",
+      "material_mode": "atlas",
+      "collision": null,
+      "pivot": "wall_back_at_center",
+      "runtime_integration": false,
+      "unique_id": "material-atlas/wall_lamp",
+      "package": "material-atlas",
+      "resource": "res://v2/material-atlas/wall_lamp/wall_lamp.glb",
+      "godot_validated": true
+    }
+  ],
+  "integrated": false
+}
